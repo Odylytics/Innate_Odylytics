@@ -1,6 +1,8 @@
+import datetime as dt
 import hashlib
 import json
 import os
+import re
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -13,8 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import schemas
-from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, SessionLocal, TouchSession, User, engine
+from . import mailer, schemas
+from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PinGuard, SessionLocal, TouchSession, User, engine
 from .scoring import challenge, explain, features, fusion, human, human_model, owner, owner_model, replay
 
 # preload both learned models at startup: avoids ~1 s on the first /score call (E26); if the library or file is missing, _load() falls back to the rules
@@ -39,6 +41,10 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
+PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
+OTP_TTL = dt.timedelta(minutes=10)
+OTP_RESEND_S = 60
+OTP_MAX_TRIES = 5  # wrong codes per OTP; then a new code must be requested
 REPLAY_HISTORY = 50  # number of most recent sessions used for matching; FPR grows with the session count (E5: 4-digit PIN; E5b: real people, extrapolated ~3.0% at 50 with threshold 0.07)
 
 
@@ -196,7 +202,53 @@ def _check_pw(password: str, stored: str) -> bool:
 
 
 def _account_out(db: Session, a: Account) -> dict:
-    return {**_enroll_status(db, db.get(User, a.user_id)), "email": a.email, "full_name": a.full_name}
+    g = db.get(PinGuard, a.user_id)
+    return {**_enroll_status(db, db.get(User, a.user_id)), "email": a.email, "full_name": a.full_name,
+            "pin_locked": g is not None and g.locked_at is not None}
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _aware(d: dt.datetime) -> dt.datetime:
+    return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)  # SQLite returns naive datetimes
+
+
+def _account_of(db: Session, user_id: str) -> Account | None:
+    return db.scalar(select(Account).where(Account.user_id == user_id))
+
+
+def _pin_digits(raw: dict) -> str | None:
+    """The PIN as typed in a session (pin_taps[].key); None unless it is exactly 6 digits."""
+    d = "".join(str(t.get("key", "")) for t in raw.get("pin_taps", []))
+    return d if re.fullmatch(r"\d{6}", d) else None
+
+
+def _guard(db: Session, user_id: str, lock: bool = False) -> PinGuard | None:
+    """The account's PinGuard. First use creates it (hash only) from the PIN of its earliest enrollment entry, which also
+    backfills accounts enrolled before this table existed. None when there is no usable enrollment entry yet."""
+    q = select(PinGuard).where(PinGuard.user_id == user_id)
+    g = db.scalar(q.with_for_update() if lock else q)
+    if g is None:
+        enrolled = _enrolled(db, user_id)
+        digits = _pin_digits(enrolled[0].raw) if enrolled else None
+        if digits is None:
+            return None
+        try:
+            with db.begin_nested():
+                db.add(PinGuard(user_id=user_id, pin_hash=_hash_pw(digits)))
+        except IntegrityError:  # another request just created it
+            pass
+        g = db.scalar(q)
+    return g
+
+
+def _issue_otp(g: PinGuard, email: str) -> bool:
+    code = f"{secrets.randbelow(10**6):06d}"
+    now = _now()
+    g.otp_hash, g.otp_expires_at, g.otp_tries, g.otp_sent_at = _hash_pw(code), now + OTP_TTL, 0, now
+    return mailer.send_otp(email, code)
 
 
 @v1.post("/accounts/signup", response_model=schemas.AccountOut, tags=["sdk"], dependencies=[SDK])
@@ -258,8 +310,76 @@ def finish_enroll(user_id: str, db: Session = Depends(get_db)):
     if user.template is None:
         raise HTTPException(400, f"At least {MIN_ENROLL} enrollment entries are required")
     user.template = {k: v for k, v in user.template.items() if k != "open"}
+    if _account_of(db, user_id) is not None:
+        _guard(db, user_id)  # keep the hash of the PIN that was just set up
     db.commit()
     return _enroll_status(db, user)
+
+
+@v1.post("/users/{user_id}/pin/verify", response_model=schemas.PinVerifyOut, tags=["sdk"], dependencies=[SDK])
+def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(get_db)):
+    """Check the PIN typed in a transfer session. A wrong PIN is stored for research (raw.pin_check.ok = false) but never scored;
+    PIN_MAX_FAILS wrong in a row lock the PIN and email an unlock code. This is the wallet's own PIN authentication, not an Innate
+    decision: Innate itself still only recommends allow | step_up | hold and never locks."""
+    s = _get_session(db, body.session_id)
+    if s.user_id != user_id or s.is_enrollment:
+        raise HTTPException(400, "This session is not a transfer session of this user")
+    acct = _account_of(db, user_id)
+    if acct is None:
+        raise HTTPException(404, "Account not found")
+    g = _guard(db, user_id, lock=True)
+    if g is None:
+        raise HTTPException(409, "No PIN has been set up for this account")
+    if g.locked_at is not None:
+        raise HTTPException(423, "PIN locked")
+    digits = _pin_digits(s.raw)
+    ok = digits is not None and _check_pw(digits, g.pin_hash)
+    s.raw = {**s.raw, "pin_check": {"ok": ok}}  # new dict so the JSON column change is detected
+    if ok:
+        g.failed = 0
+    else:
+        g.failed += 1
+        if g.failed >= PIN_MAX_FAILS:
+            g.locked_at = _now()
+            _issue_otp(g, acct.email)  # if the email fails, the user can press "resend"
+    db.commit()
+    return {"ok": ok, "tries_left": max(PIN_MAX_FAILS - g.failed, 0), "locked": g.locked_at is not None}
+
+
+@v1.post("/users/{user_id}/pin/otp/resend", tags=["sdk"], dependencies=[SDK])
+def pin_otp_resend(user_id: str, db: Session = Depends(get_db)):
+    """Send a new unlock code to the account email (locked PIN only, at most once per OTP_RESEND_S). Never returns the code or the email."""
+    acct = _account_of(db, user_id)
+    g = _guard(db, user_id, lock=True) if acct else None
+    if g is None or g.locked_at is None:
+        raise HTTPException(409, "PIN is not locked")
+    if g.otp_sent_at and (_now() - _aware(g.otp_sent_at)).total_seconds() < OTP_RESEND_S:
+        raise HTTPException(429, "Wait before asking for another code")
+    sent = _issue_otp(g, acct.email)
+    db.commit()
+    return {"sent": sent, "resend_in_s": OTP_RESEND_S}
+
+
+@v1.post("/users/{user_id}/pin/unlock", response_model=schemas.PinVerifyOut, tags=["sdk"], dependencies=[SDK])
+def pin_unlock(user_id: str, body: schemas.PinUnlockIn, db: Session = Depends(get_db)):
+    """Unlock the PIN with the emailed code. 400 detail: otp_none | otp_expired | otp_wrong | otp_exhausted (then request a new code)."""
+    g = _guard(db, user_id, lock=True) if _account_of(db, user_id) else None
+    if g is None or g.locked_at is None:
+        raise HTTPException(409, "PIN is not locked")
+    if g.otp_hash is None:
+        raise HTTPException(400, "otp_none")
+    if _aware(g.otp_expires_at) < _now():
+        raise HTTPException(400, "otp_expired")
+    if _check_pw(body.code, g.otp_hash):
+        g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
+        db.commit()
+        return {"ok": True, "tries_left": PIN_MAX_FAILS, "locked": False}
+    g.otp_tries += 1
+    exhausted = g.otp_tries >= OTP_MAX_TRIES
+    if exhausted:
+        g.otp_hash = None
+    db.commit()  # keep the count even though we raise
+    raise HTTPException(400, "otp_exhausted" if exhausted else "otp_wrong")
 
 
 @v1.get("/users/{user_id}", response_model=schemas.UserOut, tags=["sdk"], dependencies=[SDK])
@@ -274,6 +394,13 @@ def get_user(user_id: str, db: Session = Depends(get_db)):
 def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depends(get_db)):
     """Score the session at the transaction confirmation step. The system only recommends; it never locks the account itself."""
     s = _get_session(db, session_id)
+    if not s.is_enrollment and _account_of(db, s.user_id) is not None:
+        # app accounts: the transfer PIN must have been checked OK (/pin/verify), and the PIN must not be locked
+        g = _guard(db, s.user_id)
+        if g is not None and g.locked_at is not None:
+            raise HTTPException(423, "PIN locked")
+        if (s.raw.get("pin_check") or {}).get("ok") is not True:
+            raise HTTPException(409, "The PIN of this session has not been verified")
     user = db.get(User, s.user_id)
     tpl = user.template
     feats = s.features

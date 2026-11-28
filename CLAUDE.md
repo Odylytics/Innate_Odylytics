@@ -63,11 +63,11 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Deploy: `cd backend; vercel deploy --prod`
 
 ## Env vars (backend)
-`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.25), `NHIP_THRESHOLD_B` (0.55).
+`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.25), `NHIP_THRESHOLD_B` (0.55), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (OTP email via Resend; unset = no email, the code goes to the server log, dev only).
 
 ## Design rules — do not break
 - ML/rules decide; an LLM may only explain, never sit on the decision path.
-- System recommends `allow | step_up | hold`; it never locks accounts.
+- System recommends `allow | step_up | hold`; it never locks accounts. (The transfer-PIN lock below is the wallet's own PIN authentication, not an Innate decision.)
 - Store only timings + coordinates (+ key label). Never the PIN of a real account. Exception: the `#/collect` research page stores the digits of a throwaway PIN the volunteer creates (with name + email, consent, and a warning not to reuse any real password/PIN); never ship this into the product SDK. Touch data is sensitive under VN law (Luật BVDLCN 2025) — consent required.
 - Accounts live only on `#/collect` (phone entry): sign-up/sign-in (one account per email, hashed password), rhythm set-up (PIN 5-10x + Accuracy check bar), live-scored transfers. The wallet demo (`#/demo`, story, landing demos) is ALWAYS a static frontend: no API calls, nothing stored (`demoSim.ts`); never wire it back to the backend.
 - Don't rely on `pressure` or `isTrusted`.
@@ -77,6 +77,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Synthetic-human results (attacker README table) must not go on slides; re-measure on real data.
 
 ## Known gaps
+- **Phone chooser + transfer PIN lock (28/11):** a phone on the bare address lands on `#/start` (`web/src/Chooser.tsx`, `entry.ts`): explore (`#/`) or join the collection (`#/collect`). On `#/collect` the transfer PIN is now CHECKED: `POST /v1/users/{id}/pin/verify` (hash in the NEW table `pin_guard`, built from the earliest enrollment entry, lazy backfill for older accounts). Wrong PIN: `raw.pin_check.ok=false` is stored (in `/v1/export`) but never scored; 5 in a row lock it (server-side, per account) and email a 6-digit OTP (Resend, 10 min, 5 wrong codes per OTP, resend every 60 s: `/pin/otp/resend`, `/pin/unlock`). `/score` returns 409 without a verified PIN and 423 while locked, for accounts only (`accounts` rows; plain API users are not gated). Not done: anyone with the public SDK key can lock a known user_id by sending wrong PINs (no per-IP limit), and re-enrolling does not refresh the PIN hash (no re-enrol flow yet). Real email needs `RESEND_API_KEY` and a verified odylytics.com domain in Resend. Tests `backend/tests/test_pin_lock.py`, `web/src/entry.test.ts`.
 - **Open enrollment (27/11):** `/enroll` with `keep_open=true` keeps enrolling up to 10 entries until `/enroll/finish`. The phone app `#/collect` uses it after email + password sign-up (`/v1/accounts/*`, scrypt, no session token yet), with an "Accuracy check" bar (E30 measured k<=4, extrapolated above); then transfers are scored live. The wallet demo `#/demo` is static (no API, `demoSim.ts`). See `docs/research/person-vs-person.md`.
 - **Enrollment lock:** `/enroll` now returns 409 once a template exists (security fix by tuannghia2457, prevents injecting someone else's rhythm). A controlled re-enrol path (e.g. after a step-up authentication) is still needed. Not designed yet.
 - API keys are scoped by role: SDK `NHIP_API_KEYS`, dashboard `NHIP_OPS_KEYS`, ML export `NHIP_ML_KEYS` (ops/ml closed when unset).

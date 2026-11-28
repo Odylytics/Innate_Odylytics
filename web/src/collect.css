@@ -121,3 +121,16 @@ html[data-page='collect'], html[data-page='collect'] body { overscroll-behavior:
 .cl-scores { font-size: .9rem; }
 .cl-reasons { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .cl-reasons li { padding: 4px 10px; border-radius: 999px; background: #e6eef4; font-size: .8rem; }
+
+/* phone chooser (#/start) */
+.cl-choose { display: flex; flex-direction: column; justify-content: flex-start; }
+.cl-choose h1 { margin: 24px 0 6px; font-size: 1.5rem; }
+.cl-choice { display: grid; gap: 6px; margin-top: 16px; padding: 20px 18px; border: 1px solid #c5ced9; border-radius: 16px; background: #fff; color: #16202c; text-decoration: none; }
+.cl-choice b { font-size: 1.08rem; }
+.cl-choice span { color: #5b6878; font-size: .9rem; line-height: 1.4; }
+.cl-choice.primary { background: #0b6e99; border-color: #0b6e99; color: #fff; }
+.cl-choice.primary span { color: #dbeaf2; }
+
+/* PIN unlock (emailed code) */
+.cl-code input { font: inherit; font-size: 1.6rem; letter-spacing: .5em; text-align: center; padding: 12px; border: 1px solid #c5ced9; border-radius: 10px; background: #fff; color: #16202c; }
+.cl-info { color: #34414f; font-size: .9rem; min-height: 1.4em; margin: 0 0 8px; }
