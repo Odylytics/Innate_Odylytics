@@ -183,6 +183,21 @@ class LoginIn(BaseModel):
 class AccountOut(EnrollOut):
     email: str
     full_name: str | None = None
+    pin_locked: bool = False  # the transfer PIN is locked after 5 wrong tries; an emailed code unlocks it
+
+
+class PinVerifyIn(BaseModel):
+    session_id: str = Field(max_length=32)
+
+
+class PinVerifyOut(BaseModel):
+    ok: bool
+    tries_left: int
+    locked: bool
+
+
+class PinUnlockIn(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
 class UserOut(EnrollOut):

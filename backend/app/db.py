@@ -1,7 +1,7 @@
 import datetime as dt
 import os
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, String, create_engine, event
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 # SQLite when running locally; on Vercel, Neon sets DATABASE_URL itself (postgres://... or postgresql://...)
@@ -59,6 +59,20 @@ class Account(Base):
     full_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     password_hash: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PinGuard(Base):
+    """Transfer-PIN check state of one account: scrypt hash of the 6-digit PIN, wrong-try counter, lock and the email OTP that unlocks it.
+    A NEW table on purpose: create_all adds tables to the live Neon DB but never adds columns to existing ones."""
+    __tablename__ = "pin_guard"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    pin_hash: Mapped[str] = mapped_column(String(200))
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    locked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    otp_hash: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    otp_expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    otp_tries: Mapped[int] = mapped_column(Integer, default=0)
+    otp_sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class TouchSession(Base):
