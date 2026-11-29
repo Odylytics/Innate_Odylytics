@@ -43,6 +43,12 @@ export class Recorder {
 
   clearTaps() { this.taps = []; this.down.clear() }
 
+  /** a press the browser cancelled (no click follows): forget it rather than record a tap with no digit */
+  cancelKey(e: PointerEvent) { this.down.delete(e.pointerId) }
+
+  /** forget the most recent PIN tap (the user pressed delete) */
+  popTap() { this.taps.pop() }
+
   /** one change in a typed field (account number): when and what kind, never which digit */
   field(name: TextField['name'], kind: FieldEvent['kind']) {
     this.touched()

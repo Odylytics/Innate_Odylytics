@@ -20,6 +20,13 @@
 .demo-side .box + .box, .demo-side .callout + .box { margin-top: 16px; }
 .demo-side .callout { margin-bottom: 16px; }
 @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } .demo-phone { position: static; } }
+/* wide screens: the sticky phone never grows past the viewport, so the whole keypad stays in view while typing; keys shrink to fit */
+@media (min-width: 901px) {
+  .demo-phone .wallet { aspect-ratio: auto; height: min(calc(380px * 18.5 / 9), calc(100svh - var(--nav-h) - 32px)); min-height: 480px; }
+  .demo-phone .wallet-screen { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .demo-phone .w-keys:not(.w-keys-sm) { gap: clamp(6px, 1.2svh, 10px); }
+  .demo-phone .w-keys:not(.w-keys-sm) .w-key { aspect-ratio: auto; height: clamp(40px, 7svh, 68px); }
+}
 
 .meters { display: grid; gap: 10px; margin-bottom: 14px; }
 .meter { display: grid; grid-template-columns: 120px 1fr 52px; align-items: center; gap: 12px; font-size: 14px; }
@@ -40,9 +47,10 @@
 .ops-login { max-width: 460px; display: grid; gap: 14px; }
 
 /* ===== demo wallet: a phone, the one rounded object besides the logo ===== */
-.wallet { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 9 / 18.5; border-radius: 40px; background: #020711; padding: 12px; border: 1px solid var(--line-strong); }
+/* the frame keeps its 9:18.5 shape but always wraps the screen (min-height: min-content): iOS Safari otherwise let the screen spill out of the bottom */
+.wallet { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 9 / 18.5; min-height: min-content; display: flex; flex-direction: column; border-radius: 40px; background: #020711; padding: 12px; border: 1px solid var(--line-strong); }
 .wallet-notch { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; border-radius: 9999px; background: #000; z-index: 2; }
-.wallet-screen { position: relative; height: 100%; border-radius: 30px; overflow: hidden; background: var(--ice); color: var(--navy); display: flex; flex-direction: column; font-family: var(--f-body); }
+.wallet-screen { position: relative; flex: 1 0 auto; border-radius: 30px; overflow: hidden; background: var(--ice); color: var(--navy); display: flex; flex-direction: column; font-family: var(--f-body); }
 .wallet-status { display: flex; justify-content: space-between; padding: 16px 26px 8px; font-size: 12px; font-weight: 600; }
 .wallet-status .mono { font-family: var(--f-mono); font-size: 10px; opacity: 0.6; }
 .wallet-screen h3 { font-family: var(--f-display); font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.25; text-align: center; padding: 0 18px; }
