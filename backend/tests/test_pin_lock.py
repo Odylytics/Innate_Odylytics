@@ -178,3 +178,18 @@ def test_non_account_users_are_not_gated(client):
     rng = random.Random(11)
     sid = _post_session(client, human_session("plain_user", OWNER, rng))
     assert client.post(f"/v1/sessions/{sid}/score", json={}, headers=H).status_code == 200
+
+
+def test_phrase_set_once_and_verify(client):
+    uid = make_account(client, "phrase@example.com", random.Random(1))
+    assert client.post(f"/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is False
+    url = f"/v1/users/{uid}/phrase"
+    assert client.post(url + "/verify", json={"phrase": "x"}, headers=H).status_code == 409  # nothing set yet
+    assert client.post(url, json={"phrase": "ngắn quá"}, headers=H).status_code == 400
+    assert client.post(url, json={"phrase": "Tôi tên là Odylytics, đến từ Việt Nam"}, headers=H).status_code == 200
+    assert client.post(url, json={"phrase": "câu khác hẳn nhau nhé"}, headers=H).status_code == 409  # once only
+    ok = client.post(url + "/verify", json={"phrase": "toi ten la  ODYLYTICS den tu viet nam!"}, headers=H).json()
+    assert ok == {"ok": True, "tries_left": 3}  # tone marks, case, punctuation and spacing do not matter
+    bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do"}, headers=H).json()
+    assert bad == {"ok": False, "tries_left": 2}
+    assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is True

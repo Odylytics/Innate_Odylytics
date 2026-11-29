@@ -24,7 +24,7 @@ export interface Score {
   session_id: string; human_score: number; owner_match: number | null; risk: 'low' | 'medium' | 'high'
   risk_score: number; action: Action; reasons: string[]; explanation_vi: string
 }
-export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean }
+export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; has_phrase?: boolean }
 export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
 export interface UserStatus { user_id: string; enrolled_sessions: number; template_ready: boolean; template_updates?: number; enroll_open?: boolean; consistency?: number | null }
 export interface Flagged {
@@ -76,6 +76,11 @@ export const api = {
     call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
   pinUnlock: (userId: string, code: string) =>
     call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code } }),
+  // personal sentence: set once at set-up (400 detail phrase_short, 409 already set), verified at a step-up
+  phraseSet: (userId: string, phrase: string) =>
+    call<{ ok: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase`, { method: 'POST', body: { phrase } }),
+  phraseVerify: (userId: string, phrase: string) =>
+    call<{ ok: boolean; tries_left: number }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),
