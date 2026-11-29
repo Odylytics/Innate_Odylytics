@@ -4,18 +4,18 @@ import { Atmosphere } from './Atmosphere'
 import { HeroDevice } from './HeroDevice'
 import { ACTION_STYLE, AppIcon, Arrow, Button, Eyebrow, jump, Logo, SectionHead, useL, type Action, type TT } from './ui'
 
-/* ───────────── Nav ───────────── */
-export function LangSwitch() {
+/* ───────────── Nav (shared by every page except the phone-only #/collect) ───────────── */
+export function LangSwitch({ dark = false }: { dark?: boolean }) {
   const { lang, setLang } = useContext(LangContext)
   return (
-    <div className="flex rounded-full border border-line bg-surface p-0.5 text-[12px] font-bold" role="group" aria-label="Language">
+    <div className={`flex rounded-full border p-0.5 text-[12px] font-bold ${dark ? 'border-white/15 bg-white/5' : 'border-line bg-surface'}`} role="group" aria-label="Language">
       {(['vi', 'en'] as const).map((k) => (
         <button
           key={k}
           type="button"
           aria-pressed={lang === k}
           onClick={() => setLang(k)}
-          className={`h-7 rounded-full px-2.5 uppercase transition-colors ${lang === k ? 'bg-ink text-canvas' : 'text-teal hover:text-ink'}`}
+          className={`h-7 rounded-full px-2.5 uppercase transition-colors ${lang === k ? (dark ? 'bg-canvas text-ink' : 'bg-ink text-canvas') : dark ? 'text-white/70 hover:text-white' : 'text-teal hover:text-ink'}`}
         >
           {k}
         </button>
@@ -24,12 +24,10 @@ export function LangSwitch() {
   )
 }
 
-const NAV_LINKS: [string, TT][] = [
-  ['signal', { en: 'Live signal', vi: 'Tín hiệu' }],
-  ['demo', { en: 'Demo', vi: 'Demo' }],
-  ['how', { en: 'How it works', vi: 'Cách hoạt động' }],
-  ['privacy', { en: 'Privacy', vi: 'Quyền riêng tư' }],
-  ['developers', { en: 'Developers', vi: 'Nhà phát triển' }],
+// The nav only links to the other pages; sections of the landing are reached by scrolling. "Open demo" is the button.
+const PAGE_LINKS: [string, TT][] = [
+  ['#/ops', { en: 'Ops dashboard', vi: 'Bảng vận hành' }],
+  ['#/collect', { en: 'Join the study', vi: 'Tham gia thu dữ liệu' }],
 ]
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -44,45 +42,75 @@ function MenuIcon({ open }: { open: boolean }) {
   )
 }
 
-export function Nav() {
+function ThemeIcon({ dark }: { dark: boolean }) {
+  return dark ? (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ) : (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * One header for the landing, demo and ops pages.
+ * `current` marks the page link; `theme` + `onTheme` add the dark/light switch (demo only) and tint the bar for the dark demo.
+ */
+export function Nav({ current, theme = 'light', onTheme }: { current?: string; theme?: 'light' | 'dark'; onTheme?: () => void }) {
   const l = useL()
   const [open, setOpen] = useState(false)
+  const dark = theme === 'dark'
+  useEffect(() => { setOpen(false) }, [current])
 
   // Close on Escape, and when the viewport grows past the breakpoint where the inline links show.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    const mq = window.matchMedia('(min-width: 1280px)')
+    const mq = window.matchMedia('(min-width: 768px)')
     const onMq = () => { if (mq.matches) setOpen(false) }
     window.addEventListener('keydown', onKey)
     mq.addEventListener('change', onMq)
     return () => { window.removeEventListener('keydown', onKey); mq.removeEventListener('change', onMq) }
   }, [open])
 
-  const go = (id: string) => (e: MouseEvent) => { setOpen(false); jump(id)(e) }
+  // on the landing the logo scrolls back to the top; elsewhere it is a plain link home
+  const home = (e: MouseEvent) => { setOpen(false); if (current === undefined) jump('top')(e) }
+  const round = `flex h-10 w-10 items-center justify-center rounded-full border ${dark ? 'border-white/15 bg-white/5 text-white' : 'border-line bg-surface text-ink'}`
+  const themeLabel = dark ? l({ en: 'Switch to light theme', vi: 'Chuyển sang giao diện sáng' }) : l({ en: 'Switch to dark theme', vi: 'Chuyển sang giao diện tối' })
 
   return (
     <header id="lp-head" className="sticky top-0 z-50">
-      <nav className="border-b border-line/60 bg-white/60 backdrop-blur-md" aria-label="Main">
+      <nav className={`border-b backdrop-blur-md ${dark ? 'border-white/10 bg-ink/70' : 'border-line/60 bg-white/60'}`} aria-label="Main">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
-          <a href="#/" onClick={go('top')} aria-label="Innate" className="shrink-0">
-            <Logo height={22} />
+          <a href="#/" onClick={home} aria-label="Innate" className="shrink-0">
+            <Logo height={22} dark={dark} />
           </a>
-          <div className="hidden items-center gap-7 text-[15px] font-medium text-teal xl:flex">
-            {NAV_LINKS.map(([id, label]) => (
-              <a key={id} href={`#${id}`} onClick={go(id)} className="whitespace-nowrap hover:text-ink">{l(label)}</a>
-            ))}
-            <a href="#/ops" className="whitespace-nowrap hover:text-ink">{l({ en: 'Ops', vi: 'Vận hành' })}</a>
-            <a href="#/collect" className="whitespace-nowrap hover:text-ink">{l({ en: 'Join the study', vi: 'Tham gia thu dữ liệu' })}</a>
+          <div className={`hidden items-center gap-7 text-[15px] font-medium md:flex ${dark ? 'text-white/70' : 'text-teal'}`}>
+            {PAGE_LINKS.map(([href, label]) => {
+              const on = current !== undefined && href.slice(1).startsWith(current)
+              return (
+                <a key={href} href={href} aria-current={on ? 'page' : undefined}
+                  className={`whitespace-nowrap ${dark ? 'hover:text-white' : 'hover:text-ink'} ${on ? (dark ? 'text-white' : 'text-ink') : ''}`}>{l(label)}</a>
+              )
+            })}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <LangSwitch />
-            <Button href="#/demo?choose=1" className="!h-10 !px-4 text-sm sm:!px-5">
+            {/* below 640 px the language switch moves into the menu so the bar fits a 360 px phone */}
+            <div className="hidden sm:block"><LangSwitch dark={dark} /></div>
+            {onTheme && (
+              <button type="button" className={`${round} hidden sm:flex`} onClick={onTheme} aria-label={themeLabel} title={themeLabel}>
+                <ThemeIcon dark={dark} />
+              </button>
+            )}
+            <Button href="#/demo?choose=1" variant={dark ? 'light' : 'primary'} className="!h-10 !px-4 text-sm sm:!px-5">
               {l({ en: 'Open demo', vi: 'Mở demo' })}
             </Button>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink xl:hidden"
+              className={`${round} md:hidden`}
               aria-expanded={open}
               aria-controls="lp-menu"
               aria-label={open ? l({ en: 'Close menu', vi: 'Đóng menu' }) : l({ en: 'Open menu', vi: 'Mở menu' })}
@@ -93,23 +121,21 @@ export function Nav() {
           </div>
         </div>
         {open && (
-          <div id="lp-menu" className="border-t border-line/80 bg-surface/95 xl:hidden">
+          <div id="lp-menu" className={`border-t md:hidden ${dark ? 'border-white/10 bg-ink/95' : 'border-line/80 bg-surface/95'}`}>
             <ul className="mx-auto grid max-w-6xl gap-1 px-5 py-3 sm:grid-cols-2">
-              {NAV_LINKS.map(([id, label]) => (
-                <li key={id}>
-                  <a href={`#${id}`} onClick={go(id)} className="flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium text-ink hover:bg-canvas">{l(label)}</a>
+              {PAGE_LINKS.map(([href, label]) => (
+                <li key={href}>
+                  <a href={href} onClick={() => setOpen(false)} className={`flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium ${dark ? 'text-white hover:bg-white/5' : 'text-ink hover:bg-canvas'}`}>{l(label)}</a>
                 </li>
               ))}
-              <li>
-                <a href="#/ops" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium text-ink hover:bg-canvas">
-                  {l({ en: 'Ops dashboard', vi: 'Bảng vận hành' })}
-                </a>
-              </li>
-              <li>
-                <a href="#/collect" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium text-ink hover:bg-canvas">
-                  {l({ en: 'Join the data collection', vi: 'Tham gia thu thập dữ liệu' })}
-                </a>
-              </li>
+              <li className="flex min-h-12 items-center px-3 sm:hidden"><LangSwitch dark={dark} /></li>
+              {onTheme && (
+                <li className="sm:hidden">
+                  <button type="button" onClick={onTheme} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[16px] font-medium ${dark ? 'text-white hover:bg-white/5' : 'text-ink hover:bg-canvas'}`}>
+                    <ThemeIcon dark={dark} />{themeLabel}
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         )}
@@ -137,8 +163,8 @@ export function Hero() {
           </h1>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-teal md:mt-5 lg:mt-7 lg:text-xl xl:text-[22px]">
             {l({
-              en: 'Innate reads the rhythm behind every tap, swipe and transfer, quietly stopping remote-control malware and PIN thieves without adding friction for the real owner.',
-              vi: 'Innate đọc nhịp đằng sau mỗi lần chạm, vuốt và chuyển tiền, lặng lẽ chặn mã độc điều khiển từ xa và kẻ lộ PIN mà không làm phiền chủ ví thật.',
+              en: 'Innate reads the rhythm behind every tap, swipe and transfer, quietly checking that a real person, the owner, is behind the transfer, and asking for more when it is not.',
+              vi: 'Innate đọc nhịp đằng sau mỗi lần chạm, vuốt và chuyển tiền, lặng lẽ kiểm chứng người đang chuyển tiền là người thật và đúng chủ, và hỏi thêm khi không phải.',
             })}
           </p>
           {/* one action group: equal-width stack on phones and in the narrow tablet column, a row elsewhere */}
@@ -206,7 +232,7 @@ export function DemoPaths() {
     },
   ]
   return (
-    <section id="demo" className="px-5 py-16 md:py-24 lg:py-28">
+    <section id="demo" className="px-5 py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '03 · The full demo', vi: '03 · Demo đầy đủ' })}
@@ -312,7 +338,7 @@ function TapScatter({ spread, action }: { spread: number; action: Action }) {
 export function Personas() {
   const l = useL()
   return (
-    <section id="signals" className="px-5 py-16 md:py-24 lg:py-28">
+    <section id="signals" className="px-5 py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '04 · Human vs bot vs impostor', vi: '04 · Người, máy hay kẻ mạo danh' })}
@@ -326,7 +352,8 @@ export function Personas() {
           {PERSONAS.map((p) => {
             const s = ACTION_STYLE[p.action]
             return (
-              <article key={p.who.en} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6">
+              // lg: each card spans 4 shared rows (header, rhythm panel, signal, body) so they line up across the three cards
+              <article key={p.who.en} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[12px] font-semibold uppercase tracking-wider text-teal">{l(p.tag)}</p>
@@ -364,18 +391,18 @@ export function Decisions() {
   const l = useL()
   const items: { a: Action; when: TT; body: TT }[] = [
     { a: 'allow', when: { en: 'risk < 0.25', vi: 'rủi ro < 0.25' }, body: { en: 'The owner, behaving like the owner. No prompts, no extra steps: security you never notice.', vi: 'Chủ ví, thao tác như chính mình. Không hỏi thêm, không thêm bước: bảo vệ mà bạn không hề nhận ra.' } },
-    { a: 'step_up', when: { en: '0.25 – 0.55', vi: '0.25 – 0.55' }, body: { en: 'Something is off. Ask for a short typed sentence before the money moves, instead of blocking outright.', vi: 'Có gì đó lạ. Yêu cầu gõ một câu ngắn trước khi chuyển tiền, thay vì chặn thẳng.' } },
+    { a: 'step_up', when: { en: '0.25 – 0.55', vi: '0.25 – 0.55' }, body: { en: 'Something is off. Ask for one more check (face, OTP or a short typed sentence) before the money moves, instead of blocking outright.', vi: 'Có gì đó lạ. Yêu cầu xác thực thêm (khuôn mặt, OTP hoặc gõ một câu ngắn) trước khi chuyển tiền, thay vì chặn thẳng.' } },
     { a: 'hold', when: { en: 'risk > 0.55 or bot', vi: 'rủi ro > 0.55 hoặc bot' }, body: { en: 'Pause the transfer and tell the person. Innate suggests; it never locks an account on its own.', vi: 'Tạm giữ lệnh và báo cho người dùng. Innate chỉ đề xuất, không bao giờ tự khoá tài khoản.' } },
   ]
   return (
-    <section className="px-5 py-16 md:py-24 lg:py-28">
+    <section className="px-5 py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '05 · Three decisions', vi: '05 · Ba quyết định' })}
           title={l({ en: 'Not a wall. A graded, human-centred response.', vi: 'Không phải bức tường. Một phản hồi có mức độ, lấy con người làm trung tâm.' })}
           lead={l({
-            en: 'Thresholds are configurable per partner. A small change shifts the balance between safety and friction, so it belongs in your hands.',
-            vi: 'Ngưỡng do từng đối tác tự chỉnh. Một thay đổi nhỏ dịch chuyển cân bằng giữa an toàn và phiền hà, nên quyền đó thuộc về bạn.',
+            en: 'The score is a risk signal that sits beside PIN, OTP and face, never a replacement. Thresholds are configurable per partner: a small change shifts the balance between safety and friction, so it belongs in your hands.',
+            vi: 'Điểm số là tín hiệu rủi ro đi cùng PIN, OTP và khuôn mặt, không thay thế chúng. Ngưỡng do từng đối tác tự chỉnh: một thay đổi nhỏ dịch chuyển cân bằng giữa an toàn và phiền hà, nên quyền đó thuộc về bạn.',
           })}
         />
 
@@ -420,7 +447,7 @@ export function Decisions() {
 export function Privacy() {
   const l = useL()
   const items: [TT, TT][] = [
-    [{ en: 'Rhythm, not content', vi: 'Nhịp, không phải nội dung' }, { en: 'The SDK sends touch timing and geometry. No screen recording, no keystrokes from text fields, no pressure readings.', vi: 'SDK chỉ gửi thời điểm và toạ độ chạm. Không quay màn hình, không ghi nội dung ô nhập, không đọc lực nhấn.' }],
+    [{ en: 'Rhythm, not content', vi: 'Nhịp, không phải nội dung' }, { en: 'The SDK sends touch timing and geometry. No screen recording, no text you type (only when keys go down and up), no pressure readings.', vi: 'SDK chỉ gửi thời điểm và toạ độ chạm. Không quay màn hình, không ghi nội dung ô nhập, không đọc lực nhấn.' }],
     [{ en: 'Consent first', vi: 'Đồng ý trước' }, { en: "Behavioral data is treated as sensitive biometric data under Vietnam's 2025 Personal Data Protection Law, collected only with explicit consent.", vi: 'Dữ liệu hành vi được xem là dữ liệu sinh trắc nhạy cảm theo Luật Bảo vệ dữ liệu cá nhân 2025, chỉ thu khi người dùng đồng ý rõ ràng.' }],
     [{ en: 'Suggests, never locks', vi: 'Đề xuất, không khoá' }, { en: 'Innate recommends allow, step-up or hold. The partner and the person stay in control of the final call.', vi: 'Innate đề xuất cho qua, xác thực thêm hoặc giữ lệnh. Đối tác và người dùng giữ quyền quyết định cuối cùng.' }],
     [{ en: 'AI that shows its work', vi: 'AI có giải trình' }, { en: 'Every score ships with reason codes. Language models write case summaries for analysts; they are never on the decision path.', vi: 'Mỗi điểm số đi kèm mã lý do. Mô hình ngôn ngữ chỉ viết tóm tắt cho chuyên viên, không bao giờ nằm trên đường ra quyết định.' }],
@@ -468,7 +495,7 @@ const FLAGGED: { id: string; user: string; action: Action; reasons: string; ago:
 export function Developers() {
   const l = useL()
   return (
-    <section id="developers" className="px-5 py-16 md:py-24 lg:py-28">
+    <section id="developers" className="px-5 py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '08 · API & dashboard', vi: '08 · API & bảng vận hành' })}

@@ -152,7 +152,6 @@ h1, h2, h3, h4, button, th, label, nav, .brand, .status, .field, .src .k, .src .
 .num { font-variant-numeric: tabular-nums; }
 /* highlighter mark: Lime behind Deep Navy text in the light theme, Lime text in the dark theme */
 .mk { color: var(--accent-text); }
-[data-theme='light'] .mk { background: linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%); padding: 0 0.04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .band .mk, .on-paper .mk { color: inherit; background: none; }
 
 /* ===== gradient hairline edge (Movora's 1 px gradient frame) ===== */
@@ -569,7 +568,7 @@ tr.hl td { background: var(--tint-blue); font-weight: 700; }
 .ws-head h1 { font-family: var(--f-display); font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; text-transform: uppercase; }
 :lang(vi) .ws-head h1 { line-height: 1.25; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
-select, input[type='text'], input[type='number'], textarea {
+select, input[type='text'], input[type='number'], input[type='password'], textarea {
   border: 1px solid var(--line-strong); padding: 10px 12px; background: var(--surface); color: var(--text); font-size: 15px; min-width: 0; border-radius: 0;
   font-family: var(--f-body); text-transform: none; letter-spacing: 0;
 }

@@ -15,7 +15,7 @@ export const dict = {
   simulated: { en: 'Simulated', vi: 'Giả lập' },
   live: { en: 'Live API', vi: 'API thật' },
   fictional: { en: 'Fictional cast', vi: 'Nhân vật giả tưởng' },
-  avatarCredit: { en: 'People and companies are fictional. Illustrations: Notionists by Zoish (CC0).', vi: 'Nhân vật và công ty là giả tưởng. Minh họa: Notionists của Zoish (CC0).' },
+  avatarCredit: { en: 'People and companies are fictional. Illustrations: Open Peeps by Pablo Stanley (CC0).', vi: 'Nhân vật và công ty là giả tưởng. Minh họa: Open Peeps của Pablo Stanley (CC0).' },
 
   act_allow: { en: 'Allow', vi: 'Cho qua' },
   act_step_up: { en: 'Step-up check', vi: 'Xác thực thêm' },

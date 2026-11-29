@@ -91,7 +91,7 @@ export function SignalDemo() {
     : ''
 
   return (
-    <section id="signal" className="px-5 pb-16 pt-4 md:pb-24 md:pt-6 lg:pb-28 lg:pt-8">
+    <section id="signal" className="px-5 pb-10 pt-4 md:pb-14 md:pt-6 lg:pb-16 lg:pt-8">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '02 · Live signal', vi: '02 · Tín hiệu trực tiếp' })}

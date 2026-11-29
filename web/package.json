@@ -16,8 +16,6 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@dicebear/core": "^9.2.2",
-    "@dicebear/notionists": "^9.2.2",
     "@tailwindcss/vite": "^4.1.17",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",

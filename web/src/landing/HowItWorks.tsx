@@ -143,7 +143,7 @@ export function HowItWorks() {
   }, [])
 
   return (
-    <section id="how" className="px-5 py-16 md:py-24 lg:py-28">
+    <section id="how" className="px-5 py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow={l({ en: '06 · How Innate works', vi: '06 · Innate hoạt động thế nào' })}
@@ -154,7 +154,8 @@ export function HowItWorks() {
           })}
         />
         <div className="mt-10 grid gap-8 md:mt-14 lg:gap-16 lg:grid-cols-2 lg:gap-16">
-          <ol className="min-w-0 space-y-6 lg:space-y-[14vh] lg:pb-[20vh]">
+          {/* no bottom padding: the sticky panel stops where the last card ends, so both columns finish on one line */}
+          <ol className="min-w-0 space-y-6 lg:space-y-[14vh]">
             {STEPS.map((s, i) => (
               <li
                 key={s.k.en}

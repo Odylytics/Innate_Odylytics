@@ -30,7 +30,6 @@ Web (`web/package.json`; licences from the npm registry):
 |---|---|
 | React, React DOM, Lenis, Vite, Vitest, @vitejs/plugin-react, qrcode-generator | MIT |
 | TypeScript | Apache-2.0 |
-| @dicebear/core, @dicebear/notionists (dev dependencies, used to pre-render avatars) | MIT |
 | Tailwind CSS, @tailwindcss/vite (landing page only; devDependencies in `web/package.json`) | MIT |
 
 Research-only code in `research/external/` (git-ignored, not shipped): **TypeFormer** (MIT, Stragapede et al.).
@@ -39,7 +38,7 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 
 | Asset | Source | Licence | Note |
 |---|---|---|---|
-| Avatars (`web/public/avatars/*.svg`) | "Notionists" by Zoish, rendered with DiceBear | **CC0 1.0** (verified on https://www.dicebear.com/styles/notionists/) | No attribution required; credited anyway |
+| Avatars (`web/public/avatars/*.svg`) | "Open Peeps" by Pablo Stanley (busts peep-25, 43, 46, 66, 67, 78), exported as SVG from Figma | **CC0 1.0** (verified 27/11 on https://www.openpeeps.com/) | No attribution required; credited anyway |
 | Fonts Sora, Manrope, JetBrains Mono | Google Fonts, loaded from fonts.googleapis.com | SIL Open Font License 1.1 (per Google Fonts) | Sora has no Vietnamese glyphs; Manrope covers Vietnamese headings |
 | Design system and frontend shell | **Movago web demo by team Odylytics** (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, ... | Own work, earlier project | **Declared as a pre-existing asset** (see `web/README.md`). All Innate content, wallet, SDK, API client, pages and line art are new |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Third-party commercial template | Grid, spacing, shapes only; no Movora images, logos or text |

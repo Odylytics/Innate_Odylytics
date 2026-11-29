@@ -50,7 +50,7 @@ Python 3.11+, FastAPI, SQLAlchemy (SQLite locally, Postgres in production), Ligh
 |---|---|
 | FastAPI, Uvicorn, SQLAlchemy, psycopg (LGPL-3.0, used unmodified) | Backend API and storage |
 | LightGBM, NumPy, scikit-learn, pandas | Training and experiments in `research/` only; the backend reads the model file with `lgbm_text.py` (our code) |
-| React, React DOM, Vite, TypeScript, Vitest, Lenis, Tailwind CSS, qrcode-generator, DiceBear | Website and demo wallet in `web/`. Avatars are Notionists by Zoish, CC0 1.0 |
+| React, React DOM, Vite, TypeScript, Vitest, Lenis, Tailwind CSS, qrcode-generator | Website and demo wallet in `web/`. Avatars are Open Peeps by Pablo Stanley, CC0 1.0 |
 | pytest, httpx | Tests |
 
 ### Data
