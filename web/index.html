@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <!-- viewport-fit=cover lets the app use the full screen around the notch; safe areas are padded in collect.css -->
@@ -16,11 +16,11 @@
     <meta name="apple-mobile-web-app-title" content="Innate" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
-      // Theme before first paint (DEMO_DESIGN_RULES.md): dark by default, the nav toggle stores the choice.
-      try {
-        var t = localStorage.getItem('innate.theme')
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
-      } catch (e) {}
+      // Theme before first paint: the nav switch (every page) stores one choice for the whole site.
+      // With no choice yet, the landing starts light and the demo starts dark (DEMO_DESIGN_RULES.md).
+      var t = null
+      try { t = localStorage.getItem('innate.theme') } catch (e) {}
+      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : location.hash.indexOf('#/demo') === 0 ? 'dark' : 'light'
     </script>
     <!-- Figma brand kit: Sora (display, latin only) + Manrope (UI/body, has Vietnamese). JetBrains Mono for data. All OFL. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

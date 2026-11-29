@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { explanationText, reasonText, type Score, type SessionIn, type UserStatus } from './api'
 import { simEnroll, simScore, type SimWho } from './demoSim'
-import { store } from './App'
+import { navHistory, store } from './App'
 import BehindScenes from './BehindScenes'
 import type { Recorder } from './capture'
 import { useT } from './i18n'
@@ -272,6 +272,10 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
         <StoryStart storyCase={storyCase!} onStart={(withSound) => {
           unlock(); setMuted(!withSound); setMutedState(!withSound)
           setStarted(true); setStep(0); setPlaying(true)
+        }} onClose={() => {
+          // closed without choosing = not now: go back to the page they came from (the landing when the story was opened directly)
+          if (navHistory.count > 0) window.history.back()
+          else window.location.hash = '#/'
         }} />
       )}
       {story && started && (
@@ -354,7 +358,6 @@ function ActPanel({ act, attempts, sample }: { act: string; attempts: Attempt[];
           ))}
           {flagged.length === 0 && <li className="muted">{tx({ en: 'Play the earlier steps first.', vi: 'Hãy xem các bước trước trước.' })}</li>}
         </ul>
-        <a className="btn ghost small" href="#/ops">{tx({ en: 'Open the real dashboard', vi: 'Mở bảng vận hành thật' })}</a>
       </section>
     )
   }

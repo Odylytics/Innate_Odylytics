@@ -15,7 +15,7 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
           type="button"
           aria-pressed={lang === k}
           onClick={() => setLang(k)}
-          className={`h-7 rounded-full px-2.5 uppercase transition-colors ${lang === k ? (dark ? 'bg-canvas text-ink' : 'bg-ink text-canvas') : dark ? 'text-white/70 hover:text-white' : 'text-teal hover:text-ink'}`}
+          className={`h-7 rounded-full px-2.5 uppercase transition-colors ${lang === k ? (dark ? 'bg-[#eef4fa] text-[#0d1b2a]' : 'bg-ink text-canvas') : dark ? 'text-white/70 hover:text-white' : 'text-teal hover:text-ink'}`}
         >
           {k}
         </button>
@@ -24,11 +24,13 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
   )
 }
 
-// The nav only links to the other pages; sections of the landing are reached by scrolling. "Open demo" is the button.
-const PAGE_LINKS: [string, TT][] = [
-  ['#/ops', { en: 'Ops dashboard', vi: 'Bảng vận hành' }],
-  ['#/collect', { en: 'Join the study', vi: 'Tham gia thu dữ liệu' }],
+// Three pages (Tom, 29/11): Overview = this landing, Showcase = the animated story with the cast, Try it = the demo wallet.
+export type NavPage = 'overview' | 'showcase' | 'try'
+const PAGE_LINKS: [NavPage, string, TT][] = [
+  ['overview', '#/', { en: 'Overview', vi: 'Tổng quan' }],
+  ['showcase', '#/demo?story=1', { en: 'Showcase', vi: 'Trình diễn' }],
 ]
+const TRY: [string, TT] = ['#/demo', { en: 'Try it', vi: 'Dùng thử' }]
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -57,13 +59,13 @@ function ThemeIcon({ dark }: { dark: boolean }) {
 
 /**
  * One header for the landing, demo and ops pages.
- * `current` marks the page link; `theme` + `onTheme` add the dark/light switch (demo only) and tint the bar for the dark demo.
+ * `page` marks the current link; `theme` + `onTheme` add the dark/light switch and tint the bar when the site is dark.
  */
-export function Nav({ current, theme = 'light', onTheme }: { current?: string; theme?: 'light' | 'dark'; onTheme?: () => void }) {
+export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: NavPage; theme?: 'light' | 'dark'; onTheme?: () => void }) {
   const l = useL()
   const [open, setOpen] = useState(false)
   const dark = theme === 'dark'
-  useEffect(() => { setOpen(false) }, [current])
+  useEffect(() => { setOpen(false) }, [page])
 
   // Close on Escape, and when the viewport grows past the breakpoint where the inline links show.
   useEffect(() => {
@@ -77,22 +79,22 @@ export function Nav({ current, theme = 'light', onTheme }: { current?: string; t
   }, [open])
 
   // on the landing the logo scrolls back to the top; elsewhere it is a plain link home
-  const home = (e: MouseEvent) => { setOpen(false); if (current === undefined) jump('top')(e) }
+  const home = (e: MouseEvent) => { setOpen(false); if (page === 'overview') jump('top')(e) }
   const round = `flex h-10 w-10 items-center justify-center rounded-full border ${dark ? 'border-white/15 bg-white/5 text-white' : 'border-line bg-surface text-ink'}`
   const themeLabel = dark ? l({ en: 'Switch to light theme', vi: 'Chuyển sang giao diện sáng' }) : l({ en: 'Switch to dark theme', vi: 'Chuyển sang giao diện tối' })
 
   return (
     <header id="lp-head" className="sticky top-0 z-50">
-      <nav className={`border-b backdrop-blur-md ${dark ? 'border-white/10 bg-ink/70' : 'border-line/60 bg-white/60'}`} aria-label="Main">
+      <nav className={`border-b backdrop-blur-md ${dark ? 'border-white/10 bg-[#0a1522]/70' : 'border-line/60 bg-white/60'}`} aria-label="Main">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
           <a href="#/" onClick={home} aria-label="Innate" className="shrink-0">
             <Logo height={22} dark={dark} />
           </a>
           <div className={`hidden items-center gap-7 text-[15px] font-medium md:flex ${dark ? 'text-white/70' : 'text-teal'}`}>
-            {PAGE_LINKS.map(([href, label]) => {
-              const on = current !== undefined && href.slice(1).startsWith(current)
+            {PAGE_LINKS.map(([key, href, label]) => {
+              const on = key === page
               return (
-                <a key={href} href={href} aria-current={on ? 'page' : undefined}
+                <a key={key} href={href} onClick={key === 'overview' ? home : undefined} aria-current={on ? 'page' : undefined}
                   className={`whitespace-nowrap ${dark ? 'hover:text-white' : 'hover:text-ink'} ${on ? (dark ? 'text-white' : 'text-ink') : ''}`}>{l(label)}</a>
               )
             })}
@@ -101,12 +103,12 @@ export function Nav({ current, theme = 'light', onTheme }: { current?: string; t
             {/* below 640 px the language switch moves into the menu so the bar fits a 360 px phone */}
             <div className="hidden sm:block"><LangSwitch dark={dark} /></div>
             {onTheme && (
-              <button type="button" className={`${round} hidden sm:flex`} onClick={onTheme} aria-label={themeLabel} title={themeLabel}>
+              <button type="button" className={round} onClick={onTheme} aria-label={themeLabel} title={themeLabel}>
                 <ThemeIcon dark={dark} />
               </button>
             )}
-            <Button href="#/demo?choose=1" variant={dark ? 'light' : 'primary'} className="!h-10 !px-4 text-sm sm:!px-5">
-              {l({ en: 'Open demo', vi: 'Mở demo' })}
+            <Button href={TRY[0]} aria-current={page === 'try' ? 'page' : undefined} variant={dark ? 'light' : 'primary'} className="!h-10 !px-4 text-sm sm:!px-5">
+              {l(TRY[1])}
             </Button>
             <button
               type="button"
@@ -121,21 +123,14 @@ export function Nav({ current, theme = 'light', onTheme }: { current?: string; t
           </div>
         </div>
         {open && (
-          <div id="lp-menu" className={`border-t md:hidden ${dark ? 'border-white/10 bg-ink/95' : 'border-line/80 bg-surface/95'}`}>
+          <div id="lp-menu" className={`border-t md:hidden ${dark ? 'border-white/10 bg-[#0a1522]/95' : 'border-line/80 bg-surface/95'}`}>
             <ul className="mx-auto grid max-w-6xl gap-1 px-5 py-3 sm:grid-cols-2">
-              {PAGE_LINKS.map(([href, label]) => (
-                <li key={href}>
-                  <a href={href} onClick={() => setOpen(false)} className={`flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium ${dark ? 'text-white hover:bg-white/5' : 'text-ink hover:bg-canvas'}`}>{l(label)}</a>
+              {PAGE_LINKS.map(([key, href, label]) => (
+                <li key={key}>
+                  <a href={href} onClick={key === 'overview' ? home : () => setOpen(false)} aria-current={key === page ? 'page' : undefined} className={`flex min-h-12 items-center rounded-xl px-3 text-[16px] font-medium ${dark ? 'text-white hover:bg-white/5' : 'text-ink hover:bg-canvas'}`}>{l(label)}</a>
                 </li>
               ))}
               <li className="flex min-h-12 items-center px-3 sm:hidden"><LangSwitch dark={dark} /></li>
-              {onTheme && (
-                <li className="sm:hidden">
-                  <button type="button" onClick={onTheme} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[16px] font-medium ${dark ? 'text-white hover:bg-white/5' : 'text-ink hover:bg-canvas'}`}>
-                    <ThemeIcon dark={dark} />{themeLabel}
-                  </button>
-                </li>
-              )}
             </ul>
           </div>
         )}
@@ -145,12 +140,12 @@ export function Nav({ current, theme = 'light', onTheme }: { current?: string; t
 }
 
 /* ───────────── 01 Hero ───────────── */
-export function Hero() {
+export function Hero({ dark = false }: { dark?: boolean }) {
   const l = useL()
   return (
     <section id="top" className="lp-hero relative -mt-[var(--lp-head)] overflow-hidden px-5 pb-24 pt-[calc(var(--lp-head)+2rem)] sm:pt-[calc(var(--lp-head)+2.5rem)] md:pb-32 md:pt-[calc(var(--lp-head)+3.5rem)] lg:flex lg:min-h-[min(100svh,60rem)] lg:items-center lg:pb-36 lg:pt-[calc(var(--lp-head)+5rem)] xl:pb-40">
       {/* pale-blue atmosphere that fades into the white page inside the hero (no seam) */}
-      <Atmosphere />
+      <Atmosphere dark={dark} />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-16">
         <div className="animate-float-up">
           <a href="#how" onClick={jump('how')} className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pl-1 pr-3 text-[13px] text-teal sm:pr-4">
@@ -195,7 +190,7 @@ export function Hero() {
   )
 }
 
-/* ───────────── Full demo (the wallet, story and ops pages) ───────────── */
+/* ───────────── Full demo (Showcase = the story, Try it = the wallet) ───────────── */
 export function DemoPaths() {
   const l = useL()
   const paths: { href: string; tag: TT; title: TT; body: TT; cta: TT; dark?: boolean }[] = [
@@ -220,16 +215,6 @@ export function DemoPaths() {
       },
       cta: { en: 'Open the wallet', vi: 'Mở ví demo' },
     },
-    {
-      href: '#/ops',
-      tag: { en: 'Ops key required', vi: 'Cần khoá vận hành' },
-      title: { en: 'Review as the risk team', vi: 'Xem như đội rủi ro' },
-      body: {
-        en: 'Flagged sessions with their reasons. Label each one fraud or legit so the model learns from real cases.',
-        vi: 'Các phiên bị gắn cờ kèm lý do. Gắn nhãn gian lận hay hợp lệ để mô hình học từ ca thật.',
-      },
-      cta: { en: 'Open the dashboard', vi: 'Mở bảng vận hành' },
-    },
   ]
   return (
     <section id="demo" className="px-5 py-10 md:py-14 lg:py-16">
@@ -242,7 +227,7 @@ export function DemoPaths() {
             vi: 'Ô phía trên là tín hiệu. Demo là sản phẩm: một ví minh hoạ; chấm điểm thật chạy trên app điện thoại.',
           })}
         />
-        <div className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-2">
           {paths.map((p) => (
             <a
               key={p.href}
@@ -610,12 +595,12 @@ export function FinalCta() {
   )
 }
 
-export function Footer() {
+export function Footer({ dark = false }: { dark?: boolean }) {
   const l = useL()
   return (
     <footer className="px-5 py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <Logo height={20} />
+        <Logo height={20} dark={dark} />
         <p className="text-[13px] text-teal">
           {l({ en: 'Built for MoMo Tech Contest 2026 · Behavioral risk scoring for e-wallets', vi: 'Dự thi MoMo Tech Contest 2026 · Chấm điểm rủi ro hành vi cho ví điện tử' })}
         </p>

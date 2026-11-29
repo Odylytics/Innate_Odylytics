@@ -5,7 +5,6 @@ export type Lang = 'en' | 'vi'
 export const dict = {
   navHow: { en: 'How it works', vi: 'Cách hoạt động' },
   navDemo: { en: 'Open demo', vi: 'Mở demo' },
-  navOps: { en: 'Ops dashboard', vi: 'Bảng vận hành' },
   slogan: { en: 'Passwords can be stolen. Habits can’t.', vi: 'Mã PIN có thể bị lộ. Thói quen thì không.' },
   heroTitle: { en: 'The right PIN isn’t always you. Innate knows.', vi: 'PIN đúng chưa chắc là bạn. Innate biết.' },
   introDemo: { en: 'Watch the 2-minute demo', vi: 'Xem demo 2 phút' },

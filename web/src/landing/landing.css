@@ -95,3 +95,32 @@ html[data-page='landing'] { background: #ffffff; }
 
 /* the landing header reused on the demo and ops pages (App.tsx): fixed on top, same 64 px height as --nav-h */
 .lp.lp-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; min-height: 0; background: transparent; }
+
+/* ───── Dark landing (the nav's dark/light switch, shared with the demo) ─────
+   The page tokens flip: ink becomes the light text colour, canvas/surface become navy. Coloured surfaces (dark panels,
+   the phone frame, mint/jade/state chips) keep the light-mode tokens, so their own text stays as designed. */
+[data-theme='dark'] .lp {
+  --color-ink: #e8eff7;
+  --color-canvas: #0a1522;
+  --color-surface: #0f1e2f;
+  --color-teal: #9fb4c8;
+  --color-line: rgba(226, 236, 246, 0.12);
+  --color-sky: #1a2c42;
+  --color-navy: #13263b;
+  --color-mist: rgba(99, 230, 190, 0.14);
+  --color-jade-ink: #63e6be;
+  background: #0a1522;
+}
+[data-theme='dark'] .lp :is(.bg-ink, .bg-navy, .bg-mint, .bg-jade, .bg-stepup, .bg-hold) {
+  --color-ink: #0d1b2a; --color-canvas: #eef4fa; --color-surface: #ffffff; --color-teal: #0f4f4c;
+  --color-line: #d6e2ee; --color-navy: #1b263b; --color-mist: #cff7ee; --color-jade-ink: #0b7a5f;
+}
+/* dark panels sit one step above the page so they still read as panels */
+[data-theme='dark'] .lp .bg-ink:not(a) { background-color: #12243a; }
+/* primary pill buttons: mint on the dark page instead of navy-on-navy */
+[data-theme='dark'] .lp a.bg-ink.rounded-full { background-color: var(--color-mint); color: #0d1b2a; }
+[data-theme='dark'] .lp a.bg-ink.rounded-full:hover { background-color: #8ff0d2; }
+[data-theme='dark'] .lp .bg-white\/60 { background-color: rgba(10, 21, 34, 0.6); }
+[data-theme='dark'] .lp .bg-white { background-color: #0f1e2f; }
+[data-theme='dark'] .lp-hero { background: linear-gradient(to bottom, #0d1b2a 0%, #0d1b2a 52%, #0b1826 74%, #0a1522 96%); }
+html[data-page='landing'][data-theme='dark'] { background: #0a1522; }

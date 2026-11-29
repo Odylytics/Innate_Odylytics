@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react'
 import { LangContext } from './i18n'
-import { AppIcon } from './landing/ui'
+import { AppIcon, Wordmark } from './landing/ui'
 import './collect.css'
 
 // Phone entry (#/start): what a phone sees on the bare site address. Two ways in: read about Innate (the landing page a laptop gets)
@@ -16,7 +16,8 @@ export default function Chooser() {
   return (
     <div className="cl cl-page cl-choose">
       <header className="cl-bar">
-        <span className="cl-brand"><AppIcon size={30} /><b>Innate</b></span>
+        {/* the logo is the home button: it opens the About Innate page (the landing) */}
+        <a className="cl-brand" href="#/" aria-label={tx('About Innate', 'Về Innate')}><AppIcon size={30} /><Wordmark height={18} /></a>
         <span className="cl-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
           {(['vi', 'en'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={lang === k} onClick={() => setLang(k)}>{k.toUpperCase()}</button>

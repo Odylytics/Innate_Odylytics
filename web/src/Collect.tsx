@@ -4,7 +4,7 @@ import { MAX_ENROLL, MIN_JUDGE_ENROLL, impostorStopped } from './enrollCurve'
 import { Recorder } from './capture'
 import { LangContext } from './i18n'
 import { canPromptInstall, isIOS, isInstalled, isPhone, onInstallChange, promptInstall } from './device'
-import { AppIcon } from './landing/ui'
+import { AppIcon, Wordmark } from './landing/ui'
 import qrcode from 'qrcode-generator'
 import './collect.css'
 
@@ -427,14 +427,14 @@ function AppBar() {
   const { lang, setLang } = useContext(LangContext)
   return (
     <header className="cl-bar">
-      <span className="cl-brand"><AppIcon size={30} /><b>Innate</b></span>
+      {/* the logo is the home button: it opens the About Innate page (the landing) */}
+      <a className="cl-brand" href="#/" aria-label={tx('About Innate', 'Về Innate')}><AppIcon size={30} /><Wordmark height={18} /></a>
       <span className="cl-bar-right">
         <span className="cl-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
           {(['vi', 'en'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={lang === k} onClick={() => setLang(k)}>{k.toUpperCase()}</button>
           ))}
         </span>
-        <a className="cl-about" href="#/">{tx('About Innate', 'Về Innate')}</a>
       </span>
     </header>
   )

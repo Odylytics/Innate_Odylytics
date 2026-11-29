@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { LangContext, type Lang } from './i18n'
 import DemoChoice from './DemoChoice'
 import type { StoryCase } from './story'
-import Footer from './Footer'
 import LandingPage from './landing/LandingPage'
 import { Atmosphere } from './landing/Atmosphere'
 import { AppIcon } from './landing/ui'
@@ -10,7 +9,6 @@ import { Nav } from './landing/Sections'
 import Demo from './Demo'
 import Collect from './Collect'
 import Chooser from './Chooser'
-import Ops from './Ops'
 import { scrollToEl, scrollToY, startSmoothScroll } from './smooth'
 
 const store = {
@@ -21,11 +19,14 @@ export { store }
 
 type Theme = 'dark' | 'light'
 
+// How many in-site page changes happened in this tab, so a "close" can go back inside the site instead of leaving it.
+export const navHistory = { count: 0 }
+
 // Hash routes (#/, #/demo, #/demo?story=1) so the static build works on any host without rewrites.
 function useHash() {
   const [hash, setHash] = useState(window.location.hash)
   useEffect(() => {
-    const on = () => { setHash(window.location.hash); if (!window.location.hash.includes('#how')) scrollToY(0, false) }
+    const on = () => { navHistory.count++; setHash(window.location.hash); if (!window.location.hash.includes('#how')) scrollToY(0, false) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -54,16 +55,17 @@ function AppPage() {
 function Site() {
   useEffect(() => { startSmoothScroll() }, [])
 
-  // dark by default (DEMO_DESIGN_RULES.md); index.html applies the stored choice before first paint
-  const [chosen, setThemeState] = useState<Theme>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
+  // One theme for the whole site, switched from the nav on every page and stored. With no choice yet the landing
+  // starts light and the demo dark (DEMO_DESIGN_RULES.md); index.html applies the same rule before first paint.
+  const [chosen, setThemeState] = useState<Theme | null>(() => { const t = store.get('innate.theme'); return t === 'light' || t === 'dark' ? t : null })
   const setTheme = (next: Theme) => { setThemeState(next); store.set('innate.theme', next) }
 
   const hash = useHash()
   const [path, query] = hash.replace(/^#/, '').split('?')
   const isDemo = path.startsWith('/demo')
-  const isOps = path.startsWith('/ops')
-  // The landing page and the ops dashboard are always light (same colours as the landing); only the demo has the dark/light switch.
-  const theme: Theme = isDemo ? chosen : 'light'
+  // (#/ops was removed on 29/11 and now shows the landing.)
+  const theme: Theme = chosen ?? (isDemo ? 'dark' : 'light')
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1522' : '#EEF4FA')
@@ -73,22 +75,21 @@ function Site() {
   const choose = new URLSearchParams(query ?? '').get('choose') === '1'
 
   useEffect(() => {
-    if (!isDemo && !isOps && hash.includes('#how')) scrollToEl(document.getElementById('how'))
-  }, [hash, isDemo, isOps])
+    if (!isDemo && hash.includes('#how')) scrollToEl(document.getElementById('how'))
+  }, [hash, isDemo])
 
   return (
     <>
-      {isDemo || isOps ? (
+      {isDemo ? (
         <>
           <AppPage />
           <div className="app-atmos" aria-hidden="true">{theme === 'dark' ? <Atmosphere dark /> : <Atmosphere />}</div>
-          {/* the landing's header, fixed on top; the dark/light switch only exists on the demo */}
-          <div className="lp lp-bar"><Nav current={isDemo ? '/demo' : '/ops'} theme={theme} onTheme={isDemo ? () => setTheme(theme === 'dark' ? 'light' : 'dark') : undefined} /></div>
-          <main id="content" tabIndex={-1} style={{ outline: 'none' }}>{isDemo ? <><Demo key={String(storyCase)} storyCase={storyCase} />{choose && <DemoChoice />}</> : <Ops />}</main>
-          {!isDemo && <Footer />}
+          {/* the landing's header, fixed on top */}
+          <div className="lp lp-bar"><Nav page={storyCase ? 'showcase' : 'try'} theme={theme} onTheme={toggleTheme} /></div>
+          <main id="content" tabIndex={-1} style={{ outline: 'none' }}><Demo key={String(storyCase)} storyCase={storyCase} />{choose && <DemoChoice />}</main>
         </>
       ) : (
-        <LandingPage />
+        <LandingPage theme={theme} onTheme={toggleTheme} />
       )}
     </>
   )

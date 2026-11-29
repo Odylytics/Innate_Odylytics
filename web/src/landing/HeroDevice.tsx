@@ -77,7 +77,8 @@ export function HeroDevice() {
   const style = ACTION_STYLE[s.action]
 
   return (
-    <div className="relative mx-auto w-full max-w-[520px] lg:max-w-[600px]">
+    // an illustration, not text to copy: no selection highlight when it is dragged over or tapped
+    <div className="relative mx-auto w-full max-w-[520px] select-none lg:max-w-[600px]">
       {/* soft warm glow */}
       <div className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,var(--color-mist),transparent)] opacity-90" />
 

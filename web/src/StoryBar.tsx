@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { T } from './ui'
+import { Glyph, T } from './ui'
 import Avatar from './Avatar'
 import { useT } from './i18n'
 import { play } from './sound'
@@ -99,12 +99,21 @@ export function StoryBar({ storyCase, step, goto, playing, setPlaying, muted, to
   )
 }
 
-/** Start gate: browsers only allow sound after a click, and it introduces the cast. */
-export function StoryStart({ storyCase, onStart }: { storyCase: StoryCase; onStart: (withSound: boolean) => void }) {
+/** Start gate: browsers only allow sound after a click, and it introduces the cast.
+ *  It never traps the visitor: the X, Escape or a click outside closes it (`onClose`). */
+export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCase; onStart: (withSound: boolean) => void; onClose: () => void }) {
   const { t, lang } = useT()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
   return (
-    <div className="modal-c story-start">
+    <div className="modal-c story-start" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal start-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+        <button type="button" className="icon-btn start-x" onClick={onClose} aria-label={lang === 'en' ? 'Close' : 'Đóng'} title={lang === 'en' ? 'Close' : 'Đóng'}>
+          <Glyph name="close" />
+        </button>
         <span className="chip sim"><T k="fictional" /></span>
         <h2 id="start-title">{STORIES[storyCase].title[lang]}</h2>
         <p className="muted"><T k={storyCase === 'remote' ? 'startRemoteSub' : 'startStolenSub'} /></p>

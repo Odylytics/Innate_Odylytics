@@ -80,7 +80,8 @@ html[data-page='collect'], html[data-page='collect'] body { overscroll-behavior:
 
 /* app bar (start screen only) */
 .cl-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; }
-.cl-brand { display: inline-flex; align-items: center; gap: 10px; font-family: Sora, Manrope, system-ui, sans-serif; font-size: 1.05rem; }
+.cl-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #0d1b2a; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.cl-brand:active { opacity: .7; }
 .cl-bar-right { display: inline-flex; align-items: center; gap: 12px; }
 .cl-lang { display: inline-flex; padding: 2px; border: 1px solid #c5ced9; border-radius: 999px; }
 .cl-lang button { min-width: 36px; min-height: 30px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: #5b6878; font-size: .75rem; font-weight: 700; }
