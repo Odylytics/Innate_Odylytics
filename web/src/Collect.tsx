@@ -235,7 +235,8 @@ function EnrollRounds({ account, onStatus, strip }: {
       onStatus(await api.enroll(account.user_id, session_id, true))
       pin.current = digits
     } catch (e) {
-      setMsg(e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.')
+      setMsg(e instanceof ApiError && e.message === 'pin_mismatch' ? tx('Does not match the PIN you made. Try again.', 'Không khớp mã đã tạo. Nhập lại.')
+        : e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.')
         : isKeyError(e) ? tx(...NO_KEY) : `${tx('Could not save', 'Không lưu được')}${e instanceof ApiError ? ` (${e.status})` : ''}`)
     } finally {
       rec.current = new Recorder(); rec.current.screen('pin'); setBusy(false)
