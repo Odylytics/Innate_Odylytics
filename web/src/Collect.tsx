@@ -78,7 +78,9 @@ export default function Collect() {
       <span><b>{right}</b> · <button className="cl-link cl-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
-  return <Transfer account={account} strip={strip} />
+  const setLocked = (pin_locked: boolean) => setAccount({ ...account, pin_locked })
+  if (account.pin_locked) return <Unlock account={account} strip={strip} onUnlocked={() => setLocked(false)} />
+  return <Transfer account={account} strip={strip} onLocked={() => setLocked(true)} />
 }
 
 function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
@@ -272,7 +274,7 @@ const RECIPIENTS = [
 const AMOUNTS = [500_000, 2_000_000, 5_000_000, 20_000_000]
 
 /** After set-up: a transfer confirmed with the PIN, scored live against this account's rhythm. */
-function Transfer({ account, strip }: { account: AccountStatus; strip: (right: string) => JSX.Element }) {
+function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: () => void }) {
   const tx = useTx()
   const { lang } = useContext(LangContext)
   const [to, setTo] = useState<(typeof RECIPIENTS)[number]['id']>('mum')
@@ -289,9 +291,17 @@ function Transfer({ account, strip }: { account: AccountStatus; strip: (right: s
     setBusy(true); setMsg(null)
     try {
       const { session_id } = await api.createSession(rec.current.payload(account.user_id))
+      // the server checks the PIN first (the wallet's own authentication); only a correct PIN is scored by Innate
+      const pin = await api.pinVerify(account.user_id, session_id)
+      if (!pin.ok) {
+        if (pin.locked) onLocked()
+        else setMsg(tx(`Wrong PIN. ${pin.tries_left} ${pin.tries_left === 1 ? 'try' : 'tries'} left.`, `Sai mã PIN. Còn ${pin.tries_left} lần thử.`))
+        return
+      }
       setScore(await api.score(session_id, { recipient_is_new: r.isNew, amount }))
       setStep('result')
     } catch (e) {
+      if (e instanceof ApiError && e.status === 423) { onLocked(); return }
       setMsg(e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.') : `${tx('Error', 'Lỗi')}${e instanceof ApiError ? ` ${e.status}` : ''}`)
     } finally { rec.current = new Recorder(); rec.current.screen('pin'); setBusy(false) }
   }
@@ -342,6 +352,69 @@ function Transfer({ account, strip }: { account: AccountStatus; strip: (right: s
         ))}
       </div>
       <button className="cl-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
+      </div>
+    </div>
+  )
+}
+
+const OTP_ERR: Record<string, [string, string]> = {
+  otp_wrong: ['Wrong code. Try again.', 'Sai mã. Nhập lại.'],
+  otp_expired: ['This code has expired. Ask for a new one.', 'Mã đã hết hạn. Hãy gửi lại mã mới.'],
+  otp_exhausted: ['Too many wrong codes. Ask for a new one.', 'Nhập sai quá nhiều lần. Hãy gửi lại mã mới.'],
+  otp_none: ['This code is no longer valid. Ask for a new one.', 'Mã không còn hiệu lực. Hãy gửi lại mã mới.'],
+}
+
+/** The PIN is locked (5 wrong tries): a 6-digit code was emailed to the account; the right code unlocks it. The server owns the lock. */
+function Unlock({ account, strip, onUnlocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
+  const tx = useTx()
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [wait, setWait] = useState(60) // seconds until "resend" works again (a code was just sent when the PIN locked)
+  useEffect(() => {
+    if (wait <= 0) return
+    const id = window.setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => window.clearTimeout(id)
+  }, [wait])
+
+  async function unlock() {
+    setBusy(true); setErr(null); setInfo(null)
+    try { await api.pinUnlock(account.user_id, code); onUnlocked() } catch (e) {
+      if (e instanceof ApiError && e.status === 409) { onUnlocked(); return } // already unlocked elsewhere
+      const k = e instanceof ApiError ? OTP_ERR[e.message] : undefined
+      setErr(k ? tx(...k) : e instanceof ApiError && e.status === 0 ? tx('No connection. Check your network.', 'Không có mạng. Kiểm tra kết nối.') : tx('Could not unlock. Try again.', 'Không mở khoá được. Thử lại.'))
+      if (k) setCode('')
+    } finally { setBusy(false) }
+  }
+  async function resend() {
+    setBusy(true); setErr(null); setInfo(null)
+    try {
+      const r = await api.pinResend(account.user_id)
+      setWait(r.resend_in_s); setCode('')
+      if (r.sent) setInfo(tx('A new code was sent.', 'Đã gửi mã mới.'))
+      else setErr(tx('Could not send the email. Try again in a minute.', 'Chưa gửi được email. Thử lại sau ít phút.'))
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) { onUnlocked(); return }
+      if (e instanceof ApiError && e.status === 429) { setWait(60); setInfo(tx('A code was just sent. Check your inbox.', 'Vừa gửi mã xong. Hãy kiểm tra hộp thư.')) }
+      else setErr(tx('Could not send the code. Try again.', 'Không gửi được mã. Thử lại.'))
+    } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="cl cl-app">
+      {strip(tx('PIN locked', 'PIN bị khoá'))}
+      <div className="cl-page">
+        <h2 style={{ marginTop: 16 }}>{tx('PIN temporarily locked', 'Mã PIN tạm thời bị khoá')}</h2>
+        <p className="cl-sub">{tx(`After 5 wrong PINs your PIN is locked. We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 10 minutes).`,
+          `Bạn nhập sai PIN 5 lần nên PIN bị khoá. Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 10 phút).`)}</p>
+        <label className="cl-field cl-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
+          <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label>
+        <p className="cl-err" role="alert">{err}</p>
+        <p className="cl-info" role="status">{info}</p>
+        <button className="cl-btn" disabled={busy || code.length !== 6} onClick={() => void unlock()}>{busy ? '…' : tx('Unlock', 'Mở khoá')}</button>
+        <button className="cl-btn ghost" disabled={busy || wait > 0} onClick={() => void resend()}>
+          {wait > 0 ? tx(`Resend code (${wait}s)`, `Gửi lại mã (${wait}s)`) : tx('Resend code', 'Gửi lại mã')}</button>
       </div>
     </div>
   )

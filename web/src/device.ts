@@ -1,5 +1,6 @@
 // Device detection for the "website as app" mode. Asks the browser about the input, not the device name (user agents lie;
 // iPads report as Macs). A touchscreen phone = a coarse primary pointer on a small screen.
+import { entryRedirect } from './entry'
 
 /** a touchscreen phone (not a tablet or a laptop with a touchscreen) */
 export function isPhone() {
@@ -14,14 +15,10 @@ export function isInstalled() {
 export const isIOS = () =>
   !/Android/.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
-/**
- * Phone-first entry: a phone that opens the bare site address (no #/route) lands on the data-collection app (#/collect).
- * Any explicit route (#/ for the landing page, #/demo, #/ops ...) is respected, so shared links and "About Innate" still work.
- * Runs once, before React mounts.
- */
+/** Phone-first entry (rules in entry.ts): the bare address on a phone lands on the chooser (#/start). Runs once, before React mounts. */
 export function phoneFirstEntry() {
-  const h = window.location.hash
-  if ((h === '' || h === '#') && isPhone()) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/collect`)
+  const to = entryRedirect(window.location.hash, isPhone())
+  if (to) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${to}`)
 }
 
 // Android Chrome fires `beforeinstallprompt` once, often before React mounts, so catch it here and let the page use it later.

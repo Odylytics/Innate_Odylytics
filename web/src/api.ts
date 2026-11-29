@@ -24,7 +24,8 @@ export interface Score {
   session_id: string; human_score: number; owner_match: number | null; risk: 'low' | 'medium' | 'high'
   risk_score: number; action: Action; reasons: string[]; explanation_vi: string
 }
-export interface AccountStatus extends UserStatus { email: string; full_name?: string | null }
+export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean }
+export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
 export interface UserStatus { user_id: string; enrolled_sessions: number; template_ready: boolean; template_updates?: number; enroll_open?: boolean; consistency?: number | null }
 export interface Flagged {
   session_id: string; user_id: string; created_at: string; action: Action | null; risk_score: number | null
@@ -68,6 +69,13 @@ export const api = {
     call<AccountStatus>('/v1/accounts/login', { method: 'POST', body: b }),
   finishEnroll: (userId: string) =>
     call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}/enroll/finish`, { method: 'POST' }),
+  // transfer PIN: verify (wrong = ok:false, 5 wrong lock it), resend the emailed unlock code, unlock with it (400 detail: otp_none | otp_expired | otp_wrong | otp_exhausted)
+  pinVerify: (userId: string, sessionId: string) =>
+    call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/verify`, { method: 'POST', body: { session_id: sessionId } }),
+  pinResend: (userId: string) =>
+    call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
+  pinUnlock: (userId: string, code: string) =>
+    call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),
