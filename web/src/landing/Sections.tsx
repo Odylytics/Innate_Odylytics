@@ -24,13 +24,14 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
   )
 }
 
-// Three pages (Tom, 29/11): Overview = this landing, Showcase = the animated story with the cast, Try it = the demo wallet.
+// Three pages (Tom, 29/11): Overview = this landing, Showcase = the animated story with the cast, the Demo button = the 2-minute demo; the wallet (#/demo) is reached from the hero's Try it.
 export type NavPage = 'overview' | 'showcase' | 'try'
 const PAGE_LINKS: [NavPage, string, TT][] = [
   ['overview', '#/', { en: 'Overview', vi: 'Tổng quan' }],
   ['showcase', '#/demo?story=1', { en: 'Showcase', vi: 'Trình diễn' }],
 ]
-const TRY: [string, TT] = ['#/demo', { en: 'Try it', vi: 'Dùng thử' }]
+// the header's call to action: the 2-minute demo (the Showcase story)
+const CTA: [string, TT] = ['#/demo?story=1', { en: 'Demo', vi: 'Demo' }]
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -107,8 +108,8 @@ export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: Na
                 <ThemeIcon dark={dark} />
               </button>
             )}
-            <Button href={TRY[0]} aria-current={page === 'try' ? 'page' : undefined} variant={dark ? 'light' : 'primary'} className="!h-10 !px-4 text-sm sm:!px-5">
-              {l(TRY[1])}
+            <Button href={CTA[0]} variant={dark ? 'light' : 'primary'} className="!h-10 !px-4 text-sm sm:!px-5">
+              {l(CTA[1])}
             </Button>
             <button
               type="button"
@@ -168,10 +169,7 @@ export function Hero({ dark = false }: { dark?: boolean }) {
               {l({ en: 'Watch the 2-minute demo', vi: 'Xem demo 2 phút' })} <Arrow />
             </Button>
             <Button href="#/demo" variant="ghost" className="justify-center">
-              {l({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })}
-            </Button>
-            <Button href="#/collect" variant="ghost" className="justify-center">
-              {l({ en: 'Join the data collection (phone only)', vi: 'Tham gia thu dữ liệu (chỉ trên điện thoại)' })}
+              {l({ en: 'Try it', vi: 'Dùng thử' })}
             </Button>
           </div>
           <div className="mt-8 hidden flex-wrap gap-2 sm:flex lg:mt-10">

@@ -60,6 +60,6 @@ After deploy, open `/#/demo` and enroll once to check that scoring works (withou
 | **Design system and frontend shell** | Movago web demo by team Odylytics (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, `BehindScenes.tsx` engine, `DemoChoice.tsx`, nav/footer structure, colour tokens and type scale | Layout, components, motion, story player. All Innate content, wallet, SDK, API client, pages and line art are new. |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Grid, spacing, shapes only; no Movora images, logos or text |
 | Avatars | Open Peeps by Pablo Stanley (CC0), bust SVGs exported from Figma | Fictional cast |
-| Fonts | Sora, Manrope, JetBrains Mono (OFL, Google Fonts), chosen in the team's Figma brand kit | Typography (Sora has no Vietnamese glyphs, so Vietnamese headings use Manrope) |
+| Fonts | Sora, Manrope, Be Vietnam Pro, JetBrains Mono (OFL, Google Fonts); Sora and Manrope from the team's Figma brand kit | Typography (Vietnamese text uses Be Vietnam Pro, made for Vietnamese diacritics) |
 | Libraries | React, React DOM, Lenis (MIT), Vite, TypeScript, Vitest, Tailwind CSS (MIT, landing page only, no preflight), qrcode-generator (MIT, QR on the collect page) | Build and runtime |
 | AI tools | Claude (Anthropic) via Claude Code, used for code, copy and review | Development |

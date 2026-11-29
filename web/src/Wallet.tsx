@@ -136,11 +136,21 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
     return () => timers.forEach((id) => window.clearTimeout(id))
   }, [ghost])
 
+  // keyboard presses carry no touch position or timing; say so on the first one instead of after a whole PIN
+  const KEYBOARD_NOTE: L = { en: 'Tap the keys with a finger or mouse; the keyboard leaves no rhythm to measure.', vi: 'Hãy bấm phím bằng ngón tay hoặc chuột; bàn phím không để lại nhịp để đo.' }
+  const keyboardPress = () => { setDigits(''); rec.current.clearTaps(); setNote(KEYBOARD_NOTE) }
+
   const press = (k: string) => {
     if (busy || ghost) return
-    if (k === '⌫') { setDigits(''); rec.current.clearTaps(); return }
+    if (k === '⌫') { // delete one digit, and its tap, so the recorded rhythm still matches the digits
+      if (!digits) return
+      setDigits(digits.slice(0, -1)); rec.current.popTap(); setNote(null); return
+    }
     if (!k) return
     const next = digits + k
+    // a click with no pointer tap behind it came from the keyboard (Tab + Enter/Space)
+    if (rec.current.taps.length < next.length) { keyboardPress(); return }
+    setNote(null)
     setDigits(next)
     if (next.length < DEMO_PIN.length) return
     if (next !== DEMO_PIN) {
@@ -148,17 +158,20 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
       setNote({ en: `Wrong PIN. The demo PIN is ${DEMO_PIN}.`, vi: `Sai PIN. PIN demo là ${DEMO_PIN}.` })
       return
     }
-    // keyboard presses carry no touch position; rhythm needs a finger or mouse on every key
     window.setTimeout(() => {
-      if (rec.current.taps.length < DEMO_PIN.length) {
-        setDigits(''); rec.current.clearTaps()
-        setNote({ en: 'Tap the keys with a finger or mouse; the keyboard leaves no rhythm to measure.', vi: 'Hãy bấm phím bằng ngón tay hoặc chuột; bàn phím không để lại nhịp để đo.' })
-        return
-      }
       if (mode === 'enroll') onPin(rec.current, ctx())
       else { setDigits(''); rec.current.screen('home'); setScreen('home') } // unlock: recorded now, scored at the transfer
     }, 0)
   }
+
+  useEffect(() => {
+    if (screen !== 'pin' || ghost) return
+    const onKey = (e: KeyboardEvent) => {
+      if (/^[0-9]$/.test(e.key) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) keyboardPress()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [screen, ghost]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const keyDown = (e: RPointerEvent<HTMLButtonElement>, k: string) => {
     if (busy || ghost || !k || k === '⌫') return
@@ -282,8 +295,8 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
                 <div className="w-keys">
                   {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
                     <button key={i} ref={(el) => { keyEls.current[k] = el }} className={`w-key ${pressed === k ? 'down' : ''} ${k === '⌫' ? 'del' : ''}`}
-                      onPointerDown={(e) => keyDown(e, k)} onPointerUp={keyUp} onPointerCancel={keyUp} onClick={() => press(k)}
-                      aria-label={k === '⌫' ? (lang === 'en' ? 'Clear' : 'Xoá') : k}>{k}</button>
+                      onPointerDown={(e) => keyDown(e, k)} onPointerUp={keyUp} onPointerCancel={(e) => { rec.current.cancelKey(e.nativeEvent); setPressed(null) }} onClick={() => press(k)}
+                      aria-label={k === '⌫' ? (lang === 'en' ? 'Delete' : 'Xoá') : k}>{k}</button>
                   ))}
                 </div>
               )}

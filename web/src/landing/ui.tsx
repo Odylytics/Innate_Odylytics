@@ -34,13 +34,14 @@ export function Mark({ size = 32, className = '', animate = false, dot = 'curren
 /** Approved app icon, exact Figma vector ("App icon 160", node 25:17): #071A1C tile with r = 36/160,
  *  white gesture stroke, mint dot; symbol 89.73 × 89.6 placed at (35.135, 35.2). Also public/brand/app-icon.svg. */
 export const BRAND_INK = '#071A1C'
-export function AppIcon({ size = 40, className = '', title }: { size?: number; className?: string; title?: string }) {
+// `bare`: no ink tile, symbol in currentColor, in the same box, so it sits exactly where the tiled icon's symbol does.
+export function AppIcon({ size = 40, className = '', title, bare = false }: { size?: number; className?: string; title?: string; bare?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 160 160" fill="none" className={`shrink-0 ${className}`} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <rect width="160" height="160" rx="36" fill={BRAND_INK} />
+      {!bare && <rect width="160" height="160" rx="36" fill={BRAND_INK} />}
       <g transform="translate(35.135 35.2)">
-        <path d="M8.76062 34.5129V62.3876C8.76062 74.3339 14.7338 82.2981 22.0343 82.2981C29.3348 82.2981 35.308 74.3339 35.308 62.3876V49.1139C35.308 33.1855 43.969 23.894 54.5548 23.894C65.1405 23.894 73.8016 33.1855 73.8016 49.1139V67.6971C73.8016 76.325 77.2528 82.2981 82.4295 82.2981" stroke="#FFFFFF" strokeWidth="14.601" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M11.1734 19.4347C16.0495 18.3982 19.1003 13.3146 17.9877 8.07999C16.875 2.84542 12.0203 -0.557845 7.14421 0.47859C2.26817 1.51502 -0.782664 6.59868 0.329978 11.8333C1.44262 17.0678 6.29741 20.4711 11.1734 19.4347Z" fill="#63E6BE" />
+        <path d="M8.76062 34.5129V62.3876C8.76062 74.3339 14.7338 82.2981 22.0343 82.2981C29.3348 82.2981 35.308 74.3339 35.308 62.3876V49.1139C35.308 33.1855 43.969 23.894 54.5548 23.894C65.1405 23.894 73.8016 33.1855 73.8016 49.1139V67.6971C73.8016 76.325 77.2528 82.2981 82.4295 82.2981" stroke={bare ? 'currentColor' : '#FFFFFF'} strokeWidth="14.601" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M11.1734 19.4347C16.0495 18.3982 19.1003 13.3146 17.9877 8.07999C16.875 2.84542 12.0203 -0.557845 7.14421 0.47859C2.26817 1.51502 -0.782664 6.59868 0.329978 11.8333C1.44262 17.0678 6.29741 20.4711 11.1734 19.4347Z" fill={bare ? 'currentColor' : '#63E6BE'} />
       </g>
     </svg>
   )
@@ -63,10 +64,12 @@ export function Wordmark({ height = 24, className = '' }: { height?: number; cla
 }
 
 /** Lockup: the approved app icon + the custom Figma wordmark in brand ink. `height` is the wordmark height. */
+// On dark backgrounds the ink tile vanishes, so dark mode uses the brand kit's "Primary lockup / white" (Figma, Logo page):
+// the symbol in white with no tile. It keeps the tiled icon's box, so the lockup (and the nav around it) doesn't move between themes.
 export function Logo({ dark = false, height = 22 }: { dark?: boolean; height?: number }) {
   return (
     <span className="inline-flex items-center" style={{ gap: height * 0.5, color: dark ? '#FFFFFF' : BRAND_INK }}>
-      <AppIcon size={Math.round(height * 1.5)} />
+      <AppIcon size={Math.round(height * 1.5)} bare={dark} />
       <Wordmark height={height} />
       <span className="sr-only">Innate</span>
     </span>
