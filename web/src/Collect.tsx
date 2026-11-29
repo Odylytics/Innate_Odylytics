@@ -15,7 +15,8 @@ import './collect.css'
 // The PIN digits are stored on purpose (pin_taps[].key, for per-key research); the form warns not to reuse a real one.
 // Phone only: on a desktop it shows a "open on your phone" notice (add ?dev=1 to test in devtools).
 const PIN_LEN = 6
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
+const CLEAR = 'C'   // clears every digit typed so far (shown as Xoá / Clear)
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
 const CONTACT = import.meta.env.VITE_COLLECT_CONTACT as string | undefined
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -58,7 +59,7 @@ export default function Collect() {
     // browser / status bar colour matches this light app while it is shown
     const theme = document.querySelector('meta[name="theme-color"]')
     const prevTheme = theme?.getAttribute('content') ?? null
-    theme?.setAttribute('content', '#f3f5f8')
+    theme?.setAttribute('content', '#F5FBF9')
     return () => { delete html.dataset.page; robots.remove(); if (theme && prevTheme) theme.setAttribute('content', prevTheme) }
   }, [])
   const dev = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('dev') === '1'
@@ -174,6 +175,7 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
     if (busy) return
     // delete one digit and its tap (taps are pushed on key-up, so the last tap is the last digit)
     if (k === '⌫') { if (digits) { setDigits(digits.slice(0, -1)); recRef.current.taps.pop() }; return }
+    if (k === CLEAR) { setDigits(''); recRef.current.clearTaps(); return }
     if (digits.length >= PIN_LEN) return
     const next = digits + k
     setDigits(next)
@@ -199,10 +201,10 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
           <div className="cl-keys">
             {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
               <button key={i} className={`cl-key ${pressed === k ? 'down' : ''}`}
-                onPointerDown={(e) => { if (k !== '⌫') recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
+                onPointerDown={(e) => { if (k !== '⌫' && k !== CLEAR) recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
                 onPointerUp={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
                 onPointerCancel={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
-                onClick={() => press(k)} aria-label={k === '⌫' ? tx('Delete', 'Xoá') : k}>{k}</button>
+                onClick={() => press(k)} aria-label={k === '⌫' ? tx('Delete', 'Xoá một số') : k === CLEAR ? tx('Clear', 'Xoá hết') : k}>{k === CLEAR ? <small>{tx('Clear', 'Xoá')}</small> : k}</button>
             ))}
           </div>
         )}
@@ -320,22 +322,36 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
 
   if (step === 'result' && score) {
     const a = score.action
-    if (a === 'step_up' && !verified) return (
-      <div className="cl cl-app">
-        {strip(tx('Extra check', 'Xác minh thêm'))}
-        <PhraseCheck account={account} onLocked={onLocked} onOk={() => setVerified(true)} onFail={() => setScore({ ...score, action: 'hold' })} />
-      </div>
-    )
+    // one result sheet, coloured by Innate's recommendation: jade = allow, amber = step-up (the sentence is asked right here), coral = hold
+    const kind = a === 'allow' || verified ? 'allow' : a === 'step_up' ? 'step_up' : 'hold'
+    const asking = a === 'step_up' && !verified
+    const title = kind === 'allow' ? tx('Sent', 'Đã chuyển') : kind === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')
+    const verdict = verified ? tx('Innate · extra check passed', 'Innate · đã xác minh thêm') : kind === 'allow' ? tx('Innate · allow', 'Innate · cho phép') : kind === 'step_up' ? tx('Innate · extra check', 'Innate · xác minh thêm') : tx('Innate · hold', 'Innate · giữ lại')
     return (
-      <div className="cl cl-app"><div className="cl-ok">
-        <span className={`cl-tick ${verified ? 'allow' : a}`} aria-hidden="true">{a === 'allow' || verified ? '✓' : a === 'step_up' ? '!' : '■'}</span>
-        <h2>{a === 'allow' || verified ? tx('Sent', 'Đã chuyển') : a === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')}</h2>
-        <p>{verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.') : explanationText(score, lang)}</p>
-        <p className="cl-scores">{tx('Owner match', 'Khớp chủ tài khoản')} <b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b>
-          {' · '}{tx('Human', 'Người thật')} <b>{Math.round(score.human_score * 100)}%</b></p>
-        {score.reasons.length > 0 && <ul className="cl-reasons">{score.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
-        <button className="cl-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
-      </div></div>
+      <div className="cl cl-app">
+        {strip(asking ? tx('Extra check', 'Xác minh thêm') : money(amount))}
+        <div className="cl-res">
+          <p className="cl-res-what">{tx('Confirm transfer', 'Xác nhận chuyển tiền')}</p>
+          <p className="cl-res-amt">{money(amount)}</p>
+          <p className="cl-res-to">{tx('to', 'tới')} {r.name[lang === 'en' ? 0 : 1]}</p>
+          <div className={`cl-sheet is-${kind}`} role="status">
+            <span className="cl-tick" aria-hidden="true">{kind === 'allow' ? '✓' : kind === 'step_up' ? '!' : '■'}</span>
+            <h2>{title}</h2>
+            <span className="cl-verdict">{verdict}</span>
+            <p>{verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.') : explanationText(score, lang)}</p>
+            {asking
+              ? <PhraseCheck bare account={account} onLocked={onLocked} onOk={() => setVerified(true)} onFail={() => setScore({ ...score, action: 'hold' })} />
+              : <>
+                <div className="cl-stats">
+                  <span>{tx('Owner match', 'Khớp chủ ví')}<b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b></span>
+                  <span>{tx('Human', 'Người thật')}<b>{Math.round(score.human_score * 100)}%</b></span>
+                </div>
+                {score.reasons.length > 0 && <ul className="cl-reasons">{score.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
+                <button className="cl-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
+              </>}
+          </div>
+        </div>
+      </div>
     )
   }
 
@@ -402,7 +418,7 @@ function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip
 }
 
 /** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; 3 wrong = it stays on hold (nothing is locked). */
-function PhraseCheck({ account, onOk, onFail, onLocked }: { account: AccountStatus; onOk: () => void; onFail: () => void; onLocked: () => void }) {
+function PhraseCheck({ account, onOk, onFail, onLocked, bare = false }: { account: AccountStatus; onOk: () => void; onFail: () => void; onLocked: () => void; bare?: boolean }) {
   const tx = useTx()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -421,8 +437,8 @@ function PhraseCheck({ account, onOk, onFail, onLocked }: { account: AccountStat
     } finally { setBusy(false) }
   }
   return (
-    <div className="cl-page">
-      <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>
+    <div className={bare ? 'cl-phrase' : 'cl-page'}>
+      {!bare && <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>}
       <p className="cl-sub">{tx('Type the sentence you chose at set-up.', 'Gõ lại câu bạn đã chọn lúc cài đặt.')}</p>
       <label className="cl-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" autoFocus /></label>
@@ -556,7 +572,7 @@ function PhoneGate() {
         'Innate thu dữ liệu chạm trên màn hình điện thoại, nên trang này chỉ chạy trên điện thoại cảm ứng. Quét mã bằng camera điện thoại.')}</p>
       <svg className="cl-qr" viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label={url} shapeRendering="crispEdges">
         <rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" />
-        <path d={cells.join('')} fill="#16202c" />
+        <path d={cells.join('')} fill="#071A1C" />
       </svg>
       <p className="cl-url">{url}</p>
       {local && <p className="cl-note">{tx('This is a localhost address, which a phone cannot open. Start the dev server with --host and open the Network address it prints instead.',
