@@ -5,7 +5,8 @@
 **A human-verification layer for digital-wallet transactions.**
 *A PIN can be stolen. Innate touch habits are hard to steal.*
 
-[![Licence: CC BY-NC-SA 4.0](https://img.shields.io/badge/licence-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
+[![Licence: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
+[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE-CC-BY-NC-SA-4.0)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)
 ![Status](https://img.shields.io/badge/status-contest%20prototype-orange.svg)
@@ -80,7 +81,11 @@ Only timings, coordinates, event kinds and character counts are stored: never PI
 
 ## Licence
 
-**CC BY-NC-SA 4.0** ([`LICENSE`](LICENSE)): the shipped models derive from the StrokePIN dataset (Nankai University, CC BY-NC-SA 4.0), so commercial use needs permission from the rights holders. Third-party libraries, fonts, avatars and datasets keep their own licences: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Code, experiments and docs were assisted by Claude Code (Anthropic); every reported number comes from code in `research/`.
+- **Code and documents: MIT** ([`LICENSE`](LICENSE)).
+- **Models and population prior: CC BY-NC-SA 4.0** ([`LICENSE-CC-BY-NC-SA-4.0`](LICENSE-CC-BY-NC-SA-4.0)). `backend/app/models/` and `backend/app/scoring/population_prior.json` are derived from the StrokePIN dataset (Nankai University), so they are non-commercial and share-alike. The MIT code runs without them (rule fallback), but commercial use of the models needs permission from the StrokePIN owner.
+- Third-party libraries, fonts, avatars and datasets keep their own licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+Code, experiments and docs were assisted by Claude Code (Anthropic); every reported number comes from code in `research/`.
 
 <div align="center">
 

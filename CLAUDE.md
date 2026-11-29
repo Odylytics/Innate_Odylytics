@@ -4,7 +4,7 @@ Innate — behavioral risk scoring (touch/PIN dynamics) for e-wallets. Entry for
 All docs, code comments and developer-facing text are in English (translated 27/11/2026; file names such as `bao-cao-tong-hop.md` were kept so links do not break). Keep the Vietnamese copy that wallet users see (decision reasons and explanations, `vi:` strings on the website, challenge phrases, Telex/VNI test data) in Vietnamese: it is product content, not documentation.
 
 ## Where things are
-Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXPERIMENTS.md` (E1-E32: script, result file, one-line conclusion). Licence decision (25/11): whole repo CC BY-NC-SA 4.0 (`LICENSE`) because models derive from StrokePIN; third-party list in `THIRD_PARTY_NOTICES.md` (Aalto/Touchalytics/CMU state NO data licence: research only, nothing derived shipped; psycopg is LGPL-3.0; avatars CC0).
+Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXPERIMENTS.md` (E1-E32: script, result file, one-line conclusion). Licence decision (29/11, replaces 25/11): code and docs MIT (`LICENSE`); StrokePIN-derived `backend/app/models/` + `population_prior.json` stay CC BY-NC-SA 4.0 (`LICENSE-CC-BY-NC-SA-4.0`, share-alike); third-party list in `THIRD_PARTY_NOTICES.md` (Aalto/Touchalytics/CMU state NO data licence: research only, nothing derived shipped; psycopg is LGPL-3.0; avatars CC0).
 
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).
