@@ -31,8 +31,10 @@
   --radius-card: 1.5rem;
 }
 
-/* Sora has no Vietnamese tone marks (Google Fonts ships latin + latin-ext only), so Vietnamese headings use Manrope. */
-:lang(vi) .lp { --font-display: 'Manrope', system-ui, sans-serif; }
+/* Sora has no Vietnamese tone marks, and Manrope's Vietnamese looked thin, so all Vietnamese text uses Be Vietnam Pro
+   (designed for Vietnamese diacritics), with headings one step bolder. */
+:lang(vi) .lp { --font-display: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; --font-sans: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; }
+:lang(vi) .lp :is(h1, h2, h3) { font-weight: 700; }
 
 :where(.lp) { background: #ffffff; color: var(--color-ink); font-family: var(--font-sans); min-height: 100vh; }
 :where(.lp) :where(h1, h2, h3) { font-family: var(--font-display); }

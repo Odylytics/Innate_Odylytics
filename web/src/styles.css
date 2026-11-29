@@ -32,7 +32,7 @@
   --r-panel: 0px;
   --r-pill: 0px;
 
-  /* type — Figma brand kit: Sora display/UI (Manrope for Vietnamese, see :lang(vi)); Manrope body; JetBrains Mono data. Logo is SVG, never typed. */
+  /* type — Figma brand kit: Sora display/UI; Manrope body (Vietnamese: Be Vietnam Pro everywhere, see :lang(vi)); JetBrains Mono data. Logo is SVG, never typed. */
   --f-wordmark: 'Sora', 'Manrope', system-ui, sans-serif;
   --f-display: 'Sora', 'Manrope', system-ui, sans-serif;
   --f-ui: 'Sora', 'Manrope', system-ui, sans-serif;
@@ -52,7 +52,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:lang(vi) { --f-wordmark: 'Manrope', system-ui, sans-serif; --f-display: 'Manrope', system-ui, sans-serif; --f-ui: 'Manrope', system-ui, sans-serif; }
+:lang(vi) { --f-wordmark: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; --f-display: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; --f-ui: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; --f-body: 'Be Vietnam Pro', 'Manrope', system-ui, sans-serif; }
 
 /* dark is the default theme */
 :root, [data-theme='dark'] {

@@ -39,7 +39,7 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 | Asset | Source | Licence | Note |
 |---|---|---|---|
 | Avatars (`web/public/avatars/*.svg`) | "Open Peeps" by Pablo Stanley (busts peep-25, 43, 46, 66, 67, 78), exported as SVG from Figma | **CC0 1.0** (verified 27/11 on https://www.openpeeps.com/) | No attribution required; credited anyway |
-| Fonts Sora, Manrope, JetBrains Mono | Google Fonts, loaded from fonts.googleapis.com | SIL Open Font License 1.1 (per Google Fonts) | Sora has no Vietnamese glyphs; Manrope covers Vietnamese headings |
+| Fonts Sora, Manrope, Be Vietnam Pro, JetBrains Mono | Google Fonts, loaded from fonts.googleapis.com | SIL Open Font License 1.1 (per Google Fonts) | Sora has no Vietnamese glyphs; all Vietnamese text uses Be Vietnam Pro |
 | Design system and frontend shell | **Movago web demo by team Odylytics** (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, ... | Own work, earlier project | **Declared as a pre-existing asset** (see `web/README.md`). All Innate content, wallet, SDK, API client, pages and line art are new |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Third-party commercial template | Grid, spacing, shapes only; no Movora images, logos or text |
 | Sound | Generated in the browser with the Web Audio API (`web/src/sound.ts`), no audio files | n/a | |

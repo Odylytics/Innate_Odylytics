@@ -1,6 +1,7 @@
 /* Data-collection page (#/collect): a plain light transfer app, deliberately unlike the dark Innate demo. */
 html[data-page='collect'], html[data-page='collect'] body { background: #f3f5f8; color: #16202c; overflow-x: hidden; }
 .cl { font-family: Manrope, system-ui, sans-serif; min-height: 100dvh; max-width: 480px; margin: 0 auto; color: #16202c; }
+:lang(vi) .cl { font-family: 'Be Vietnam Pro', Manrope, system-ui, sans-serif; }
 .cl *, .cl *::before, .cl *::after { box-sizing: border-box; }
 .cl button { font: inherit; cursor: pointer; }
 .cl h1 { font-size: 1.35rem; margin: 0 0 12px; }
