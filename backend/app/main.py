@@ -294,6 +294,12 @@ def enroll(user_id: str, body: schemas.EnrollIn, db: Session = Depends(get_db)):
     if _enroll_closed(user):
         # stop an attacker from injecting their own rhythm into an existing template; re-enrollment must go through an authenticated reset flow
         raise HTTPException(409, "This account is already enrolled; no more enrollment entries can be added")
+    first = _enrolled(db, user_id)
+    if first and _account_of(db, user_id) is not None:
+        # every set-up entry of an app account must be the PIN of the first one, also after the app was closed half-way
+        d0, d = _pin_digits(first[0].raw), _pin_digits(s.raw)
+        if d0 and d != d0:
+            raise HTTPException(400, "pin_mismatch")
     s.is_enrollment = True
     db.flush()
     enrolled = _enrolled(db, user_id)

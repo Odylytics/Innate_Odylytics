@@ -193,3 +193,17 @@ def test_phrase_set_once_and_verify(client):
     bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do"}, headers=H).json()
     assert bad == {"ok": False, "tries_left": 2}
     assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is True
+
+
+def test_setup_entry_must_match_first_pin(client):
+    rng = random.Random(2)
+    uid = client.post("/v1/accounts/signup", json={"email": "setup@example.com", "password": "matkhau1"}, headers=H).json()["user_id"]
+
+    def enroll(pin):
+        sid = _post_session(client, pin_session(uid, pin, rng))
+        return client.post(f"/v1/users/{uid}/enroll", json={"session_id": sid, "keep_open": True}, headers=H)
+
+    assert enroll(PIN).status_code == 200
+    r = enroll("246802")  # e.g. the app was closed and reopened, the typed PIN differs
+    assert (r.status_code, r.json()["detail"]) == (400, "pin_mismatch")
+    assert enroll(PIN).status_code == 200
