@@ -16,11 +16,10 @@
     <meta name="apple-mobile-web-app-title" content="Innate" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
-      // Theme before first paint: the nav switch (every page) stores one choice for the whole site.
-      // With no choice yet, the landing starts light and the demo starts dark (DEMO_DESIGN_RULES.md).
+      // Theme before first paint: light everywhere until the visitor uses the nav switch (one stored choice for the site).
       var t = null
       try { t = localStorage.getItem('innate.theme') } catch (e) {}
-      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : location.hash.indexOf('#/demo') === 0 ? 'dark' : 'light'
+      document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'
     </script>
     <!-- Figma brand kit: Sora (display, latin only) + Manrope (UI/body, has Vietnamese). JetBrains Mono for data. All OFL. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -55,8 +55,8 @@ function AppPage() {
 function Site() {
   useEffect(() => { startSmoothScroll() }, [])
 
-  // One theme for the whole site, switched from the nav on every page and stored. With no choice yet the landing
-  // starts light and the demo dark (DEMO_DESIGN_RULES.md); index.html applies the same rule before first paint.
+  // One theme for the whole site: light until the visitor uses the nav switch, then their stored choice on every page
+  // (opening Showcase or Try it never flips it). index.html applies the same rule before first paint.
   const [chosen, setThemeState] = useState<Theme | null>(() => { const t = store.get('innate.theme'); return t === 'light' || t === 'dark' ? t : null })
   const setTheme = (next: Theme) => { setThemeState(next); store.set('innate.theme', next) }
 
@@ -64,7 +64,7 @@ function Site() {
   const [path, query] = hash.replace(/^#/, '').split('?')
   const isDemo = path.startsWith('/demo')
   // (#/ops was removed on 29/11 and now shows the landing.)
-  const theme: Theme = chosen ?? (isDemo ? 'dark' : 'light')
+  const theme: Theme = chosen ?? 'light'
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
