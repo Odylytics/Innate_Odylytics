@@ -184,6 +184,7 @@ class AccountOut(EnrollOut):
     email: str
     full_name: str | None = None
     pin_locked: bool = False  # the transfer PIN is locked after 5 wrong tries; an emailed code unlocks it
+    has_phrase: bool = False  # the personal sentence was set at set-up
 
 
 class PinVerifyIn(BaseModel):
@@ -194,6 +195,15 @@ class PinVerifyOut(BaseModel):
     ok: bool
     tries_left: int
     locked: bool
+
+
+class PhraseIn(BaseModel):
+    phrase: str = Field(min_length=1, max_length=200)
+
+
+class PhraseVerifyOut(BaseModel):
+    ok: bool
+    tries_left: int
 
 
 class PinUnlockIn(BaseModel):

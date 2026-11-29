@@ -75,6 +75,15 @@ class PinGuard(Base):
     otp_sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PhraseGuard(Base):
+    """The personal sentence an account sets at set-up, asked again at a step-up. Only a scrypt hash of the normalized sentence is stored.
+    A NEW table (not a column of pin_guard) for the same reason as pin_guard."""
+    __tablename__ = "phrase_guard"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    phrase_hash: Mapped[str] = mapped_column(String(200))
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class TouchSession(Base):
     __tablename__ = "sessions"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

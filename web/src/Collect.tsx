@@ -80,6 +80,7 @@ export default function Collect() {
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
   const setLocked = (pin_locked: boolean) => setAccount({ ...account, pin_locked })
   if (account.pin_locked) return <Unlock account={account} strip={strip} onUnlocked={() => setLocked(false)} />
+  if (!account.has_phrase) return <PhraseSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_phrase: true })} />
   return <Transfer account={account} strip={strip} onLocked={() => setLocked(true)} />
 }
 
@@ -283,6 +284,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   const [score, setScore] = useState<Score | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [verified, setVerified] = useState(false) // the personal sentence matched at a step-up
   const rec = useRef(new Recorder())
   const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫'
   const r = RECIPIENTS.find((x) => x.id === to)!
@@ -317,15 +319,21 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
 
   if (step === 'result' && score) {
     const a = score.action
+    if (a === 'step_up' && !verified) return (
+      <div className="cl cl-app">
+        {strip(tx('Extra check', 'Xác minh thêm'))}
+        <PhraseCheck account={account} onLocked={onLocked} onOk={() => setVerified(true)} onFail={() => setScore({ ...score, action: 'hold' })} />
+      </div>
+    )
     return (
       <div className="cl cl-app"><div className="cl-ok">
-        <span className={`cl-tick ${a}`} aria-hidden="true">{a === 'allow' ? '✓' : a === 'step_up' ? '!' : '■'}</span>
-        <h2>{a === 'allow' ? tx('Sent', 'Đã chuyển') : a === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')}</h2>
-        <p>{explanationText(score, lang)}</p>
+        <span className={`cl-tick ${verified ? 'allow' : a}`} aria-hidden="true">{a === 'allow' || verified ? '✓' : a === 'step_up' ? '!' : '■'}</span>
+        <h2>{a === 'allow' || verified ? tx('Sent', 'Đã chuyển') : a === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')}</h2>
+        <p>{verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.') : explanationText(score, lang)}</p>
         <p className="cl-scores">{tx('Owner match', 'Khớp chủ tài khoản')} <b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b>
           {' · '}{tx('Human', 'Người thật')} <b>{Math.round(score.human_score * 100)}%</b></p>
         {score.reasons.length > 0 && <ul className="cl-reasons">{score.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
-        <button className="cl-btn" onClick={() => { setScore(null); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
+        <button className="cl-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
       </div></div>
     )
   }
@@ -353,6 +361,72 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
       </div>
       <button className="cl-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
       </div>
+    </div>
+  )
+}
+
+const PHRASE_HINT: [string, string] = ['e.g. "toi ten la Odylytics, den tu Viet Nam" (at least 3 words)', 'Ví dụ: "tôi tên là Odylytics, đến từ Việt Nam" (ít nhất 3 từ)']
+
+/** Set-up, after the PIN rhythm: the user picks a personal sentence that is asked again when Innate is not sure it is them. */
+function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip: (right: string) => JSX.Element; onDone: () => void }) {
+  const tx = useTx()
+  const [a, setA] = useState('')
+  const [b, setB] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  async function save() {
+    if (a.trim() !== b.trim()) { setErr(tx('The two sentences do not match.', 'Hai câu không giống nhau.')); return }
+    setBusy(true); setErr(null)
+    try { await api.phraseSet(account.user_id, a); onDone() } catch (e) {
+      if (e instanceof ApiError && e.status === 409) { onDone(); return } // already set on another visit
+      setErr(e instanceof ApiError && e.message === 'phrase_short' ? tx('Use at least 3 words.', 'Dùng ít nhất 3 từ.')
+        : e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not save. Try again.', 'Không lưu được. Thử lại.'))
+    } finally { setBusy(false) }
+  }
+  return (
+    <div className="cl cl-app">
+      {strip(tx('Last step', 'Bước cuối'))}
+      <div className="cl-page">
+        <h2 style={{ marginTop: 16 }}>{tx('Choose your sentence', 'Chọn câu xác minh của bạn')}</h2>
+        <p className="cl-sub">{tx('If Innate is not sure it is you, it asks you to type this sentence. Pick one only you would remember. Tone marks and capitals do not matter.', 'Khi Innate chưa chắc là bạn, bạn sẽ được yêu cầu gõ lại câu này. Chọn câu chỉ bạn nhớ. Dấu và chữ hoa không quan trọng.')}</p>
+        <label className="cl-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
+          <input value={a} onChange={(e) => setA(e.target.value)} placeholder={tx(...PHRASE_HINT)} maxLength={200} autoComplete="off" /></label>
+        <label className="cl-field"><span>{tx('Type it again', 'Nhập lại câu')}</span>
+          <input value={b} onChange={(e) => setB(e.target.value)} maxLength={200} autoComplete="off" /></label>
+        <p className="cl-err" role="alert">{err}</p>
+        <button className="cl-btn" disabled={busy || a.trim().length < 8 || !b.trim()} onClick={() => void save()}>{busy ? '…' : tx('Save and continue', 'Lưu và tiếp tục')}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; 3 wrong = it stays on hold (nothing is locked). */
+function PhraseCheck({ account, onOk, onFail, onLocked }: { account: AccountStatus; onOk: () => void; onFail: () => void; onLocked: () => void }) {
+  const tx = useTx()
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  async function check() {
+    setBusy(true); setErr(null)
+    try {
+      const r = await api.phraseVerify(account.user_id, text)
+      if (r.ok) { onOk(); return }
+      if (r.tries_left <= 0) { onFail(); return }
+      setErr(tx(`Not the sentence you set. ${r.tries_left} ${r.tries_left === 1 ? 'try' : 'tries'} left.`, `Không đúng câu bạn đã đặt. Còn ${r.tries_left} lần thử.`)); setText('')
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 423) { onLocked(); return }
+      if (e instanceof ApiError && e.status === 409) { onOk(); return } // no sentence on file (old account): nothing to compare, let it through
+      setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not check. Try again.', 'Không kiểm tra được. Thử lại.'))
+    } finally { setBusy(false) }
+  }
+  return (
+    <div className="cl-page">
+      <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>
+      <p className="cl-sub">{tx('Type the sentence you chose at set-up.', 'Gõ lại câu bạn đã chọn lúc cài đặt.')}</p>
+      <label className="cl-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" autoFocus /></label>
+      <p className="cl-err" role="alert">{err}</p>
+      <button className="cl-btn" disabled={busy || !text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
     </div>
   )
 }

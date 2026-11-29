@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import time
+import unicodedata
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response, Security
@@ -16,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import mailer, schemas
-from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PinGuard, SessionLocal, TouchSession, User, engine
+from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PhraseGuard, PinGuard, SessionLocal, TouchSession, User, engine
 from .scoring import challenge, explain, features, fusion, human, human_model, owner, owner_model, replay
 
 # preload both learned models at startup: avoids ~1 s on the first /score call (E26); if the library or file is missing, _load() falls back to the rules
@@ -41,6 +42,7 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
+PHRASE_MAX_FAILS = 3  # wrong sentences shown as "tries left" at a step-up; the wallet decides what happens after (no lock here)
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
 OTP_TTL = dt.timedelta(minutes=10)
 OTP_RESEND_S = 60
@@ -204,7 +206,8 @@ def _check_pw(password: str, stored: str) -> bool:
 def _account_out(db: Session, a: Account) -> dict:
     g = db.get(PinGuard, a.user_id)
     return {**_enroll_status(db, db.get(User, a.user_id)), "email": a.email, "full_name": a.full_name,
-            "pin_locked": g is not None and g.locked_at is not None}
+            "pin_locked": g is not None and g.locked_at is not None,
+            "has_phrase": db.get(PhraseGuard, a.user_id) is not None}
 
 
 def _now() -> dt.datetime:
@@ -344,6 +347,43 @@ def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(ge
             _issue_otp(g, acct.email)  # if the email fails, the user can press "resend"
     db.commit()
     return {"ok": ok, "tries_left": max(PIN_MAX_FAILS - g.failed, 0), "locked": g.locked_at is not None}
+
+
+def _norm_phrase(text: str) -> str:
+    """Lowercase, no tone marks or punctuation, single spaces: 'Tôi tên là  Quân!' == 'toi ten la quan' (Telex and VNI give the same text)."""
+    t = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", t).split())
+
+
+@v1.post("/users/{user_id}/phrase", tags=["sdk"], dependencies=[SDK])
+def phrase_set(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_db)):
+    """Set-up: store the account's personal sentence (hash of the normalized text), once. Later changes need a re-set-up flow (not built)."""
+    if _account_of(db, user_id) is None:
+        raise HTTPException(404, "Account not found")
+    n = _norm_phrase(body.phrase)
+    if len(n.split()) < 3 or len(n) < 8:
+        raise HTTPException(400, "phrase_short")
+    if db.get(PhraseGuard, user_id) is not None:
+        raise HTTPException(409, "A sentence is already set")
+    db.add(PhraseGuard(user_id=user_id, phrase_hash=_hash_pw(n)))
+    db.commit()
+    return {"ok": True}
+
+
+@v1.post("/users/{user_id}/phrase/verify", response_model=schemas.PhraseVerifyOut, tags=["sdk"], dependencies=[SDK])
+def phrase_verify(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_db)):
+    """Step-up: compare the typed sentence with the one set at set-up. Needs a PIN that is not locked. Does not lock anything itself."""
+    pg = db.get(PhraseGuard, user_id) if _account_of(db, user_id) else None
+    if pg is None:
+        raise HTTPException(409, "No sentence has been set up for this account")
+    g = _guard(db, user_id)
+    if g is not None and g.locked_at is not None:
+        raise HTTPException(423, "PIN locked")
+    ok = _check_pw(_norm_phrase(body.phrase), pg.phrase_hash)
+    pg.failed = 0 if ok else pg.failed + 1
+    db.commit()
+    return {"ok": ok, "tries_left": max(PHRASE_MAX_FAILS - pg.failed, 0)}
 
 
 @v1.post("/users/{user_id}/pin/otp/resend", tags=["sdk"], dependencies=[SDK])
