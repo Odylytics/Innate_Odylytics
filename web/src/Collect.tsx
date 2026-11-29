@@ -259,7 +259,7 @@ function EnrollRounds({ account, onStatus, strip }: {
         sub={k === 0 && !pin.current ? tx('A new PIN, not one you really use.', 'Mã mới, không trùng PIN/mật khẩu thật.')
           : tx(`Entry ${k + 1}: the same PIN, as you normally type`, `Lần ${k + 1}: đúng mã đó, gõ như bình thường`)} />
       <section className="cl-acc" aria-live="polite">
-        <div className="cl-acc-head"><b>Accuracy check</b><b className="cl-acc-val">{Math.round(value * 100)}%</b></div>
+        <div className="cl-acc-head"><b>{tx('Accuracy check', 'Độ chính xác')}</b><b className="cl-acc-val">{Math.round(value * 100)}%</b></div>
         <div className="cl-acc-bar"><i style={{ width: `${value * 100}%` }} /></div>
         <p>{tx(`After ${k} entries about ${Math.round(value * 100)}% of people who know your PIN are stopped.`, `Sau ${k} lần nhập, khoảng ${Math.round(value * 100)}% người biết PIN của bạn bị chặn.`)}{' '}
           {measured ? tx('Measured on real phone PINs.', 'Đo trên PIN điện thoại thật.') : tx('Above 4 entries: estimated, not yet measured.', 'Trên 4 lần: ước lượng, chưa đo.')}
