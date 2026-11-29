@@ -201,9 +201,14 @@ class PhraseIn(BaseModel):
     phrase: str = Field(min_length=1, max_length=200)
 
 
+class PhraseVerifyIn(PhraseIn):
+    session_id: str = Field(max_length=32)  # the scored step_up session that asks for the sentence
+
+
 class PhraseVerifyOut(BaseModel):
     ok: bool
     tries_left: int
+    locked: bool = False
 
 
 class PinUnlockIn(BaseModel):
@@ -231,6 +236,7 @@ class ScoreOut(BaseModel):
     action: Action
     reasons: list[str]
     explanation_vi: str
+    locked: bool = False  # app accounts: this hold locked the transfers; an emailed code unlocks them
 
 
 class LabelIn(BaseModel):

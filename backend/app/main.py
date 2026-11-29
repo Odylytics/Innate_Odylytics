@@ -42,9 +42,9 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
-PHRASE_MAX_FAILS = 3  # wrong sentences shown as "tries left" at a step-up; the wallet decides what happens after (no lock here)
+PHRASE_MAX_FAILS = 3  # wrong sentences at a step-up before the transfers lock
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
-OTP_TTL = dt.timedelta(minutes=10)
+OTP_TTL = dt.timedelta(minutes=5)  # Circular 50/2024 (SBV): transaction OTPs live 2-5 minutes
 OTP_RESEND_S = 60
 OTP_MAX_TRIES = 5  # wrong codes per OTP; then a new code must be requested
 REPLAY_HISTORY = 50  # number of most recent sessions used for matching; FPR grows with the session count (E5: 4-digit PIN; E5b: real people, extrapolated ~3.0% at 50 with threshold 0.07)
@@ -247,11 +247,18 @@ def _guard(db: Session, user_id: str, lock: bool = False) -> PinGuard | None:
     return g
 
 
-def _issue_otp(g: PinGuard, email: str) -> bool:
+def _issue_otp(g: PinGuard, email: str, reason: str = "pin") -> bool:
     code = f"{secrets.randbelow(10**6):06d}"
     now = _now()
     g.otp_hash, g.otp_expires_at, g.otp_tries, g.otp_sent_at = _hash_pw(code), now + OTP_TTL, 0, now
-    return mailer.send_otp(email, code)
+    return mailer.send_otp(email, code, reason)
+
+
+def _lock(g: PinGuard, email: str, reason: str) -> None:
+    """The wallet's own policy, not an Innate decision: transfers stay locked until the code emailed to the owner is entered.
+    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (3 wrong sentences at a step-up)."""
+    g.locked_at = _now()
+    _issue_otp(g, email, reason)  # if the email fails, the user can press "resend"
 
 
 @v1.post("/accounts/signup", response_model=schemas.AccountOut, tags=["sdk"], dependencies=[SDK])
@@ -349,8 +356,7 @@ def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(ge
     else:
         g.failed += 1
         if g.failed >= PIN_MAX_FAILS:
-            g.locked_at = _now()
-            _issue_otp(g, acct.email)  # if the email fails, the user can press "resend"
+            _lock(g, acct.email, "pin")
     db.commit()
     return {"ok": ok, "tries_left": max(PIN_MAX_FAILS - g.failed, 0), "locked": g.locked_at is not None}
 
@@ -378,18 +384,26 @@ def phrase_set(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_d
 
 
 @v1.post("/users/{user_id}/phrase/verify", response_model=schemas.PhraseVerifyOut, tags=["sdk"], dependencies=[SDK])
-def phrase_verify(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_db)):
-    """Step-up: compare the typed sentence with the one set at set-up. Needs a PIN that is not locked. Does not lock anything itself."""
-    pg = db.get(PhraseGuard, user_id) if _account_of(db, user_id) else None
+def phrase_verify(user_id: str, body: schemas.PhraseVerifyIn, db: Session = Depends(get_db)):
+    """Step-up: compare the typed sentence with the one set at set-up. Only for a scored `step_up` session of this account (so a correct PIN
+    came first). PHRASE_MAX_FAILS wrong sentences in a row lock the transfers and email an unlock code (the wallet's policy, like the PIN lock)."""
+    acct = _account_of(db, user_id)
+    pg = db.get(PhraseGuard, user_id) if acct else None
     if pg is None:
         raise HTTPException(409, "No sentence has been set up for this account")
-    g = _guard(db, user_id)
+    s = _get_session(db, body.session_id)
+    if s.user_id != user_id or s.is_enrollment or s.action != "step_up":
+        raise HTTPException(409, "This session is not waiting for a sentence")
+    g = _guard(db, user_id, lock=True)
     if g is not None and g.locked_at is not None:
         raise HTTPException(423, "PIN locked")
     ok = _check_pw(_norm_phrase(body.phrase), pg.phrase_hash)
     pg.failed = 0 if ok else pg.failed + 1
+    locked = not ok and pg.failed >= PHRASE_MAX_FAILS and g is not None
+    if locked:
+        _lock(g, acct.email, "phrase")
     db.commit()
-    return {"ok": ok, "tries_left": max(PHRASE_MAX_FAILS - pg.failed, 0)}
+    return {"ok": ok, "tries_left": max(PHRASE_MAX_FAILS - pg.failed, 0), "locked": locked}
 
 
 @v1.post("/users/{user_id}/pin/otp/resend", tags=["sdk"], dependencies=[SDK])
@@ -418,6 +432,9 @@ def pin_unlock(user_id: str, body: schemas.PinUnlockIn, db: Session = Depends(ge
         raise HTTPException(400, "otp_expired")
     if _check_pw(body.code, g.otp_hash):
         g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
+        pg = db.get(PhraseGuard, user_id)
+        if pg is not None:
+            pg.failed = 0
         db.commit()
         return {"ok": True, "tries_left": PIN_MAX_FAILS, "locked": False}
     g.otp_tries += 1
@@ -486,6 +503,12 @@ def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depe
         "explanation_vi": text,
     }
 
+    if action == "hold" and not s.is_enrollment:
+        acct = _account_of(db, s.user_id)
+        g = _guard(db, s.user_id, lock=True) if acct else None
+        if g is not None and g.locked_at is None:  # app accounts: a hold locks transfers until the owner enters the emailed code
+            _lock(g, acct.email, "hold")
+            result["locked"] = True
     first_score = s.result is None
     s.context, s.result, s.risk, s.action = ctx.model_dump(), result, risk, action
     if (first_score and tpl and not s.is_enrollment and action == "allow"
