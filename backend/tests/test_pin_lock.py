@@ -10,12 +10,14 @@ from tests.test_api import H, _enroll, _post_session, client  # noqa: F401  (cli
 
 PIN = "135913"
 OTPS: list[tuple[str, str]] = []
+REASONS: list[str] = []
 
 
 @pytest.fixture(autouse=True)
 def fake_mail(monkeypatch):
     OTPS.clear()
-    monkeypatch.setattr(main.mailer, "send_otp", lambda to, code: OTPS.append((to, code)) or True)
+    REASONS.clear()
+    monkeypatch.setattr(main.mailer, "send_otp", lambda to, code, reason="pin": OTPS.append((to, code)) or REASONS.append(reason) or True)
 
 
 def pin_session(user: str, digits: str, rng: random.Random) -> dict:
@@ -180,19 +182,81 @@ def test_non_account_users_are_not_gated(client):
     assert client.post(f"/v1/sessions/{sid}/score", json={}, headers=H).status_code == 200
 
 
-def test_phrase_set_once_and_verify(client):
-    uid = make_account(client, "phrase@example.com", random.Random(1))
-    assert client.post(f"/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is False
+def _force(monkeypatch, action):
+    monkeypatch.setattr(main.fusion, "fuse", lambda *a, **k: (0.9, action, None))
+
+
+def _scored(client, uid, rng):
+    """A transfer session with the right PIN, verified and scored (the action comes from the monkeypatched fusion)."""
+    sid = _post_session(client, pin_session(uid, PIN, rng))
+    assert client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid}, headers=H).json()["ok"]
+    return sid, client.post(f"/v1/sessions/{sid}/score", json={"recipient_is_new": False, "amount": 500000}, headers=H)
+
+
+def test_phrase_set_once_and_verify(client, monkeypatch):
+    rng = random.Random(1)
+    uid = make_account(client, "phrase@example.com", rng)
+    assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is False
     url = f"/v1/users/{uid}/phrase"
-    assert client.post(url + "/verify", json={"phrase": "x"}, headers=H).status_code == 409  # nothing set yet
+    _force(monkeypatch, "step_up")
+    sid, _ = _scored(client, uid, rng)
+    assert client.post(url + "/verify", json={"phrase": "x", "session_id": sid}, headers=H).status_code == 409  # nothing set yet
     assert client.post(url, json={"phrase": "ngắn quá"}, headers=H).status_code == 400
     assert client.post(url, json={"phrase": "Tôi tên là Odylytics, đến từ Việt Nam"}, headers=H).status_code == 200
     assert client.post(url, json={"phrase": "câu khác hẳn nhau nhé"}, headers=H).status_code == 409  # once only
-    ok = client.post(url + "/verify", json={"phrase": "toi ten la  ODYLYTICS den tu viet nam!"}, headers=H).json()
-    assert ok == {"ok": True, "tries_left": 3}  # tone marks, case, punctuation and spacing do not matter
-    bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do"}, headers=H).json()
-    assert bad == {"ok": False, "tries_left": 2}
+    ok = client.post(url + "/verify", json={"phrase": "toi ten la  ODYLYTICS den tu viet nam!", "session_id": sid}, headers=H).json()
+    assert ok == {"ok": True, "tries_left": 3, "locked": False}  # tone marks, case, punctuation and spacing do not matter
+    bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do", "session_id": sid}, headers=H).json()
+    assert bad == {"ok": False, "tries_left": 2, "locked": False}
     assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is True
+
+
+def test_three_wrong_sentences_lock_and_otp_unlocks(client, monkeypatch):
+    rng = random.Random(3)
+    uid = make_account(client, "three@example.com", rng)
+    client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics"}, headers=H)
+    _force(monkeypatch, "step_up")
+    sid, r = _scored(client, uid, rng)
+    assert r.json()["action"] == "step_up" and not r.json()["locked"]
+    v = lambda t: client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": t, "session_id": sid}, headers=H)
+    assert [v("sai 1").json()["tries_left"], v("sai 2").json()["tries_left"]] == [2, 1]
+    last = v("sai 3").json()
+    assert last == {"ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1
+    assert v("toi ten la odylytics").status_code == 423  # locked: even the right sentence is refused until the code is entered
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
+    sid, _ = _scored(client, uid, rng)  # new transfer after unlocking
+    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "sai", "session_id": sid}, headers=H).json()["tries_left"] == 2  # counter reset
+
+
+def test_phrase_verify_needs_a_step_up_session(client, monkeypatch):
+    rng = random.Random(4)
+    uid = make_account(client, "need@example.com", rng)
+    client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics"}, headers=H)
+    _force(monkeypatch, "allow")
+    sid, r = _scored(client, uid, rng)
+    assert r.json()["action"] == "allow"
+    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "x", "session_id": sid}, headers=H).status_code == 409
+
+
+def test_hold_locks_transfers_and_emails_code(client, monkeypatch):
+    rng = random.Random(5)
+    uid = make_account(client, "hold@example.com", rng)
+    _force(monkeypatch, "hold")
+    sid, r = _scored(client, uid, rng)
+    assert r.json()["action"] == "hold" and r.json()["locked"] is True
+    assert REASONS == ["hold"] and OTPS[0][0] == "hold@example.com"
+    sid2 = _post_session(client, pin_session(uid, PIN, rng))
+    assert client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid2}, headers=H).status_code == 423
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["locked"] is False
+
+
+def test_hold_does_not_lock_plain_api_users(client, monkeypatch):
+    _force(monkeypatch, "hold")
+    rng = random.Random(6)
+    _enroll(client, "plain_u", [human_session("plain_u", OWNER, rng) for _ in range(3)])
+    sid = _post_session(client, human_session("plain_u", OWNER, rng))
+    r = client.post(f"/v1/sessions/{sid}/score", json={"recipient_is_new": False, "amount": 1}, headers=H).json()
+    assert r["action"] == "hold" and not r["locked"] and not OTPS
 
 
 def test_setup_entry_must_match_first_pin(client):

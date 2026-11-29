@@ -70,6 +70,7 @@ export default function Collect() {
   }, [dev])
   const [account, setAccountState] = useState<AccountStatus | null>(loadAccount)
   const setAccount = (a: AccountStatus | null) => { saveAccount(a); setAccountState(a) }
+  const [lockWhy, setLockWhy] = useState<LockWhy | null>(null) // only known in the session that caused the lock; after a reload the text is generic
 
   if (!phone) return <PhoneGate />
   if (!account) return <Start onDone={setAccount} />
@@ -78,10 +79,10 @@ export default function Collect() {
       <span><b>{right}</b> · <button className="cl-link cl-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
-  const setLocked = (pin_locked: boolean) => setAccount({ ...account, pin_locked })
-  if (account.pin_locked) return <Unlock account={account} strip={strip} onUnlocked={() => setLocked(false)} />
+  const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked }) }
+  if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} />
   if (!account.has_phrase) return <PhraseSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_phrase: true })} />
-  return <Transfer account={account} strip={strip} onLocked={() => setLocked(true)} />
+  return <Transfer account={account} strip={strip} onLocked={(why) => setLocked(true, why)} />
 }
 
 function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
@@ -276,7 +277,7 @@ const RECIPIENTS = [
 const AMOUNTS = [500_000, 2_000_000, 5_000_000, 20_000_000]
 
 /** After set-up: a transfer confirmed with the PIN, scored live against this account's rhythm. */
-function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: () => void }) {
+function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: (why?: LockWhy) => void }) {
   const tx = useTx()
   const { lang } = useContext(LangContext)
   const [to, setTo] = useState<(typeof RECIPIENTS)[number]['id']>('mum')
@@ -301,8 +302,9 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         else setMsg(tx(`Wrong PIN. ${pin.tries_left} ${pin.tries_left === 1 ? 'try' : 'tries'} left.`, `Sai mã PIN. Còn ${pin.tries_left} lần thử.`))
         return
       }
-      setScore(await api.score(session_id, { recipient_is_new: r.isNew, amount }))
-      setStep('result')
+      const sc = await api.score(session_id, { recipient_is_new: r.isNew, amount })
+      if (sc.locked) { onLocked('hold'); return } // a hold locks the transfers until the emailed code is entered
+      setScore(sc); setStep('result')
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }
       setMsg(e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.') : `${tx('Error', 'Lỗi')}${e instanceof ApiError ? ` ${e.status}` : ''}`)
@@ -323,7 +325,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
     if (a === 'step_up' && !verified) return (
       <div className="cl cl-app">
         {strip(tx('Extra check', 'Xác minh thêm'))}
-        <PhraseCheck account={account} onLocked={onLocked} onOk={() => setVerified(true)} onFail={() => setScore({ ...score, action: 'hold' })} />
+        <PhraseCheck account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
       </div>
     )
     return (
@@ -401,8 +403,8 @@ function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip
   )
 }
 
-/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; 3 wrong = it stays on hold (nothing is locked). */
-function PhraseCheck({ account, onOk, onFail, onLocked }: { account: AccountStatus; onOk: () => void; onFail: () => void; onLocked: () => void }) {
+/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; 3 wrong = transfers lock and a code is emailed. */
+function PhraseCheck({ account, sessionId, onOk, onLocked }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void }) {
   const tx = useTx()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -410,13 +412,12 @@ function PhraseCheck({ account, onOk, onFail, onLocked }: { account: AccountStat
   async function check() {
     setBusy(true); setErr(null)
     try {
-      const r = await api.phraseVerify(account.user_id, text)
+      const r = await api.phraseVerify(account.user_id, sessionId, text)
       if (r.ok) { onOk(); return }
-      if (r.tries_left <= 0) { onFail(); return }
+      if (r.locked) { onLocked('phrase'); return }
       setErr(tx(`Not the sentence you set. ${r.tries_left} ${r.tries_left === 1 ? 'try' : 'tries'} left.`, `Không đúng câu bạn đã đặt. Còn ${r.tries_left} lần thử.`)); setText('')
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }
-      if (e instanceof ApiError && e.status === 409) { onOk(); return } // no sentence on file (old account): nothing to compare, let it through
       setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not check. Try again.', 'Không kiểm tra được. Thử lại.'))
     } finally { setBusy(false) }
   }
@@ -439,8 +440,15 @@ const OTP_ERR: Record<string, [string, string]> = {
   otp_none: ['This code is no longer valid. Ask for a new one.', 'Mã không còn hiệu lực. Hãy gửi lại mã mới.'],
 }
 
-/** The PIN is locked (5 wrong tries): a 6-digit code was emailed to the account; the right code unlocks it. The server owns the lock. */
-function Unlock({ account, strip, onUnlocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
+type LockWhy = 'pin' | 'hold' | 'phrase'
+const LOCK_WHY: Record<LockWhy, [string, string]> = {
+  pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
+  hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
+  phrase: ['The verification sentence was wrong 3 times.', 'Câu xác minh bị nhập sai 3 lần.'],
+}
+
+/** Transfers are locked (5 wrong PINs, a hold, or 3 wrong sentences): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
+function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
   const tx = useTx()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -478,11 +486,11 @@ function Unlock({ account, strip, onUnlocked }: { account: AccountStatus; strip:
 
   return (
     <div className="cl cl-app">
-      {strip(tx('PIN locked', 'PIN bị khoá'))}
+      {strip(tx('Transfers locked', 'Chuyển tiền bị khoá'))}
       <div className="cl-page">
-        <h2 style={{ marginTop: 16 }}>{tx('PIN temporarily locked', 'Mã PIN tạm thời bị khoá')}</h2>
-        <p className="cl-sub">{tx(`After 5 wrong PINs your PIN is locked. We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 10 minutes).`,
-          `Bạn nhập sai PIN 5 lần nên PIN bị khoá. Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 10 phút).`)}</p>
+        <h2 style={{ marginTop: 16 }}>{tx('Transfers temporarily locked', 'Chuyển tiền tạm thời bị khoá')}</h2>
+        <p className="cl-sub">{why ? tx(...LOCK_WHY[why]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
+          `Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 5 phút).`)}</p>
         <label className="cl-field cl-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label>
         <p className="cl-err" role="alert">{err}</p>

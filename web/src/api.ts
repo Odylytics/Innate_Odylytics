@@ -22,7 +22,7 @@ export interface SessionIn { user_id: string; device_id: string; pin_taps: Tap[]
 export type Action = 'allow' | 'step_up' | 'hold'
 export interface Score {
   session_id: string; human_score: number; owner_match: number | null; risk: 'low' | 'medium' | 'high'
-  risk_score: number; action: Action; reasons: string[]; explanation_vi: string
+  risk_score: number; action: Action; reasons: string[]; explanation_vi: string; locked?: boolean
 }
 export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; has_phrase?: boolean }
 export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
@@ -79,8 +79,8 @@ export const api = {
   // personal sentence: set once at set-up (400 detail phrase_short, 409 already set), verified at a step-up
   phraseSet: (userId: string, phrase: string) =>
     call<{ ok: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase`, { method: 'POST', body: { phrase } }),
-  phraseVerify: (userId: string, phrase: string) =>
-    call<{ ok: boolean; tries_left: number }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase } }),
+  phraseVerify: (userId: string, sessionId: string, phrase: string) =>
+    call<{ ok: boolean; tries_left: number; locked: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase, session_id: sessionId } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),

@@ -6,20 +6,25 @@ import urllib.request
 log = logging.getLogger("innate.mail")
 
 
-def send_otp(to: str, code: str) -> bool:
+def send_otp(to: str, code: str, reason: str = "pin") -> bool:
     """Email the unlock code through Resend (env RESEND_API_KEY, NHIP_MAIL_FROM). Returns whether it was sent.
     Without RESEND_API_KEY (local dev, tests) nothing is sent and the code goes to the server log instead."""
     key = os.environ.get("RESEND_API_KEY")
     if not key:
         log.warning("RESEND_API_KEY not set, no email sent. DEV ONLY: unlock code for %s is %s", to, code)
         return False
+    why_vi, why_en = {
+        "pin": ("do nhập sai PIN 5 lần", "after 5 wrong PINs"),
+        "hold": ("vì giao dịch vừa rồi bị đánh giá rủi ro cao", "because the last transfer looked high risk"),
+        "phrase": ("do nhập sai câu xác minh 3 lần", "after 3 wrong verification sentences"),
+    }.get(reason, ("vì lý do an toàn", "for safety"))
     body = {
         "from": os.environ.get("NHIP_MAIL_FROM", "Innate <no-reply@odylytics.com>"),
         "to": [to],
         "subject": f"Innate: mã mở khoá {code} / unlock code {code}",
-        "text": (f"Mã PIN của bạn đã bị khoá tạm thời do nhập sai 5 lần.\nMã mở khoá: {code} (hiệu lực 10 phút).\n"
+        "text": (f"Chuyển tiền của bạn đã bị khoá tạm thời {why_vi}.\nMã mở khoá: {code} (hiệu lực 5 phút).\n"
                  "Nếu không phải bạn, hãy bỏ qua email này.\n\n"
-                 f"Your PIN was locked after 5 wrong tries.\nUnlock code: {code} (valid for 10 minutes).\n"
+                 f"Your transfers were locked {why_en}.\nUnlock code: {code} (valid for 5 minutes).\n"
                  "If this was not you, ignore this email."),
     }
     req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), method="POST",
