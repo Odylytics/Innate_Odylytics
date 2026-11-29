@@ -37,7 +37,7 @@ export const PERSONAS: Persona[] = [
   {
     id: 'lananh', name: 'Nguyễn Lan Anh', initials: 'LA', tone: 'navy',
     role: { en: 'Head of risk', vi: 'Trưởng bộ phận rủi ro' }, org: WALLET,
-    does: { en: 'Sets the thresholds: ask before blocking, and never lock an account automatically.', vi: 'Đặt ngưỡng: xác thực thêm trước khi chặn, không bao giờ tự khoá tài khoản.' },
+    does: { en: 'Sets the thresholds: ask before blocking, lock only when the checks fail.', vi: 'Đặt ngưỡng: hỏi thêm trước khi chặn, chỉ khoá khi xác minh thất bại.' },
   },
 ]
 
@@ -120,8 +120,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
         title: { en: 'Lan Anh: hold what looks like a machine', vi: 'Lan Anh: tạm hoãn khi giống máy' },
         body: {
-          en: 'Innate only recommends. Input that looks like a machine is held and the owner is told; Hà’s account is never locked by an algorithm. Thresholds stay with the risk team.',
-          vi: 'Innate chỉ đề xuất. Thao tác giống máy thì tạm hoãn và báo chủ ví; tài khoản của Hà không bao giờ bị thuật toán khoá. Ngưỡng do bộ phận rủi ro quyết định.',
+          en: 'Innate recommends. Input that looks like a machine is held: the wallet locks the transfer and emails Hà a code. Thresholds stay with the risk team.',
+          vi: 'Innate đề xuất. Thao tác giống máy thì bị giữ: ví khoá giao dịch và gửi mã về email của Hà. Ngưỡng do bộ phận rủi ro quyết định.',
         },
       },
     ],

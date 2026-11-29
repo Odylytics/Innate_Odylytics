@@ -28,7 +28,7 @@ const C = {
   },
   outcomes: { en: 'Outcomes', vi: 'Kết quả' },
   outcomesTitle: { en: 'Three answers, each with its reasons', vi: 'Ba câu trả lời, mỗi câu kèm lý do' },
-  outcomesSub: { en: 'Innate only recommends. The wallet decides what to do, and an account is never locked by the algorithm.', vi: 'Innate chỉ đề xuất. Ví quyết định làm gì, và tài khoản không bao giờ bị thuật toán khoá.' },
+  outcomesSub: { en: 'Innate recommends. The wallet decides: let it through, ask once more, or lock the transfer until the owner confirms.', vi: 'Innate đề xuất. Ví quyết định: cho qua, hỏi thêm, hoặc khoá giao dịch cho đến khi chủ ví xác nhận.' },
   control: { en: 'Inside a score', vi: 'Bên trong một lần chấm' },
   controlTitle: { en: 'Two questions, one decision', vi: 'Hai câu hỏi, một quyết định' },
   kpiNote: {
@@ -84,7 +84,7 @@ const FAQ: { q: L; a: L }[] = [
   },
   {
     q: { en: 'What if the real owner is rejected?', vi: 'Nếu chủ thật bị từ chối thì sao?' },
-    a: { en: 'They get a face check, not a block. Thresholds are set to bother the real owner rarely, and accounts are never locked automatically.', vi: 'Chủ thật chỉ bị yêu cầu xác thực khuôn mặt, không bị chặn. Ngưỡng được đặt để hiếm khi làm phiền chủ thật, và tài khoản không bao giờ bị tự động khoá.' },
+    a: { en: 'They type the sentence they chose at set-up, and the transfer goes through. Thresholds are set to bother the real owner rarely.', vi: 'Chủ thật chỉ cần gõ lại câu đã chọn lúc cài đặt là chuyển được. Ngưỡng được đặt để hiếm khi làm phiền chủ thật.' },
   },
   {
     q: { en: 'Can a bot copy a real person’s rhythm?', vi: 'Bot có bắt chước được nhịp của người thật không?' },
@@ -143,7 +143,7 @@ export default function Landing() {
     },
     {
       key: 'step_up', status: 'sent', title: t('act_step_up'),
-      body: tx({ en: 'A real person, but not the owner, or a doubtful context. The wallet asks for a face check before money moves.', vi: 'Người thật nhưng không phải chủ ví, hoặc bối cảnh đáng ngờ. Ví yêu cầu xác thực khuôn mặt trước khi chuyển tiền.' }),
+      body: tx({ en: 'A real person, but not the owner, or a doubtful context. The wallet asks one more check (a personal sentence, face or OTP) before money moves.', vi: 'Người thật nhưng không phải chủ ví, hoặc bối cảnh đáng ngờ. Ví hỏi thêm một bước (câu cá nhân, khuôn mặt hoặc OTP) trước khi chuyển tiền.' }),
       pills: lang === 'en' ? ['(01) PIN rhythm 51% slower', '(02) Taps further left and lower', '(03) New recipient'] : ['(01) Nhịp PIN chậm hơn 51%', '(02) Chạm lệch trái và xuống dưới', '(03) Người nhận mới'],
       evi: [[t('humanScore'), '100%'], [t('ownerMatch'), '12%']], out: '52%',
     },

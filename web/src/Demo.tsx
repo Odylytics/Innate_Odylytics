@@ -370,7 +370,7 @@ function ActPanel({ act, attempts, sample }: { act: string; attempts: Attempt[];
           <li><span className="status sent">{t('act_step_up')}</span> {tx({ en: 'a human who is not the owner, or doubtful context: type a short sentence', vi: 'người thật nhưng không phải chủ, hoặc bối cảnh đáng ngờ: gõ một câu ngắn' })}</li>
           <li><span className="status discrepancy">{t('act_hold')}</span> {tx({ en: 'machine input, or very high risk: pause and tell the owner', vi: 'thao tác máy, hoặc rủi ro rất cao: tạm hoãn và báo chủ ví' })}</li>
         </ul>
-        <p className="muted mini">{tx({ en: 'Innate never locks an account. Thresholds are configurable per wallet.', vi: 'Innate không bao giờ tự khoá tài khoản. Ngưỡng chỉnh được theo từng ví.' })}</p>
+        <p className="muted mini">{tx({ en: 'Innate recommends, the wallet decides. Thresholds are configurable per wallet.', vi: 'Innate đề xuất, ví quyết định. Ngưỡng chỉnh được theo từng ví.' })}</p>
       </section>
     )
   }
