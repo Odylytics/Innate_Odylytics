@@ -20,14 +20,15 @@ Innate runs silently when a payment is confirmed. It compares *how* the person t
 1. **Human or machine?** (accessibility-service malware, `adb`, scripts)
 2. **If human, the account owner?** (someone who watched the PIN)
 
-It is a **risk signal, not a lock**: it recommends `allow | step_up | hold` with reasons, never replaces the PIN, OTP or face check, and never freezes an account. No LLM is on the decision path. Built by **Team Odylytics** for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+It is a **risk signal**: it recommends `allow | step_up | hold` with reasons and never replaces the PIN, OTP or face check. The wallet decides what to do; the phone app asks for a personal sentence on `step_up` and locks transfers until an emailed code is entered on `hold` ([flow](docs/plan/transfer-lock-flow.md)). No LLM is on the decision path. Built by **Team Odylytics** for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
 
 ## How it works
 
 ```
 Enrol     enter the PIN 3-5 times -> a small habit template (means + spreads, no content)
 Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold
-Unsure    Innate Challenge: type a short random phrase (~10 s) instead of an OTP
+Unsure    step_up: the user types a personal sentence chosen at set-up (SDK option: a short random phrase, Innate Challenge)
+Hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
 
 | Check | Compares | Catches |

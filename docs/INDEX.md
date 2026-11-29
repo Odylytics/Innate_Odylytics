@@ -1,6 +1,6 @@
 # Map of documents and code (read this file first)
 
-> Updated 27/11/2026. Project root folder: `Innate_Odylytics/` (repo `Odylytics/Innate_Odylytics`; formerly `momo_contest-main/`). Documentation language: English (translated from Vietnamese); the root `README.md` is the entry point.
+> Updated 29/11/2026. Project root folder: `Innate_Odylytics/` (repo `Odylytics/Innate_Odylytics`; formerly `momo_contest-main/`). Documentation language: English (translated from Vietnamese); the root `README.md` is the entry point.
 
 ## If you want to know... read...
 | Question | Read |
@@ -13,6 +13,7 @@
 | License, pre-existing assets, data | [`../LICENSE`](../LICENSE), [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), [`research/datasets.md`](research/datasets.md) |
 | How the team's data is collected | [`plan/thu-du-lieu-doi.md`](plan/thu-du-lieu-doi.md) (plan + consent form + analysis commands) |
 | Challenge sentences (Innate Challenge) | [`plan/innate-challenge.md`](plan/innate-challenge.md), Vietnamese Telex/VNI: [`plan/innate-challenge-vi.md`](plan/innate-challenge-vi.md) |
+| Phone app flow: set-up, step-up sentence, transfer lock | [`plan/transfer-lock-flow.md`](plan/transfer-lock-flow.md) |
 | The 4 evidence channels (motion, PIN, sentence, swipe) | [`plan/bon-cong-pipeline.md`](plan/bon-cong-pipeline.md) |
 | 4-layer DL training pipeline & phone account integration | [`plan/dl-training-pipeline.md`](plan/dl-training-pipeline.md) |
 | 4-layer neural architecture (`Innate4LayerNet`) from all 52 PDFs in `papers/` | [`research/four-layer-dl-architecture.md`](research/four-layer-dl-architecture.md) |
