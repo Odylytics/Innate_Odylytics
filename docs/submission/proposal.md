@@ -91,4 +91,4 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 
 ## 10. Contest-rules compliance
 
-Existing assets, open-source libraries, AI tools and data sources are declared in the README: [`README.submission.md`](README.submission.md). StrokePIN data (CC BY-NC-SA 4.0) and derived products (models, priors) are released under the same license. No third-party logos or brand names are used in the product.
+Existing assets, open-source libraries, AI tools and data sources are declared in the README: [`README.submission.md`](README.submission.md). StrokePIN data (CC BY-NC-SA 4.0) and derived products (models, priors) are released under the same license; the source code and documents are MIT. No third-party logos or brand names are used in the product.

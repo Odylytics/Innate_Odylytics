@@ -23,7 +23,7 @@
 
 ## Folder tree (paths relative to the repo root)
 ```
-LICENSE, THIRD_PARTY_NOTICES.md   license (CC BY-NC-SA 4.0) and third-party components
+LICENSE, LICENSE-CC-BY-NC-SA-4.0, THIRD_PARTY_NOTICES.md   licences (code MIT, models CC BY-NC-SA 4.0) and third-party components
 README.md                         entry point (English); CLAUDE.md = conventions + known gaps
 backend/                          FastAPI API + scoring core
   app/main.py, schemas.py, db.py  API (/v1/...), data schema, tables

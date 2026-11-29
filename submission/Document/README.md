@@ -58,7 +58,7 @@ Python 3.11+, FastAPI, SQLAlchemy (SQLite locally, Postgres in production), Ligh
 ### Data
 | Source | Used for | License / terms |
 |---|---|---|
-| **StrokePIN** (Yao & Wang, IEEE TDSC 2026, DOI 10.21227/thft-4721) | Owner evaluation, human/bot training, `population_prior.json` | **CC BY-NC-SA 4.0**. The models in `backend/app/models/` and the prior are derivatives, so the whole package is released under CC BY-NC-SA 4.0 (`LICENSE`). Commercial use needs the data owner's permission |
+| **StrokePIN** (Yao & Wang, IEEE TDSC 2026, DOI 10.21227/thft-4721) | Owner evaluation, human/bot training, `population_prior.json` | **CC BY-NC-SA 4.0**. The models in `backend/app/models/` and the prior are derivatives, so they are released under CC BY-NC-SA 4.0 (`LICENSE-CC-BY-NC-SA-4.0`); the source code and documents are MIT (`LICENSE`). Commercial use of the models needs the data owner's permission |
 | CMU DSL-StrongPassword (Killourhy & Maxion 2009) | Few-shot experiments in `research/` | No license stated; cite DSN-2009. Nothing derived ships |
 | Touchalytics (Frank et al. 2013) | Swipe-rule checks in `research/` | No license stated. Nothing derived ships |
 | Aalto typing37k (Palin et al. 2019) | Typing experiments and the TypeFormer fine-tune in `research/` | No data license stated. Nothing derived ships |

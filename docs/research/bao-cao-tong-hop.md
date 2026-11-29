@@ -228,7 +228,7 @@ More enrollment means fewer impostors get through, with the clearest drop from 2
 2. **When the learned models are off (load error or switch), the system falls back to rules only and a PIN-knowing impostor is allowed 89% on real people (E29 rules only)**; the better number (17%) holds only with the learned models on. A test and the script `check_online.py` exist to watch for this.
 3. Owner recognition by touch rhythm is weak (FAR ~50% at FRR 5%); the PIN-knowing impostor in the measurements uses a different phone, so the numbers are optimistic.
 4. Template-aware bots get past 77–89% and replay ±15% to ±20% gets past 49–56% (E29, 97 people); no countermeasure yet (ActReal reports adaptive attack success of 71–77%).
-5. The learned models use StrokePIN data (CC BY-NC-SA 4.0), so the whole repo follows that license; the models are temporary until team data exists.
+5. The learned models use StrokePIN data (CC BY-NC-SA 4.0), so the models and the population prior stay CC BY-NC-SA 4.0 (code and docs are MIT); the models are temporary until team data exists.
 6. No controlled re-enrollment path yet (design in `../plan/dang-ky-lai.md`); there is no way to unfreeze a frozen template.
 7. Vietnamese typing style is not verified on a real keyboard; `vi_*` is not yet wired into owner recognition.
 

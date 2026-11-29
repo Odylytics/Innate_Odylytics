@@ -29,7 +29,7 @@
 
 | Decision | Suggestion | Reason |
 |---|---|---|
-| **Submission license** | **DECIDED 25/11: the whole package CC BY-NC-SA 4.0** (`LICENSE`); third-party libraries keep their own licenses (`THIRD_PARTY_NOTICES.md`) | A model trained on StrokePIN is a derivative. Note: CC does not recommend use for software code, and "non-commercial" may be a problem if MoMo wants to use it for real: ask the organizers (questions 1, 7). Not legal advice. |
+| **Submission license** | **DECIDED 29/11 (replaces 25/11): code and docs MIT** (`LICENSE`); **StrokePIN-derived models and `population_prior.json` CC BY-NC-SA 4.0** (`LICENSE-CC-BY-NC-SA-4.0`); third-party libraries keep their own licenses (`THIRD_PARTY_NOTICES.md`) | A model trained on StrokePIN is a derivative. Note: "non-commercial" on the models may be a problem if MoMo wants to use it for real: ask the organizers (questions 1, 7). Not legal advice. |
 | **The GitHub repo is currently public** | Switch to **private** before submitting, reopen after the final if wanted | The rules disqualify "sharing code between teams". The repo owner (`tuannghia2457`) can change it in Settings; I only have write access. |
 | **Team-collected data** | Collect from 10–20 volunteer friends, 2 sessions, with consent forms, no content stored; or state in the README "no team data yet, only public data" | The rules disqualify entries using personal data of unclear source. |
 | **DiceBear avatar set (web)** | **Checked 25/11:** the Notionists style (Zoish) is CC0 1.0; the DiceBear library is MIT | Declared in `THIRD_PARTY_NOTICES.md`. |

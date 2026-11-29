@@ -21,4 +21,4 @@
 `allow` lets it through · `step_up` needs extra verification (face, OTP) · `hold` holds the order and notifies the user, with a reason in Vietnamese. Innate only **recommends**; it never locks an account.
 
 ## Notes
-The wallet UI and the characters are fictional and are not any wallet's app. The malware and character sessions are generated in the browser and sent to the API to be scored like real sessions. Innate is a **risk signal**, not a replacement for PIN/OTP/face. Only timing, coordinates and event type are stored; no PIN or content. Source code and figures: see the `.zip` package. License: CC BY-NC-SA 4.0.
+The wallet UI and the characters are fictional and are not any wallet's app. The malware and character sessions are generated in the browser and sent to the API to be scored like real sessions. Innate is a **risk signal**, not a replacement for PIN/OTP/face. Only timing, coordinates and event type are stored; no PIN or content. Source code and figures: see the `.zip` package. License: code and documents MIT; models CC BY-NC-SA 4.0.
