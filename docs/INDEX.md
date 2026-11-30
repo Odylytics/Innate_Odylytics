@@ -6,6 +6,7 @@
 | Question | Read |
 |---|---|
 | What Innate is, where it sits in the security stack | [`plan/positioning.md`](plan/positioning.md), [`plan/how-it-works.md`](plan/how-it-works.md) |
+| Is the pain point real? Figures checked, weak points, what to say | [`research/pain-point.md`](research/pain-point.md) |
 | Current measurements, limits | [`research/ai-research.md`](research/ai-research.md) (section 6b: all experiments), index table [`../research/EXPERIMENTS.md`](../research/EXPERIMENTS.md) |
 | Consolidated report: system flow, data collection flow, all experimental figures, limitations | [`research/bao-cao-tong-hop.md`](research/bao-cao-tong-hop.md) |
 | Flow diagram and how each model runs (open in a browser) | [`research/so-do-luong.html`](research/so-do-luong.html) |
