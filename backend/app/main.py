@@ -42,7 +42,7 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
-PHRASE_MAX_FAILS = 3  # wrong sentences at a step-up before the transfers lock
+PHRASE_MAX_FAILS = 1  # a wrong sentence at a step-up locks the transfers at once, like a hold (30/11; was 3)
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
 OTP_TTL = dt.timedelta(minutes=5)  # Circular 50/2024 (SBV): transaction OTPs live 2-5 minutes
 OTP_RESEND_S = 60
@@ -256,7 +256,7 @@ def _issue_otp(g: PinGuard, email: str, reason: str = "pin") -> bool:
 
 def _lock(g: PinGuard, email: str, reason: str) -> None:
     """The wallet's own policy, not an Innate decision: transfers stay locked until the code emailed to the owner is entered.
-    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (3 wrong sentences at a step-up)."""
+    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (a wrong sentence at a step-up)."""
     g.locked_at = _now()
     _issue_otp(g, email, reason)  # if the email fails, the user can press "resend"
 

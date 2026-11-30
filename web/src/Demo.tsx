@@ -298,7 +298,7 @@ function Meter({ label, v, text, danger }: { label: string; v: number; text: str
 
 const NEXT: Record<Score['action'], L> = {
   allow: { en: 'The money goes at once.', vi: 'Tiền đi ngay.' },
-  step_up: { en: 'The app asks for the owner’s sentence. 3 wrong tries lock transfers and email the owner a code.', vi: 'App hỏi câu của chủ ví. Sai 3 lần thì ví khoá chuyển tiền và gửi mã về email chủ ví.' },
+  step_up: { en: 'The app asks for the owner’s sentence. A wrong sentence locks transfers and emails the owner a code.', vi: 'App hỏi câu của chủ ví. Sai là ví khoá chuyển tiền và gửi mã về email chủ ví.' },
   hold: { en: 'The wallet locks transfers and emails the owner an unlock code.', vi: 'Ví khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.' },
 }
 const STATUS: Record<Score['action'], string> = { allow: 'matched', step_up: 'sent', hold: 'discrepancy' }
@@ -386,7 +386,7 @@ function StoryDetail({ act, outcome, enrolled, attempts, sample, busy }: { act: 
       {head({ en: 'Three outcomes', vi: 'Ba kết quả' }, <span className="chip">{persona('lananh').name}</span>)}
       <ul className="sp-rows">
         <li><span className="status matched">{t('act_allow')}</span>{tx({ en: 'matches the owner: the money goes at once', vi: 'khớp chủ ví: tiền đi ngay' })}</li>
-        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'a real person who is not the owner: type the sentence; 3 wrong tries lock', vi: 'người thật nhưng không phải chủ: gõ câu xác minh, sai 3 lần thì khoá' })}</li>
+        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'a real person who is not the owner: type the sentence; a wrong one locks', vi: 'người thật nhưng không phải chủ: gõ câu xác minh, sai là khoá' })}</li>
         <li><span className="status discrepancy">{t('act_hold')}</span>{tx({ en: 'looks like a machine: transfers lock, a code goes to the owner’s email', vi: 'giống máy: khoá chuyển tiền, gửi mã về email chủ ví' })}</li>
       </ul>
       {note({ en: 'Innate recommends, the wallet decides. Thresholds can be set per wallet.', vi: 'Innate đề xuất, ví quyết định. Ngưỡng chỉnh được theo từng ví.' })}

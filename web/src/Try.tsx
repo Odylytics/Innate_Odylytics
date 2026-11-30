@@ -442,7 +442,7 @@ function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip
   )
 }
 
-/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; 3 wrong = transfers lock and a code is emailed. */
+/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; wrong = transfers lock at once and a code is emailed. */
 function PhraseCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
   const tx = useTx()
   const [text, setText] = useState('')
@@ -463,7 +463,7 @@ function PhraseCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
   return (
     <div className={bare ? 'try-phrase' : 'try-page'}>
       {!bare && <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>}
-      <p className="try-sub">{tx('Type the sentence you chose at set-up.', 'Gõ lại câu bạn đã chọn lúc cài đặt.')}</p>
+      <p className="try-sub">{tx('Type the sentence you chose at set-up. A wrong sentence locks transfers.', 'Gõ lại câu bạn đã chọn lúc cài đặt. Gõ sai thì ví khoá chuyển tiền.')}</p>
       <label className="try-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" autoFocus /></label>
       <p className="try-err" role="alert">{err}</p>
@@ -483,10 +483,10 @@ type LockWhy = 'pin' | 'hold' | 'phrase'
 const LOCK_WHY: Record<LockWhy, [string, string]> = {
   pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
   hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
-  phrase: ['The verification sentence was wrong 3 times.', 'Câu xác minh bị nhập sai 3 lần.'],
+  phrase: ['The verification sentence was wrong.', 'Câu xác minh bị nhập sai.'],
 }
 
-/** Transfers are locked (5 wrong PINs, a hold, or 3 wrong sentences): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
+/** Transfers are locked (5 wrong PINs, a hold, or a wrong sentence): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
 function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
   const tx = useTx()
   const [code, setCode] = useState('')

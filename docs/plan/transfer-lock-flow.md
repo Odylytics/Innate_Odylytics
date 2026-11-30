@@ -14,7 +14,7 @@ Sign up (email + password)
              allow ............................... sent
              step_up -> type your sentence
                   right .......................... sent
-                  wrong x3 ....................... LOCK (code emailed)
+                  wrong .......................... LOCK (code emailed)
              hold ................................ LOCK (code emailed)
   LOCK -> enter the 6-digit code from the email -> transfers are open again
 ```
@@ -25,7 +25,7 @@ One lock, three causes. The lock screen and the email say which one happened.
 |---|---|---|
 | `pin` | 5 wrong PINs in a row | `POST /v1/users/{id}/pin/verify` |
 | `hold` | `/score` returns `hold` for an app account | `POST /v1/sessions/{id}/score` (response has `locked: true`) |
-| `phrase` | 3 wrong sentences in a row at a `step_up` | `POST /v1/users/{id}/phrase/verify` |
+| `phrase` | a wrong sentence at a `step_up` | `POST /v1/users/{id}/phrase/verify` |
 
 ## Rules
 

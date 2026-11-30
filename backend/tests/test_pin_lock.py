@@ -205,13 +205,13 @@ def test_phrase_set_once_and_verify(client, monkeypatch):
     assert client.post(url, json={"phrase": "Tôi tên là Odylytics, đến từ Việt Nam"}, headers=H).status_code == 200
     assert client.post(url, json={"phrase": "câu khác hẳn nhau nhé"}, headers=H).status_code == 409  # once only
     ok = client.post(url + "/verify", json={"phrase": "toi ten la  ODYLYTICS den tu viet nam!", "session_id": sid}, headers=H).json()
-    assert ok == {"ok": True, "tries_left": 3, "locked": False}  # tone marks, case, punctuation and spacing do not matter
+    assert ok == {"ok": True, "tries_left": 1, "locked": False}  # tone marks, case, punctuation and spacing do not matter
     bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do", "session_id": sid}, headers=H).json()
-    assert bad == {"ok": False, "tries_left": 2, "locked": False}
+    assert bad == {"ok": False, "tries_left": 0, "locked": True}  # one wrong sentence locks
     assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is True
 
 
-def test_three_wrong_sentences_lock_and_otp_unlocks(client, monkeypatch):
+def test_wrong_sentence_locks_and_otp_unlocks(client, monkeypatch):
     rng = random.Random(3)
     uid = make_account(client, "three@example.com", rng)
     client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics"}, headers=H)
@@ -219,13 +219,12 @@ def test_three_wrong_sentences_lock_and_otp_unlocks(client, monkeypatch):
     sid, r = _scored(client, uid, rng)
     assert r.json()["action"] == "step_up" and not r.json()["locked"]
     v = lambda t: client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": t, "session_id": sid}, headers=H)
-    assert [v("sai 1").json()["tries_left"], v("sai 2").json()["tries_left"]] == [2, 1]
-    last = v("sai 3").json()
-    assert last == {"ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1
+    first = v("sai roi").json()
+    assert first == {"ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1  # one wrong sentence locks
     assert v("toi ten la odylytics").status_code == 423  # locked: even the right sentence is refused until the code is entered
     assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
     sid, _ = _scored(client, uid, rng)  # new transfer after unlocking
-    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "sai", "session_id": sid}, headers=H).json()["tries_left"] == 2  # counter reset
+    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "tôi tên là Odylytics", "session_id": sid}, headers=H).json()["ok"]  # usable again
 
 
 def test_phrase_verify_needs_a_step_up_session(client, monkeypatch):

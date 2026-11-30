@@ -17,7 +17,7 @@ def send_otp(to: str, code: str, reason: str = "pin") -> bool:
     why_vi, why_en = {
         "pin": ("do nhập sai PIN 5 lần", "after 5 wrong PINs"),
         "hold": ("vì giao dịch vừa rồi bị đánh giá rủi ro cao", "because the last transfer looked high risk"),
-        "phrase": ("do nhập sai câu xác minh 3 lần", "after 3 wrong verification sentences"),
+        "phrase": ("do nhập sai câu xác minh", "after a wrong verification sentence"),
     }.get(reason, ("vì lý do an toàn", "for safety"))
     body = {
         "from": os.environ.get("NHIP_MAIL_FROM", "Innate <no-reply@odylytics.com>"),

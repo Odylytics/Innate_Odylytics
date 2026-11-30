@@ -48,7 +48,7 @@ export type StoryCase = 'remote' | 'stolen'
 export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; short: L; title: L; body: L; cue: Cue; act: Act; seconds: number }
 
 // Step texts follow the real phone app (#/try): rhythm set-up with 5 PIN entries and a personal sentence, the PIN typed at the
-// transfer confirmation, then allow / step-up (type the sentence; 3 wrong locks) / hold (transfers lock, a code goes to the email).
+// transfer confirmation, then allow / step-up (type the sentence; a wrong one locks) / hold (transfers lock, a code goes to the email).
 const SDK: StoryStep = {
   id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 11,
   short: { en: 'Add the SDK', vi: 'Gắn SDK' },
@@ -128,8 +128,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
         title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
         body: {
-          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app asks for Hà’s sentence; Bảo does not know it, and 3 wrong tries lock transfers.',
-          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App hỏi câu của Hà; Bảo không biết, sai 3 lần thì ví khoá chuyển tiền.',
+          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app asks for Hà’s sentence; Bảo does not know it, so his wrong answer locks transfers.',
+          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App hỏi câu của Hà; Bảo không biết, sai là ví khoá chuyển tiền.',
         },
       },
       {

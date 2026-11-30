@@ -35,7 +35,7 @@ It is a **risk signal**: it recommends `allow | step_up | hold` with a plain rea
 ```
 Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); choose a personal sentence
 Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
-step_up   the phone app asks for the personal sentence (3 wrong tries lock transfers)
+step_up   the phone app asks for the personal sentence (a wrong sentence locks transfers)
 hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
 

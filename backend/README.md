@@ -55,7 +55,7 @@ All `/v1/*` endpoints need an `X-API-Key` header with the role listed in the *Ac
 | POST | `/v1/users/{user_id}/enroll/finish` | SDK | Closes open enrolment (needs 3 entries, the app asks for 5 to 10); each entry must have the same PIN as the first (`400 pin_mismatch`) |
 | POST | `/v1/users/{user_id}/pin/verify` | SDK | Body `{session_id}`. Checks the transfer PIN; 5 wrong in a row lock transfers and email a code |
 | POST | `/v1/users/{user_id}/pin/otp/resend`, `/pin/unlock` | SDK | Resend the unlock code (once per 60 s) or unlock with it (valid 5 min, 5 tries per code) |
-| POST | `/v1/users/{user_id}/phrase`, `/phrase/verify` | SDK | Set the personal sentence once (hash only); verify it for a scored `step_up` session, 3 wrong in a row lock transfers |
+| POST | `/v1/users/{user_id}/phrase`, `/phrase/verify` | SDK | Set the personal sentence once (hash only); verify it for a scored `step_up` session; a wrong one locks transfers |
 | GET | `/v1/export?participant_id=&limit=500&offset=0` | ML | Exports sessions that have `meta` (raw data + features + data-collection labels), oldest first, **paginated**: each page has at most `limit` (≤ 2000) sessions and ~3 MB; if more data remains, the `X-Next-Offset` header gives the offset of the next page |
 | GET | `/v1/sessions?flagged=true&limit=50` | ops | Latest `step_up`/`hold` sessions (omit `flagged` = all scored sessions) |
 | POST | `/v1/sessions/{id}/label` | ops | Body `{label: "fraud" \| "legit"}` |
