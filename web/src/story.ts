@@ -2,7 +2,7 @@
 // The owner, bot and friend steps replay seeded synthetic sessions (synth.ts) with fixed, illustrative decisions (demoSim.ts): no API calls.
 type L = { en: string; vi: string }
 
-export type PersonaId = 'vy' | 'ha' | 'bao' | 'khoa' | 'lananh' | 'an'
+export type PersonaId = 'vy' | 'ha' | 'bao' | 'lananh' | 'an'
 
 export interface Persona { id: PersonaId; name: string; initials: string; tone: 'navy' | 'blue' | 'ice'; role: L; org: L; does: L }
 
@@ -30,11 +30,6 @@ export const PERSONAS: Persona[] = [
     does: { en: 'Adds the Innate SDK to the wallet’s PIN pad and calls the score API at the confirm step.', vi: 'Gắn SDK Innate vào bàn phím PIN của ví và gọi API chấm điểm ở bước xác nhận.' },
   },
   {
-    id: 'khoa', name: 'Lê Minh Khoa', initials: 'MK', tone: 'blue',
-    role: { en: 'Fraud operations analyst', vi: 'Chuyên viên vận hành chống gian lận' }, org: WALLET,
-    does: { en: 'Reviews flagged transfers with their reasons and marks each one fraud or legitimate.', vi: 'Xem các giao dịch bị gắn cờ kèm lý do, đánh dấu gian lận hay hợp lệ.' },
-  },
-  {
     id: 'lananh', name: 'Nguyễn Lan Anh', initials: 'LA', tone: 'navy',
     role: { en: 'Head of risk', vi: 'Trưởng bộ phận rủi ro' }, org: WALLET,
     does: { en: 'Sets the thresholds: ask before blocking, lock only when the checks fail.', vi: 'Đặt ngưỡng: hỏi thêm trước khi chặn, chỉ khoá khi xác minh thất bại.' },
@@ -45,7 +40,7 @@ export const persona = (id: PersonaId) => PERSONAS.find((p) => p.id === id)!
 
 export type Cue = 'rates' | 'channels' | 'scan' | 'extract' | 'reconcile' | 'focus' | 'duplicate' | 'send' | 'done'
 /** what the workspace does on this step */
-export type Act = 'sdk' | 'enroll' | 'owner' | 'malware-setup' | 'bot' | 'steal' | 'friend' | 'ops' | 'policy'
+export type Act = 'sdk' | 'enroll' | 'owner' | 'malware-setup' | 'bot' | 'steal' | 'friend' | 'policy'
 /** the two stories: Android hijacked remotely (malware) / phone stolen (someone who knows the PIN) */
 export type StoryCase = 'remote' | 'stolen'
 
@@ -81,24 +76,6 @@ const OWNER: StoryStep = {
     vi: 'Hà gõ PIN như mọi ngày. Ví kiểm tra PIN, Innate chấm nhịp: khớp chủ ví, người nhận quen, số tiền bình thường. Kết quả: cho phép. Tiền đi ngay, không thêm bước nào.',
   },
 }
-const OPS_REMOTE: StoryStep = {
-  id: 'ops', who: 'khoa', also: ['ha'], cue: 'send', act: 'ops', seconds: 10,
-  short: { en: 'Ops review', vi: 'Vận hành' },
-  title: { en: 'Khoa reviews the held transfer', vi: 'Khoa xem lệnh bị giữ' },
-  body: {
-    en: 'The held transfer shows up on the ops dashboard with its reasons in plain words. Khoa checks with Hà and marks it as fraud; the label helps train the next model.',
-    vi: 'Lệnh bị giữ hiện trên bảng vận hành kèm lý do dễ đọc. Khoa gọi xác nhận với Hà và đánh dấu gian lận; nhãn này giúp huấn luyện mô hình sau.',
-  },
-}
-const OPS_STOLEN: StoryStep = {
-  ...OPS_REMOTE,
-  title: { en: 'Khoa reviews the flagged transfer', vi: 'Khoa xem giao dịch bị gắn cờ' },
-  body: {
-    en: 'The flagged transfer shows up on the ops dashboard with its reasons. Khoa checks with Hà that she did not send it and marks it as fraud; the label helps train the next model.',
-    vi: 'Giao dịch bị gắn cờ hiện trên bảng vận hành kèm lý do. Khoa hỏi Hà xác nhận cô không chuyển khoản này rồi đánh dấu gian lận; nhãn này giúp huấn luyện mô hình sau.',
-  },
-}
-
 export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
   remote: {
     title: { en: 'Case 1 · Android hijacked remotely', vi: 'Trường hợp 1 · Android bị chiếm từ xa' },
@@ -122,7 +99,6 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
           vi: 'Mã độc dán thẳng số tài khoản lạ và bấm đúng PIN. Nhưng cú nào cũng rơi đúng tâm phím, nhịp đều như máy. Kết quả: giữ lại. Ví khoá chuyển tiền và gửi mã mở khoá về email của Hà.',
         },
       },
-      OPS_REMOTE,
       {
         id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
         short: { en: 'Policy', vi: 'Chính sách' },
@@ -156,7 +132,6 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
           vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App hỏi câu của Hà; Bảo không biết, sai 3 lần thì ví khoá chuyển tiền.',
         },
       },
-      OPS_STOLEN,
       {
         id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
         short: { en: 'Policy', vi: 'Chính sách' },

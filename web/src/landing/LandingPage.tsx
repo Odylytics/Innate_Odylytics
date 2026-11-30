@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import './landing.css'
 import { HowItWorks } from './HowItWorks'
-import { Decisions, DemoPaths, Developers, FinalCta, Footer, Hero, Nav, Personas, Privacy } from './Sections'
+import { Decisions, DemoPaths, FinalCta, Footer, Hero, Nav, Personas, Privacy } from './Sections'
 import { SignalDemo } from './SignalDemo'
 
 // Landing (#/), in the style of the 24/11 Next.js landing, Holst colours, Figma logo + fonts.
@@ -23,7 +23,6 @@ export default function LandingPage({ theme, onTheme }: { theme: 'light' | 'dark
         <Decisions />
         <HowItWorks />
         <Privacy />
-        <Developers />
         <FinalCta />
       </main>
       <Footer dark={theme === 'dark'} />

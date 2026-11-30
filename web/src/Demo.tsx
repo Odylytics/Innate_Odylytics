@@ -381,22 +381,6 @@ function StoryDetail({ act, outcome, enrolled, attempts, sample, busy }: { act: 
       {note({ en: 'Innate decides when the transfer is confirmed.', vi: 'Innate quyết định ở bước xác nhận chuyển tiền.' })}
     </>
   }
-  if (act === 'ops') {
-    const flagged = attempts.filter((a) => a.score.action !== 'allow')
-    return <>
-      {head({ en: 'Ops dashboard', vi: 'Bảng vận hành' }, <span className="chip">{persona('khoa').name}</span>)}
-      <ul className="sp-rows">
-        {flagged.map((a) => (
-          <li key={a.id}>
-            <span className={`status ${STATUS[a.score.action]}`}>{t(`act_${a.score.action}`)}</span>
-            <span>{a.score.reasons.slice(0, 3).map((r) => reasonText(r, lang)).join(' · ')}</span>
-          </li>
-        ))}
-        {flagged.length === 0 && <li className="muted">{tx({ en: 'Play the earlier steps first.', vi: 'Hãy xem các bước trước trước.' })}</li>}
-      </ul>
-      {note({ en: 'Khoa marks it as fraud; the label goes into the next training round.', vi: 'Khoa đánh dấu gian lận; nhãn được dùng cho lần huấn luyện sau.' })}
-    </>
-  }
   if (act === 'policy') {
     return <>
       {head({ en: 'Three outcomes', vi: 'Ba kết quả' }, <span className="chip">{persona('lananh').name}</span>)}

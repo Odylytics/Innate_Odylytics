@@ -474,99 +474,6 @@ export function Privacy() {
   )
 }
 
-/* ───────────── API & dashboard ───────────── */
-const FLAGGED: { id: string; user: string; action: Action; reasons: string; ago: string }[] = [
-  { id: 's_8f21a0', user: 'minh.anh', action: 'hold', reasons: 'tap_exact_center · timing_too_regular', ago: '2m' },
-  { id: 's_3c9e14', user: 'thu.ha', action: 'step_up', reasons: 'pin_rhythm_slower_40pct · new_recipient', ago: '11m' },
-  { id: 's_b7d002', user: 'quoc.bao', action: 'step_up', reasons: 'tap_offset_left · amount_unusual', ago: '26m' },
-]
-
-export function Developers() {
-  const l = useL()
-  return (
-    <section id="developers" className="px-5 py-10 md:py-14 lg:py-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionHead
-          eyebrow={l({ en: '08 · API & dashboard', vi: '08 · API & bảng vận hành' })}
-          title={l({ en: 'One call for the app. One screen for the risk team.', vi: 'Một lần gọi cho app. Một màn hình cho đội rủi ro.' })}
-          lead={l({
-            en: 'Score a session at the confirm step, then let analysts review flagged sessions, read the reasons and mark each one right or wrong.',
-            vi: 'Chấm điểm phiên ở bước xác nhận, rồi để chuyên viên xem các phiên bị gắn cờ, đọc lý do và đánh dấu đúng hay sai.',
-          })}
-        />
-        <div className="mt-10 md:mt-14 grid gap-5 lg:grid-cols-2">
-          <div className="min-w-0 overflow-hidden rounded-[var(--radius-card)] bg-ink">
-            <div className="flex items-center gap-2 border-b border-canvas/10 px-5 py-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-canvas/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-canvas/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-canvas/15" />
-              <span className="ml-3 truncate font-mono text-[12px] text-canvas/50">POST /v1/sessions/s_8f21/score</span>
-            </div>
-            <pre className="overflow-x-auto whitespace-pre-wrap break-words p-5 font-mono text-[12px] leading-relaxed text-canvas/80 sm:whitespace-pre sm:p-6 sm:text-[13px]">
-{`{
-  "session_id":  "s_8f21",
-  "human_score": `}<span className="text-jade">0.97</span>{`,
-  "owner_match": `}<span className="text-stepup">0.31</span>{`,
-  "risk":        "medium",
-  "action":      `}<span className="text-stepup">{'"step_up"'}</span>{`,
-  "reasons": [
-    "pin_rhythm_slower_40pct",
-    "tap_offset_left",
-    "new_recipient"
-  ],
-  "explanation_vi": "Thao tác giống người thật
-    nhưng không khớp thói quen chủ…"
-}`}
-            </pre>
-          </div>
-
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-display text-lg font-semibold text-ink">{l({ en: 'Flagged sessions', vi: 'Phiên bị gắn cờ' })}</p>
-                <p className="text-[13px] text-teal">{l({ en: 'Step-up and hold · last hour', vi: 'Xác thực thêm và giữ lệnh · 1 giờ qua' })}</p>
-              </div>
-              <span className="shrink-0 rounded-full bg-mist px-3 py-1 text-[12px] font-bold text-jade-ink">{l({ en: '3 to review', vi: '3 cần xem' })}</span>
-            </div>
-            <ul className="mt-5 divide-y divide-line">
-              {FLAGGED.map((f) => (
-                <li key={f.id} className="py-4">
-                  <div className="flex items-center gap-3">
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${ACTION_STYLE[f.action].dot}`} />
-                    <span className="font-mono text-[13px] text-ink">{f.id}</span>
-                    <span className="text-[13px] text-teal">{f.user}</span>
-                    <span className="ml-auto text-[12px] text-teal/80">{f.ago}</span>
-                  </div>
-                  <p className="mt-1.5 break-words pl-5 font-mono text-[11.5px] text-teal">{f.reasons}</p>
-                  <div className="mt-3 flex gap-2 pl-5">
-                    <span className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-teal">{l({ en: 'Legit', vi: 'Hợp lệ' })}</span>
-                    <span className="rounded-full border border-hold/40 px-3 py-1 text-[12px] font-semibold text-[#8c3a30]">{l({ en: 'Fraud', vi: 'Gian lận' })}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <dl className="mt-5 grid grid-cols-2 gap-5 md:grid-cols-4">
-          {([
-            ['16–21 ms', { en: 'server-side scoring', vi: 'chấm điểm phía máy chủ' }],
-            ['3', { en: 'PIN entries to enroll', vi: 'lần nhập PIN để đăng ký' }],
-            ['~40', { en: 'behavioral features', vi: 'đặc trưng hành vi' }],
-            ['0', { en: 'LLM calls on the decision path', vi: 'lần gọi LLM trên đường quyết định' }],
-          ] as [string, TT][]).map(([v, k]) => (
-            <div key={k.en} className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
-              <dt className="sr-only">{l(k)}</dt>
-              <dd className="font-display text-3xl font-semibold text-ink md:text-4xl">{v}</dd>
-              <p className="mt-1 text-[14px] text-teal">{l(k)}</p>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  )
-}
-
 /* ───────────── CTA + footer ───────────── */
 export function FinalCta() {
   const l = useL()
@@ -575,7 +482,7 @@ export function FinalCta() {
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] bg-navy px-5 py-14 text-center sm:px-8 md:rounded-[2rem] md:py-20 lg:py-24">
         <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_120%,rgba(99,230,190,0.35),transparent)]" />
         <div className="relative">
-          <Eyebrow dark>{l({ en: '09 · Feel the difference', vi: '09 · Cảm nhận sự khác biệt' })}</Eyebrow>
+          <Eyebrow dark>{l({ en: '08 · Feel the difference', vi: '08 · Cảm nhận sự khác biệt' })}</Eyebrow>
           <h2 className="mx-auto mt-5 max-w-3xl font-display text-[36px] font-semibold leading-[1.08] tracking-tight text-canvas md:text-[52px]">
             {l({ en: 'Security that recognizes your natural rhythm.', vi: 'Bảo mật nhận ra nhịp tự nhiên của bạn.' })}
           </h2>
