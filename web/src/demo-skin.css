@@ -27,14 +27,11 @@ html[data-page='app'] body { background: transparent; }
 .perm { border-radius: 16px; }
 .pills li { border-radius: 999px; padding: 8px 14px; }
 .foot-cols { border-radius: 0 0 24px 24px; overflow: hidden; }
-.pip, .pip-min { border-radius: 20px; }
-.pip-frame { border-radius: 12px; }
-.pip-x { border-radius: 999px; }
 .modal { padding: 28px; }
 
 /* ── controls: pill buttons, round icon buttons, round meters ── */
-.btn, .abtn, .abtn-ico, .badge-ico, .chip, .status, .icon-btn, .lang, .lang button, .choose-go, .seg-btn::before, .seg-btn i,
-.meter-track, .meter-track i, .pip-bar, .pip-bar i { border-radius: 999px; }
+.btn, .abtn, .abtn-ico, .badge-ico, .chip, .status, .icon-btn, .lang, .lang button, .choose-go, .sp-bar,
+.meter-track, .meter-track i { border-radius: 999px; }
 .btn { text-transform: none; letter-spacing: 0; font-weight: 600; }
 .btn.small { font-size: 13px; }
 .abtn { text-transform: none; letter-spacing: 0; }
@@ -80,8 +77,10 @@ html[data-page='app'] body { background: transparent; }
 .field input, .field select, .field textarea, .ws input[type='text'], .ws input[type='password'], .ws select { border-radius: 12px; }
 
 /* ── story player ── */
-.story { border-radius: 24px; }
-.cast-btn, .cast-btn img, .story-line img { border-radius: 12px; }
+.cast-btn, .cast-btn img, .sp-line img { border-radius: 12px; }
+.sp-detail { border-radius: 16px; }
+.sp-facts div, .sp-learn li { border-radius: 12px; }
+.sp-dots i { border-radius: 999px; }
 
 /* ── story start board: close button (top-right) ── */
 .start-card { position: relative; }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import type { Score, Tap } from './api'
 import { Recorder } from './capture'
+import { DEMO_ENROLL } from './demoSim'
 import { useT } from './i18n'
 import type { Layout } from './synth'
 
@@ -289,7 +290,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
         {(screen === 'pin' || screen === 'wait') && (
           <div className="w-pin">
             <h3>{mode === 'enroll'
-              ? (lang === 'en' ? `Enroll your rhythm · ${enrollStep}/3` : `Đăng ký nhịp · lần ${enrollStep}/3`)
+              ? (lang === 'en' ? `Set your rhythm · ${enrollStep}/${DEMO_ENROLL}` : `Đặt nhịp · lần ${enrollStep}/${DEMO_ENROLL}`)
               : (lang === 'en' ? 'Unlock your wallet' : 'Mở ví bằng PIN')}</h3>
             <p className="w-hint">{ghost ? tx(ghost.label) : mode === 'enroll' ? (lang === 'en' ? `Demo PIN ${DEMO_PIN}` : `PIN demo ${DEMO_PIN}`)
               : (lang === 'en' ? `Demo PIN ${DEMO_PIN} · recorded, not scored yet` : `PIN demo ${DEMO_PIN} · chỉ ghi, chưa chấm điểm`)}</p>
@@ -315,11 +316,11 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
           <div className={`w-result ${act}`}>
             <span className="w-res-ico" aria-hidden="true">{act === 'allow' ? '✓' : act === 'step_up' ? '◎' : '■'}</span>
             <h3>{act === 'allow' ? (lang === 'en' ? 'Sent' : 'Đã chuyển')
-              : act === 'step_up' ? (lang === 'en' ? 'Type a short sentence to continue' : 'Gõ một câu ngắn để tiếp tục')
+              : act === 'step_up' ? (lang === 'en' ? 'Type your sentence to continue' : 'Gõ câu xác minh để tiếp tục')
               : (lang === 'en' ? 'Transfer on hold' : 'Lệnh đang được tạm giữ')}</h3>
             <p>{act === 'allow' ? `${money(amount)} → ${toName}`
-              : act === 'step_up' ? (lang === 'en' ? 'This doesn’t look like your usual touch. Typing one short sentence keeps your money safe.' : 'Thao tác không giống thói quen của bạn. Gõ một câu ngắn để xác nhận giúp giữ tiền an toàn.')
-              : (lang === 'en' ? 'We put this transfer on hold and are notifying the owner. Your account is not locked.' : 'Lệnh chuyển được tạm hoãn và chúng tôi đang báo cho chủ tài khoản. Tài khoản không bị khoá.')}</p>
+              : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. Type the sentence only the owner knows; 3 wrong tries lock transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. Gõ câu chỉ chủ ví biết; sai 3 lần thì ví khoá chuyển tiền.')
+              : (lang === 'en' ? 'Transfers are locked and an unlock code was emailed to the owner.' : 'Ví đã khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.')}</p>
             <span className={`status ${act === 'allow' ? 'matched' : act === 'step_up' ? 'sent' : 'discrepancy'}`}>{t(`act_${act!}`)}</span>
             <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>
           </div>

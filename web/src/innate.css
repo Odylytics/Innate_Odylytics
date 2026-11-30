@@ -20,6 +20,8 @@
 .demo-side .box + .box, .demo-side .callout + .box { margin-top: 16px; }
 .demo-side .callout { margin-bottom: 16px; }
 @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } .demo-phone { position: static; } }
+.demo.is-story .demo-side { position: sticky; top: calc(var(--nav-h) + 16px); }
+@media (max-width: 900px) { .demo.is-story .demo-side { position: static; order: -1; } }
 /* wide screens: the sticky phone never grows past the viewport, so the whole keypad stays in view while typing; keys shrink to fit */
 @media (min-width: 901px) {
   .demo-phone .wallet { aspect-ratio: auto; height: min(calc(380px * 18.5 / 9), calc(100svh - var(--nav-h) - 32px)); min-height: 480px; }

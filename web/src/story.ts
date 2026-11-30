@@ -49,48 +49,53 @@ export type Act = 'sdk' | 'enroll' | 'owner' | 'malware-setup' | 'bot' | 'steal'
 /** the two stories: Android hijacked remotely (malware) / phone stolen (someone who knows the PIN) */
 export type StoryCase = 'remote' | 'stolen'
 
-/** who speaks; also lists the cast members the step mentions, so they light up too; id picks the behind-the-scenes vignette */
-export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; title: L; body: L; cue: Cue; act: Act; seconds: number }
+/** who speaks; also lists the cast members the step mentions, so they light up too; id names the step */
+export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; short: L; title: L; body: L; cue: Cue; act: Act; seconds: number }
 
+// Step texts follow the real phone app (#/try): rhythm set-up with 5 PIN entries and a personal sentence, the PIN typed at the
+// transfer confirmation, then allow / step-up (type the sentence; 3 wrong locks) / hold (transfers lock, a code goes to the email).
 const SDK: StoryStep = {
-  id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 12,
-  title: { en: 'Vy adds Innate to the PIN pad', vi: 'Vy gắn Innate vào bàn phím PIN' },
+  id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 11,
+  short: { en: 'Add the SDK', vi: 'Gắn SDK' },
+  title: { en: 'The wallet adds Innate to its PIN pad', vi: 'Ví gắn Innate vào bàn phím PIN' },
   body: {
-    en: 'The SDK records when each key goes down and up, where the finger lands on the key, touch size and swipes. It sends the session to the score API when the transfer is confirmed; the wallet keeps its own PIN check.',
-    vi: 'SDK ghi lúc mỗi phím được nhấn và nhả, ngón tay chạm lệch đâu trên phím, kích thước vùng chạm và các lần vuốt. Khi xác nhận chuyển tiền, SDK gửi phiên lên API chấm điểm; ví vẫn tự kiểm tra PIN như cũ.',
+    en: 'The wallet looks the same. The SDK only notes when each key is pressed and released and where the finger lands on it, never what is typed. When a transfer is confirmed, the wallet sends these taps to the Innate API.',
+    vi: 'Giao diện ví không đổi. SDK chỉ ghi lúc mỗi phím được nhấn, nhả và chỗ ngón tay chạm trên phím, không ghi nội dung gõ. Khi xác nhận chuyển tiền, ví gửi các cú chạm này lên API Innate.',
   },
 }
 const ENROLL: StoryStep = {
-  id: 'enroll', who: 'ha', also: [], cue: 'extract', act: 'enroll', seconds: 13,
-  title: { en: 'Hà enrolls her rhythm in three entries', vi: 'Hà đăng ký nhịp bằng ba lần nhập' },
+  id: 'enroll', who: 'ha', also: [], cue: 'extract', act: 'enroll', seconds: 16,
+  short: { en: 'Set the rhythm', vi: 'Đặt nhịp' },
+  title: { en: 'Hà types her PIN 5 times', vi: 'Hà gõ PIN 5 lần để Innate học nhịp' },
   body: {
-    en: 'Hà types her PIN three times. Innate learns her hold times, the gaps between keys and that she taps a little right of centre. After the third entry enrollment locks, so nobody can add their own rhythm later.',
-    vi: 'Hà gõ PIN ba lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và thói quen chạm hơi lệch phải. Sau lần thứ ba, việc đăng ký khoá lại để không ai chèn nhịp của mình vào sau.',
+    en: 'Like the real app: Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked, and Hà sets a sentence only she knows, for when Innate is unsure.',
+    vi: 'Giống app thật: Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá, và Hà đặt một câu chỉ mình nhớ, dùng khi Innate chưa chắc.',
   },
 }
 const OWNER: StoryStep = {
   id: 'owner', who: 'ha', also: [], cue: 'reconcile', act: 'owner', seconds: 11,
-  title: { en: 'Hà sends 500,000 to her mum', vi: 'Hà chuyển 500.000 cho mẹ' },
+  short: { en: 'Owner pays', vi: 'Chủ ví chuyển' },
+  title: { en: 'Hà sends 500,000 ₫ to her mum', vi: 'Hà chuyển 500.000 ₫ cho mẹ' },
   body: {
-    en: 'Hà unlocks the wallet with her PIN; Innate only records it, it never blocks there. At the transfer confirmation it scores everything together: a known recipient, a usual amount and her own rhythm. The transfer goes through with no extra step.',
-    vi: 'Hà mở ví bằng PIN; Innate chỉ ghi lại, không chặn ở bước này. Khi xác nhận chuyển tiền, Innate chấm điểm tất cả cùng lúc: người nhận quen, số tiền bình thường và đúng nhịp của Hà. Giao dịch được qua, không thêm bước nào.',
+    en: 'Hà types her PIN as always. The wallet checks the PIN, Innate scores the rhythm: it matches the owner, to a known recipient, a usual amount. Result: allow. The money goes at once, with no extra step.',
+    vi: 'Hà gõ PIN như mọi ngày. Ví kiểm tra PIN, Innate chấm nhịp: khớp chủ ví, người nhận quen, số tiền bình thường. Kết quả: cho phép. Tiền đi ngay, không thêm bước nào.',
   },
 }
-
 const OPS_REMOTE: StoryStep = {
-  id: 'ops', who: 'khoa', also: ['ha'], cue: 'send', act: 'ops', seconds: 11,
-  title: { en: 'Khoa reviews the held transfer', vi: 'Khoa xem lệnh bị tạm hoãn' },
+  id: 'ops', who: 'khoa', also: ['ha'], cue: 'send', act: 'ops', seconds: 10,
+  short: { en: 'Ops review', vi: 'Vận hành' },
+  title: { en: 'Khoa reviews the held transfer', vi: 'Khoa xem lệnh bị giữ' },
   body: {
-    en: 'The held session reaches the ops dashboard with plain-language reasons. Khoa confirms with Hà and marks it as fraud; the label becomes training data for the next model.',
-    vi: 'Phiên bị tạm hoãn hiện trên bảng vận hành kèm lý do dễ hiểu. Khoa xác nhận với Hà và đánh dấu là gian lận; nhãn trở thành dữ liệu huấn luyện cho mô hình sau.',
+    en: 'The held transfer shows up on the ops dashboard with its reasons in plain words. Khoa checks with Hà and marks it as fraud; the label helps train the next model.',
+    vi: 'Lệnh bị giữ hiện trên bảng vận hành kèm lý do dễ đọc. Khoa gọi xác nhận với Hà và đánh dấu gian lận; nhãn này giúp huấn luyện mô hình sau.',
   },
 }
 const OPS_STOLEN: StoryStep = {
-  id: 'ops', who: 'khoa', also: ['ha'], cue: 'send', act: 'ops', seconds: 11,
+  ...OPS_REMOTE,
   title: { en: 'Khoa reviews the flagged transfer', vi: 'Khoa xem giao dịch bị gắn cờ' },
   body: {
-    en: 'The flagged session reaches the ops dashboard with plain-language reasons. Khoa checks with Hà that she did not send it and marks it as fraud; the label becomes training data for the next model.',
-    vi: 'Phiên bị gắn cờ hiện trên bảng vận hành kèm lý do dễ hiểu. Khoa hỏi Hà xác nhận cô không chuyển khoản này rồi đánh dấu là gian lận; nhãn trở thành dữ liệu huấn luyện cho mô hình sau.',
+    en: 'The flagged transfer shows up on the ops dashboard with its reasons. Khoa checks with Hà that she did not send it and marks it as fraud; the label helps train the next model.',
+    vi: 'Giao dịch bị gắn cờ hiện trên bảng vận hành kèm lý do. Khoa hỏi Hà xác nhận cô không chuyển khoản này rồi đánh dấu gian lận; nhãn này giúp huấn luyện mô hình sau.',
   },
 }
 
@@ -101,27 +106,30 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
       SDK, ENROLL, OWNER,
       {
         id: 'officer', who: 'an', also: ['ha'], cue: 'scan', act: 'malware-setup', seconds: 11,
-        title: { en: 'A fake officer calls Hà', vi: 'Một “cán bộ” giả gọi cho Hà' },
+        short: { en: 'Fake call', vi: 'Cuộc gọi giả' },
+        title: { en: 'A scammer talks Hà into a fake app', vi: 'Kẻ gian dụ Hà cài ứng dụng giả' },
         body: {
-          en: 'An says Hà’s ID must be updated and sends a link to a fake government app. It asks for Accessibility permission, which lets it read the screen and tap anywhere. PIN and OTP no longer protect her.',
-          vi: 'An nói căn cước của Hà cần cập nhật và gửi link ứng dụng dịch vụ công giả. Ứng dụng xin quyền Trợ năng, quyền cho phép đọc màn hình và bấm ở bất kỳ đâu. Từ đây PIN và OTP không còn bảo vệ được Hà.',
+          en: 'An poses as a police officer and sends a link to a fake public-services app. It asks for Accessibility, which lets it read the screen and tap for Hà. From now on the scammer knows her PIN and can type it.',
+          vi: 'An giả làm cán bộ công an, gửi link ứng dụng dịch vụ công giả. Ứng dụng xin quyền Trợ năng: đọc màn hình và bấm thay Hà. Từ đây kẻ gian biết PIN và tự bấm được.',
         },
       },
       {
-        id: 'bot', who: 'an', also: ['ha'], cue: 'duplicate', act: 'bot', seconds: 12,
-        title: { en: '2 a.m.: the malware unlocks and pays', vi: '2 giờ sáng: mã độc mở ví và chuyển tiền' },
+        id: 'bot', who: 'an', also: ['ha'], cue: 'duplicate', act: 'bot', seconds: 13,
+        short: { en: 'Malware pays', vi: 'Mã độc chuyển' },
+        title: { en: '2 a.m.: the malware sends 20,000,000 ₫', vi: '2 giờ sáng: mã độc chuyển 20.000.000 ₫' },
         body: {
-          en: 'The malware taps 159357 to unlock, fills a new account straight into the field and sends 20,000,000. The PIN is right, but every tap lands on the exact centre of the key at a machine-steady rhythm, and the field was filled without a key press. Innate holds the transfer and the owner is told.',
-          vi: 'Mã độc bấm 159357 để mở ví, điền thẳng tài khoản lạ vào ô nhập và chuyển 20.000.000. PIN đúng, nhưng mọi cú chạm rơi đúng tâm phím với nhịp đều như máy, và ô nhập được điền mà không có phím nào. Innate tạm hoãn lệnh và báo cho chủ ví.',
+          en: 'The malware pastes a stranger’s account and taps the right PIN. But every tap hits the exact centre of the key at a machine-steady beat. Result: hold. The wallet locks transfers and emails Hà an unlock code.',
+          vi: 'Mã độc dán thẳng số tài khoản lạ và bấm đúng PIN. Nhưng cú nào cũng rơi đúng tâm phím, nhịp đều như máy. Kết quả: giữ lại. Ví khoá chuyển tiền và gửi mã mở khoá về email của Hà.',
         },
       },
       OPS_REMOTE,
       {
         id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
-        title: { en: 'Lan Anh: hold what looks like a machine', vi: 'Lan Anh: tạm hoãn khi giống máy' },
+        short: { en: 'Policy', vi: 'Chính sách' },
+        title: { en: 'Innate recommends, the wallet decides', vi: 'Innate đề xuất, ví quyết định' },
         body: {
-          en: 'Innate recommends. Input that looks like a machine is held: the wallet locks the transfer and emails Hà a code. Thresholds stay with the risk team.',
-          vi: 'Innate đề xuất. Thao tác giống máy thì bị giữ: ví khoá giao dịch và gửi mã về email của Hà. Ngưỡng do bộ phận rủi ro quyết định.',
+          en: 'Three outcomes, one rule each. The lock and the emailed code are the wallet’s policy; Innate never locks anything by itself, and the risk team sets the thresholds.',
+          vi: 'Ba kết quả, mỗi kết quả một cách xử lý. Khoá và mã gửi email là chính sách của ví; Innate không tự khoá gì, ngưỡng do bộ phận rủi ro đặt.',
         },
       },
     ],
@@ -132,27 +140,30 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
       SDK, ENROLL, OWNER,
       {
         id: 'steal', who: 'bao', also: ['ha'], cue: 'scan', act: 'steal', seconds: 11,
+        short: { en: 'Phone taken', vi: 'Lấy máy' },
         title: { en: 'Bảo picks up Hà’s phone', vi: 'Bảo cầm điện thoại của Hà' },
         body: {
-          en: 'Bảo watched Hà type 159357 at lunch. While she is away from her desk he picks up her phone and unlocks it. The PIN is right, so nothing stops him here: Innate only records how he types and decides at the transfer.',
-          vi: 'Bảo đã nhìn thấy Hà gõ 159357 lúc ăn trưa. Khi Hà rời bàn, Bảo cầm điện thoại và mở khoá. PIN đúng nên chưa gì chặn được Bảo ở đây: Innate chỉ ghi cách Bảo gõ và quyết định ở bước chuyển tiền.',
+          en: 'Bảo watched Hà type her PIN at lunch. While she is away from her desk he takes her phone. He knows the PIN, so the PIN alone cannot stop him.',
+          vi: 'Bảo đã nhìn Hà gõ PIN lúc ăn trưa. Khi Hà rời bàn, Bảo cầm máy. Bảo biết PIN, nên chỉ riêng PIN không chặn được Bảo.',
         },
       },
       {
-        id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 12,
-        title: { en: 'Bảo sends 2,000,000 to his own account', vi: 'Bảo chuyển 2.000.000 vào tài khoản của mình' },
+        id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 13,
+        short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
+        title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
         body: {
-          en: 'Bảo is human, so the bot check passes. But his rhythm is not Hà’s: slower keys, taps left and low. Instead of sending the money, Innate asks him to type a short sentence (then a face or OTP check if it is still unsure).',
-          vi: 'Bảo là người thật nên vượt qua kiểm tra người hay máy. Nhưng nhịp của Bảo không phải của Hà: bấm chậm hơn, chạm lệch trái và xuống dưới. Thay vì chuyển tiền, Innate yêu cầu Bảo gõ một câu ngắn (vẫn chưa chắc thì mới đến khuôn mặt hoặc OTP).',
+          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app asks for Hà’s sentence; Bảo does not know it, and 3 wrong tries lock transfers.',
+          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App hỏi câu của Hà; Bảo không biết, sai 3 lần thì ví khoá chuyển tiền.',
         },
       },
       OPS_STOLEN,
       {
         id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
-        title: { en: 'Lan Anh: ask before blocking', vi: 'Lan Anh: hỏi trước khi chặn' },
+        short: { en: 'Policy', vi: 'Chính sách' },
+        title: { en: 'Ask before blocking', vi: 'Hỏi thêm trước khi chặn' },
         body: {
-          en: 'Innate only recommends. A human who is not the owner is asked to type a sentence, not blocked: it is a risk signal, not a gate. Hà’s account is never locked by an algorithm, and thresholds stay with the risk team.',
-          vi: 'Innate chỉ đề xuất. Người thật nhưng không phải chủ thì được yêu cầu gõ một câu, không bị chặn: đây là tín hiệu rủi ro, không phải cổng. Tài khoản của Hà không bao giờ bị thuật toán khoá, ngưỡng do bộ phận rủi ro quyết định.',
+          en: 'A real person who is not the owner is asked for the sentence, not blocked straight away: the rhythm is a risk signal, not a gate. The risk team sets the thresholds.',
+          vi: 'Người thật nhưng không phải chủ thì được hỏi câu xác minh, không bị chặn ngay: nhịp là tín hiệu rủi ro, không phải cổng. Ngưỡng do bộ phận rủi ro đặt.',
         },
       },
     ],

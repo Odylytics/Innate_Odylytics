@@ -1,9 +1,11 @@
 // Static wallet demo (#/demo): no API calls, nothing stored. Enrollment counts locally and each case gets a fixed,
-// illustrative decision. The real scoring runs on the data-collection app (#/collect) against the API.
+// illustrative decision. The real scoring runs on the phone app (#/try) against the API.
 import type { Score, UserStatus } from './api'
 
 export type SimWho = 'you' | 'owner' | 'friend' | 'bot'
-const ENROLL = 3
+/** PIN entries to set the rhythm, as in the phone app */
+export const DEMO_ENROLL = 5
+const ENROLL = DEMO_ENROLL
 
 export function simEnroll(st: UserStatus): UserStatus {
   const n = Math.min(st.enrolled_sessions + 1, ENROLL)

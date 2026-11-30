@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Glyph, T } from './ui'
 import Avatar from './Avatar'
 import { useT } from './i18n'
@@ -10,10 +10,11 @@ const firstStepOf = (steps: StoryStep[], id: PersonaId) => {
   return own >= 0 ? own : steps.findIndex((s) => s.also.includes(id))
 }
 
-/** Bottom story player: cast strip, step progress you can click, the speaker's line and transport controls. */
-export function StoryBar({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, onExit }: {
+/** Story panel, docked next to the phone (it covers nothing): cast, the steps as a clickable progress line with short names,
+ *  the speaker's line, a detail block for this step (`children`, same height on every step) and the transport controls. */
+export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, onExit, children }: {
   storyCase: StoryCase; step: number; goto: (n: number) => void; playing: boolean; setPlaying: (p: boolean) => void
-  muted: boolean; toggleMute: () => void; hold: boolean; onExit: () => void
+  muted: boolean; toggleMute: () => void; hold: boolean; onExit: () => void; children?: ReactNode
 }) {
   const { t, lang } = useT()
   const STEPS = stepsOf(storyCase)
@@ -53,38 +54,46 @@ export function StoryBar({ storyCase, step, goto, playing, setPlaying, muted, to
   const click = (fn: () => void) => () => { play('click'); fn() }
 
   return (
-    <div className="story" role="region" aria-label={t('storyLabel')}>
-      <div className="story-cast">
-        {castOf(storyCase).map((p) => {
-          const n = firstStepOf(STEPS, p.id)
-          const state = p.id === s.who ? 'speaking' : s.also.includes(p.id) ? 'mentioned' : ''
-          return (
-            <button key={p.id} className={`cast-btn ${state}`} title={`${p.name} · ${p.role[lang]}`} aria-label={`${p.name}, ${p.role[lang]}`}
-              aria-current={state === 'speaking'} disabled={n < 0} onClick={click(() => goto(n))}>
-              <Avatar p={p} size={36} />
-            </button>
-          )
-        })}
+    <section className="box story-panel" role="region" aria-label={t('storyLabel')}>
+      <div className="sp-top">
+        <div className="story-cast">
+          {castOf(storyCase).map((p) => {
+            const n = firstStepOf(STEPS, p.id)
+            const state = p.id === s.who ? 'speaking' : s.also.includes(p.id) ? 'mentioned' : ''
+            return (
+              <button key={p.id} className={`cast-btn ${state}`} title={`${p.name} · ${p.role[lang]}`} aria-label={`${p.name}, ${p.role[lang]}`}
+                aria-current={state === 'speaking'} disabled={n < 0} onClick={click(() => goto(n))}>
+                <Avatar p={p} size={30} />
+              </button>
+            )
+          })}
+        </div>
+        <span className="sp-count">{lang === 'en' ? 'Step' : 'Bước'} {step + 1}/{STEPS.length}</span>
       </div>
 
-      <div className="story-segs" style={{ gridTemplateColumns: `repeat(${STEPS.length}, 1fr)` }}>
+      <ol className="sp-steps" style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}>
         {STEPS.map((x, i) => (
-          <button key={i} className="seg-btn" aria-label={`${i + 1}. ${x.title[lang]}`} aria-current={i === step} onClick={click(() => goto(i))}>
-            <i style={{ width: `${i < step ? 100 : i > step ? 0 : Math.min(100, (elapsed / x.seconds) * 100)}%` }} />
-          </button>
+          <li key={i}>
+            <button className={`sp-step ${i < step ? 'done' : i === step ? 'now' : ''}`} aria-label={`${i + 1}. ${x.title[lang]}`} aria-current={i === step ? 'step' : undefined} onClick={click(() => goto(i))}>
+              <span className="sp-bar"><i style={{ width: `${i < step ? 100 : i > step ? 0 : Math.min(100, (elapsed / x.seconds) * 100)}%` }} /></span>
+              <span className="sp-label">{x.short[lang]}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="story-line" key={step}>
-        <Avatar p={who} size={52} className="speaker" />
+      <div className="sp-line" key={step}>
+        <Avatar p={who} size={44} className="speaker" />
         <div>
-          <span className="story-who">{who.name} · {who.role[lang]} <span className="story-org">{who.org[lang]}</span></span>
-          <h2>{step + 1}/{STEPS.length} · {s.title[lang]}</h2>
+          <span className="sp-who">{who.name} · {who.role[lang]}</span>
+          <h2>{s.title[lang]}</h2>
           <p>{s.body[lang]}</p>
         </div>
       </div>
 
-      <div className="story-controls">
+      <div className="sp-detail" key={`d${step}`}>{children}</div>
+
+      <div className="sp-controls">
         <button className="btn ghost small" onClick={click(onExit)}><T k="exit" /></button>
         <div className="row">
           <button className="btn ghost small" onClick={click(toggleMute)} aria-pressed={!muted}>{muted ? t('soundOff') : t('soundOn')}</button>
@@ -95,7 +104,7 @@ export function StoryBar({ storyCase, step, goto, playing, setPlaying, muted, to
           <button className="btn ghost small" onClick={click(() => goto(step + 1))} disabled={last}><T k="next" /></button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 
