@@ -5,7 +5,7 @@ import os
 from statistics import median
 
 WEIGHTS = {"bot": 0.40, "owner": 0.35, "new_recipient": 0.15, "amount": 0.10}
-THRESHOLD_A = float(os.environ.get("NHIP_THRESHOLD_A", 0.25))  # < A -> allow
+THRESHOLD_A = float(os.environ.get("NHIP_THRESHOLD_A", 0.35))  # < A -> allow
 THRESHOLD_B = float(os.environ.get("NHIP_THRESHOLD_B", 0.55))  # > B -> hold
 HUMAN_HOLD = 0.3  # if it is clearly a machine, hold the order regardless of the other signals
 
