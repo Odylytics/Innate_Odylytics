@@ -64,7 +64,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addImage({ path: A + 'odylytics-on-dark.png', x: 4.45, y: 0.6, w: 1.4, h: 1.4 * 549 / 1813, altText: 'Odylytics' })
   cap(s, 'MoMo Tech Contest 2026  ·  Cybersecurity + Anti-fraud', 0.75, 2.2, 8, true)
   T(s, 'Silent human verification for every transfer', { x: 0.75, y: 2.6, w: 8.6, h: 2.0, fontFace: H, fontSize: 44, bold: true, color: 'FFFFFF', lineSpacingMultiple: 0.98 })
-  T(s, 'Everyone taps a PIN in their own rhythm: how long the finger stays down, the gap between taps, where it lands. Innate learns that pattern and checks it silently on every transfer.', { x: 0.75, y: 4.4, w: 6.9, h: 1.2, fontSize: 16, color: MUTED_D, lineSpacingMultiple: 1.15 })
+  T(s, 'Innate is a risk-scoring layer for wallet transfers. A small machine-learning model, shipped as an SDK and an API, learns how each person taps their PIN and flags bots and impostors.', { x: 0.75, y: 4.4, w: 6.9, h: 1.2, fontSize: 16, color: MUTED_D, lineSpacingMultiple: 1.15 })
   T(s, 'Your behavior is your signature', { x: 0.75, y: 5.95, w: 7, h: 0.4, fontFace: H, fontSize: 20, bold: true, color: MINT })
   T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.85, w: 9, h: 0.3, fontSize: 11.5, color: MUTED_D })
   s.addNotes('Open with the one-line promise: a layer that verifies the human at the moment of transfer, with no extra step for the owner.')
@@ -152,7 +152,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, h, { x, y: 4.47, w: OW, h: 0.35, fontFace: H, fontSize: 17, bold: true, align: 'center' })
     T(s, d, { x, y: 4.9, w: OW, h: 0.8, fontSize: 13, color: MUTED, align: 'center' })
   })
-  T(s, [{ text: 'In a wallet, enrollment can be the PIN taps users already make. ', options: { bold: true } }, { text: 'Our phone app adds a short set-up (5 to 10 PIN entries) to show the accuracy. Bot detection needs no enrollment.' }], { x: X0, y: 5.85, w: 8.23, h: 0.55, fontSize: 12, align: 'center' })
+  T(s, [{ text: 'Set-up is a few normal PIN entries. ', options: { bold: true } }, { text: 'Bot detection needs none.' }], { x: X0, y: 5.85, w: 8.23, h: 0.4, fontSize: 12, align: 'center' })
   src(s, 'Wiefling et al., IFIP SEC 2019 and ACSAC 2020 (risk-based step-up is easier to use than 2FA). Latency: team benchmark, 300 requests, one laptop, network excluded.')
   s.addNotes('Walk the four steps; the owner only ever types the PIN. Branches map to flows the wallet already runs.')
 }
@@ -221,7 +221,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
       dot(s, gx + (k % 10) * pitch, gy + Math.floor(k / 10) * pitch, c, d)
     }
     T(s, '77 of 100 owners notice nothing', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, '22 get one more check, 1 is held. Sending to a new person: only 15% pass silently.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, '22 get one extra check, 1 is held.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
   // 2 impostor: three comparison bars, out of 100
   {
@@ -234,7 +234,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
       T(s, String(v), { x: x + 0.25 + BW * v / 100 + 0.1, y: y + 0.28, w: 0.6, h: 0.34, fontFace: H, fontSize: 18, bold: true, valign: 'middle', color: INK })
     })
     T(s, '17 get through, not 100', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, 'The impostor used a different phone, so read 17 as a best case.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, 'Impostor tested on a different phone.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
   // 3 bots: stacked bars
   {
@@ -253,45 +253,49 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
       })
     })
     T(s, 'Simple bots are all held', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, 'Bots that copy the owner\'s own rhythm still pass 77 to 89% (see Limits).', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, 'Hardest one: 97% held or asked.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
-  T(s, 'A PIN alone lets every impostor in. Innate stops most of them, and asks owners for one more check about 1 time in 4.', { x: 0.75, y: 6.25, w: 11.83, h: 0.3, fontSize: 13, bold: true, color: TEAL, align: 'center' })
+  T(s, 'A PIN alone lets every impostor in. With Innate, 17 get through, and owners see one extra check about 1 time in 4.', { x: 0.75, y: 6.25, w: 11.83, h: 0.3, fontSize: 13, bold: true, color: TEAL, align: 'center' })
   src(s, 'Team evaluation on StrokePIN (Yao & Wang, IEEE TDSC 2026): 97 people, each tested by models that never saw them; protocol after Georgiev et al., AsiaCCS 2022.')
   s.addNotes('Left: 100 owner transfers, 77 pass silently. Middle: of 100 impostors who know the PIN, 100 get through with a PIN alone, 89 with the rules only, 17 with the learned models (best case: different phone). Right: simple bots are all held; the hardest simple bot, one that samples human rhythms, is held or challenged 97% of the time. Bots that copy the owner\'s own rhythm still pass 77 to 89%.')
 }
 
-// ---- 5 What changes for the wallet
+// ---- 5 What changes for the wallet: how it plugs in, how to roll it out, what the wallet gets
 {
   const s = pres.addSlide({ masterName: 'LIGHT' }); head(s, 6, 'What changes for the wallet')
-  s.addText('Stolen credentials stop being enough', { placeholder: 'title' })
-  const X = [0.75, 4.15, 7.95], W = [3.25, 3.5, 4.63]
-  ;[['Case', 0], ['Today: PIN, OTP, device', 1], ['With Innate underneath', 2]].forEach(([t, i]) => cap(s, t, X[i], 1.95, W[i]))
-  hair(s, 0.75, 2.3, 11.83, INK)
-  const rows = [
-    ['Remote-control malware', 'taps the transfer by itself', 'Passes. The app, PIN and device\nare all the victim\'s.', CORAL, 'hold', 'Machine rhythm, exact key centers.\nTransfer paused, user alerted.'],
-    ['Someone who knows the PIN', 'a relative, a thief', 'Passes. The PIN is correct and\nthe phone is unlocked.', AMBER, 'step_up', 'Rhythm differs from the owner.\nFace or OTP before money moves.'],
-    ['The real owner', 'every normal transfer', 'Passes. Every check is right\nand nothing looks odd.', JADE, 'allow', 'Matches the owner\'s habit.\nNothing changes, no extra step.'],
-  ]
-  rows.forEach(([c, cs, today, col, act, what], i) => {
-    const y = 2.5 + i * 1.05
-    if (i) hair(s, 0.75, y - 0.12, 11.83)
-    T(s, c, { x: X[0], y, w: W[0], h: 0.3, fontFace: H, fontSize: 14, bold: true, valign: 'middle' })
-    T(s, cs, { x: X[0], y: y + 0.32, w: W[0], h: 0.3, fontSize: 12, color: MUTED })
-    T(s, today, { x: X[1], y: y + 0.03, w: W[1], h: 0.6, fontSize: 13, color: MUTED })
-    dl(s, X[2], y, 0.3, col, 0.14, act, { w: W[2] - 0.27, fontFace: H, fontSize: 14, bold: true })
-    T(s, what, { x: X[2] + 0.27, y: y + 0.32, w: W[2] - 0.27, h: 0.6, fontSize: 13 })
+  s.addText('Fits under the wallet’s checks and adds one signal', { placeholder: 'title' })
+  cap(s, 'How it plugs in', 0.75, 1.5, 4)
+  const BW = 3.55, BG = (11.83 - 3 * BW) / 2
+  ;[['In the app', 'Innate SDK', 'Records how the PIN is tapped: timing and position, never the digits.'],
+    ['One call per transfer', 'Innate scoring API', 'Scores in about 4 ms and answers allow, step_up or hold, with reasons.'],
+    ['The wallet’s call', 'Your existing flow', 'allow: continue. step_up: your face or OTP. hold: pause and alert ops.']].forEach(([c, h, d], i) => {
+    const x = 0.75 + i * (BW + BG), y = 1.85
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w: BW, h: 1.5, fill: { color: i === 1 ? MIST : 'FFFFFF' }, line: { color: i === 1 ? MIST : 'C9D8D5', width: 1 } })
+    T(s, c.toUpperCase(), { x: x + 0.22, y: y + 0.17, w: BW - 0.44, h: 0.22, fontSize: 9.5, bold: true, charSpacing: 1.5, color: TEAL })
+    T(s, h, { x: x + 0.22, y: y + 0.42, w: BW - 0.44, h: 0.32, fontFace: H, fontSize: 15, bold: true })
+    T(s, d, { x: x + 0.22, y: y + 0.82, w: BW - 0.44, h: 0.6, fontSize: 12, color: MUTED })
+    if (i < 2) link(s, x + BW, x + BW + BG, y + 0.75)
   })
-  cap(s, 'How a wallet can roll it out (proposed)', 0.75, 5.75, 8)
-  const st = [['1', 'Shadow: score only, change nothing'], ['2', 'Step-up: ask face or OTP if unsure'], ['3', 'Hold: pause bot-like transfers']]
-  const SW = 3.45, SG = (11.83 - 3 * SW) / 2
-  st.forEach(([n, t], i) => {
+  // rollout: a staircase
+  cap(s, 'Rollout, proposed', 0.75, 3.75, 4)
+  const SW = 1.82, SG = 0.2, SB = 6.4
+  ;[['1  Shadow', 'Score only. Nothing changes for users.', 1.2, MIST], ['2  Step-up', 'Ask face or OTP when unsure.', 1.8, '8FE9CF'], ['3  Hold', 'Pause bot-like transfers.', 2.4, JADE]].forEach(([h, d, ht, c], i) => {
     const x = 0.75 + i * (SW + SG)
-    s.addShape(pres.shapes.RECTANGLE, { x, y: 6.05, w: SW, h: 0.4, fill: { color: MIST }, line: { color: MIST, width: 0 } })
-    T(s, [{ text: n + '   ', options: { bold: true, color: TEAL, fontFace: H } }, { text: t }], { x, y: 6.05, w: SW, h: 0.4, fontSize: 12.5, align: 'center', valign: 'middle' })
-    if (i < 2) link(s, x + SW, x + SW + SG, 6.25)
+    s.addShape(pres.shapes.RECTANGLE, { x, y: SB - ht, w: SW, h: ht, fill: { color: c }, line: { color: c, width: 0 } })
+    T(s, h, { x: x + 0.18, y: SB - ht + 0.15, w: SW - 0.36, h: 0.3, fontFace: H, fontSize: 14, bold: true, color: INK })
+    T(s, d, { x: x + 0.18, y: SB - ht + 0.5, w: SW - 0.36, h: 0.68, fontSize: 11.5, color: INK })
   })
-  src(s, 'Wiefling et al., IFIP SEC 2019. Decision mix: Evidence slide. The rollout order is our proposal and has not been piloted with a wallet.')
-  s.addNotes('Use this as the talk track for the wallet. Before: three very different people all look identical to the wallet because every credential passes. After: Innate separates them silently underneath. Malware is held, a PIN thief is asked for face or OTP, the owner sees nothing. Rollout is staged: first shadow mode that scores every transfer and changes nothing, then step-up, then hold. It reuses the face and OTP flows the wallet already runs; the order is our proposal and has not been piloted. Numbers for each group are on slide 8.')
+  // what the wallet gets
+  const GX = 7.4, GW = 5.18
+  cap(s, 'What the wallet gets', GX, 3.75, GW)
+  ;[['Catches what passes today', 'Malware and PIN-knowers clear PIN, OTP and device checks.'], ['Silent for owners', '77% of owner transfers need no extra step.'], ['Reasons, not a black box', 'Every decision carries a plain reason for ops.'], ['The wallet stays in charge', 'Innate recommends. No LLM decides, no digits are kept.']].forEach(([h, d], i) => {
+    const y = 4.08 + i * 0.6
+    hair(s, GX, y, GW)
+    T(s, h, { x: GX, y: y + 0.06, w: GW, h: 0.26, fontFace: H, fontSize: 13, bold: true })
+    T(s, d, { x: GX, y: y + 0.32, w: GW, h: 0.24, fontSize: 11.5, color: MUTED })
+  })
+  src(s, 'Wiefling et al., IFIP SEC 2019 (risk-based step-up). Decision mix: Evidence slide. The rollout order is our proposal.')
+  s.addNotes('What a wallet gets: one SDK in the app, one scoring call per transfer, and a recommendation the wallet maps onto its own flow. Roll out in shadow mode first (score only), then step-up, then hold. Evidence for the 77 percent and the malware and PIN-knower cases is on the Evidence slide.')
 }
 
 // ---- 6 Product (dark)
@@ -312,7 +316,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     dl(s, 8.2, y, 0.3, MINT, 0.12, h, { w: 4.1, fontSize: 14, bold: true, color: 'FFFFFF' })
     T(s, d, { x: 8.45, y: y + 0.32, w: 4.1, h: 0.3, fontSize: 12, color: MUTED_D })
   })
-  T(s, '101 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  every figure can be reproduced from the open source code', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
+  T(s, '101 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  open source', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
   src(s, 'Live product at innate.odylytics.com. Automated tests: server 77, bot simulator 8, phone input library 4, website 12.', true)
   s.addNotes('The phone app scores live against the API: sign up, make up a practice PIN, type it 5 to 10 times, then send money. The demo wallet and the guided story are static walkthroughs on a computer; their decisions are illustrative. Scan the QR to try the phone app.')
 }
@@ -364,9 +368,9 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     if (i < 3) T(s, '×', { x: x + TW, y, w: TG, h: 0.9, fontFace: H, fontSize: 22, color: MUTED_D, align: 'center', valign: 'middle' })
   })
   const K = [
-    ['banknote', 'THE PRIZE', [{ text: '8 trillion+', options: { color: 'FFFFFF' } }], 'VND lost to online scams in Vietnam in 2025.'],
-    ['shield-check', 'WHAT INNATE CHANGES', [{ text: '100%', options: { color: CORAL } }, { text: ' to ', options: { color: MUTED_D, fontSize: 18 } }, { text: '17%', options: { color: MINT } }], 'of people who know the PIN get through. Different phone in the test: a best case.'],
-    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of normal owner transfers get one more check (known recipient).'],
+    ['banknote', 'THE PRIZE', [{ text: '8 trillion+', options: { color: 'FFFFFF' } }], 'VND lost to online scams in Vietnam in 2025 (Ministry of Public Security).'],
+    ['shield-check', 'WHAT INNATE CHANGES', [{ text: '100%', options: { color: CORAL } }, { text: ' to ', options: { color: MUTED_D, fontSize: 18 } }, { text: '17%', options: { color: MINT } }], 'of people who know the PIN get through, in a test on 97 people.'],
+    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of normal owner transfers get one extra check (known recipient).'],
   ]
   const KW = 3.75, KG = (11.83 - 3 * KW) / 2
   K.forEach(([ic, lab, big, cap_], i) => {
@@ -382,9 +386,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   T(s, 'Thank you', { x: 0.75, y: 5.0, w: 7, h: 0.8, fontFace: H, fontSize: 44, bold: true, color: 'FFFFFF', valign: 'middle' })
   s.addText([{ text: 'PIN is what you know. ', options: { color: 'FFFFFF' } }, { text: 'Innate is how you are.', options: { color: MINT } }], { x: 0.75, y: 5.85, w: 8, h: 0.35, fontFace: H, fontSize: 16, bold: true, margin: 0, valign: 'middle' })
   T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.25, w: 9, h: 0.28, fontSize: 12, color: 'DCE7E6' })
-  s.addShape(pres.shapes.RECTANGLE, { x: 10.93, y: 4.95, w: 1.65, h: 1.65, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF', width: 0 } })
-  s.addImage({ path: A + 'qr-innate.png', x: 11.0, y: 5.02, w: 1.51, h: 1.51, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
-  T(s, 'Sources: VND 8 trillion+: Ministry of Public Security, 2025, via Saigon Giai Phong and VnEconomy. 100% to 17% and 23%: team evaluation on the Evidence slide.', { x: 0.75, y: 6.7, w: 10.6, h: 0.5, fontSize: 9, italic: true, color: MUTED_D, valign: 'middle' })
+  T(s, 'Try it live', { x: 7.0, y: 5.2, w: 5.58, h: 0.3, fontSize: 12, color: 'DCE7E6', align: 'right' })
+  T(s, URL, { x: 7.0, y: 5.5, w: 5.58, h: 0.55, fontFace: H, fontSize: 24, bold: true, color: MINT, align: 'right' })
   s.addNotes('Business case in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people (Evidence slide). The impostor used a different phone, so treat that as a best case. The price is friction: 23 percent of normal owner transfers get one more check, which is the wallet\'s own step-up, not a block. Close: thank the judges, point to the QR code and the live link.')
 }
 
