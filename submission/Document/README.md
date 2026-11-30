@@ -2,7 +2,7 @@
 
 # Innate: human verification for digital wallets
 
-*Your behavior is your signature.* Powered by **Odylytics** · MoMo Tech Contest 2026 · Topics: Cybersecurity + Anti-fraud
+*Your behavior is your signature.* Powered by **Odylytics** · Team: Quan M. Nguyen, Nghia T. Tran · MoMo Tech Contest 2026 · Topics: Cybersecurity + Anti-fraud
 
 Innate runs silently when a payment is confirmed. It scores how the person touches and types and answers two questions before the money moves: is this a **human or a bot** (Accessibility malware, `adb`, scripts), and if human, is it **the owner**? The result is `allow`, `step_up` or `hold`, each with a plain-language reason. Innate only recommends; locking is the wallet's own policy acting on a `hold` (the phone app locks transfers until a code emailed to the owner is entered). It complements PIN, OTP and face checks and does not replace them.
 
