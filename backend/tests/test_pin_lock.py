@@ -193,66 +193,86 @@ def _scored(client, uid, rng):
     return sid, client.post(f"/v1/sessions/{sid}/score", json={"recipient_is_new": False, "amount": 500000}, headers=H)
 
 
-def test_phrase_set_once_and_verify(client, monkeypatch):
+def typed(gaps: list[float]) -> list[dict]:
+    """Key events with the given inter-key gaps (ms)."""
+    t, ev = 0.0, [{"t": 0.0, "kind": "key", "n": 1, "cls": "letter"}]
+    for g in gaps:
+        t += g
+        ev.append({"t": t, "kind": "key", "n": 1, "cls": "letter"})
+    return ev
+
+
+def steady(rng: random.Random, n: int = 26) -> list[dict]:
+    return typed([rng.gauss(180, 25) for _ in range(n)])
+
+
+def copy_sentence(client, uid: str, path: str, events: list[dict], **extra):
+    c = client.get("/v1/challenge", headers=H).json()
+    return client.post(f"/v1/users/{uid}/typing/{path}", json={"token": c["token"], "text": c["phrase"], "events": events, **extra}, headers=H)
+
+
+def enroll_typing(client, uid: str, rng: random.Random):
+    for k in range(3):
+        r = copy_sentence(client, uid, "enroll", steady(rng))
+        assert r.status_code == 200, r.text
+        assert r.json() == {"enrolled": k + 1, "needed": 3, "ready": k == 2}
+
+
+def test_typing_enroll_three_sentences(client):
     rng = random.Random(1)
-    uid = make_account(client, "phrase@example.com", rng)
-    assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is False
-    url = f"/v1/users/{uid}/phrase"
-    _force(monkeypatch, "step_up")
-    sid, _ = _scored(client, uid, rng)
-    assert client.post(url + "/verify", json={"phrase": "x", "session_id": sid}, headers=H).status_code == 409  # nothing set yet
-    assert client.post(url, json={"phrase": "ngắn quá"}, headers=H).status_code == 400
-    assert client.post(url, json={"phrase": "Tôi tên là Odylytics, đến từ Việt Nam"}, headers=H).status_code == 200
-    assert client.post(url, json={"phrase": "câu khác hẳn nhau nhé"}, headers=H).status_code == 409  # once only
-    ok = client.post(url + "/verify", json={"phrase": "toi ten la  ODYLYTICS den tu viet nam!", "session_id": sid}, headers=H).json()
-    assert ok == {"ok": True, "tries_left": 1, "locked": False}  # tone marks, case, punctuation and spacing do not matter
-    bad = client.post(url + "/verify", json={"phrase": "toi ten la ai do", "session_id": sid}, headers=H).json()
-    assert bad == {"ok": False, "tries_left": 0, "locked": True}  # one wrong sentence locks
-    assert client.post("/v1/accounts/login", json={"email": "phrase@example.com", "password": "matkhau1"}, headers=H).json()["has_phrase"] is True
+    uid = make_account(client, "typing@example.com", rng)
+    login = lambda: client.post("/v1/accounts/login", json={"email": "typing@example.com", "password": "matkhau1"}, headers=H).json()  # noqa: E731
+    assert (login()["has_typing"], login()["typing_enrolled"]) == (False, 0)
+    c = client.get("/v1/challenge", headers=H).json()
+    bad = client.post(f"/v1/users/{uid}/typing/enroll", json={"token": c["token"], "text": "mot cau khac han", "events": steady(rng)}, headers=H)
+    assert bad.status_code == 400 and bad.json()["detail"] == "text_mismatch"
+    few = client.post(f"/v1/users/{uid}/typing/enroll", json={"token": c["token"], "text": c["phrase"], "events": steady(rng, 5)}, headers=H)
+    assert few.json()["detail"] == "too_few_keys"
+    ok = client.post(f"/v1/users/{uid}/typing/enroll", json={"token": c["token"], "text": c["phrase"].replace("ầ", "a"), "events": steady(rng)}, headers=H)
+    assert ok.status_code == 200  # tone marks do not matter; the token was not used up by the two rejected tries
+    again = client.post(f"/v1/users/{uid}/typing/enroll", json={"token": c["token"], "text": c["phrase"], "events": steady(rng)}, headers=H)
+    assert again.status_code == 409 and again.json()["detail"] == "challenge_reused"
+    for _ in range(2):
+        assert copy_sentence(client, uid, "enroll", steady(rng)).status_code == 200
+    assert (login()["has_typing"], login()["typing_enrolled"]) == (True, 3)
+    assert copy_sentence(client, uid, "enroll", steady(rng)).status_code == 409  # profile complete
+    with SessionLocal() as db:
+        rows = db.query(PhraseTyping).filter_by(user_id=uid, purpose="enroll").all()
+        assert len(rows) == 3 and all(set(e) == {"t", "kind", "n"} for e in rows[0].events)  # no character class, no text
 
 
-def test_wrong_sentence_locks_and_otp_unlocks(client, monkeypatch):
+def test_typing_matches_the_owner_and_locks_after_two_misses(client, monkeypatch):
     rng = random.Random(3)
-    uid = make_account(client, "three@example.com", rng)
-    client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics"}, headers=H)
+    uid = make_account(client, "rhythm@example.com", rng)
+    enroll_typing(client, uid, rng)
     _force(monkeypatch, "step_up")
     sid, r = _scored(client, uid, rng)
     assert r.json()["action"] == "step_up" and not r.json()["locked"]
-    v = lambda t: client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": t, "session_id": sid}, headers=H)
-    first = v("sai roi").json()
-    assert first == {"ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1  # one wrong sentence locks
-    assert v("toi ten la odylytics").status_code == 423  # locked: even the right sentence is refused until the code is entered
-    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
-    sid, _ = _scored(client, uid, rng)  # new transfer after unlocking
-    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "tôi tên là Odylytics", "session_id": sid}, headers=H).json()["ok"]  # usable again
-
-
-def test_phrase_typing_is_recorded_without_content(client, monkeypatch):
-    rng = random.Random(6)
-    uid = make_account(client, "typing@example.com", rng)
-    typed = [{"t": 0, "kind": "key", "n": 1, "cls": "letter"}, {"t": 180, "kind": "key", "n": 1, "cls": "space"}, {"t": 410, "kind": "delete", "n": 1}]
-    r = client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics", "typings": [typed, typed]}, headers=H)
-    assert r.status_code == 200
-    _force(monkeypatch, "step_up")
+    same = copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()
+    assert same["ok"] and same["tries_left"] == 2 and not same["locked"]
     sid, _ = _scored(client, uid, rng)
-    v = client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "toi ten la odylytics", "session_id": sid, "typings": [typed]}, headers=H)
-    assert v.json()["ok"]
-    with SessionLocal() as db:
-        rows = db.query(PhraseTyping).filter_by(user_id=uid).order_by(PhraseTyping.id).all()
-        assert [(x.purpose, x.ok, x.session_id) for x in rows] == [("setup", None, None), ("setup", None, None), ("verify", True, sid)]
-        assert rows[0].events == [{"t": 0, "kind": "key", "n": 1}, {"t": 180, "kind": "key", "n": 1}, {"t": 410, "kind": "delete", "n": 1}]  # no cls
-    too_many = client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "x", "session_id": sid, "typings": [typed] * 3}, headers=H)
-    assert too_many.status_code == 422  # at most 2 typings
+    slow = lambda: typed([rng.gauss(650, 260) for _ in range(26)])  # noqa: E731  another person: much slower, uneven
+    first = copy_sentence(client, uid, "verify", slow(), session_id=sid).json()
+    assert first["ok"] is False and first["reason"] == "rhythm" and first["tries_left"] == 1 and not first["locked"] and not OTPS
+    second = copy_sentence(client, uid, "verify", slow(), session_id=sid).json()
+    assert second == {**second, "ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1
+    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).status_code == 423  # locked until the emailed code
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
+    sid, _ = _scored(client, uid, rng)
+    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()["ok"]  # a new step-up starts with 2 tries again
 
 
-def test_phrase_verify_needs_a_step_up_session(client, monkeypatch):
+def test_typing_verify_needs_a_step_up_session_and_a_profile(client, monkeypatch):
     rng = random.Random(4)
     uid = make_account(client, "need@example.com", rng)
-    client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics"}, headers=H)
+    _force(monkeypatch, "step_up")
+    sid, _ = _scored(client, uid, rng)
+    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()["detail"] == "typing_not_set"
+    enroll_typing(client, uid, rng)
     _force(monkeypatch, "allow")
     sid, r = _scored(client, uid, rng)
     assert r.json()["action"] == "allow"
-    assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "x", "session_id": sid}, headers=H).status_code == 409
+    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).status_code == 409
 
 
 def test_hold_locks_transfers_and_emails_code(client, monkeypatch):

@@ -47,8 +47,8 @@ export type StoryCase = 'remote' | 'stolen'
 /** who speaks; also lists the cast members the step mentions, so they light up too; id names the step */
 export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; short: L; title: L; body: L; cue: Cue; act: Act; seconds: number }
 
-// Step texts follow the real phone app (#/try): rhythm set-up with 5 PIN entries and a personal sentence, the PIN typed at the
-// transfer confirmation, then allow / step-up (type the sentence; a wrong one locks) / hold (transfers lock, a code goes to the email).
+// Step texts follow the real phone app (#/try): rhythm set-up with 5 PIN entries and 3 copied sentences, the PIN typed at the
+// transfer confirmation, then allow / step-up (copy a new sentence, its typing is compared; 2 misses lock) / hold (transfers lock, a code goes to the email).
 const SDK: StoryStep = {
   id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 11,
   short: { en: 'Add the SDK', vi: 'Gắn SDK' },
@@ -63,8 +63,8 @@ const ENROLL: StoryStep = {
   short: { en: 'Set the rhythm', vi: 'Đặt nhịp' },
   title: { en: 'Hà types her PIN 5 times', vi: 'Hà gõ PIN 5 lần để Innate học nhịp' },
   body: {
-    en: 'Like the real app: Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked, and Hà sets a sentence only she knows, for when Innate is unsure.',
-    vi: 'Giống app thật: Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá, và Hà đặt một câu chỉ mình nhớ, dùng khi Innate chưa chắc.',
+    en: 'Like the real app: Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked, and Hà copies 3 short sentences so Innate also learns how she types, for when it is unsure.',
+    vi: 'Giống app thật: Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá, và Hà chép 3 câu ngắn để Innate học thêm cách Hà gõ, dùng khi Innate chưa chắc.',
   },
 }
 const OWNER: StoryStep = {
@@ -128,8 +128,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
         title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
         body: {
-          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app asks for Hà’s sentence; Bảo does not know it, so his wrong answer locks transfers.',
-          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App hỏi câu của Hà; Bảo không biết, sai là ví khoá chuyển tiền.',
+          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app shows a sentence to copy; Bảo types it his own way, twice, so transfers lock.',
+          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App đưa một câu để gõ lại; Bảo gõ theo cách của Bảo, 2 lần không khớp nên ví khoá chuyển tiền.',
         },
       },
       {
@@ -137,8 +137,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Policy', vi: 'Chính sách' },
         title: { en: 'Ask before blocking', vi: 'Hỏi thêm trước khi chặn' },
         body: {
-          en: 'A real person who is not the owner is asked for the sentence, not blocked straight away: the rhythm is a risk signal, not a gate. The risk team sets the thresholds.',
-          vi: 'Người thật nhưng không phải chủ thì được hỏi câu xác minh, không bị chặn ngay: nhịp là tín hiệu rủi ro, không phải cổng. Ngưỡng do bộ phận rủi ro đặt.',
+          en: 'A real person who is not the owner is asked to copy a sentence, not blocked straight away: the rhythm is a risk signal, not a gate. The risk team sets the thresholds.',
+          vi: 'Người thật nhưng không phải chủ thì được yêu cầu gõ lại một câu, không bị chặn ngay: nhịp là tín hiệu rủi ro, không phải cổng. Ngưỡng do bộ phận rủi ro đặt.',
         },
       },
     ],

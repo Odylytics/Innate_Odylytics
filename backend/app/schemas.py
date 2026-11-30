@@ -184,7 +184,8 @@ class AccountOut(EnrollOut):
     email: str
     full_name: str | None = None
     pin_locked: bool = False  # the transfer PIN is locked after 5 wrong tries; an emailed code unlocks it
-    has_phrase: bool = False  # the personal sentence was set at set-up
+    typing_enrolled: int = 0  # sentences copied at set-up so far
+    has_typing: bool = False  # the typing profile is complete (3 sentences)
 
 
 class PinVerifyIn(BaseModel):
@@ -197,20 +198,30 @@ class PinVerifyOut(BaseModel):
     locked: bool
 
 
-class PhraseIn(BaseModel):
-    phrase: str = Field(min_length=1, max_length=200)
-    # how the sentence was typed: one event list per typing (2 at set-up, 1 at a step-up). Recorded only, not scored yet.
-    typings: list[Annotated[list[InputEvent], Field(max_length=600)]] = Field(default_factory=list, max_length=2)
+class TypingIn(BaseModel):
+    """A sentence copied from GET /challenge: the token says which sentence was shown; text is what was typed (checked, not stored);
+    events = how it was typed (time, kind, count)."""
+    token: str = Field(max_length=200)
+    text: str = Field(max_length=300)
+    events: list[InputEvent] = Field(default_factory=list, max_length=600)
 
 
-class PhraseVerifyIn(PhraseIn):
-    session_id: str = Field(max_length=32)  # the scored step_up session that asks for the sentence
+class TypingVerifyIn(TypingIn):
+    session_id: str = Field(max_length=32)  # the scored step_up session that asks for a sentence
 
 
-class PhraseVerifyOut(BaseModel):
+class TypingEnrollOut(BaseModel):
+    enrolled: int
+    needed: int
+    ready: bool
+
+
+class TypingVerifyOut(BaseModel):
     ok: bool
     tries_left: int
     locked: bool = False
+    reason: Literal["rhythm", "too_few_keys"] | None = None
+    distance: float | None = None  # distance to the typing profile (lower = closer); threshold uncalibrated
 
 
 class PinUnlockIn(BaseModel):

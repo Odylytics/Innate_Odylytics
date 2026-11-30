@@ -51,11 +51,11 @@ All `/v1/*` endpoints need an `X-API-Key` header with the role listed in the *Ac
 | POST | `/v1/users/{user_id}/enroll` | SDK | Body `{session_id}`. Marks an enrollment entry; after 3 entries the template exists and **enrollment is locked** (extra entries → 409) |
 | GET | `/v1/users/{user_id}` | App | Number of enrolled entries, whether the template is ready, number of updates |
 | POST | `/v1/sessions/{id}/score` | App | Body `{recipient_is_new, amount}` → score + action + reasons. For app accounts a `hold` locks transfers and the response has `locked: true`; 409 until the PIN was verified, 423 while locked |
-| POST | `/v1/accounts/signup`, `/v1/accounts/login` | SDK | Phone app account (email + password, scrypt). Returns the user id, enrolment status, `pin_locked`, `has_phrase` |
+| POST | `/v1/accounts/signup`, `/v1/accounts/login` | SDK | Phone app account (email + password, scrypt). Returns the user id, enrolment status, `pin_locked`, `typing_enrolled`, `has_typing` |
 | POST | `/v1/users/{user_id}/enroll/finish` | SDK | Closes open enrolment (needs 3 entries, the app asks for 5 to 10); each entry must have the same PIN as the first (`400 pin_mismatch`) |
 | POST | `/v1/users/{user_id}/pin/verify` | SDK | Body `{session_id}`. Checks the transfer PIN; 5 wrong in a row lock transfers and email a code |
 | POST | `/v1/users/{user_id}/pin/otp/resend`, `/pin/unlock` | SDK | Resend the unlock code (once per 60 s) or unlock with it (valid 5 min, 5 tries per code) |
-| POST | `/v1/users/{user_id}/phrase`, `/phrase/verify` | SDK | Set the personal sentence once (hash only); verify it for a scored `step_up` session; a wrong one locks transfers |
+| POST | `/v1/users/{user_id}/typing/enroll`, `/typing/verify` | SDK | Copy 3 sentences from `/v1/challenge` (typing profile, timing only); at a scored `step_up`, copy a new one and compare the rhythm (uncalibrated threshold); 2 misses lock transfers |
 | GET | `/v1/export?participant_id=&limit=500&offset=0` | ML | Exports sessions that have `meta` (raw data + features + data-collection labels), oldest first, **paginated**: each page has at most `limit` (≤ 2000) sessions and ~3 MB; if more data remains, the `X-Next-Offset` header gives the offset of the next page |
 | GET | `/v1/sessions?flagged=true&limit=50` | ops | Latest `step_up`/`hold` sessions (omit `flagged` = all scored sessions) |
 | POST | `/v1/sessions/{id}/label` | ops | Body `{label: "fraud" \| "legit"}` |

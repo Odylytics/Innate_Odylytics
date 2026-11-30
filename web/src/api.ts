@@ -24,7 +24,7 @@ export interface Score {
   session_id: string; human_score: number; owner_match: number | null; risk: 'low' | 'medium' | 'high'
   risk_score: number; action: Action; reasons: string[]; explanation_vi: string; locked?: boolean
 }
-export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; has_phrase?: boolean }
+export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; typing_enrolled?: number; has_typing?: boolean }
 export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
 export interface UserStatus { user_id: string; enrolled_sessions: number; template_ready: boolean; template_updates?: number; enroll_open?: boolean; consistency?: number | null }
 
@@ -72,12 +72,12 @@ export const api = {
     call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
   pinUnlock: (userId: string, code: string) =>
     call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code } }),
-  // personal sentence: set once at set-up (400 detail phrase_short, 409 already set), verified at a step-up
-  // typings: how the sentence was typed (time, kind, count; never the text), recorded by the server, not scored yet
-  phraseSet: (userId: string, phrase: string, typings: FieldEvent[][] = []) =>
-    call<{ ok: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase`, { method: 'POST', body: { phrase, typings } }),
-  phraseVerify: (userId: string, sessionId: string, phrase: string, typings: FieldEvent[][] = []) =>
-    call<{ ok: boolean; tries_left: number; locked: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase, session_id: sessionId, typings } }),
+  // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
+  // then one copied at a step-up, compared with that profile (2 misses lock transfers)
+  typingEnroll: (userId: string, b: { token: string; text: string; events: FieldEvent[] }) =>
+    call<{ enrolled: number; needed: number; ready: boolean }>(`/v1/users/${encodeURIComponent(userId)}/typing/enroll`, { method: 'POST', body: b }),
+  typingVerify: (userId: string, sessionId: string, b: { token: string; text: string; events: FieldEvent[] }) =>
+    call<{ ok: boolean; tries_left: number; locked: boolean; reason?: 'rhythm' | 'too_few_keys' | null }>(`/v1/users/${encodeURIComponent(userId)}/typing/verify`, { method: 'POST', body: { ...b, session_id: sessionId } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),

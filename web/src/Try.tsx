@@ -95,7 +95,7 @@ export default function Try() {
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
   const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked }) }
   if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} />
-  if (!account.has_phrase) return <PhraseSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_phrase: true })} />
+  if (!account.has_typing) return <TypingSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_typing: true, typing_enrolled: 3 })} />
   return <Transfer account={account} strip={strip} onLocked={(why) => setLocked(true, why)} />
 }
 
@@ -157,8 +157,8 @@ function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
             ' với mật khẩu hay mã PIN nào bạn đang dùng. Mật khẩu ở đây cũng nên là mật khẩu mới.')}</p>
         <details className="try-more"><summary>{tx('What Innate keeps while you test it', 'Innate lưu gì khi bạn dùng thử')}</summary>
           <ul>
-            <li>{tx('Kept: full name, email, a password (stored only as a hash), the practice PIN you make up, the time, position and contact size of each tap, and when each key of your personal sentence is typed (not the sentence itself, only a hash of it). We do not take your phone number, photos, voice, location or messages.',
-              'Lưu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ, và thời điểm gõ từng phím của câu xác minh (không lưu nội dung câu, chỉ lưu bản băm). Không lấy số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
+            <li>{tx('Kept: full name, email, a password (stored only as a hash), the practice PIN you make up, the time, position and contact size of each tap, and when each key is typed while you copy the sentences the app shows (not the letters you type). We do not take your phone number, photos, voice, location or messages.',
+              'Lưu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ, và thời điểm gõ từng phím khi bạn chép các câu do app đưa ra (không lưu chữ bạn gõ). Không lấy số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
             <li>{tx('Why: to run your test of Innate and to see how well it tells bots and other people apart from you (MoMo Tech Contest 2026); only aggregate figures are published.',
               'Để làm gì: chạy bản dùng thử của bạn và xem Innate phân biệt bot, người khác với bạn tốt đến đâu (MoMo Tech Contest 2026); chỉ công bố số liệu tổng hợp.')}</li>
             <li>{tx('Stored in the team database, never sold or shared with third parties. You can stop, view or ask us to delete your data at any time: contact ', 'Lưu trong cơ sở dữ liệu của đội, không bán hay chia cho bên thứ ba. Bạn có thể ngừng dùng, xem hoặc yêu cầu xoá dữ liệu bất cứ lúc nào: liên hệ ')}{CONTACT ?? tx('the Innate team', 'đội Innate')}.</li>
@@ -301,7 +301,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   const [score, setScore] = useState<Score | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
-  const [verified, setVerified] = useState(false) // the personal sentence matched at a step-up
+  const [verified, setVerified] = useState(false) // the typing check passed at a step-up
   const rec = useRef(new Recorder())
   const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫'
   const r = RECIPIENTS.find((x) => x.id === to)!
@@ -366,7 +366,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             <p>{resultText()}</p>
             {asking && chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
-              ? <PhraseCheck bare account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
+              ? <TypingCheck bare account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
               : <>
                 <div className="try-stats">
                   <span>{tx('Owner match', 'Khớp chủ ví')}<b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b></span>
@@ -408,82 +408,106 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   )
 }
 
-/** Records how each sentence field is typed (time, kind, count; never the text). take() returns the typings and starts fresh ones, for a retry. */
-function useTypingRecorders(refs: RefObject<HTMLInputElement | null>[]) {
-  const recs = useRef<ComposeRecorder[]>([])
-  const start = () => {
+/** Records how a field is typed (time, kind, count; never the text). restart() begins a new recording (call it when the field is
+ *  emptied, so the clearing is not read as a delete); take() returns what was recorded since. */
+function useTypingRecorder(ref: RefObject<HTMLInputElement | null>) {
+  const rec = useRef<ComposeRecorder | null>(null)
+  const restart = () => {
+    rec.current?.finish() // detach the old listeners
     const t0 = performance.now()
-    recs.current = refs.flatMap((r) => (r.current ? [new ComposeRecorder(r.current, () => Math.round(performance.now() - t0))] : []))
+    rec.current = ref.current ? new ComposeRecorder(ref.current, () => Math.round(performance.now() - t0)) : null
   }
-  useEffect(() => { start(); return () => { recs.current.forEach((r) => r.finish()) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return { take: () => { const typed = recs.current.map((r) => r.finish()); start(); return typed } }
+  useEffect(() => () => { rec.current?.finish() }, [])
+  return { restart, take: () => rec.current?.finish() ?? [] }
 }
 
-const PHRASE_HINT: [string, string] = ['e.g. "toi ten la Odylytics, den tu Viet Nam" (at least 3 words)', 'Ví dụ: "tôi tên là Odylytics, đến từ Việt Nam" (ít nhất 3 từ)']
+const TYPING_ERR: Record<string, [string, string]> = {
+  text_mismatch: ['That is not the sentence shown. Type it again.', 'Chưa đúng câu trên màn hình. Gõ lại nhé.'],
+  too_few_keys: ['Type letter by letter, without the keyboard suggestions.', 'Gõ từng chữ, đừng chọn từ gợi ý của bàn phím.'],
+}
 
-/** Set-up, after the PIN rhythm: the user picks a personal sentence that is asked again when Innate is not sure it is them. */
-function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip: (right: string) => JSX.Element; onDone: () => void }) {
+/** A sentence shown by the server (GET /challenge) and a field to copy it into, with its typing recorded. Shared by set-up and the step-up. */
+function useCopySentence() {
+  const [c, setC] = useState<{ token: string; phrase: string } | null>(null)
+  const [text, setText] = useState('')
+  const ref = useRef<HTMLInputElement>(null)
+  const rec = useTypingRecorder(ref)
+  const next = () => { setText(''); setC(null); api.challenge().then(setC).catch(() => setC(null)) }
+  useEffect(next, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (text === '') rec.restart() }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
+  const take = () => ({ token: c!.token, text, events: rec.take() })
+  const field = (tx: (en: string, vi: string) => string, autoFocus = false) => <>
+    <p className="try-say" aria-live="polite">{c ? c.phrase : '…'}</p>
+    <label className="try-field"><span>{tx('Type the sentence above', 'Gõ lại câu trên')}</span>
+      <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoFocus={autoFocus}
+        autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /></label>
+  </>
+  return { c, text, setText, next, take, field }
+}
+
+/** Set-up, after the PIN rhythm: copy 3 sentences shown by the server, key by key; their typing rhythm becomes the profile. */
+function TypingSetup({ account, strip, onDone }: { account: AccountStatus; strip: (right: string) => JSX.Element; onDone: () => void }) {
   const tx = useTx()
-  const [a, setA] = useState('')
-  const [b, setB] = useState('')
+  const [k, setK] = useState(account.typing_enrolled ?? 0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const refA = useRef<HTMLInputElement>(null), refB = useRef<HTMLInputElement>(null)
-  const recs = useTypingRecorders([refA, refB])
+  const s = useCopySentence()
   async function save() {
-    if (a.trim() !== b.trim()) { setErr(tx('The two sentences do not match.', 'Hai câu không giống nhau.')); return }
     setBusy(true); setErr(null)
-    try { await api.phraseSet(account.user_id, a, recs.take()); onDone() } catch (e) {
-      if (e instanceof ApiError && e.status === 409) { onDone(); return } // already set on another visit
-      setErr(e instanceof ApiError && e.message === 'phrase_short' ? tx('Use at least 3 words.', 'Dùng ít nhất 3 từ.')
-        : e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not save. Try again.', 'Không lưu được. Thử lại.'))
+    try {
+      const r = await api.typingEnroll(account.user_id, s.take())
+      if (r.ready) { onDone(); return }
+      setK(r.enrolled); s.next()
+    } catch (e) {
+      if (e instanceof ApiError && e.message === 'typing_set') { onDone(); return } // finished on another visit
+      const m = e instanceof ApiError ? TYPING_ERR[e.message] : undefined
+      setErr(m ? tx(...m) : e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not save. Try again.', 'Không lưu được. Thử lại.'))
+      if (m) s.setText(''); else s.next()
     } finally { setBusy(false) }
   }
   return (
     <div className="try try-app">
-      {strip(tx('Last step', 'Bước cuối'))}
+      {strip(`${tx('Sentence', 'Câu')} ${Math.min(k + 1, 3)}/3`)}
       <div className="try-page">
-        <h2 style={{ marginTop: 16 }}>{tx('Choose your sentence', 'Chọn câu xác minh của bạn')}</h2>
-        <p className="try-sub">{tx('If Innate is not sure it is you, it asks you to type this sentence. Pick one only you would remember. Tone marks and capitals do not matter.', 'Khi Innate chưa chắc là bạn, bạn sẽ được yêu cầu gõ lại câu này. Chọn câu chỉ bạn nhớ. Dấu và chữ hoa không quan trọng.')}</p>
-        <label className="try-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
-          <input ref={refA} value={a} onChange={(e) => setA(e.target.value)} placeholder={tx(...PHRASE_HINT)} maxLength={200} autoComplete="off" /></label>
-        <label className="try-field"><span>{tx('Type it again', 'Nhập lại câu')}</span>
-          <input ref={refB} value={b} onChange={(e) => setB(e.target.value)} maxLength={200} autoComplete="off" /></label>
+        <h2 style={{ marginTop: 16 }}>{tx('Learn how you type', 'Học cách bạn gõ')}</h2>
+        <p className="try-sub">{tx('Copy 3 short sentences, letter by letter, as you normally type. When Innate is not sure it is you, it shows a new sentence and compares how you type it.', 'Chép lại 3 câu ngắn, gõ từng chữ như bình thường. Khi Innate chưa chắc là bạn, máy sẽ đưa một câu mới và so cách bạn gõ.')}</p>
+        {s.field(tx)}
         <p className="try-err" role="alert">{err}</p>
-        <button className="try-btn" disabled={busy || a.trim().length < 8 || !b.trim()} onClick={() => void save()}>{busy ? '…' : tx('Save and continue', 'Lưu và tiếp tục')}</button>
+        <button className="try-btn" disabled={busy || !s.c || !s.text.trim()} onClick={() => void save()}>{busy ? '…' : k >= 2 ? tx('Save and finish', 'Lưu và hoàn tất') : tx('Next sentence', 'Câu tiếp theo')}</button>
       </div>
     </div>
   )
 }
 
-/** Step-up after a correct PIN: type the sentence from set-up. Right = the transfer goes through; wrong = transfers lock at once and a code is emailed. */
-function PhraseCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
+/** Step-up after a correct PIN: copy a new sentence; its rhythm is compared with the profile. Match = the transfer goes through;
+ *  a miss gives a second sentence; a second miss locks transfers and emails a code. A wrongly typed sentence is just typed again. */
+function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
   const tx = useTx()
-  const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const ref = useRef<HTMLInputElement>(null)
-  const recs = useTypingRecorders([ref])
+  const s = useCopySentence()
   async function check() {
     setBusy(true); setErr(null)
     try {
-      const r = await api.phraseVerify(account.user_id, sessionId, text, recs.take())
+      const r = await api.typingVerify(account.user_id, sessionId, s.take())
       if (r.ok) { onOk(); return }
       if (r.locked) { onLocked('phrase'); return }
-      setErr(tx(`Not the sentence you set. ${r.tries_left} ${r.tries_left === 1 ? 'try' : 'tries'} left.`, `Không đúng câu bạn đã đặt. Còn ${r.tries_left} lần thử.`)); setText('')
+      setErr(r.reason === 'too_few_keys' ? tx(...TYPING_ERR.too_few_keys) : tx('The typing rhythm does not match yet. Try this new sentence (last try).', 'Nhịp gõ chưa khớp. Thử câu mới này (lần cuối).'))
+      s.next()
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }
-      setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not check. Try again.', 'Không kiểm tra được. Thử lại.'))
+      const m = e instanceof ApiError ? TYPING_ERR[e.message] : undefined
+      setErr(m ? tx(...m) : e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not check. Try again.', 'Không kiểm tra được. Thử lại.'))
+      if (m) s.setText(''); else s.next()
     } finally { setBusy(false) }
   }
   return (
     <div className={bare ? 'try-phrase' : 'try-page'}>
       {!bare && <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>}
-      <p className="try-sub">{tx('Type the sentence you chose at set-up. A wrong sentence locks transfers.', 'Gõ lại câu bạn đã chọn lúc cài đặt. Gõ sai thì ví khoá chuyển tiền.')}</p>
-      <label className="try-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
-        <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" autoFocus /></label>
+      <p className="try-sub">{tx('Type this sentence as you normally do. Innate compares how you type it with your set-up.', 'Gõ câu này như bình thường. Innate so cách bạn gõ với lúc cài đặt.')}</p>
+      {s.field(tx, true)}
       <p className="try-err" role="alert">{err}</p>
-      <button className="try-btn" disabled={busy || !text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
+      <button className="try-btn" disabled={busy || !s.c || !s.text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
     </div>
   )
 }
@@ -499,10 +523,10 @@ type LockWhy = 'pin' | 'hold' | 'phrase'
 const LOCK_WHY: Record<LockWhy, [string, string]> = {
   pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
   hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
-  phrase: ['The verification sentence was wrong.', 'Câu xác minh bị nhập sai.'],
+  phrase: ['The typing rhythm of the sentence did not match twice.', 'Nhịp gõ câu xác minh không khớp 2 lần.'],
 }
 
-/** Transfers are locked (5 wrong PINs, a hold, or a wrong sentence): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
+/** Transfers are locked (5 wrong PINs, a hold, or 2 sentences typed unlike the owner): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
 function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
   const tx = useTx()
   const [code, setCode] = useState('')

@@ -75,15 +75,6 @@ class PinGuard(Base):
     otp_sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
-class PhraseGuard(Base):
-    """The personal sentence an account sets at set-up, asked again at a step-up. Only a scrypt hash of the normalized sentence is stored.
-    A NEW table (not a column of pin_guard) for the same reason as pin_guard."""
-    __tablename__ = "phrase_guard"
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    phrase_hash: Mapped[str] = mapped_column(String(200))
-    failed: Mapped[int] = mapped_column(Integer, default=0)
-
-
 class TouchSession(Base):
     __tablename__ = "sessions"
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -101,14 +92,15 @@ class TouchSession(Base):
 
 
 class PhraseTyping(Base):
-    """How the personal sentence was typed (timing only, never the text): 2 rows at set-up, 1 per step-up check.
-    Recorded for later research; not used in any decision yet. A new table, not columns, for the same reason as pin_guard."""
+    """How a sentence shown by the server was typed (timing only, never the text): purpose enroll (3 at set-up, the typing profile)
+    or verify (one per sentence at a step-up, ok = rhythm matched). Rows with purpose setup/verify before 30/11 came from the old
+    personal-sentence check and have no profile role. A new table, not columns, for the same reason as pin_guard."""
     __tablename__ = "phrase_typing"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    purpose: Mapped[str] = mapped_column(String(8))  # setup | verify
+    purpose: Mapped[str] = mapped_column(String(8))  # enroll | verify
     session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)  # the step_up session (verify only)
-    ok: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # was the sentence right (verify only)
+    ok: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # did the rhythm match (verify only)
     events: Mapped[list] = mapped_column(JSON)  # [{t, kind, n}]
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 

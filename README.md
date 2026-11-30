@@ -26,16 +26,16 @@ It is a **risk signal**: it recommends `allow | step_up | hold` with a plain rea
 
 | | |
 |---|---|
-| **Phone app, live scoring** | Open [innate.odylytics.com](https://innate.odylytics.com) on a phone (or scan the QR on the slides): sign up, type a throwaway PIN 5 to 10 times, choose a personal sentence, send money. Hand the phone to someone who knows your PIN to see the difference |
+| **Phone app, live scoring** | Open [innate.odylytics.com](https://innate.odylytics.com) on a phone (or scan the QR on the slides): sign up, type a throwaway PIN 5 to 10 times, copy 3 short sentences, send money. Hand the phone to someone who knows your PIN to see the difference |
 | **Demo wallet, on a computer** | Same address: a *static* walkthrough, no sign-up, demo PIN `159357`. Decisions are illustrative, nothing is sent |
 | **Scoring API** | [Swagger](https://nhip-api-taupe.vercel.app/docs) (legacy hostname, see the note under Quick start) |
 
 ## How it works
 
 ```
-Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); choose a personal sentence
+Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); copy 3 sentences (typing rhythm profile)
 Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
-step_up   the phone app asks for the personal sentence (a wrong sentence locks transfers)
+step_up   the phone app shows a sentence to copy; its typing rhythm is compared with the profile (2 misses lock transfers)
 hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
 
@@ -103,7 +103,7 @@ Experiments need the datasets downloaded separately: see [`docs/research/dataset
 
 ## Privacy
 
-The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The research phone app (`#/try`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and a hash of the personal sentence. Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
+The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The research phone app (`#/try`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and the timing of the copied sentences (not the text). Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
 
 ## Licence
 

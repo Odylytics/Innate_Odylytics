@@ -316,10 +316,10 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
           <div className={`w-result ${act}`}>
             <span className="w-res-ico" aria-hidden="true">{act === 'allow' ? '✓' : act === 'step_up' ? '◎' : '■'}</span>
             <h3>{act === 'allow' ? (lang === 'en' ? 'Sent' : 'Đã chuyển')
-              : act === 'step_up' ? (lang === 'en' ? 'Type your sentence to continue' : 'Gõ câu xác minh để tiếp tục')
+              : act === 'step_up' ? (lang === 'en' ? 'Copy a sentence to continue' : 'Gõ lại một câu để tiếp tục')
               : (lang === 'en' ? 'Transfer on hold' : 'Lệnh đang được tạm giữ')}</h3>
             <p>{act === 'allow' ? `${money(amount)} → ${toName}`
-              : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. Type the sentence only the owner knows; a wrong one locks transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. Gõ câu chỉ chủ ví biết; sai là ví khoá chuyển tiền.')
+              : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. The app shows a sentence; how it is typed is compared with the owner’s, and 2 misses lock transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. App đưa một câu; cách gõ được so với chủ ví, không khớp 2 lần thì ví khoá chuyển tiền.')
               : (lang === 'en' ? 'Transfers are locked and an unlock code was emailed to the owner.' : 'Ví đã khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.')}</p>
             <span className={`status ${act === 'allow' ? 'matched' : act === 'step_up' ? 'sent' : 'discrepancy'}`}>{t(`act_${act!}`)}</span>
             <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>

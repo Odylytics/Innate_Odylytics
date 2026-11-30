@@ -5,20 +5,19 @@ import os
 import re
 import secrets
 import time
-import unicodedata
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.security import APIKeyHeader
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import mailer, schemas
-from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PhraseGuard, PhraseTyping, PinGuard, SessionLocal, TouchSession, User, engine
-from .scoring import challenge, explain, features, fusion, human, human_model, owner, owner_model, replay
+from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PhraseTyping, PinGuard, SessionLocal, TouchSession, User, engine
+from .scoring import challenge, explain, features, fusion, human, human_model, owner, owner_model, replay, typing_rhythm
 
 # preload both learned models at startup: avoids ~1 s on the first /score call (E26); if the library or file is missing, _load() falls back to the rules
 human_model.loaded()
@@ -42,7 +41,7 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
-PHRASE_MAX_FAILS = 1  # a wrong sentence at a step-up locks the transfers at once, like a hold (30/11; was 3)
+TYPING_MAX_TRIES = 2  # sentences whose typing rhythm misses at one step-up before the transfers lock (30/11)
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
 OTP_TTL = dt.timedelta(minutes=5)  # Circular 50/2024 (SBV): transaction OTPs live 2-5 minutes
 OTP_RESEND_S = 60
@@ -207,7 +206,7 @@ def _account_out(db: Session, a: Account) -> dict:
     g = db.get(PinGuard, a.user_id)
     return {**_enroll_status(db, db.get(User, a.user_id)), "email": a.email, "full_name": a.full_name,
             "pin_locked": g is not None and g.locked_at is not None,
-            "has_phrase": db.get(PhraseGuard, a.user_id) is not None}
+            "typing_enrolled": (n := min(len(_typing_samples(db, a.user_id)), typing_rhythm.ENROLL_N)), "has_typing": n >= typing_rhythm.ENROLL_N}
 
 
 def _now() -> dt.datetime:
@@ -256,7 +255,7 @@ def _issue_otp(g: PinGuard, email: str, reason: str = "pin") -> bool:
 
 def _lock(g: PinGuard, email: str, reason: str) -> None:
     """The wallet's own policy, not an Innate decision: transfers stay locked until the code emailed to the owner is entered.
-    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (a wrong sentence at a step-up)."""
+    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (the typing rhythm missed twice at a step-up)."""
     g.locked_at = _now()
     _issue_otp(g, email, reason)  # if the email fails, the user can press "resend"
 
@@ -361,59 +360,80 @@ def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(ge
     return {"ok": ok, "tries_left": max(PIN_MAX_FAILS - g.failed, 0), "locked": g.locked_at is not None}
 
 
-def _norm_phrase(text: str) -> str:
-    """Lowercase, no tone marks or punctuation, single spaces: 'Tôi tên là  Quân!' == 'toi ten la quan' (Telex and VNI give the same text)."""
-    t = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    return " ".join(re.sub(r"[^a-z0-9 ]", " ", t).split())
+def _typing_samples(db: Session, user_id: str) -> list[list[float]]:
+    rows = db.scalars(select(PhraseTyping).where(PhraseTyping.user_id == user_id, PhraseTyping.purpose == "enroll").order_by(PhraseTyping.id))
+    return [f for f in (typing_rhythm.features(r.events) for r in rows) if f is not None]
 
 
-@v1.post("/users/{user_id}/phrase", tags=["sdk"], dependencies=[SDK])
-def phrase_set(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_db)):
-    """Set-up: store the account's personal sentence (hash of the normalized text), once. Later changes need a re-set-up flow (not built)."""
+def _take_challenge(db: Session, token: str, text: str) -> None:
+    """The sentence the server showed: valid, not expired, typed right (else 400, the token stays usable), then used up (single use)."""
+    p = challenge.parse(token)
+    if p is None or p[1] < time.time():
+        raise HTTPException(400, "challenge_expired")
+    if not typing_rhythm.text_matches(text, p[0]):
+        raise HTTPException(400, "text_mismatch")
+    try:
+        with db.begin_nested():
+            db.add(ChallengeNonce(nonce=p[2]))
+    except IntegrityError:
+        raise HTTPException(409, "challenge_reused")
+
+
+def _typed(events: list) -> list[dict]:
+    # the character class is dropped: it is not needed for the rhythm
+    return [{"t": e.t, "kind": e.kind, "n": e.n} for e in events]
+
+
+@v1.post("/users/{user_id}/typing/enroll", response_model=schemas.TypingEnrollOut, tags=["sdk"], dependencies=[SDK])
+def typing_enroll(user_id: str, body: schemas.TypingIn, db: Session = Depends(get_db)):
+    """Set-up after the PIN rhythm: copy a sentence from GET /challenge; 3 sentences make the typing profile.
+    400 detail: challenge_expired | text_mismatch | too_few_keys (type key by key, no suggestions). 409: profile already complete."""
     if _account_of(db, user_id) is None:
         raise HTTPException(404, "Account not found")
-    n = _norm_phrase(body.phrase)
-    if len(n.split()) < 3 or len(n) < 8:
-        raise HTTPException(400, "phrase_short")
-    if db.get(PhraseGuard, user_id) is not None:
-        raise HTTPException(409, "A sentence is already set")
-    db.add(PhraseGuard(user_id=user_id, phrase_hash=_hash_pw(n)))
-    _save_typings(db, user_id, "setup", body.typings)
+    have = len(_typing_samples(db, user_id))
+    if have >= typing_rhythm.ENROLL_N:
+        raise HTTPException(409, "typing_set")
+    events = _typed(body.events)
+    if typing_rhythm.features(events) is None:
+        raise HTTPException(400, "too_few_keys")
+    _take_challenge(db, body.token, body.text)
+    db.add(PhraseTyping(user_id=user_id, purpose="enroll", events=events))
     db.commit()
-    return {"ok": True}
+    return {"enrolled": have + 1, "needed": typing_rhythm.ENROLL_N, "ready": have + 1 >= typing_rhythm.ENROLL_N}
 
 
-def _save_typings(db: Session, user_id: str, purpose: str, typings: list, session_id: str | None = None, ok: bool | None = None) -> None:
-    """Keep how the sentence was typed. The character class is dropped: spaces would give away the word lengths of a secret sentence."""
-    for ev in typings:
-        if ev:
-            db.add(PhraseTyping(user_id=user_id, purpose=purpose, session_id=session_id, ok=ok,
-                                events=[{"t": e.t, "kind": e.kind, "n": e.n} for e in ev]))
-
-
-@v1.post("/users/{user_id}/phrase/verify", response_model=schemas.PhraseVerifyOut, tags=["sdk"], dependencies=[SDK])
-def phrase_verify(user_id: str, body: schemas.PhraseVerifyIn, db: Session = Depends(get_db)):
-    """Step-up: compare the typed sentence with the one set at set-up. Only for a scored `step_up` session of this account (so a correct PIN
-    came first). PHRASE_MAX_FAILS wrong sentences in a row lock the transfers and email an unlock code (the wallet's policy, like the PIN lock)."""
+@v1.post("/users/{user_id}/typing/verify", response_model=schemas.TypingVerifyOut, tags=["sdk"], dependencies=[SDK])
+def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depends(get_db)):
+    """Step-up: copy a new sentence from GET /challenge; the rhythm is compared with the profile. Only for a scored `step_up` session of
+    this account (a correct PIN came first). A miss gives a second sentence; TYPING_MAX_TRIES misses lock transfers and email a code.
+    A wrongly typed sentence (400 text_mismatch) does not count as a try."""
     acct = _account_of(db, user_id)
-    pg = db.get(PhraseGuard, user_id) if acct else None
-    if pg is None:
-        raise HTTPException(409, "No sentence has been set up for this account")
+    if acct is None:
+        raise HTTPException(404, "Account not found")
     s = _get_session(db, body.session_id)
     if s.user_id != user_id or s.is_enrollment or s.action != "step_up":
         raise HTTPException(409, "This session is not waiting for a sentence")
     g = _guard(db, user_id, lock=True)
     if g is not None and g.locked_at is not None:
         raise HTTPException(423, "PIN locked")
-    ok = _check_pw(_norm_phrase(body.phrase), pg.phrase_hash)
-    pg.failed = 0 if ok else pg.failed + 1
-    locked = not ok and pg.failed >= PHRASE_MAX_FAILS and g is not None
+    samples = _typing_samples(db, user_id)
+    if len(samples) < typing_rhythm.ENROLL_N:
+        raise HTTPException(409, "typing_not_set")
+    _take_challenge(db, body.token, body.text)
+    events = _typed(body.events)
+    f = typing_rhythm.features(events)
+    dist = None if f is None else typing_rhythm.distance(f, *typing_rhythm.profile(samples))
+    ok = dist is not None and dist <= typing_rhythm.MAX_DIST
+    db.add(PhraseTyping(user_id=user_id, purpose="verify", session_id=s.id, ok=ok, events=events))
+    db.flush()
+    misses = db.scalar(select(func.count()).select_from(PhraseTyping).where(
+        PhraseTyping.session_id == s.id, PhraseTyping.purpose == "verify", PhraseTyping.ok.is_(False)))
+    locked = not ok and misses >= TYPING_MAX_TRIES and g is not None
     if locked:
         _lock(g, acct.email, "phrase")
-    _save_typings(db, user_id, "verify", body.typings, session_id=s.id, ok=ok)
     db.commit()
-    return {"ok": ok, "tries_left": max(PHRASE_MAX_FAILS - pg.failed, 0), "locked": locked}
+    return {"ok": ok, "tries_left": max(TYPING_MAX_TRIES - misses, 0), "locked": locked,
+            "reason": None if ok else "too_few_keys" if f is None else "rhythm", "distance": None if dist is None else round(dist, 3)}
 
 
 @v1.post("/users/{user_id}/pin/otp/resend", tags=["sdk"], dependencies=[SDK])
@@ -442,9 +462,6 @@ def pin_unlock(user_id: str, body: schemas.PinUnlockIn, db: Session = Depends(ge
         raise HTTPException(400, "otp_expired")
     if _check_pw(body.code, g.otp_hash):
         g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
-        pg = db.get(PhraseGuard, user_id)
-        if pg is not None:
-            pg.failed = 0
         db.commit()
         return {"ok": True, "tries_left": PIN_MAX_FAILS, "locked": False}
     g.otp_tries += 1

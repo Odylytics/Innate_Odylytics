@@ -1,4 +1,4 @@
-# Phone app flow: set-up, step-up sentence, transfer lock
+# Phone app flow: set-up, step-up typing check, transfer lock
 
 The flow of the phone app (`#/try`). The wallet demo (`#/demo`) is static and does not use it. Innate only recommends `allow | step_up | hold`; **locking is the wallet's own policy acting on that answer.**
 
@@ -7,14 +7,17 @@ The flow of the phone app (`#/try`). The wallet demo (`#/demo`) is static and do
 ```
 Sign up (email + password)
   -> Set-up: type a 6-digit PIN 5 to 10 times (every entry must match the first one)
-  -> Choose a personal sentence (typed twice, at least 3 words)
+  -> Copy 3 short sentences shown by the server (letter by letter): their typing rhythm is the profile
   -> Send money: pick recipient and amount, type the PIN once
         wrong PIN x5 ............................ LOCK (code emailed)
         PIN right -> Innate scores the session
              allow ............................... sent
-             step_up -> type your sentence
-                  right .......................... sent
-                  wrong .......................... LOCK (code emailed)
+             step_up -> copy a new sentence; Innate compares the rhythm with the profile
+                  match .......................... sent
+                  no match -> copy a second sentence
+                       match ..................... sent
+                       no match .................. LOCK (code emailed)
+                  (a sentence typed wrong is just typed again; it is not a try)
              hold ................................ LOCK (code emailed)
   LOCK -> enter the 6-digit code from the email -> transfers are open again
 ```
@@ -25,14 +28,15 @@ One lock, three causes. The lock screen and the email say which one happened.
 |---|---|---|
 | `pin` | 5 wrong PINs in a row | `POST /v1/users/{id}/pin/verify` |
 | `hold` | `/score` returns `hold` for an app account | `POST /v1/sessions/{id}/score` (response has `locked: true`) |
-| `phrase` | a wrong sentence at a `step_up` | `POST /v1/users/{id}/phrase/verify` |
+| `phrase` | 2 sentences typed unlike the profile at one `step_up` | `POST /v1/users/{id}/typing/verify` |
 
 ## Rules
 
 - **Set-up PIN:** the server rejects an entry whose PIN differs from the first one (`400 pin_mismatch`), also after the app was closed half-way.
-- **Sentence:** compared after normalizing (lowercase, no tone marks, no punctuation, single spaces), so "Tôi tên là Odylytics!" equals "toi ten la odylytics". Only a scrypt hash is stored (table `phrase_guard`). Set once (`POST /v1/users/{id}/phrase`).
-- **Sentence check** only works for a scored `step_up` session of that account (409 otherwise), so a correct PIN always comes first.
-- **Unlock code:** 6 digits, valid 5 minutes, 5 wrong codes per code, resend every 60 s. Unlocking resets the PIN and sentence counters.
+- **Sentences (30/11):** from `GET /v1/challenge` (fixed Vietnamese list, signed single-use token). The typed text must match the shown sentence once tone marks, case and punctuation are ignored, with a few typos allowed (`400 text_mismatch`, not a try); at least 15 key events (`400 too_few_keys`: keyboard suggestions or paste give no rhythm). Set-up: `POST /v1/users/{id}/typing/enroll` x3. Stored: table `phrase_typing`, events `{t, kind, n}` only, never the text.
+- **Rhythm check:** E13 method (six statistics of the log inter-key interval, scaled Manhattan to the 3-sentence profile), `backend/app/scoring/typing_rhythm.py`. Threshold `NHIP_TYPING_MAX_DIST` (2.0) and sd floor are **uncalibrated placeholders** (E13's population prior needs the Aalto data; no Vietnamese data). E13 on real phone typing: EER 0.245, FAR 0.489 at FRR 5%: a weak signal, hence 2 tries.
+- **Typing check** (`POST /v1/users/{id}/typing/verify`) only works for a scored `step_up` session of that account (409 otherwise), so a correct PIN always comes first. Misses are counted per step-up session.
+- **Unlock code:** 6 digits, valid 5 minutes, 5 wrong codes per code, resend every 60 s. Unlocking resets the PIN counter; a new step-up starts with 2 tries again.
 - **Who is locked:** app accounts only (`accounts` rows). Plain API users are never locked.
 - **Enrolment lock is a different thing:** after set-up the rhythm template is closed to new entries.
 
@@ -49,7 +53,8 @@ Design basis (read from secondary sources, not checked against the original text
 - The owner gets locked on a false `hold`: E29 measures about 1% of owner transfers (3% to a new recipient).
 - The unlock code goes by email only, the weakest part of the recovery path.
 - Anyone with the public SDK key who knows a PIN can lock that account (the code goes to the owner).
-- The sentence and the PIN cannot be changed after set-up.
+- The PIN and the typing profile cannot be redone after set-up. Accounts set up before 30/11 with a personal sentence must copy the 3 sentences at their next visit; the old sentence is no longer used.
+- The typing threshold is not calibrated: owners may be asked twice or locked more often than the numbers above suggest.
 - Real emails need `RESEND_API_KEY` and a verified odylytics.com domain in Resend; without them the code only appears in the server log.
 
-Code: `backend/app/main.py` (`_lock`, `_issue_otp`, `pin_verify`, `phrase_*`, `score_session`), `backend/app/db.py` (`PinGuard`, `PhraseGuard`), `backend/app/mailer.py`, `web/src/Try.tsx`. Tests: `backend/tests/test_pin_lock.py`.
+Code: `backend/app/main.py` (`_lock`, `_issue_otp`, `pin_verify`, `typing_*`, `score_session`), `backend/app/scoring/typing_rhythm.py`, `backend/app/db.py` (`PinGuard`, `PhraseTyping`), `backend/app/mailer.py`, `web/src/Try.tsx`. Tests: `backend/tests/test_pin_lock.py`.

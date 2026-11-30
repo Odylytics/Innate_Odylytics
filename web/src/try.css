@@ -144,6 +144,8 @@ html[data-page='try'], html[data-page='try'] body { overscroll-behavior: none; -
 .try-phrase { width: 100%; text-align: left; }
 .try-phrase .try-sub { text-align: center; }
 .try-phrase .try-field input { border: 2px solid var(--jade); }
+/* the sentence the server shows to copy; not selectable, so it is typed rather than pasted */
+.try-say { margin: 12px 0 4px; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; font-size: 19px; font-weight: 700; line-height: 1.4; color: var(--ink); user-select: none; -webkit-user-select: none; }
 @keyframes try-up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .try-sheet { animation: none; } }
 .try-reasons { list-style: none; padding: 0; margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
