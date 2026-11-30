@@ -7,10 +7,10 @@ import { TRY_ROUTE } from './entry'
 import { canPromptInstall, isIOS, isInstalled, isPhone, onInstallChange, promptInstall } from './device'
 import { AppIcon, Wordmark } from './landing/ui'
 import qrcode from 'qrcode-generator'
-import './collect.css'
+import './try.css'
 
-// Data-collection app (#/try, "Try it"; #/collect until 30/11), the phone entry of the project: sign up (one account per email, password hashed on the server)
-// or sign in; then the rhythm set-up, a 10-digit pad (+ delete) where the volunteer creates a 6-digit PIN and types it 5 to 10 times,
+// Try it (#/try, "Try it" / "Dùng thử"; old #/collect links are redirected here by entry.ts), the phone app with the live backend: sign up (one account per email, password hashed on the server)
+// or sign in; then the rhythm set-up, a 10-digit pad (+ delete) where the tester creates a 6-digit PIN and types it 5 to 10 times,
 // each entry sent and enrolled at once, with the Accuracy check bar under the keypad (enrollCurve.ts); then transfers confirmed
 // with the PIN and scored live against that rhythm. Set-up sessions carry name + email in `meta`; transfer sessions carry none.
 // The PIN digits are stored on purpose (pin_taps[].key, for per-key research); the form warns not to reuse a real one.
@@ -21,7 +21,8 @@ const BOT_REASON = /^(timing_too_regular|tap_exact_center|swipe_perfectly_straig
 const OWNER_REASON = /^(pin_rhythm_|tap_offset_|swipe_(faster|slower|straighter|curvier))/
 const CLEAR = 'C'   // clears every digit typed so far (shown as Xoá / Delete)
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
-const CONTACT = import.meta.env.VITE_COLLECT_CONTACT as string | undefined
+// VITE_COLLECT_CONTACT is the name used before 30/11, still read so an existing deploy setting keeps working
+const CONTACT = (import.meta.env.VITE_TRY_CONTACT ?? import.meta.env.VITE_COLLECT_CONTACT) as string | undefined
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 /** the site language (LangContext from App.tsx); tx(english, vietnamese) picks one */
@@ -48,16 +49,23 @@ function idOf(email: string) {
 
 
 // Signed-in account: kept on this phone only (never the password), so the next visit goes straight to the transfer.
-const ACCOUNT_KEY = 'innate.collectAccount'
-const loadAccount = (): AccountStatus | null => { try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? 'null') } catch { return null } }
+const ACCOUNT_KEY = 'innate.tryAccount'
+const OLD_ACCOUNT_KEY = 'innate.collectAccount' // before 30/11: read once and moved, so phones already signed in stay signed in
+const loadAccount = (): AccountStatus | null => {
+  try {
+    const old = localStorage.getItem(OLD_ACCOUNT_KEY)
+    if (old !== null) { if (localStorage.getItem(ACCOUNT_KEY) === null) localStorage.setItem(ACCOUNT_KEY, old); localStorage.removeItem(OLD_ACCOUNT_KEY) }
+    return JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? 'null')
+  } catch { return null }
+}
 const saveAccount = (a: AccountStatus | null) => { try { if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a)); else localStorage.removeItem(ACCOUNT_KEY) } catch { /* private mode */ } }
 const enrolling = (a: AccountStatus) => !a.template_ready || a.enroll_open === true
 
-export default function Collect() {
+export default function Try() {
   const tx = useTx()
   useEffect(() => {
     const html = document.documentElement
-    html.dataset.page = 'collect'
+    html.dataset.page = 'try'
     const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'
     document.head.appendChild(robots)
     // browser / status bar colour matches this light app while it is shown
@@ -80,8 +88,8 @@ export default function Collect() {
   if (!phone) return <PhoneGate />
   if (!account) return <Start onDone={setAccount} />
   const strip = (right: string) => (
-    <div className="cl-strip"><span>{account.full_name || account.email}</span>
-      <span><b>{right}</b> · <button className="cl-link cl-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
+    <div className="try-strip"><span>{account.full_name || account.email}</span>
+      <span><b>{right}</b> · <button className="try-link try-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
   const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked }) }
@@ -123,46 +131,46 @@ function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
   }
 
   return (
-    <div className="cl cl-page">
+    <div className="try try-page">
       <AppBar />
       <InstallHint />
-      <h1>{tx('Touch data collection', 'Thu thập dữ liệu thao tác')}</h1>
-      <div className="cl-tabs" role="tablist">
+      <h1>{tx('Try Innate', 'Dùng thử Innate')}</h1>
+      <div className="try-tabs" role="tablist">
         {(['signup', 'login'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setErr(null) }}>
             {k === 'signup' ? tx('Sign up', 'Đăng ký') : tx('Sign in', 'Đăng nhập')}</button>
         ))}
       </div>
-      {mode === 'signup' && <label className="cl-field"><span>{tx('Full name', 'Họ và tên')}</span>
+      {mode === 'signup' && <label className="try-field"><span>{tx('Full name', 'Họ và tên')}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} /></label>}
-      <label className="cl-field"><span>Email</span>
+      <label className="try-field"><span>Email</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email"
           autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={254} /></label>
-      <label className="cl-field"><span>{tx('Password', 'Mật khẩu')}</span>
+      <label className="try-field"><span>{tx('Password', 'Mật khẩu')}</span>
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} maxLength={128}
           autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>
       {mode === 'signup' && <>
-        <p className="cl-note">{tx(`One account per email. Make up a 6-digit PIN and type it ${MIN_JUDGE_ENROLL} to ${MAX_ENROLL} times; the bar under the keypad shows how well Innate can tell you apart. `, `Mỗi email một tài khoản. Bạn tự đặt một mã PIN 6 số rồi nhập ${MIN_JUDGE_ENROLL} đến ${MAX_ENROLL} lần; thanh dưới bàn phím cho biết Innate nhận ra bạn tốt đến đâu. `)}
-          <b>{tx('The PIN is stored', 'Mã PIN được lưu lại')}</b>{tx(' for research, so it ', ' để nghiên cứu, nên ')}
+        <p className="try-note">{tx(`One account per email. Make up a 6-digit PIN and type it ${MIN_JUDGE_ENROLL} to ${MAX_ENROLL} times; the bar under the keypad shows how well Innate can tell you apart. `, `Mỗi email một tài khoản. Bạn tự đặt một mã PIN 6 số rồi nhập ${MIN_JUDGE_ENROLL} đến ${MAX_ENROLL} lần; thanh dưới bàn phím cho biết Innate nhận ra bạn tốt đến đâu. `)}
+          <b>{tx('The PIN is stored', 'Mã PIN được lưu lại')}</b>{tx(' on our server, so it ', ' trên máy chủ, nên ')}
           <b>{tx('must not match', 'không được trùng')}</b>{tx(' any password or PIN you really use. Use a new password here too.',
             ' với mật khẩu hay mã PIN nào bạn đang dùng. Mật khẩu ở đây cũng nên là mật khẩu mới.')}</p>
-        <details className="cl-more"><summary>{tx('What we collect and how we use it', 'Chúng tôi thu gì và dùng thế nào')}</summary>
+        <details className="try-more"><summary>{tx('What Innate keeps while you test it', 'Innate lưu gì khi bạn dùng thử')}</summary>
           <ul>
-            <li>{tx('Collected: full name, email, a password (stored only as a hash), the practice PIN you make up, and the time, position and contact size of each tap. No phone number, photos, voice, location or messages.',
-              'Thu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ. Không thu số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
-            <li>{tx('Purpose: to train and evaluate the bot-detection and account-owner models of the Innate product (MoMo Tech Contest 2026); only aggregate figures are published.',
-              'Mục đích: huấn luyện và đánh giá mô hình phát hiện bot và nhận ra chủ tài khoản của sản phẩm Innate (MoMo Tech Contest 2026); chỉ công bố số liệu tổng hợp.')}</li>
-            <li>{tx('Stored in the team database, never sold or shared with third parties. You can withdraw, view or ask for deletion of your data at any time: contact ', 'Lưu trong cơ sở dữ liệu của đội, không bán hay chia cho bên thứ ba. Bạn có thể rút lui, xem hoặc yêu cầu xoá dữ liệu bất cứ lúc nào: liên hệ ')}{CONTACT ?? tx('the person who invited you', 'người mời bạn tham gia')}.</li>
-            <li>{tx('This is personal data (touch data can be sensitive) under the 2025 Vietnamese Personal Data Protection Law; collection is based on your consent.',
-              'Đây là dữ liệu cá nhân (dữ liệu thao tác có thể là dữ liệu nhạy cảm) theo Luật Bảo vệ dữ liệu cá nhân 2025; việc thu dựa trên sự đồng ý của bạn.')}</li>
+            <li>{tx('Kept: full name, email, a password (stored only as a hash), the practice PIN you make up, and the time, position and contact size of each tap. We do not take your phone number, photos, voice, location or messages.',
+              'Lưu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ. Không lấy số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
+            <li>{tx('Why: to run your test of Innate and to see how well it tells bots and other people apart from you (MoMo Tech Contest 2026); only aggregate figures are published.',
+              'Để làm gì: chạy bản dùng thử của bạn và xem Innate phân biệt bot, người khác với bạn tốt đến đâu (MoMo Tech Contest 2026); chỉ công bố số liệu tổng hợp.')}</li>
+            <li>{tx('Stored in the team database, never sold or shared with third parties. You can stop, view or ask us to delete your data at any time: contact ', 'Lưu trong cơ sở dữ liệu của đội, không bán hay chia cho bên thứ ba. Bạn có thể ngừng dùng, xem hoặc yêu cầu xoá dữ liệu bất cứ lúc nào: liên hệ ')}{CONTACT ?? tx('the Innate team', 'đội Innate')}.</li>
+            <li>{tx('This is personal data (touch data can be sensitive) under the 2025 Vietnamese Personal Data Protection Law; we process it with your consent.',
+              'Đây là dữ liệu cá nhân (dữ liệu thao tác có thể là dữ liệu nhạy cảm) theo Luật Bảo vệ dữ liệu cá nhân 2025; việc xử lý dựa trên sự đồng ý của bạn.')}</li>
           </ul>
         </details>
-        <label className="cl-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-          <span>{tx('I agree to take part and will use a new PIN that does not match any password or PIN I really use.', 'Tôi đồng ý tham gia và sẽ đặt mã PIN mới, không trùng mật khẩu hay mã PIN nào tôi đang dùng.')}</span></label>
+        <label className="try-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+          <span>{tx('I agree to test Innate and will use a new PIN that does not match any password or PIN I really use.', 'Tôi đồng ý dùng thử Innate và sẽ đặt mã PIN mới, không trùng mật khẩu hay mã PIN nào tôi đang dùng.')}</span></label>
       </>}
-      {!api.hasSdkKey() && <p className="cl-err" role="alert">{tx(...NO_KEY)}</p>}
-      {err && <p className="cl-err" role="alert">{err}</p>}
-      <button className="cl-btn" disabled={!valid || busy || !api.hasSdkKey()} onClick={() => void submit()}>
+      {!api.hasSdkKey() && <p className="try-err" role="alert">{tx(...NO_KEY)}</p>}
+      {err && <p className="try-err" role="alert">{err}</p>}
+      <button className="try-btn" disabled={!valid || busy || !api.hasSdkKey()} onClick={() => void submit()}>
         {busy ? '…' : mode === 'signup' ? tx('Create account', 'Tạo tài khoản') : tx('Sign in', 'Đăng nhập')}</button>
     </div>
   )
@@ -192,20 +200,20 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
     }, 120)
   }
   return (
-    <div className="cl-pin">
+    <div className="try-pin">
       <h2>{title}</h2>
-      <p className="cl-sub">{sub}</p>
-      <div className="cl-dots" aria-label={`${digits.length}/${PIN_LEN}`}>
+      <p className="try-sub">{sub}</p>
+      <div className="try-dots" aria-label={`${digits.length}/${PIN_LEN}`}>
         {Array.from({ length: PIN_LEN }, (_, i) => <i key={i} className={i < digits.length ? 'on' : ''} />)}
       </div>
       {/* always rendered so the keypad does not jump when a message appears */}
-      <p className="cl-err" role="alert">{msg}</p>
+      <p className="try-err" role="alert">{msg}</p>
       {busy
-        ? <div className="cl-wait" role="status"><span className="cl-spin" aria-hidden="true" />{tx('Saving…', 'Đang ghi nhận…')}</div>
+        ? <div className="try-wait" role="status"><span className="try-spin" aria-hidden="true" />{tx('Saving…', 'Đang ghi nhận…')}</div>
         : (
-          <div className="cl-keys">
+          <div className="try-keys">
             {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
-              <button key={i} className={`cl-key ${pressed === k ? 'down' : ''}`}
+              <button key={i} className={`try-key ${pressed === k ? 'down' : ''}`}
                 onPointerDown={(e) => { if (k !== '⌫' && k !== CLEAR) recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
                 onPointerUp={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
                 onPointerCancel={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
@@ -257,19 +265,19 @@ function EnrollRounds({ account, onStatus, strip }: {
   const { value, measured } = impostorStopped(k)
   const c = account.consistency
   return (
-    <div className="cl cl-app">
+    <div className="try try-app">
       {strip(`${k}/${MAX_ENROLL}`)}
       <PinPad recRef={rec} busy={busy} msg={msg} onEntry={(d) => void onEntry(d)}
         title={k === 0 && !pin.current ? tx('Create a 6-digit PIN', 'Tạo mã PIN 6 số') : tx('Enter your PIN again', 'Nhập lại mã PIN')}
         sub={k === 0 && !pin.current ? tx('A new PIN, not one you really use.', 'Mã mới, không trùng PIN/mật khẩu thật.')
           : tx(`Entry ${k + 1}: the same PIN, as you normally type`, `Lần ${k + 1}: đúng mã đó, gõ như bình thường`)} />
-      <section className="cl-acc" aria-live="polite">
-        <div className="cl-acc-head"><b>{tx('Accuracy check', 'Độ chính xác')}</b><b className="cl-acc-val">{Math.round(value * 100)}%</b></div>
-        <div className="cl-acc-bar"><i style={{ width: `${value * 100}%` }} /></div>
+      <section className="try-acc" aria-live="polite">
+        <div className="try-acc-head"><b>{tx('Accuracy check', 'Độ chính xác')}</b><b className="try-acc-val">{Math.round(value * 100)}%</b></div>
+        <div className="try-acc-bar"><i style={{ width: `${value * 100}%` }} /></div>
         <p>{tx(`After ${k} entries about ${Math.round(value * 100)}% of people who know your PIN are stopped.`, `Sau ${k} lần nhập, khoảng ${Math.round(value * 100)}% người biết PIN của bạn bị chặn.`)}{' '}
           {measured ? tx('Measured on real phone PINs.', 'Đo trên PIN điện thoại thật.') : tx('Above 4 entries: estimated, not yet measured.', 'Trên 4 lần: ước lượng, chưa đo.')}
           {c != null && <> {tx('Your steadiness', 'Độ ổn định nhịp của bạn')}: <b>{Math.round(c * 100)}%</b>.</>}</p>
-        <button className="cl-btn" disabled={busy || k < MIN_JUDGE_ENROLL} onClick={() => void finish()}>
+        <button className="try-btn" disabled={busy || k < MIN_JUDGE_ENROLL} onClick={() => void finish()}>
           {k < MIN_JUDGE_ENROLL ? tx(`Done (at least ${MIN_JUDGE_ENROLL} entries)`, `Xong (ít nhất ${MIN_JUDGE_ENROLL} lần)`) : tx('Done, save my rhythm', 'Xong, lưu nhịp của tôi')}</button>
       </section>
     </div>
@@ -318,11 +326,11 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   }
 
   if (step === 'pin') return (
-    <div className="cl cl-app">
+    <div className="try try-app">
       {strip(money(amount))}
       <PinPad recRef={rec} busy={busy} msg={msg} onEntry={() => void onEntry()}
         title={tx('Enter your PIN to confirm', 'Nhập mã PIN để xác nhận')} sub={`${money(amount)} → ${r.name[lang === 'en' ? 0 : 1]}`} />
-      <button className="cl-link cl-back" onClick={() => setStep('form')}>{tx('Back', 'Quay lại')}</button>
+      <button className="try-link try-back" onClick={() => setStep('form')}>{tx('Back', 'Quay lại')}</button>
     </div>
   )
 
@@ -344,27 +352,27 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
       : (bot ? tx('The taps look machine-made. Innate recommends holding the transfer and telling the owner.', 'Thao tác có dấu hiệu do máy thực hiện. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.')
         : tx('High risk. Innate recommends holding the transfer and telling the owner.', 'Rủi ro cao. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.'))
     return (
-      <div className="cl cl-app">
+      <div className="try try-app">
         {strip(asking ? tx('Extra check', 'Xác minh thêm') : money(amount))}
-        <div className="cl-res">
-          <p className="cl-res-what">{tx('Confirm transfer', 'Xác nhận chuyển tiền')}</p>
-          <p className="cl-res-amt">{money(amount)}</p>
-          <p className="cl-res-to">{tx('to', 'tới')} {r.name[lang === 'en' ? 0 : 1]}</p>
-          <div className={`cl-sheet is-${kind}`} role="status">
-            <span className="cl-tick" aria-hidden="true">{kind === 'allow' ? '✓' : kind === 'step_up' ? '!' : '■'}</span>
+        <div className="try-res">
+          <p className="try-res-what">{tx('Confirm transfer', 'Xác nhận chuyển tiền')}</p>
+          <p className="try-res-amt">{money(amount)}</p>
+          <p className="try-res-to">{tx('to', 'tới')} {r.name[lang === 'en' ? 0 : 1]}</p>
+          <div className={`try-sheet is-${kind}`} role="status">
+            <span className="try-tick" aria-hidden="true">{kind === 'allow' ? '✓' : kind === 'step_up' ? '!' : '■'}</span>
             <h2>{title}</h2>
-            <span className="cl-verdict">{verdict}</span>
+            <span className="try-verdict">{verdict}</span>
             <p>{resultText()}</p>
-            {asking && chips.length > 0 && <ul className="cl-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
+            {asking && chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
               ? <PhraseCheck bare account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
               : <>
-                <div className="cl-stats">
+                <div className="try-stats">
                   <span>{tx('Owner match', 'Khớp chủ ví')}<b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b></span>
                   <span>{tx('Human', 'Người thật')}<b>{Math.round(score.human_score * 100)}%</b></span>
                 </div>
-                {chips.length > 0 && <ul className="cl-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
-                <button className="cl-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
+                {chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
+                <button className="try-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
               </>}
           </div>
         </div>
@@ -373,27 +381,27 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   }
 
   return (
-    <div className="cl cl-app">
+    <div className="try try-app">
       {strip(tx('Rhythm saved', 'Đã lưu nhịp'))}
-      <div className="cl-page">
+      <div className="try-page">
       <h2 style={{ marginTop: 16 }}>{tx('Send money', 'Chuyển tiền')}</h2>
-      <p className="cl-sub">{tx('Innate checks your touch rhythm when you confirm with the PIN. Hand the phone to someone who knows your password and PIN to see the difference.', 'Innate kiểm tra nhịp chạm khi bạn xác nhận bằng PIN. Đưa máy cho người biết mật khẩu và PIN của bạn để thấy khác biệt.')}</p>
+      <p className="try-sub">{tx('Innate checks your touch rhythm when you confirm with the PIN. Hand the phone to someone who knows your password and PIN to see the difference.', 'Innate kiểm tra nhịp chạm khi bạn xác nhận bằng PIN. Đưa máy cho người biết mật khẩu và PIN của bạn để thấy khác biệt.')}</p>
       <h3>{tx('To', 'Đến')}</h3>
       {RECIPIENTS.map((x) => (
-        <label key={x.id} className={`cl-person ${to === x.id ? 'on' : ''}`}>
+        <label key={x.id} className={`try-person ${to === x.id ? 'on' : ''}`}>
           <input type="radio" name="to" checked={to === x.id} onChange={() => setTo(x.id)} />
           <i>{x.name[1][0]}</i><span><b>{x.name[lang === 'en' ? 0 : 1]}</b><small>{x.sub[lang === 'en' ? 0 : 1]}</small></span>
         </label>
       ))}
       <h3>{tx('Amount', 'Số tiền')}</h3>
-      <div className="cl-amounts">
+      <div className="try-amounts">
         {AMOUNTS.map((v) => (
-          <label key={v} className={`cl-chip ${amount === v ? 'on' : ''}`}>
+          <label key={v} className={`try-chip ${amount === v ? 'on' : ''}`}>
             <input type="radio" name="amt" checked={amount === v} onChange={() => setAmount(v)} />{money(v)}
           </label>
         ))}
       </div>
-      <button className="cl-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
+      <button className="try-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
       </div>
     </div>
   )
@@ -418,17 +426,17 @@ function PhraseSetup({ account, strip, onDone }: { account: AccountStatus; strip
     } finally { setBusy(false) }
   }
   return (
-    <div className="cl cl-app">
+    <div className="try try-app">
       {strip(tx('Last step', 'Bước cuối'))}
-      <div className="cl-page">
+      <div className="try-page">
         <h2 style={{ marginTop: 16 }}>{tx('Choose your sentence', 'Chọn câu xác minh của bạn')}</h2>
-        <p className="cl-sub">{tx('If Innate is not sure it is you, it asks you to type this sentence. Pick one only you would remember. Tone marks and capitals do not matter.', 'Khi Innate chưa chắc là bạn, bạn sẽ được yêu cầu gõ lại câu này. Chọn câu chỉ bạn nhớ. Dấu và chữ hoa không quan trọng.')}</p>
-        <label className="cl-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
+        <p className="try-sub">{tx('If Innate is not sure it is you, it asks you to type this sentence. Pick one only you would remember. Tone marks and capitals do not matter.', 'Khi Innate chưa chắc là bạn, bạn sẽ được yêu cầu gõ lại câu này. Chọn câu chỉ bạn nhớ. Dấu và chữ hoa không quan trọng.')}</p>
+        <label className="try-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
           <input value={a} onChange={(e) => setA(e.target.value)} placeholder={tx(...PHRASE_HINT)} maxLength={200} autoComplete="off" /></label>
-        <label className="cl-field"><span>{tx('Type it again', 'Nhập lại câu')}</span>
+        <label className="try-field"><span>{tx('Type it again', 'Nhập lại câu')}</span>
           <input value={b} onChange={(e) => setB(e.target.value)} maxLength={200} autoComplete="off" /></label>
-        <p className="cl-err" role="alert">{err}</p>
-        <button className="cl-btn" disabled={busy || a.trim().length < 8 || !b.trim()} onClick={() => void save()}>{busy ? '…' : tx('Save and continue', 'Lưu và tiếp tục')}</button>
+        <p className="try-err" role="alert">{err}</p>
+        <button className="try-btn" disabled={busy || a.trim().length < 8 || !b.trim()} onClick={() => void save()}>{busy ? '…' : tx('Save and continue', 'Lưu và tiếp tục')}</button>
       </div>
     </div>
   )
@@ -453,13 +461,13 @@ function PhraseCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
     } finally { setBusy(false) }
   }
   return (
-    <div className={bare ? 'cl-phrase' : 'cl-page'}>
+    <div className={bare ? 'try-phrase' : 'try-page'}>
       {!bare && <h2 style={{ marginTop: 16 }}>{tx('Confirm it is you', 'Xác nhận là bạn')}</h2>}
-      <p className="cl-sub">{tx('Type the sentence you chose at set-up.', 'Gõ lại câu bạn đã chọn lúc cài đặt.')}</p>
-      <label className="cl-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
+      <p className="try-sub">{tx('Type the sentence you chose at set-up.', 'Gõ lại câu bạn đã chọn lúc cài đặt.')}</p>
+      <label className="try-field"><span>{tx('Your sentence', 'Câu của bạn')}</span>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={200} autoComplete="off" autoFocus /></label>
-      <p className="cl-err" role="alert">{err}</p>
-      <button className="cl-btn" disabled={busy || !text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
+      <p className="try-err" role="alert">{err}</p>
+      <button className="try-btn" disabled={busy || !text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
     </div>
   )
 }
@@ -516,18 +524,18 @@ function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; w
   }
 
   return (
-    <div className="cl cl-app">
+    <div className="try try-app">
       {strip(tx('Transfers locked', 'Chuyển tiền bị khoá'))}
-      <div className="cl-page">
+      <div className="try-page">
         <h2 style={{ marginTop: 16 }}>{tx('Transfers temporarily locked', 'Chuyển tiền tạm thời bị khoá')}</h2>
-        <p className="cl-sub">{why ? tx(...LOCK_WHY[why]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
+        <p className="try-sub">{why ? tx(...LOCK_WHY[why]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
           `Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 5 phút).`)}</p>
-        <label className="cl-field cl-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
+        <label className="try-field try-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label>
-        <p className="cl-err" role="alert">{err}</p>
-        <p className="cl-info" role="status">{info}</p>
-        <button className="cl-btn" disabled={busy || code.length !== 6} onClick={() => void unlock()}>{busy ? '…' : tx('Unlock', 'Mở khoá')}</button>
-        <button className="cl-btn ghost" disabled={busy || wait > 0} onClick={() => void resend()}>
+        <p className="try-err" role="alert">{err}</p>
+        <p className="try-info" role="status">{info}</p>
+        <button className="try-btn" disabled={busy || code.length !== 6} onClick={() => void unlock()}>{busy ? '…' : tx('Unlock', 'Mở khoá')}</button>
+        <button className="try-btn ghost" disabled={busy || wait > 0} onClick={() => void resend()}>
           {wait > 0 ? tx(`Resend code (${wait}s)`, `Gửi lại mã (${wait}s)`) : tx('Resend code', 'Gửi lại mã')}</button>
       </div>
     </div>
@@ -540,11 +548,11 @@ function AppBar() {
   const tx = useTx()
   const { lang, setLang } = useContext(LangContext)
   return (
-    <header className="cl-bar">
-      {/* the logo is the home button: it opens the About Innate page (the landing) */}
-      <a className="cl-brand" href="#/" aria-label={tx('About Innate', 'Về Innate')}><AppIcon size={30} /><Wordmark height={18} /></a>
-      <span className="cl-bar-right">
-        <span className="cl-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
+    <header className="try-bar">
+      {/* the logo is the home button: it opens the Overview page (the landing) */}
+      <a className="try-brand" href="#/" aria-label={tx('Overview', 'Tổng quan')}><AppIcon size={30} /><Wordmark height={18} /></a>
+      <span className="try-bar-right">
+        <span className="try-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
           {(['vi', 'en'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={lang === k} onClick={() => setLang(k)}>{k.toUpperCase()}</button>
           ))}
@@ -565,13 +573,13 @@ function InstallHint() {
   if (!android && !isIOS()) return null
   const close = () => { setHidden(true); try { localStorage.setItem('innate.installHint', 'off') } catch { /* private mode */ } }
   return (
-    <div className="cl-install" role="note">
+    <div className="try-install" role="note">
       <AppIcon size={36} />
       <p>{android
         ? tx('Install Innate on your home screen to open it full screen, like an app.', 'Cài Innate ra màn hình chính để mở toàn màn hình như một ứng dụng.')
         : tx('To use Innate like an app: tap Share, then “Add to Home Screen”.', 'Để dùng Innate như ứng dụng: bấm Chia sẻ, rồi “Thêm vào MH chính”.')}</p>
-      {android && <button className="cl-install-go" onClick={() => void promptInstall()}>{tx('Install', 'Cài đặt')}</button>}
-      <button className="cl-install-x" onClick={close} aria-label={tx('Hide', 'Ẩn')}>×</button>
+      {android && <button className="try-install-go" onClick={() => void promptInstall()}>{tx('Install', 'Cài đặt')}</button>}
+      <button className="try-install-x" onClick={close} aria-label={tx('Hide', 'Ẩn')}>×</button>
     </div>
   )
 }
@@ -588,19 +596,19 @@ function PhoneGate() {
   const cells: string[] = []
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) cells.push(`M${c} ${r}h1v1h-1z`)
   return (
-    <div className="cl cl-gate">
-      <AppIcon size={56} className="cl-gate-icon" />
+    <div className="try try-gate">
+      <AppIcon size={56} className="try-gate-icon" />
       <h1>{tx('Open this page on your phone', 'Mở trang này trên điện thoại')}</h1>
-      <p>{tx('Innate collects touch data from a phone screen, so this page only works on a touchscreen phone. Scan the code with your phone camera.',
-        'Innate thu dữ liệu chạm trên màn hình điện thoại, nên trang này chỉ chạy trên điện thoại cảm ứng. Quét mã bằng camera điện thoại.')}</p>
-      <svg className="cl-qr" viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label={url} shapeRendering="crispEdges">
+      <p>{tx('Innate reads how you touch a phone screen, so this page only works on a touchscreen phone. Scan the code with your phone camera.',
+        'Innate đọc cách bạn chạm màn hình điện thoại, nên trang này chỉ chạy trên điện thoại cảm ứng. Quét mã bằng camera điện thoại.')}</p>
+      <svg className="try-qr" viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label={url} shapeRendering="crispEdges">
         <rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" />
         <path d={cells.join('')} fill="#071A1C" />
       </svg>
-      <p className="cl-url">{url}</p>
-      {local && <p className="cl-note">{tx('This is a localhost address, which a phone cannot open. Start the dev server with --host and open the Network address it prints instead.',
+      <p className="try-url">{url}</p>
+      {local && <p className="try-note">{tx('This is a localhost address, which a phone cannot open. Start the dev server with --host and open the Network address it prints instead.',
         'Đây là địa chỉ localhost, điện thoại không mở được. Chạy dev server với --host rồi mở địa chỉ Network nó in ra.')}</p>}
-      <a className="cl-about" href="#/">{tx('Back to the Innate site', 'Về trang Innate')}</a>
+      <a className="try-about" href="#/">{tx('Back to the Innate site', 'Về trang Innate')}</a>
     </div>
   )
 }

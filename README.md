@@ -103,7 +103,7 @@ Experiments need the datasets downloaded separately: see [`docs/research/dataset
 
 ## Privacy
 
-The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The research phone app (`#/collect`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and a hash of the personal sentence. Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
+The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The research phone app (`#/try`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and a hash of the personal sentence. Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
 
 ## Licence
 

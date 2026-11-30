@@ -56,7 +56,7 @@ We treat touch/typing rhythm as sensitive data (Luật BVDLCN 2025, NĐ 356/2025
 It appears only when the system is unsure, takes ~10 seconds, and there is always an alternative path (OTP/face). **We have not measured real friction**, and the measured data is copying English phrases, not typing a random Vietnamese phrase under stress. On the slides it is a bet for later, not a claim.
 
 **13. Does the product run on a real phone yet?**
-Yes, in a phone browser: the phone app (`#/collect`, can be added to the home screen) scores transfers live. A native SDK does not exist yet. The web demo wallet and the guided story on a computer are static walkthroughs with illustrative decisions, and the slides say so.
+Yes, in a phone browser: the phone app (`#/try`, can be added to the home screen) scores transfers live. A native SDK does not exist yet. The web demo wallet and the guided story on a computer are static walkthroughs with illustrative decisions, and the slides say so.
 
 **14. Why Vietnamese typing? Is there prior work?**
 We searched and **did not find any published work** using Telex/VNI typing style as a biometric (that does not mean nobody has done it). The idea: the keys that transform tone marks and where tone marks are typed are personal habits that do not depend on the specific phrase, and a bot would have to imitate the input method too. So far there is only the design, a simulation and feature extraction code; **not yet measured on real Vietnamese people**.

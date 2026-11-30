@@ -178,6 +178,6 @@ Inputs:
 | Constraint in `Innate_Odylytics` | How `Innate4LayerNet` Respects It |
 |---|---|
 | **Vercel serverless has no `torch` / `libgomp`** (`backend/pyproject.toml`) | Compact footprint (~150K params): Layers 1–4 use only Conv1D, GRU, Attention, LayerNorm, GELU, and Linear ops — directly exportable to `.npz` (pure-NumPy runner) or `.onnx` with `< 10 ms` CPU latency. |
-| **Enrollment is 3–10 entries on `#/collect`** (`web/src/Collect.tsx`) | Pretraining on Aalto / StrokePIN + Layer 3's **Time- & $k$-Aware Prototype** + **Dynamic Threshold $\tau(k, \Delta t)$** natively supports $k = 2 \dots 10$ without retraining per user, and directly measures the $k \ge 5$ curve that `enrollCurve.ts` currently extrapolates. |
+| **Enrollment is 3–10 entries on `#/try`** (`web/src/Try.tsx`) | Pretraining on Aalto / StrokePIN + Layer 3's **Time- & $k$-Aware Prototype** + **Dynamic Threshold $\tau(k, \Delta t)$** natively supports $k = 2 \dots 10$ without retraining per user, and directly measures the $k \ge 5$ curve that `enrollCurve.ts` currently extrapolates. |
 | **Zero device leakage & privacy compliance** (PDPL 2025, E12b, FETA) | Contact size (`w, h`), raw `pressure`, and raw PIN digits are excluded from production identity vectors; `HistoryContext` uses only counts and $\Delta t$ intervals. |
 | **Safe production rollout** (`backend/app/scoring/`) | Rolls out in **shadow mode** first (`TouchSession.result["shadow"]`), falling back cleanly to `human_lgbm.txt`, `owner_lgbm.txt`, and `owner.py` / `human.py` whenever disabled or unavailable. |

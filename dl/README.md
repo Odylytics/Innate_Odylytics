@@ -24,10 +24,10 @@ uv run python -m pytest -q     # 10 tests
 | `trainers/` | `train_owner.py` (triplet, same-PIN hard negatives; then matcher), `train_human.py` |
 | `eval/` | `metrics.py` (EER, FAR@FRR=5%, Gini, bootstrap CI by person per k and dt), `calibrate.py` (tau(k, dt) at FRR 5%), `e2e_sim.py` (via `fusion.py`) |
 | `export/` | `to_numpy.py` (manifest.json + weights.npz), `verify_parity.py` (float64 torch vs NumPy <= 1e-5), `to_onnx.py` (optional) |
-| `integration/` | **parked, not applied**: `product-hooks.patch` (the `/score` shadow mode, `attempt_meta`, `history_summary`, `#/collect` telemetry), `tests/` and `web/` that go with it |
+| `integration/` | **parked, not applied**: `product-hooks.patch` (the `/score` shadow mode, `attempt_meta`, `history_summary`, `#/try` telemetry), `tests/` and `web/` that go with it |
 
 ## Data
-The product stores no HistoryContext and no `attempt_meta`. For training, `ingest.from_export` rebuilds history offline from `created_at`, `device_id`, `is_enrollment` and the scoring `result`, but only over exported (collected) sessions, so counts are lower bounds and `client_retries` / `client_dt_prev_ms` are 0 / None. Real timing across sittings needs real `#/collect` data.
+The product stores no HistoryContext and no `attempt_meta`. For training, `ingest.from_export` rebuilds history offline from `created_at`, `device_id`, `is_enrollment` and the scoring `result`, but only over exported (collected) sessions, so counts are lower bounds and `client_retries` / `client_dt_prev_ms` are 0 / None. Real timing across sittings needs real `#/try` data.
 
 ## Landing it in the product later (after 03/12, only if shadow evidence justifies it)
 1. `git apply dl/integration/product-hooks.patch` (it also adds numpy to `backend/pyproject.toml`; regenerate `uv.lock`).
