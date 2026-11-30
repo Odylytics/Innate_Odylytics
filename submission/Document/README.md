@@ -88,6 +88,8 @@ Not included in the package; DOIs are in `docs/research/paper-report.md`: Zheng 
 
 ## 6. Results (public real-human data, not team-collected)
 
+In short: on 97 real people the owner passes silently 77% of the time, and a person who knows the PIN gets through 17% of the time (a PIN alone lets 100% through). Bots that copy a rhythm are the weak spot (27 to 89% pass). EER (equal error rate) is the error rate at which wrongly accepted and wrongly rejected people are equal: lower is better.
+
 | Test | Result |
 |---|---|
 | Owner check, StrokePIN, 97 people, PIN-knowing impostor, 3 enrollments, split by person | Baseline distance: EER 0.160, impostor passes 54.9% at 5% owner rejection. **Learned model: EER 0.140, 31.6%.** |
@@ -96,8 +98,8 @@ Not included in the package; DOIs are in `docs/research/paper-report.md`: Zheng 
 | Innate Challenge (2,260 people typing sentences, timing only) | Impostor passes at 5% rejection: 81% (6 keys) → 49% (30 keys). Vietnamese phrases not yet measured on Vietnamese typists |
 | Swipe rule (Touchalytics, 41 people) | "Uniform speed" rule flags 0 human strokes and catches 100% of uniform simulated swipes; swipe-based owner matching is near chance (AUC 0.48–0.60) and was dropped |
 | Digraph normalization (Aalto, 1,000 people) | No meaningful gain (EER 0.249 → 0.238), not shipped |
-| **Full system, 97 people, 5-fold by person (E29)** | With learned models: PIN-knowing impostor allowed 17% [15, 19], owner allowed 77%, template-aware bot 77–89%. Rules only: impostor allowed 89% |
-| Adaptive bots (E29) | Replay with ±15–30% noise passes 27–56%; template-aware bots 77–89% |
+| **Full system, 97 people, 5-fold by person** (`research/experiments/e29_cv_end_to_end.py`) | With learned models: PIN-knowing impostor allowed 17% [15, 19], owner allowed 77%, template-aware bot 77–89%. Rules only: impostor allowed 89% |
+| Adaptive bots (same script) | Replay with ±15–30% noise passes 27–56%; template-aware bots 77–89% |
 | **Fine-tuned TypeFormer** (Aalto → StrokePIN; 60 train, 7 validation, 30 unseen test people; 3 enrollments) | Before: EER 0.292, impostor passes 70.6%. **After: EER 0.203, 41.8%.** Single run and split, no confidence interval, not directly comparable with the 97-person rows, not in the API |
 | Team-collected data | Not used in any figure above (collection ongoing) |
 
