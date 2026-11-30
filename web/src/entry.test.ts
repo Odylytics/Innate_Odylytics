@@ -7,7 +7,7 @@ describe('phone-first entry', () => {
     expect(entryRedirect('#', true)).toBe('#/start')
   })
   it('leaves explicit routes alone on a phone', () => {
-    for (const h of ['#/', '#/demo', '#/try', '#/try?dev=1', '#/ops', '#/start', '#how']) expect(entryRedirect(h, true)).toBeNull()
+    for (const h of ['#/', '#/demo', '#/try', '#/try?dev=1', '#/start', '#how']) expect(entryRedirect(h, true)).toBeNull()
   })
   it('sends the old #/collect address to #/try on any device, keeping its query', () => {
     for (const phone of [true, false]) {

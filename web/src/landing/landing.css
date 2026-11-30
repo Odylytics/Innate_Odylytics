@@ -95,7 +95,7 @@ html[data-page='landing'] { background: #ffffff; }
   .animate-draw, .animate-pulse-ring, .animate-float-up { animation: none; }
 }
 
-/* the landing header reused on the demo and ops pages (App.tsx): fixed on top, same 64 px height as --nav-h */
+/* the landing header reused on the demo page (App.tsx): fixed on top, same 64 px height as --nav-h */
 .lp.lp-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; min-height: 0; background: transparent; }
 
 /* ───── Dark landing (the nav's dark/light switch, shared with the demo) ─────

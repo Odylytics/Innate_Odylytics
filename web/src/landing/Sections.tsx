@@ -60,7 +60,7 @@ function ThemeIcon({ dark }: { dark: boolean }) {
 }
 
 /**
- * One header for the landing, demo and ops pages.
+ * One header for the landing and demo pages.
  * `page` marks the current link; `theme` + `onTheme` add the dark/light switch and tint the bar when the site is dark.
  */
 export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: NavPage; theme?: 'light' | 'dark'; onTheme?: () => void }) {

@@ -34,7 +34,7 @@ After deploy, open `/#/demo` and enroll once to check that scoring works (withou
 
 ## Pages
 
-Four pages. Old `#/collect` links are rewritten to `#/try`; `#/ops` was removed on 29/11 and shows the Overview.
+Four pages. Old `#/collect` links are rewritten to `#/try`.
 
 | Route | What it shows |
 |---|---|

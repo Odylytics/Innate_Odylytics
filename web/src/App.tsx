@@ -42,7 +42,7 @@ export function Mark({ className = 'brand-mark' }: { className?: string }) {
   )
 }
 
-/** Marks <html> while a demo/ops page is shown, so the page background can sit behind the atmosphere. */
+/** Marks <html> while the demo page is shown, so the page background can sit behind the atmosphere. */
 function AppPage() {
   useEffect(() => {
     const html = document.documentElement
@@ -63,7 +63,6 @@ function Site() {
   const hash = useHash()
   const [path, query] = hash.replace(/^#/, '').split('?')
   const isDemo = path.startsWith('/demo')
-  // (#/ops was removed on 29/11 and now shows the landing.)
   const theme: Theme = chosen ?? 'light'
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   useEffect(() => {

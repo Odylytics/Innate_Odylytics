@@ -1,5 +1,5 @@
 // Client for the Innate scoring API (backend/). The SDK key is meant to ship in the app: it can only create
-// sessions, enroll and score. Dashboard (ops) and export (ML) keys are never bundled; the operator types the ops key.
+// sessions, enroll and score. The dashboard (ops) and export (ML) keys are never bundled.
 export const API_URL = (import.meta.env.VITE_API_URL ?? 'https://nhip-api-taupe.vercel.app').replace(/\/$/, '')
 const SDK_KEY: string = import.meta.env.VITE_SDK_KEY ?? ''
 
@@ -27,10 +27,6 @@ export interface Score {
 export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; has_phrase?: boolean }
 export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
 export interface UserStatus { user_id: string; enrolled_sessions: number; template_ready: boolean; template_updates?: number; enroll_open?: boolean; consistency?: number | null }
-export interface Flagged {
-  session_id: string; user_id: string; created_at: string; action: Action | null; risk_score: number | null
-  reasons: string[]; explanation_vi: string | null; label: string | null
-}
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -84,10 +80,6 @@ export const api = {
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),
-  flagged: (opsKey: string, flagged = true, limit = 100) =>
-    call<Flagged[]>(`/v1/sessions?flagged=${flagged}&limit=${limit}`, { key: opsKey }),
-  label: (opsKey: string, sessionId: string, label: 'fraud' | 'legit') =>
-    call<{ session_id: string; label: string }>(`/v1/sessions/${sessionId}/label`, { method: 'POST', body: { label }, key: opsKey }),
 }
 
 /** The API explains in Vietnamese only (explanation_vi); in English the sentence is rebuilt from the reason codes. */

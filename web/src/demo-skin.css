@@ -1,4 +1,4 @@
-/* Demo, story and ops pages restyled to match the landing page (dark variant).
+/* Demo and story pages restyled to match the landing page (dark variant).
    Shapes, type and surfaces only: no layout logic and no demo behaviour lives here.
    Loaded after styles.css + innate.css, so these rules win on equal specificity. */
 
