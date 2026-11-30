@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import urllib.error
 import urllib.request
 
 log = logging.getLogger("innate.mail")
@@ -28,10 +29,15 @@ def send_otp(to: str, code: str, reason: str = "pin") -> bool:
                  "If this was not you, ignore this email."),
     }
     req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(body).encode(), method="POST",
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                                 # User-Agent is required: Resend's Cloudflare blocks urllib's default one with 403 "error code: 1010"
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "User-Agent": "innate-api/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             return 200 <= r.status < 300
-    except Exception as e:  # network, bad key, unverified domain: the user can press "resend"
+    except urllib.error.HTTPError as e:  # bad key, unverified domain...: log Resend's own message; the user can press "resend"
+        log.error("Resend failed: %s %s", e, e.read().decode(errors="replace")[:300])
+        return False
+    except Exception as e:  # network
         log.error("Resend failed: %s", e)
         return False
