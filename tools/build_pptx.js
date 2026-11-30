@@ -93,7 +93,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   link(s, 8.95, 9.55, 2.55, JADE, 0.06); link(s, 8.95, 9.55, 4.15, JADE, 0.06)
   s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 5.4, w: 11.83, h: 0.8, fill: { color: MIST }, line: { color: MIST, width: 0 } })
   T(s, 'Face, fingerprint and retina scans fall back to the PIN.\nEvery check passes. None asks who is touching the screen.', { x: 0.75, y: 5.4, w: 11.83, h: 0.8, fontFace: H, fontSize: 17, bold: true, color: INK, valign: 'middle', align: 'center' })
-  src(s, 'Fratantonio et al., Cloak and Dagger, IEEE S&P 2017; Naseri et al., AccessiLeaks, PoPETs 2019 (72% of top finance apps leak); Diao et al., RAID 2019; Malwarebytes, ToxicPanda 2.0 (Aug 2026).')
+  src(s, 'Fratantonio et al., "Cloak and Dagger: From Two Permissions to Complete Control of the UI Feedback Loop", IEEE S&P 2017. Naseri et al., "AccessiLeaks: Privacy Leaks Exposed by the Android Accessibility Service", PoPETs 2019 (72% of top finance apps exposed). Diao et al., "Kindness is a Risky Business", RAID 2019. Malwarebytes, "ToxicPanda 2.0", Aug 2026.')
   s.addNotes('Two ways in, one blind spot. A: malware with Accessibility permission taps the transfer by itself. B: a person who knows the PIN. In both cases every credential check passes, so the wallet cannot tell who is touching the screen.')
 }
 
@@ -120,7 +120,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   T(s, 'Unsure? A short typed phrase adds signal.', { x: 8.7, y: 5.2, w: 3.9, h: 0.3, fontSize: 11.5, italic: true, color: MUTED })
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y: 5.75, w: 11.83, h: 0.62, rectRadius: 0.08, fill: { color: MIST }, line: { color: MIST, width: 0 } })
   T(s, [{ text: 'One risk score, not four gates in a row. ', options: { bold: true } }, { text: 'Four gates at 95% each would block nearly 1 in 5 genuine owners (1 minus 0.95 to the power of 4).' }], { x: 0.75, y: 5.75, w: 11.83, h: 0.62, fontSize: 13, align: 'center', valign: 'middle' })
-  src(s, 'Chart: two StrokePIN participants (Yao & Wang, IEEE TDSC 2026), 5 entries each, pair at the 75th percentile of separation; different phones, illustrative. Zheng et al., ICNP 2014. Channels: Innate backend features.')
+  src(s, 'Chart: two participants of the public StrokePIN dataset (Yao & Wang, IEEE TDSC 2026), 5 entries each, a pair at the 75th percentile of separation; different phones, illustrative. Zheng et al., "You Are How You Touch: User Verification on Smartphones via Tapping Behaviors", IEEE ICNP 2014.')
   s.addNotes('Same PIN, two people: the pattern of hold times and gaps is different and stable. Innate learns the owner pattern and checks it silently.')
 }
 
@@ -151,7 +151,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, d, { x, y: 4.9, w: OW, h: 0.8, fontSize: 13, color: MUTED, align: 'center' })
   })
   T(s, [{ text: 'Enrollment is the PIN taps users already make. ', options: { bold: true } }, { text: 'The first few normal uses build the habit template, with no setup screen. Bot detection needs no enrollment.' }], { x: X0, y: 5.85, w: 8.23, h: 0.55, fontSize: 12, align: 'center' })
-  src(s, 'Step-up is standard risk-based authentication: Wiefling et al., IFIP SEC 2019 and ACSAC 2020 (RBA is easier to use than 2FA). Latency: team benchmark E26, 300 requests, local, network excluded.')
+  src(s, 'Step-up is standard risk-based authentication: Wiefling et al., "Is This Really You? An Empirical Study on Risk-Based Authentication Applied in the Wild", IFIP SEC 2019; "More Than Just Good Passwords?", ACSAC 2020 (easier to use than 2FA). Latency: our own benchmark of 300 scoring requests on one laptop, network time excluded.')
   s.addNotes('Walk the four steps; the owner only ever types the PIN. Branches map to flows the wallet already runs.')
 }
 
@@ -185,7 +185,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, [{ text: n + '   ', options: { bold: true, color: TEAL, fontFace: H } }, { text: t }], { x, y: 6.05, w: SW, h: 0.4, fontSize: 12.5, align: 'center', valign: 'middle' })
     if (i < 2) link(s, x + SW, x + SW + SG, 6.25)
   })
-  src(s, 'Decision mix per group: team experiment E29 (slide 8). Step-up as standard practice: Wiefling et al., IFIP SEC 2019. Integration: Innate scoring API with Swagger docs. The rollout order is our proposal and has not been piloted.')
+  src(s, 'Decision mix per group: our evaluation on slide 8. Step-up as standard practice: Wiefling et al., IFIP SEC 2019. The rollout order is our proposal and has not been piloted with a wallet.')
   s.addNotes('Use this as the talk track for the wallet. Before: three very different people all look identical to the wallet because every credential passes. After: Innate separates them silently underneath. Malware is held, a PIN thief is asked for face or OTP, the owner sees nothing. Rollout is staged: first shadow mode that scores every transfer and changes nothing, then step-up, then hold. It reuses the face and OTP flows the wallet already runs; the order is our proposal and has not been piloted. Numbers for each group are on slide 8.')
 }
 
@@ -207,8 +207,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     dl(s, 8.2, y, 0.3, MINT, 0.12, h, { w: 4.1, fontSize: 14, bold: true, color: 'FFFFFF' })
     T(s, d, { x: 8.45, y: y + 0.32, w: 4.1, h: 0.3, fontSize: 12, color: MUTED_D })
   })
-  T(s, '101 automated tests  ·  4-tactic bot simulator + adb  ·  every figure reruns from research/', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
-  src(s, 'Live product at innate.odylytics.com; tests: backend 77, bot simulator 8, phone input SDK 4, web 12; experiments E1 to E32 in research/EXPERIMENTS.md.', true)
+  T(s, '101 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  every figure can be reproduced from the open source code', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
+  src(s, 'Live product at innate.odylytics.com. Automated tests: scoring server 77, bot simulator 8, phone input library 4, website 12. Source code and experiment scripts are in the submitted .zip.', true)
   s.addNotes('The phone app scores live against the API: sign up, make up a practice PIN, type it 5 to 10 times, then send money. The demo wallet and the guided story are static walkthroughs on a computer; their decisions are illustrative. Scan the QR to try the phone app.')
 }
 
@@ -235,7 +235,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     if (i < 2) link(s, x + PW, x + PW + PG, 5.69)
   })
   T(s, 'No LLM sits on the decision path. Templates keep means and spreads only, never the PIN, amount or text.', { x: 0.75, y: 6.2, w: 11.83, h: 0.3, fontSize: 12, color: MUTED, align: 'center' })
-  src(s, 'Acien et al., BeCAPTCHA, EAAI 2021; Killourhy & Maxion, DSN 2009; Lovisotto et al., EuroS&P 2020; Ke et al., LightGBM, NeurIPS 2017; Freeman et al., Who Are You?, NDSS 2016 (weighted risk score, AUC 0.955).')
+  src(s, 'Acien et al., "BeCAPTCHA: Behavioral Bot Detection using Touchscreen and Mobile Sensors", Eng. Applications of AI 2021. Killourhy & Maxion, "Comparing Anomaly-Detection Algorithms for Keystroke Dynamics", DSN 2009. Lovisotto et al., "Biometric Backdoors", IEEE EuroS&P 2020. Ke et al., "LightGBM", NeurIPS 2017. Freeman et al., "Who Are You? A Statistical Approach to Measuring User Authenticity", NDSS 2016.')
   s.addNotes('Each check maps to a published result; the numbers shown are from those papers, not ours.')
 }
 
@@ -261,7 +261,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   })
   ;[[JADE, 'allow', 5.29, 0.5], [AMBER, 'step_up', 6.32, 0.68], [CORAL, 'hold', 7.52, 0.45]].forEach(([c, t, x, w]) => dl(s, x, 5.9, 0.28, c, 0.12, t, { w, fontSize: 11, color: MUTED }))
   T(s, 'Share of sessions, %. Owner sessions that are asked for more get the wallet\'s usual face or OTP, never a block.', { x: 0.75, y: 6.25, w: 11.83, h: 0.3, fontSize: 12, color: MUTED, align: 'center' })
-  src(s, 'Team experiment E29 on StrokePIN (Yao & Wang, IEEE TDSC 2026, DOI 10.21227/thft-4721), 97 people, 5-fold CV by person, models retrained per fold; bots from the team simulator. Protocol after Georgiev et al., FETA, 2022.')
+  src(s, 'Our evaluation on the public StrokePIN dataset (Yao & Wang, IEEE TDSC 2026; DOI 10.21227/thft-4721): 97 people, models retrained on each of 5 groups of people and tested on people they had not seen; bots from our own simulator. Protocol after Georgiev et al., "Common Evaluation Pitfalls in Touch-Based Authentication Systems", AsiaCCS 2022.')
   s.addNotes('Doughnuts show the decision mix per group. Impostor: 17% pass with learned models, 89% with rules alone. Owner friction is a step-up, not a block.')
 }
 
@@ -273,10 +273,10 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   ;[['Known edge', 0], ['Safety net today', 1], ['What closes it', 2]].forEach(([t, i]) => cap(s, t, X[i], 1.85, W[i]))
   hair(s, 0.75, 2.2, 11.83, INK)
   const rows = [
-    [CORAL, 'Bots that copy a rhythm', '27 to 89% pass', 'Naive bots and replays within\n10% were all held (E29).', 'Real malware sessions (adb),\nthen retrain and recalibrate.'],
-    [AMBER, 'Owners get asked too', '23% of known-recipient transfers', 'The step-up is the wallet\'s own\nface or OTP, never a block.', 'Tune threshold A on the wallet\'s\nown data, starting in shadow mode.'],
+    [CORAL, 'Bots that copy a rhythm', '27 to 89% pass', 'Naive bots and replays within\n10% were all held (slide 8).', 'Real malware sessions on phones,\nthen retrain and recalibrate.'],
+    [AMBER, 'Owners get asked too', '23% of known-recipient transfers', 'The step-up is the wallet\'s own\nface or OTP, never a block.', 'Tune the decision thresholds on the wallet\'s\nown data, starting in shadow mode.'],
     [AMBER, 'Web SDK blind spots', 'no pasted-text or motion signal', 'Rhythm, touch and swipe\nare still scored.', 'A native SDK that sees pasted\ntext and phone motion.'],
-    ['8AA0A3', 'Public data only', '97 people, no real malware', 'Every figure reruns from research/,\nwith confidence intervals.', 'Consented volunteers, real bots,\nand the wallet\'s fraud labels.'],
+    ['8AA0A3', 'Public data only', '97 people, no real malware', 'Every figure is reproducible from\nthe submitted code, with intervals.', 'Consented volunteers, real bots,\nand the wallet\'s fraud labels.'],
   ]
   rows.forEach(([col, e, es, today, next], i) => {
     const y = 2.42 + i * 0.8
@@ -287,14 +287,14 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, next, { x: X[2], y: y + 0.03, w: W[2], h: 0.6, fontSize: 13 })
   })
   cap(s, 'Two bets on top', 0.75, 5.75, 4)
-  const bets = [['Fine-tuned Transformer', 'EER 0.29 to 0.20, one run'], ['Innate Challenge', 'a short typed phrase when unsure']]
+  const bets = [['Fine-tuned Transformer', 'error rate 29% to 20%, one run'], ['Innate Challenge', 'a short typed phrase when unsure']]
   const BW = 5.8, BG = 11.83 - 2 * BW
   bets.forEach(([h, d], i) => {
     const x = 0.75 + i * (BW + BG)
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 6.05, w: BW, h: 0.4, rectRadius: 0.08, fill: { color: MIST }, line: { color: MIST, width: 0 } })
     T(s, [{ text: h + '   ', options: { bold: true, color: TEAL, fontFace: H } }, { text: d }], { x, y: 6.05, w: BW, h: 0.4, fontSize: 12.5, align: 'center', valign: 'middle' })
   })
-  src(s, 'Edges: team experiment E29 (slide 8). Fine-tuned Transformer: TypeFormer, Stragapede et al., 2023; team run E32 on 30 unseen people, single run, not yet in the API. Adaptive attackers: Wang et al., ActReal, 2026 (preprint); Tey et al., NDSS 2013.')
+  src(s, 'Edges: our evaluation on slide 8. Fine-tuned Transformer: Stragapede et al., "TypeFormer: Transformers for Mobile Keystroke Biometrics", 2023; our run on 30 held-out people, a single run, not in the live API. Adaptive attackers: Wang et al., "ActReal: System-Level Mobile Agents Challenge Mobile Automation Detection", arXiv 2026 (preprint); Tey et al., "I Can Be You", NDSS 2013.')
   s.addNotes('Be direct about the weak spots, and pair each with what keeps it safe today and what closes it. Bots that copy a real rhythm pass 27 to 89 percent in our test, which is why Innate steps up instead of blocking. Owners are asked for face or OTP on 23 percent of known-recipient transfers, never blocked, and the threshold is tuned on the wallet\'s own data, starting in shadow mode. The two bets on top: a fine-tuned transformer, single run and not yet in the API, and the Innate Challenge, a short typed phrase when the wallet is unsure.')
 }
 
@@ -320,8 +320,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y: 5.15, w: 11.83, h: 0.75, rectRadius: 0.12, fill: { color: '0E2527' }, line: { color: '1F3C3E', width: 0.75 } })
   T(s, 'Start in shadow mode, tune on the wallet\u2019s own data, spend friction where loss per case is highest.', { x: 1.05, y: 5.15, w: 11.23, h: 0.75, fontSize: 16, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' })
   s.addText([{ text: 'PIN is what you know. ', options: { color: 'FFFFFF' } }, { text: 'Innate is how you are.', options: { color: MINT } }], { x: 0.75, y: 6.15, w: 11.83, h: 0.5, fontFace: H, fontSize: 20, bold: true, align: 'center', margin: 0, valign: 'middle' })
-  T(s, 'Sources: VND 8 trillion+: Ministry of Public Security, 2025, as reported by Saigon Giai Phong and VnEconomy. 100% to 17% and 23%: team experiment E29 on StrokePIN (Yao & Wang, IEEE TDSC 2026), 97 people, impostor on a different phone, known recipient.', { x: 0.75, y: 6.7, w: 10.6, h: 0.5, fontSize: 9, italic: true, color: MUTED_D, valign: 'middle' })
-  s.addNotes('Business case in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people (E29, slide 8). That test used a different phone for the impostor, so treat 83 percent as an upper bound, and a step-up is a challenge, not a guaranteed stop. The cost is friction: about 23 percent of normal owner transfers (known recipient) are asked for more. We have no wallet fraud rate or loss per case, so we do not state a revenue figure; the wallet can plug its own numbers into the formula. The VND 8 trillion figure is national losses from all online scams (Ministry of Public Security, press reports), not only PIN theft. Strategy: shadow mode first, tune the threshold on real data, then spend step-ups where loss per case is highest. Close on the line, then point to the QR on slide 6.')
+  T(s, 'Sources: VND 8 trillion+: Ministry of Public Security, 2025, as reported by Saigon Giai Phong and VnEconomy. 100% to 17% and 23%: our evaluation on slide 8 (public StrokePIN dataset, Yao & Wang, IEEE TDSC 2026), 97 people, impostor on a different phone, known recipient.', { x: 0.75, y: 6.7, w: 10.6, h: 0.5, fontSize: 9, italic: true, color: MUTED_D, valign: 'middle' })
+  s.addNotes('Business case in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people (slide 8). That test used a different phone for the impostor, so treat 83 percent as an upper bound, and a step-up is a challenge, not a guaranteed stop. The cost is friction: about 23 percent of normal owner transfers (known recipient) are asked for more. We have no wallet fraud rate or loss per case, so we do not state a revenue figure; the wallet can plug its own numbers into the formula. The VND 8 trillion figure is national losses from all online scams (Ministry of Public Security, press reports), not only PIN theft. Strategy: shadow mode first, tune the threshold on real data, then spend step-ups where loss per case is highest. Close on the line, then point to the QR on slide 6.')
 }
 
 ;(async () => { await pres.writeFile({ fileName: OUT }); await applyTheme(OUT, THEME); console.log('wrote', OUT) })()
