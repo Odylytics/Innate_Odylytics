@@ -1,5 +1,6 @@
 // Editable Innate deck (PPTX). Run: NODE_PATH=<dir with pptxgenjs> node tools/build_pptx.js <out.pptx> <team> <web url>
 // Needs: npm --prefix tools i pptxgenjs. Fonts: Sora (headings) + Manrope (body) per the Innate Brand Identity Kit; install them to edit with the intended look.
+const fs = require('fs')
 const path = require('path')
 const pptxgen = require('pptxgenjs')
 const { applyTheme } = require('./lib/apply_theme.js')
@@ -215,27 +216,38 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
 // ---- 7 AI and research basis
 {
   const s = pres.addSlide({ masterName: 'LIGHT' }); head(s, 6, 'AI and research basis')
-  s.addText('Three checks, one explainable decision', { placeholder: 'title' })
-  const cols = [['1', 'Human or bot?', 'Even rhythm, exact key centers,\ntext set directly, no touch.', 'Rules + LightGBM trained on\nreal people and simulated bots.', 'Touch-only bot detection reaches\nabout 60%, with motion 80 to 90%\n(BeCAPTCHA, EAAI 2021).'], ['2', 'The owner?', 'PIN hold times, gaps and tap offsets\nagainst 3 to 5 enrollment sessions.', 'Normalized distance, population\nshrinkage, LightGBM on deviations.', 'Scaled Manhattan: EER 9.6%, best\nof 14 detectors (Killourhy &\nMaxion, DSN 2009).'], ['3', 'A replay?', "A session nearly identical to\nthe account's own recent ones.", 'Distance to the 50 latest\nsessions of the account.', 'Template poisoning succeeds over\n70% with under 10 injections\n(Lovisotto, EuroS&P 2020).']]
-  const CW = 11.83 / 3
-  cols.forEach(([n, h, d, m, r], i) => {
-    const x = 0.75 + i * CW
-    if (i) vhair(s, x, 1.95, 3.15)
-    T(s, n, { x, y: 1.9, w: CW, h: 0.55, fontFace: H, fontSize: 32, bold: true, color: JADE, align: 'center' })
-    T(s, h, { x, y: 2.45, w: CW, h: 0.35, fontFace: H, fontSize: 19, bold: true, align: 'center' })
-    T(s, d, { x, y: 2.9, w: CW, h: 0.55, fontSize: 13, align: 'center' })
-    T(s, [{ text: 'Method\n', options: { bold: true, color: TEAL } }, { text: m }], { x, y: 3.6, w: CW, h: 0.65, fontSize: 11.5, color: MUTED, align: 'center' })
-    T(s, [{ text: 'Backed by\n', options: { bold: true, color: TEAL } }, { text: r }], { x, y: 4.3, w: CW, h: 0.8, fontSize: 11, color: MUTED, align: 'center' })
+  s.addText('A silent layer between the touch screen and the wallet', { placeholder: 'title' })
+  // exploded stack drawn by tools/assets/arch-stack.py; label anchors come from arch-labels.json (inches inside the image)
+  const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'arch-labels.json'), 'utf8'))
+  const K = 7.9 / L.size[0], OX = 0.45, OY = 1.38
+  const X = (v) => OX + v * K, Y = (v) => OY + v * K
+  s.addImage({ path: A + 'arch-stack.png', x: OX, y: OY, w: L.size[0] * K, h: L.size[1] * K, altText: 'Exploded view: touch screen on top, the Innate layer as a glass screen in the middle, the wallet app and money transfer below; three charts of biometric data feed the Innate layer' })
+  cap(s, 'Biometric data', X(0.12), Y(0.5), 1.8)
+  ;['Hold time on each key', 'Gap between taps', 'Landing spot on the key'].forEach((t, i) => T(s, t, { x: X(0.12), y: Y(L.cards[i][1] + L.card_wh[1] + 0.04), w: L.card_wh[0] * K + 0.3, h: 0.25, fontSize: 10.5, color: MUTED }))
+  ;[['touch', 'Touch screen', 'PIN taps and swipes', false], ['innate', 'Innate', 'scores every transfer silently', true], ['wallet', 'Wallet app', 'PIN, OTP, face, device', false], ['core', 'Money transfer', 'the wallet\'s core system', false]].forEach(([k, h, d, hi]) => {
+    const [ax, ay] = L.layers[k]
+    s.addShape(pres.shapes.LINE, { x: X(ax) + 0.06, y: Y(ay), w: 0.3, h: 0, line: { color: hi ? JADE : '8AA0A3', width: 1 } })
+    T(s, [{ text: h + '\n', options: { fontFace: H, bold: true, fontSize: 13, color: hi ? JADE : INK } }, { text: d, options: { fontSize: 10.5, color: MUTED } }], { x: X(ax) + 0.42, y: Y(ay) - 0.25, w: 1.6, h: 0.55 })
   })
-  const PW = 3.3, PG = (11.83 - 3 * PW) / 2
-  ;[['Weighted risk score', false], ['allow  ·  step_up  ·  hold', true], ['A plain reason per signal', false]].forEach(([t, ink], i) => {
-    const x = 0.75 + i * (PW + PG)
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.4, w: PW, h: 0.58, rectRadius: 0.08, fill: { color: ink ? INK : MIST }, line: { color: ink ? INK : MIST, width: 0 } })
-    T(s, t, { x, y: 5.4, w: PW, h: 0.58, fontFace: H, fontSize: 14, bold: true, color: ink ? 'FFFFFF' : INK, align: 'center', valign: 'middle' })
-    if (i < 2) link(s, x + PW, x + PW + PG, 5.69)
+  L.lens.forEach(([lx, ly], i) => T(s, String(i + 1), { x: X(lx) - 0.2, y: Y(ly) - 0.14, w: 0.4, h: 0.28, fontFace: H, fontSize: 12, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' }))
+  // the three checks
+  const RX = 8.85, RW = 3.73
+  cap(s, 'Three checks inside Innate', RX, 1.45, RW)
+  ;[['Human or bot?', 'A finger, or a script? Bots tap too evenly and dead-centre.', 'Touch alone spots about 60% of bots; with motion sensors 80 to 90% (BeCAPTCHA, 2021).'],
+    ['The owner?', 'Does the rhythm match the owner\'s own, learned from 3 to 5 earlier PIN entries?', 'Best of 14 methods tested: 9.6% error (Killourhy & Maxion, 2009).'],
+    ['A replay?', 'Is it a near copy of a session the account already has?', 'Copied rhythms fooled such systems over 70% of the time (Lovisotto et al., 2020).']].forEach(([h, d, r], i) => {
+    const y = 1.85 + i * 1.2
+    s.addShape(pres.shapes.OVAL, { x: RX, y: y + 0.02, w: 0.34, h: 0.34, fill: { color: JADE }, line: { color: JADE, width: 0 } })
+    T(s, String(i + 1), { x: RX, y: y + 0.02, w: 0.34, h: 0.34, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' })
+    T(s, h, { x: RX + 0.5, y, w: RW - 0.5, h: 0.32, fontFace: H, fontSize: 15, bold: true })
+    T(s, d, { x: RX + 0.5, y: y + 0.34, w: RW - 0.5, h: 0.42, fontSize: 11.5 })
+    T(s, r, { x: RX + 0.5, y: y + 0.76, w: RW - 0.5, h: 0.36, fontSize: 9.5, italic: true, color: MUTED })
   })
-  T(s, 'No LLM sits on the decision path. Templates keep means and spreads only, never the PIN, amount or text.', { x: 0.75, y: 6.2, w: 11.83, h: 0.3, fontSize: 12, color: MUTED, align: 'center' })
-  src(s, 'Acien et al., "BeCAPTCHA: Behavioral Bot Detection using Touchscreen and Mobile Sensors", Eng. Applications of AI 2021. Killourhy & Maxion, "Comparing Anomaly-Detection Algorithms for Keystroke Dynamics", DSN 2009. Lovisotto et al., "Biometric Backdoors", IEEE EuroS&P 2020. Ke et al., "LightGBM", NeurIPS 2017. Freeman et al., "Who Are You? A Statistical Approach to Measuring User Authenticity", NDSS 2016.')
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX, y: 5.5, w: RW, h: 0.5, rectRadius: 0.08, fill: { color: INK }, line: { color: INK, width: 0 } })
+  ;[JADE, AMBER, CORAL].forEach((c, i) => dot(s, RX + 0.22 + i * 0.2, 5.68, c, 0.14))
+  T(s, 'allow  ·  step_up  ·  hold', { x: RX + 0.9, y: 5.5, w: RW - 1.0, h: 0.5, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', valign: 'middle' })
+  T(s, 'One weighted score, one plain reason per signal. No LLM sits on the decision path; Innate keeps timings and positions, never the PIN, amount or text.', { x: RX, y: 6.08, w: RW, h: 0.55, fontSize: 10, color: MUTED })
+  src(s, 'Acien et al., "BeCAPTCHA: Behavioral Bot Detection using Touchscreen and Mobile Sensors", Eng. Applications of AI 2021. Killourhy & Maxion, "Comparing Anomaly-Detection Algorithms for Keystroke Dynamics", DSN 2009. Lovisotto et al., "Biometric Backdoors", IEEE EuroS&P 2020. Freeman et al., "Who Are You? A Statistical Approach to Measuring User Authenticity", NDSS 2016.')
   s.addNotes('Each check maps to a published result; the numbers shown are from those papers, not ours.')
 }
 
