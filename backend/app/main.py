@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import mailer, schemas
-from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PhraseGuard, PinGuard, SessionLocal, TouchSession, User, engine
+from .db import DATABASE_URL, Account, Base, ChallengeNonce, Participant, PhraseGuard, PhraseTyping, PinGuard, SessionLocal, TouchSession, User, engine
 from .scoring import challenge, explain, features, fusion, human, human_model, owner, owner_model, replay
 
 # preload both learned models at startup: avoids ~1 s on the first /score call (E26); if the library or file is missing, _load() falls back to the rules
@@ -379,8 +379,17 @@ def phrase_set(user_id: str, body: schemas.PhraseIn, db: Session = Depends(get_d
     if db.get(PhraseGuard, user_id) is not None:
         raise HTTPException(409, "A sentence is already set")
     db.add(PhraseGuard(user_id=user_id, phrase_hash=_hash_pw(n)))
+    _save_typings(db, user_id, "setup", body.typings)
     db.commit()
     return {"ok": True}
+
+
+def _save_typings(db: Session, user_id: str, purpose: str, typings: list, session_id: str | None = None, ok: bool | None = None) -> None:
+    """Keep how the sentence was typed. The character class is dropped: spaces would give away the word lengths of a secret sentence."""
+    for ev in typings:
+        if ev:
+            db.add(PhraseTyping(user_id=user_id, purpose=purpose, session_id=session_id, ok=ok,
+                                events=[{"t": e.t, "kind": e.kind, "n": e.n} for e in ev]))
 
 
 @v1.post("/users/{user_id}/phrase/verify", response_model=schemas.PhraseVerifyOut, tags=["sdk"], dependencies=[SDK])
@@ -402,6 +411,7 @@ def phrase_verify(user_id: str, body: schemas.PhraseVerifyIn, db: Session = Depe
     locked = not ok and pg.failed >= PHRASE_MAX_FAILS and g is not None
     if locked:
         _lock(g, acct.email, "phrase")
+    _save_typings(db, user_id, "verify", body.typings, session_id=s.id, ok=ok)
     db.commit()
     return {"ok": ok, "tries_left": max(PHRASE_MAX_FAILS - pg.failed, 0), "locked": locked}
 

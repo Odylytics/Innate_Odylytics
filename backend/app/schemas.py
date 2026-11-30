@@ -199,6 +199,8 @@ class PinVerifyOut(BaseModel):
 
 class PhraseIn(BaseModel):
     phrase: str = Field(min_length=1, max_length=200)
+    # how the sentence was typed: one event list per typing (2 at set-up, 1 at a step-up). Recorded only, not scored yet.
+    typings: list[Annotated[list[InputEvent], Field(max_length=600)]] = Field(default_factory=list, max_length=2)
 
 
 class PhraseVerifyIn(PhraseIn):

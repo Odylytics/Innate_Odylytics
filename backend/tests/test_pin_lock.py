@@ -4,7 +4,7 @@ import random
 import pytest
 
 from app import main
-from app.db import PinGuard, SessionLocal
+from app.db import PhraseTyping, PinGuard, SessionLocal
 from tests.synth import OWNER, human_session
 from tests.test_api import H, _enroll, _post_session, client  # noqa: F401  (client is a fixture)
 
@@ -225,6 +225,24 @@ def test_wrong_sentence_locks_and_otp_unlocks(client, monkeypatch):
     assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
     sid, _ = _scored(client, uid, rng)  # new transfer after unlocking
     assert client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "tôi tên là Odylytics", "session_id": sid}, headers=H).json()["ok"]  # usable again
+
+
+def test_phrase_typing_is_recorded_without_content(client, monkeypatch):
+    rng = random.Random(6)
+    uid = make_account(client, "typing@example.com", rng)
+    typed = [{"t": 0, "kind": "key", "n": 1, "cls": "letter"}, {"t": 180, "kind": "key", "n": 1, "cls": "space"}, {"t": 410, "kind": "delete", "n": 1}]
+    r = client.post(f"/v1/users/{uid}/phrase", json={"phrase": "tôi tên là Odylytics", "typings": [typed, typed]}, headers=H)
+    assert r.status_code == 200
+    _force(monkeypatch, "step_up")
+    sid, _ = _scored(client, uid, rng)
+    v = client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "toi ten la odylytics", "session_id": sid, "typings": [typed]}, headers=H)
+    assert v.json()["ok"]
+    with SessionLocal() as db:
+        rows = db.query(PhraseTyping).filter_by(user_id=uid).order_by(PhraseTyping.id).all()
+        assert [(x.purpose, x.ok, x.session_id) for x in rows] == [("setup", None, None), ("setup", None, None), ("verify", True, sid)]
+        assert rows[0].events == [{"t": 0, "kind": "key", "n": 1}, {"t": 180, "kind": "key", "n": 1}, {"t": 410, "kind": "delete", "n": 1}]  # no cls
+    too_many = client.post(f"/v1/users/{uid}/phrase/verify", json={"phrase": "x", "session_id": sid, "typings": [typed] * 3}, headers=H)
+    assert too_many.status_code == 422  # at most 2 typings
 
 
 def test_phrase_verify_needs_a_step_up_session(client, monkeypatch):

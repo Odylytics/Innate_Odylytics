@@ -73,10 +73,11 @@ export const api = {
   pinUnlock: (userId: string, code: string) =>
     call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code } }),
   // personal sentence: set once at set-up (400 detail phrase_short, 409 already set), verified at a step-up
-  phraseSet: (userId: string, phrase: string) =>
-    call<{ ok: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase`, { method: 'POST', body: { phrase } }),
-  phraseVerify: (userId: string, sessionId: string, phrase: string) =>
-    call<{ ok: boolean; tries_left: number; locked: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase, session_id: sessionId } }),
+  // typings: how the sentence was typed (time, kind, count; never the text), recorded by the server, not scored yet
+  phraseSet: (userId: string, phrase: string, typings: FieldEvent[][] = []) =>
+    call<{ ok: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase`, { method: 'POST', body: { phrase, typings } }),
+  phraseVerify: (userId: string, sessionId: string, phrase: string, typings: FieldEvent[][] = []) =>
+    call<{ ok: boolean; tries_left: number; locked: boolean }>(`/v1/users/${encodeURIComponent(userId)}/phrase/verify`, { method: 'POST', body: { phrase, session_id: sessionId, typings } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
   score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),

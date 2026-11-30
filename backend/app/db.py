@@ -100,6 +100,19 @@ class TouchSession(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
 
 
+class PhraseTyping(Base):
+    """How the personal sentence was typed (timing only, never the text): 2 rows at set-up, 1 per step-up check.
+    Recorded for later research; not used in any decision yet. A new table, not columns, for the same reason as pin_guard."""
+    __tablename__ = "phrase_typing"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(8))  # setup | verify
+    session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)  # the step_up session (verify only)
+    ok: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # was the sentence right (verify only)
+    events: Mapped[list] = mapped_column(JSON)  # [{t, kind, n}]
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class ChallengeNonce(Base):
     """Challenge-phrase tokens already used (single use): reuse is a sign of a replayed recorded session."""
 
