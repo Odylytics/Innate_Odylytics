@@ -20,7 +20,7 @@ Innate runs silently when a payment is confirmed. It compares *how* the person t
 1. **Human or machine?** (accessibility-service malware, `adb`, scripts)
 2. **If human, the account owner?** (someone who watched the PIN)
 
-It is a **risk signal**: it recommends `allow | step_up | hold` with reasons and never replaces the PIN, OTP or face check. The wallet decides what to do; the phone app asks for a personal sentence on `step_up` and locks transfers until an emailed code is entered on `hold` ([flow](docs/plan/transfer-lock-flow.md)). No LLM is on the decision path. Built by **Team Odylytics** (Quan M. Nguyen, Nghia T. Tran) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+It is a **risk signal**: it recommends `allow | step_up | hold` with reasons and never replaces the PIN, OTP or face check. The wallet decides what to do; the phone app asks for a personal sentence on `step_up` and locks transfers until an emailed code is entered on `hold` ([flow](docs/plan/transfer-lock-flow.md)). No LLM is on the decision path. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
 
 ## How it works
 
