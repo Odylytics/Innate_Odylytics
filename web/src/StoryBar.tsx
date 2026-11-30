@@ -1,9 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Glyph, T } from './ui'
 import Avatar from './Avatar'
 import { useT } from './i18n'
 import { play } from './sound'
 import { STORIES, castOf, persona, stepsOf, type PersonaId, type StoryCase, type StoryStep } from './story'
+
+const READ = 3.5 // seconds a decision stays on screen after the wallet's action ends
 
 const firstStepOf = (steps: StoryStep[], id: PersonaId) => {
   const own = steps.findIndex((s) => s.who === id)
@@ -20,21 +22,34 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
   const STEPS = stepsOf(storyCase)
   const s = STEPS[step]
   const who = persona(s.who)
-  // progress belongs to a step, so a stale value never ends the next step early
-  const [prog, setProg] = useState({ step, t: 0 })
-  const elapsed = prog.step === step ? prog.t : 0
+  // Progress belongs to a step, so a stale value never ends the next step early. t = seconds played on this step (real time);
+  // act = the last t at which the wallet was still acting (`hold`: typing the PIN, scoring), 0 if it never acted.
+  // The bar keeps moving while the wallet acts; the step ends at its own length, or READ seconds after the action ended,
+  // whichever is later, so a decision is always on screen long enough to read.
+  const [prog, setProg] = useState({ step, t: 0, act: 0 })
+  const cur = prog.step === step ? prog : { step, t: 0, act: 0 }
+  const elapsed = cur.t
+  const end = Math.max(s.seconds, hold ? elapsed + READ : cur.act > 0 ? cur.act + READ : 0)
   const last = step === STEPS.length - 1
+  const holdRef = useRef(hold)
+  holdRef.current = hold
 
   useEffect(() => {
-    if (!playing || hold) return
-    const id = window.setInterval(() => setProg((p) => ({ step, t: (p.step === step ? p.t : 0) + 0.1 })), 100)
+    if (!playing) return
+    let before = performance.now()
+    const id = window.setInterval(() => {
+      // real elapsed time, capped so a tab coming back from the background does not skip steps
+      const now = performance.now(), dt = Math.min((now - before) / 1000, 0.5)
+      before = now
+      setProg((p) => { const q = p.step === step ? p : { step, t: 0, act: 0 }; const t = q.t + dt; return { step, t, act: holdRef.current ? t : q.act } })
+    }, 100)
     return () => window.clearInterval(id)
-  }, [playing, hold, step])
+  }, [playing, step])
   useEffect(() => {
-    if (elapsed < s.seconds) return
+    if (hold || elapsed < end) return
     if (last) setPlaying(false)
     else goto(step + 1)
-  }, [elapsed, s.seconds, last, step, goto, setPlaying])
+  }, [elapsed, end, hold, last, step, goto, setPlaying])
 
   // ← / → step, K or P toggles play, M toggles sound
   useEffect(() => {
@@ -75,7 +90,7 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
         {STEPS.map((x, i) => (
           <li key={i}>
             <button className={`sp-step ${i < step ? 'done' : i === step ? 'now' : ''}`} aria-label={`${i + 1}. ${x.title[lang]}`} aria-current={i === step ? 'step' : undefined} onClick={click(() => goto(i))}>
-              <span className="sp-bar"><i style={{ width: `${i < step ? 100 : i > step ? 0 : Math.min(100, (elapsed / x.seconds) * 100)}%` }} /></span>
+              <span className="sp-bar"><i style={{ width: `${i < step ? 100 : i > step ? 0 : Math.min(100, (elapsed / end) * 100)}%` }} /></span>
               <span className="sp-label">{x.short[lang]}</span>
             </button>
           </li>
@@ -98,8 +113,8 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
         <div className="row">
           <button className="btn ghost small" onClick={click(toggleMute)} aria-pressed={!muted}>{muted ? t('soundOff') : t('soundOn')}</button>
           <button className="btn ghost small" onClick={click(() => goto(step - 1))} disabled={step === 0}><T k="back" /></button>
-          <button className="btn small" onClick={click(() => (last && !playing && elapsed >= s.seconds ? goto(0) : setPlaying(!playing)))}>
-            {playing ? t('pause') : last && elapsed >= s.seconds ? t('replay') : t('play')}
+          <button className="btn small" onClick={click(() => (last && !playing && elapsed >= end ? goto(0) : setPlaying(!playing)))}>
+            {playing ? t('pause') : last && elapsed >= end ? t('replay') : t('play')}
           </button>
           <button className="btn ghost small" onClick={click(() => goto(step + 1))} disabled={last}><T k="next" /></button>
         </div>

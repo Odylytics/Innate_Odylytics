@@ -57,14 +57,17 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   }
 
   // static demo: nothing leaves the browser (demoSim.ts); the live scoring is on Try it (#/try)
-  async function enrollWith(_s: SessionIn) {
-    await sleep(350)
+  // `ok` is false once the story step that started the call has been left: the late result is then dropped
+  async function enrollWith(_s: SessionIn, ok = () => true) {
+    await sleep(150)
+    if (!ok()) return
     const next = simEnroll(statusRef.current)
     statusRef.current = next
     setStatus(next)
   }
-  async function scoreWith(_s: SessionIn, ctx: PayCtx, who: L) {
-    await sleep(500)
+  async function scoreWith(_s: SessionIn, ctx: PayCtx, who: L, ok = () => true) {
+    await sleep(300)
+    if (!ok()) return null
     const key = (Object.keys(WHO) as SimWho[]).find((k) => WHO[k] === who) ?? 'you'
     const sc = simScore(key, ctx.recipient_is_new)
     setOutcome(sc)
@@ -92,7 +95,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     const taps = s.pin_taps
     const a = pay?.account  // same lead time as the wallet's ghost playback
     const lead = !a ? 0 : a.typing ? a.typing.reduce((x, y) => x + y, 500) + 900 : 1900
-    await sleep(lead + taps[taps.length - 1].t_up - taps[0].t_down + 450)
+    await sleep(lead + taps[taps.length - 1].t_up - taps[0].t_down + 250)
   }
   const lay = () => layout.current ?? DEFAULT_LAYOUT
 
@@ -143,10 +146,18 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     }
   }, [userId])
 
-  async function ensureEnrolled(show: boolean) {
-    for (let i = statusRef.current.enrolled_sessions; i < DEMO_ENROLL && !statusRef.current.template_ready; i++) {
+  // the story sets the rhythm set-up itself on every step: not done before the set-up step, done after it
+  const enrollAt = STEPS.findIndex((x) => x.act === 'enroll')
+  function setEnrolled(n: number) {
+    const st = { user_id: userId, enrolled_sessions: n, template_ready: n >= DEMO_ENROLL }
+    statusRef.current = st; setStatus(st)
+  }
+  async function ensureEnrolled(show: boolean, ok = () => true) {
+    for (let i = statusRef.current.enrolled_sessions; i < DEMO_ENROLL && !statusRef.current.template_ready && ok(); i++) {
       if (show) await replay(seq.enroll[i], { en: `Hà sets her rhythm · ${i + 1}/${DEMO_ENROLL}`, vi: `Hà đặt nhịp · ${i + 1}/${DEMO_ENROLL}` })
-      await enrollWith(seq.enroll[i])
+      if (!ok()) return
+      await enrollWith(seq.enroll[i], ok)
+      if (!ok()) return
       statusRef.current = { ...statusRef.current, enrolled_sessions: i + 1 }
     }
   }
@@ -155,19 +166,33 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     if (!story || !started) return
     play(STEPS[step].cue)
     const act = STEPS[step].act
-    if (act === 'owner' || act === 'bot' || act === 'friend') setOutcome(null)
+    // Every step starts from the same phone state, whichever step came before (playing on, Back, or a jump from the
+    // step names), so nothing from another step shows here and nothing runs backwards:
+    //   before the set-up step: not set up yet  ·  the set-up step: starts from 0 and replays Hà's 5 entries
+    //   after it: already set up, the wallet on its home screen  ·  a transfer step: plays its own transfer
+    setOutcome(null); setGhost(null)
+    setEnrolled(enrollAt >= 0 && step <= enrollAt ? 0 : DEMO_ENROLL)
+    // Leaving the step (Next, Back, a step name) cancels its action: nothing it was still doing reaches the next step, and the
+    // story timer is not left waiting for an action that will never end (it froze the story before).
     let alive = true
+    const ok = () => alive
     const run = async (fn: () => Promise<void>) => {
       setActing(true); setError(null)
       try { await fn() } catch (e) { if (alive) fail(e) } finally { if (alive) { setActing(false); setGhost(null) } }
     }
+    const transfer = (s: SessionIn, ctx: PayCtx & { id: string }, who: L) => run(async () => {
+      await sleep(400)
+      if (!alive) return
+      await replay(s, who, ctx)
+      if (alive) await scoreWith(s, ctx, who, ok)
+    })
     const me = { id: 'me', recipient: tx({ en: 'Mum', vi: 'Mẹ' }), recipient_is_new: false, amount: 500_000 }
     const stranger = (amount: number) => ({ id: 'new', recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount })
-    if (act === 'enroll') run(() => ensureEnrolled(true))
-    else if (act === 'owner') run(async () => { await ensureEnrolled(false); await sleep(900); await replay(seq.owner, WHO.owner, me); await scoreWith(seq.owner, me, WHO.owner) })
-    else if (act === 'bot') run(async () => { await ensureEnrolled(false); await sleep(900); await replay(seq.bot, WHO.bot, stranger(20_000_000)); await scoreWith(seq.bot, stranger(20_000_000), WHO.bot) })
-    else if (act === 'friend') run(async () => { await ensureEnrolled(false); await sleep(900); await replay(seq.friend, WHO.friend, stranger(2_000_000)); await scoreWith(seq.friend, stranger(2_000_000), WHO.friend) })
-    return () => { alive = false }
+    if (act === 'enroll') run(() => ensureEnrolled(true, ok))
+    else if (act === 'owner') transfer(seq.owner, me, WHO.owner)
+    else if (act === 'bot') transfer(seq.bot, stranger(20_000_000), WHO.bot)
+    else if (act === 'friend') transfer(seq.friend, stranger(2_000_000), WHO.friend)
+    return () => { alive = false; setActing(false); setGhost(null) }
   }, [step, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const mode = status.template_ready ? 'pay' : 'enroll'
@@ -179,7 +204,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           <span className="chip sim"><T k="simulated" /></span>
           <h1>{storyCase ? tx(STORIES[storyCase].title) : tx({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })}</h1>
           <p className="muted">{story
-            ? tx({ en: 'A static walkthrough: the decisions below are illustrative and nothing is sent anywhere. The live scoring runs on the phone app.', vi: 'Bản minh hoạ tĩnh: các quyết định dưới đây là ví dụ, không gửi dữ liệu đi đâu. Chấm điểm thật chạy trên app điện thoại.' })
+            ? tx({ en: 'Static walkthrough with example decisions; nothing is sent. Live scoring runs in the phone app.', vi: 'Minh hoạ tĩnh với quyết định mẫu, không gửi dữ liệu. Chấm điểm thật chạy trên app điện thoại.' })
             : tx({ en: `Set your rhythm with ${DEMO_ENROLL} PIN entries (${DEMO_PIN}), then make a transfer, hand the phone to a friend, or let the malware try.`, vi: `Đặt nhịp bằng ${DEMO_ENROLL} lần nhập PIN (${DEMO_PIN}), rồi chuyển tiền, đưa máy cho người khác thử, hoặc để mã độc thử.` })}</p>
         </div>
         <div className="row">
@@ -197,7 +222,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       <div className="demo-grid">
         <div className="demo-phone">
           <Wallet mode={mode} enrollStep={Math.min(status.enrolled_sessions + 1, DEMO_ENROLL)} busy={busy || (acting && !ghost)} outcome={outcome} ghost={ghost}
-            onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} />
+            onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} viewOnly={story} scene={story ? step : undefined} />
         </div>
 
         <div className="demo-side">
@@ -205,7 +230,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           {story ? (
             <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
               hold={acting} onExit={() => { window.location.hash = '#/demo' }}>
-              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} />
+              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
             </StoryPanel>
           ) : <>
           <section className="box" aria-live="polite">
@@ -304,8 +329,9 @@ const NEXT: Record<Score['action'], L> = {
 const STATUS: Record<Score['action'], string> = { allow: 'matched', step_up: 'sent', hold: 'discrepancy' }
 
 /** What Innate sees or does on this story step, in one frame of the same height on every step. */
-function StoryDetail({ act, outcome, enrolled, attempts, sample, busy }: { act: Act; outcome: Score | null; enrolled: number; attempts: Attempt[]; sample: SessionIn; busy: boolean }) {
+function StoryDetail({ act, outcome, enrolled, attempts, sample, busy, onNext }: { act: Act; outcome: Score | null; enrolled: number; attempts: Attempt[]; sample: SessionIn; busy: boolean; onNext: () => void }) {
   const { t, lang, pct } = useT()
+  const [denied, setDenied] = useState(false) // malware step: Hà tapped Deny (this block is remounted on every step)
   const tx = (x: L) => x[lang]
   const head = (h: L, tag?: ReactNode) => <div className="sp-dhead"><h3>{tx(h)}</h3>{tag}</div>
   const note = (x: L) => <p className="sp-note">{tx(x)}</p>
@@ -365,9 +391,14 @@ function StoryDetail({ act, outcome, enrolled, attempts, sample, busy }: { act: 
           <li>{tx({ en: 'View and control screen', vi: 'Xem và điều khiển màn hình' })}</li>
           <li>{tx({ en: 'View and perform actions', vi: 'Xem và thực hiện thao tác' })}</li>
         </ul>
-        <div className="row"><span className="btn ghost small" aria-hidden="true">{tx({ en: 'Deny', vi: 'Từ chối' })}</span><span className="btn small" aria-hidden="true">{tx({ en: 'Allow', vi: 'Cho phép' })}</span></div>
+        <div className="row">
+          <button type="button" className="btn ghost small" aria-pressed={denied} onClick={() => { play('click'); setDenied(true) }}>{tx({ en: 'Deny', vi: 'Từ chối' })}</button>
+          <button type="button" className="btn small" onClick={() => { play('click'); onNext() }}>{tx({ en: 'Allow', vi: 'Cho phép' })}</button>
+        </div>
       </div>
-      {note({ en: 'Banking malware such as RedHook and Gigabud uses this permission to tap on the victim’s behalf.', vi: 'Mã độc ngân hàng như RedHook, Gigabud dùng quyền này để bấm thay nạn nhân.' })}
+      {note(denied
+        ? { en: 'Denied: the malware cannot tap for Hà. In this story she tapped Allow: press it to see what happens next.', vi: 'Từ chối thì mã độc không bấm thay Hà được. Trong câu chuyện này Hà đã bấm Cho phép: bấm thử để xem chuyện gì xảy ra.' }
+        : { en: 'Banking malware such as RedHook and Gigabud uses this permission to tap on the victim’s behalf.', vi: 'Mã độc ngân hàng như RedHook, Gigabud dùng quyền này để bấm thay nạn nhân.' })}
     </>
   }
   if (act === 'steal') {

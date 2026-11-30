@@ -566,7 +566,9 @@ tr.hl td { background: var(--tint-blue); font-weight: 700; }
 
 /* ===== workspace ===== */
 .ws { padding-top: calc(var(--nav-h) + 56px); padding-bottom: 80px; }
-.ws-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+/* title, one line of description, then the buttons on their own row: the same layout in every language (the longer Vietnamese
+   title used to push the buttons under the text while English kept them on the right) */
+.ws-head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
 .ws-head h1 { font-family: var(--f-display); font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; text-transform: uppercase; }
 :lang(vi) .ws-head h1 { line-height: 1.25; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
@@ -674,8 +676,9 @@ textarea { resize: vertical; min-height: 84px; }
 .sp-dots i.on { background: var(--lime); }
 .sp-learn { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .sp-learn li { padding: 6px 12px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
-.sp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.sp-rows li { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; }
+.sp-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 12px; }
+/* one shared label column, as wide as the widest label ("Xác minh thêm" did not fit a fixed 128px and ran into the text) */
+.sp-rows li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; font-size: 14px; line-height: 1.45; }
 .sp-rows li .status { justify-self: start; }
 .sp-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .start-card { width: min(640px, 100%); gap: 16px; }
@@ -950,7 +953,8 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
   .sp-steps { gap: 4px; }
   .sp-label { display: none; }
   .sp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sp-rows li { grid-template-columns: 1fr; gap: 4px; }
+  .sp-rows { grid-template-columns: 1fr; }
+  .sp-rows li { gap: 4px; }
   .sp-controls .row { flex-wrap: nowrap; gap: 6px; }
   .sp-controls .btn.small { padding: 6px 10px; }
   .start-cast { grid-template-columns: 1fr; }

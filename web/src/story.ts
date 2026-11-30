@@ -50,7 +50,7 @@ export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; shor
 // Step texts follow the real phone app (#/try): rhythm set-up with 5 PIN entries and 3 copied sentences, the PIN typed at the
 // transfer confirmation, then allow / step-up (copy a new sentence, its typing is compared; 2 misses lock) / hold (transfers lock, a code goes to the email).
 const SDK: StoryStep = {
-  id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 11,
+  id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 8,
   short: { en: 'Add the SDK', vi: 'Gắn SDK' },
   title: { en: 'The wallet adds Innate to its PIN pad', vi: 'Ví gắn Innate vào bàn phím PIN' },
   body: {
@@ -59,7 +59,7 @@ const SDK: StoryStep = {
   },
 }
 const ENROLL: StoryStep = {
-  id: 'enroll', who: 'ha', also: [], cue: 'extract', act: 'enroll', seconds: 16,
+  id: 'enroll', who: 'ha', also: [], cue: 'extract', act: 'enroll', seconds: 8,
   short: { en: 'Set the rhythm', vi: 'Đặt nhịp' },
   title: { en: 'Hà types her PIN 5 times', vi: 'Hà gõ PIN 5 lần để Innate học nhịp' },
   body: {
@@ -68,7 +68,7 @@ const ENROLL: StoryStep = {
   },
 }
 const OWNER: StoryStep = {
-  id: 'owner', who: 'ha', also: [], cue: 'reconcile', act: 'owner', seconds: 11,
+  id: 'owner', who: 'ha', also: [], cue: 'reconcile', act: 'owner', seconds: 8,
   short: { en: 'Owner pays', vi: 'Chủ ví chuyển' },
   title: { en: 'Hà sends 500,000 ₫ to her mum', vi: 'Hà chuyển 500.000 ₫ cho mẹ' },
   body: {
@@ -82,7 +82,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
     steps: [
       SDK, ENROLL, OWNER,
       {
-        id: 'officer', who: 'an', also: ['ha'], cue: 'scan', act: 'malware-setup', seconds: 11,
+        id: 'officer', who: 'an', also: ['ha'], cue: 'scan', act: 'malware-setup', seconds: 8,
         short: { en: 'Fake call', vi: 'Cuộc gọi giả' },
         title: { en: 'A scammer talks Hà into a fake app', vi: 'Kẻ gian dụ Hà cài ứng dụng giả' },
         body: {
@@ -91,7 +91,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         },
       },
       {
-        id: 'bot', who: 'an', also: ['ha'], cue: 'duplicate', act: 'bot', seconds: 13,
+        id: 'bot', who: 'an', also: ['ha'], cue: 'duplicate', act: 'bot', seconds: 9,
         short: { en: 'Malware pays', vi: 'Mã độc chuyển' },
         title: { en: '2 a.m.: the malware sends 20,000,000 ₫', vi: '2 giờ sáng: mã độc chuyển 20.000.000 ₫' },
         body: {
@@ -100,7 +100,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         },
       },
       {
-        id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
+        id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 9,
         short: { en: 'Policy', vi: 'Chính sách' },
         title: { en: 'Innate recommends, the wallet decides', vi: 'Innate đề xuất, ví quyết định' },
         body: {
@@ -115,7 +115,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
     steps: [
       SDK, ENROLL, OWNER,
       {
-        id: 'steal', who: 'bao', also: ['ha'], cue: 'scan', act: 'steal', seconds: 11,
+        id: 'steal', who: 'bao', also: ['ha'], cue: 'scan', act: 'steal', seconds: 8,
         short: { en: 'Phone taken', vi: 'Lấy máy' },
         title: { en: 'Bảo picks up Hà’s phone', vi: 'Bảo cầm điện thoại của Hà' },
         body: {
@@ -124,7 +124,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         },
       },
       {
-        id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 13,
+        id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 9,
         short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
         title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
         body: {
@@ -133,7 +133,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         },
       },
       {
-        id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 12,
+        id: 'policy', who: 'lananh', also: ['ha'], cue: 'done', act: 'policy', seconds: 9,
         short: { en: 'Policy', vi: 'Chính sách' },
         title: { en: 'Ask before blocking', vi: 'Hỏi thêm trước khi chặn' },
         body: {

@@ -8,6 +8,7 @@ import type { Layout } from './synth'
 // The demo wallet: a fictional e-wallet with the Innate SDK inside. Flow (docs/plan/bon-cong-pipeline.md §7.4):
 // unlock with the PIN (recorded, not scored, never blocks) → home → transfer → swipe up to confirm → Innate scores → result.
 // In enroll mode it only shows the PIN pad. A "ghost" script replays synthetic taps on the real keys (story, attacker cases).
+// viewOnly (the guided story): the wallet only plays the story; the visitor's taps are ignored, so they never mix with Hà's.
 export const DEMO_PIN = '159357'
 const CLEAR = 'C' // clears every digit typed so far (shown as Xoá / Delete), like the Try it (#/try) keypad
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
@@ -33,7 +34,9 @@ export type Ghost = { id: number; taps: Tap[]; label: L; pay?: { recipient: stri
 
 type Screen = 'home' | 'transfer' | 'account' | 'pin' | 'wait' | 'result'
 
-export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayout, onPin, onDone }: {
+export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayout, onPin, onDone, viewOnly = false, scene }: {
+  viewOnly?: boolean
+  scene?: number // story step: each new step starts the wallet on its home screen (pay) or the set-up PIN pad (enroll)
   mode: 'enroll' | 'pay'
   enrollStep: number
   busy: boolean
@@ -63,13 +66,15 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
 
   // a fresh recording for every attempt
   // pay mode keeps the unlock PIN's recording until the transfer is confirmed, so one session carries PIN + transfer taps
-  const toTransfer = () => { rec.current.screen('transfer'); setNote(null); setBank(null); setAcct(''); setScreen('transfer') }
+  const toTransfer = () => { if (viewOnly) return; rec.current.screen('transfer'); setNote(null); setBank(null); setAcct(''); setScreen('transfer') }
+  // after a result: back to the (still unlocked) home screen, with a fresh recording for the next transfer
+  const toHome = () => { rec.current = new Recorder(); rec.current.screen('home'); setDigits(''); setNote(null); setBank(null); setAcct(''); setScreen('home') }
   const begin = (s: Screen) => { rec.current = new Recorder(); rec.current.screen(s); setDigits(''); setNote(null); setBank(null); setAcct(''); setScreen(s) }
   const bankLen = BANKS.find((b) => b.id === bank)?.len ?? 14
   const acctReady = !!bank && acct.length === bankLen
   // account digits: the SDK records when each key was pressed and deletions, never the digits (account numbers are personal data)
   const acctPress = (k: string) => {
-    if (busy || ghost) return
+    if (busy || ghost || viewOnly) return
     if (k === '⌫') { if (acct) { setAcct(acct.slice(0, -1)); rec.current.field('recipient', 'delete') } return }
     if (k === CLEAR) { if (acct) { setAcct(''); rec.current.field('recipient', 'delete') } return }
     if (!k || acct.length >= bankLen) return
@@ -78,12 +83,17 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   useEffect(() => { begin('pin') }, [mode, enrollStep]) // eslint-disable-line react-hooks/exhaustive-deps
   const screenRef = useRef(screen)
   screenRef.current = screen
-  // pay mode: a result shows the result screen; clearing it locks the wallet again (next attempt starts at the PIN)
+  // pay mode: a result shows the result screen; "Back to home" (clearing it) goes to the home screen, as its label says
   useEffect(() => {
     if (mode !== 'pay') return
     if (outcome) setScreen('result')
-    else if (screenRef.current === 'result') begin('pin')
+    else if (screenRef.current === 'result') toHome()
   }, [outcome, mode]) // eslint-disable-line react-hooks/exhaustive-deps
+  // story: a new step (or the set-up state it brings) resets the screen; declared after the effects above so it wins
+  useEffect(() => {
+    if (scene == null) return
+    if (mode === 'pay') toHome(); else begin('pin')
+  }, [scene, mode]) // eslint-disable-line react-hooks/exhaustive-deps
   // while the API works the screen turns into a spinner (enroll: after the PIN; pay: after the transfer confirm)
   useEffect(() => {
     if (busy) { setScreen((s) => (s === 'pin' || s === 'transfer' ? 'wait' : s)); return }
@@ -144,7 +154,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   const keyboardPress = () => { setDigits(''); rec.current.clearTaps(); setNote(KEYBOARD_NOTE) }
 
   const press = (k: string) => {
-    if (busy || ghost) return
+    if (busy || ghost || viewOnly) return
     if (k === '⌫') { // delete one digit, and its tap, so the recorded rhythm still matches the digits
       if (!digits) return
       setDigits(digits.slice(0, -1)); rec.current.popTap(); setNote(null); return
@@ -172,16 +182,16 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   }
 
   useEffect(() => {
-    if (screen !== 'pin' || ghost) return
+    if (screen !== 'pin' || ghost || viewOnly) return
     const onKey = (e: KeyboardEvent) => {
       if (/^[0-9]$/.test(e.key) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) keyboardPress()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [screen, ghost]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [screen, ghost, viewOnly]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const keyDown = (e: RPointerEvent<HTMLButtonElement>, k: string) => {
-    if (busy || ghost || !k || k === '⌫' || k === CLEAR) return
+    if (busy || ghost || viewOnly || !k || k === '⌫' || k === CLEAR) return
     rec.current.keyDown(e.nativeEvent, k, e.currentTarget)
     setPressed(k)
   }
@@ -190,11 +200,13 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   const swipe = {
     onPointerDown: (e: RPointerEvent<HTMLDivElement>) => { e.currentTarget.setPointerCapture(e.pointerId); rec.current.swipeStart(e.nativeEvent) },
     onPointerMove: (e: RPointerEvent<HTMLDivElement>) => rec.current.swipeMove(e.nativeEvent),
-    onPointerUp: () => { if (rec.current.swipeEnd() < -60) confirm() },
+    // a swipe up confirms; so does a plain tap or click (a mouse cannot swipe, and the bar used to ignore clicks)
+    onPointerUp: () => { const dy = rec.current.swipeEnd(); if (dy < -60 || Math.abs(dy) < 8) confirm() },
   }
   const needAcct = recipient === 'new' && !acctReady
   // confirming the transfer is where Innate scores the session (PIN recorded at unlock + this transfer)
   const confirm = () => {
+    if (viewOnly || busy || ghost) return
     if (needAcct) { rec.current.screen('account'); setScreen('account'); return }
     onPin(rec.current, ctx())
   }
@@ -206,7 +218,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   const act = outcome?.action
 
   return (
-    <div className="wallet" aria-label={lang === 'en' ? 'Demo wallet' : 'Ví demo'}>
+    <div className={`wallet ${viewOnly ? 'is-view' : ''}`} aria-label={lang === 'en' ? 'Demo wallet' : 'Ví demo'}>
       <div className="wallet-notch" aria-hidden="true" />
       <div className="wallet-screen">
         <div className="wallet-status"><span>9:41</span><span className="mono">Innate SDK</span></div>
@@ -251,10 +263,10 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
                 ))}
               </div>
             </fieldset>
-            <div className="w-swipe" {...swipe} role="button" tabIndex={0} aria-label={lang === 'en' ? 'Swipe up to continue' : 'Vuốt lên để tiếp tục'}
+            <div className="w-swipe" {...swipe} role="button" tabIndex={0} aria-label={lang === 'en' ? 'Swipe up or tap to continue' : 'Vuốt lên hoặc chạm để tiếp tục'}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') confirm() }}>
               <span className="w-swipe-arrow" aria-hidden="true">↑</span>
-              {lang === 'en' ? 'Swipe up to continue' : 'Vuốt lên để tiếp tục'}
+              {lang === 'en' ? 'Swipe up or tap to continue' : 'Vuốt lên hoặc chạm để tiếp tục'}
             </div>
           </div>
         )}
@@ -292,7 +304,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
             <h3>{mode === 'enroll'
               ? (lang === 'en' ? `Set your rhythm · ${enrollStep}/${DEMO_ENROLL}` : `Đặt nhịp · lần ${enrollStep}/${DEMO_ENROLL}`)
               : (lang === 'en' ? 'Unlock your wallet' : 'Mở ví bằng PIN')}</h3>
-            <p className="w-hint">{ghost ? tx(ghost.label) : mode === 'enroll' ? (lang === 'en' ? `Demo PIN ${DEMO_PIN}` : `PIN demo ${DEMO_PIN}`)
+            <p className="w-hint">{ghost ? tx(ghost.label) : viewOnly ? (lang === 'en' ? 'The story plays here. To type yourself: Try it myself.' : 'Câu chuyện đang phát. Muốn tự gõ: bấm Tự thử.') : mode === 'enroll' ? (lang === 'en' ? `Demo PIN ${DEMO_PIN}` : `PIN demo ${DEMO_PIN}`)
               : (lang === 'en' ? `Demo PIN ${DEMO_PIN} · recorded, not scored yet` : `PIN demo ${DEMO_PIN} · chỉ ghi, chưa chấm điểm`)}</p>
             <div className={`w-dots ${shake ? 'shake' : ''}`} aria-label={`${digits.length}/${DEMO_PIN.length}`}>
               {Array.from({ length: DEMO_PIN.length }, (_, i) => i).map((i) => <i key={i} className={i < digits.length ? 'on' : ''} />)}
@@ -322,7 +334,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
               : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. The app shows a sentence; how it is typed is compared with the owner’s, and 2 misses lock transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. App đưa một câu; cách gõ được so với chủ ví, không khớp 2 lần thì ví khoá chuyển tiền.')
               : (lang === 'en' ? 'Transfers are locked and an unlock code was emailed to the owner.' : 'Ví đã khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.')}</p>
             <span className={`status ${act === 'allow' ? 'matched' : act === 'step_up' ? 'sent' : 'discrepancy'}`}>{t(`act_${act!}`)}</span>
-            <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>
+            {!viewOnly && <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>}
           </div>
         )}
       </div>
