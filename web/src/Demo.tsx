@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { explanationText, reasonText, type Score, type SessionIn, type UserStatus } from './api'
-import { simEnroll, simScore, type SimWho } from './demoSim'
+import { DEMO_ENROLL, simEnroll, simScore, type SimWho } from './demoSim'
 import { navHistory, store } from './App'
-import BehindScenes from './BehindScenes'
 import type { Recorder } from './capture'
 import { useT } from './i18n'
 import { isMuted, play, setMuted, unlock } from './sound'
-import { STORIES, stepsOf, persona, type PersonaId, type StoryCase } from './story'
-import { StoryBar, StoryStart } from './StoryBar'
+import { STORIES, stepsOf, persona, type Act, type PersonaId, type StoryCase } from './story'
+import { StoryPanel, StoryStart } from './StoryBar'
 import { FRIEND, OWNER, botSession, humanSession, rng, withAccount, type Layout } from './synth'
 import { T, Tx } from './ui'
 import Wallet, { DEMO_PIN, type Account, type Ghost, type PayCtx } from './Wallet'
@@ -137,7 +136,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     const g = rng(STORY_SEED)
     const l = DEFAULT_LAYOUT
     return {
-      enroll: [0, 1, 2].map(() => humanSession(userId, DEMO_PIN, l, OWNER, g)),
+      enroll: Array.from({ length: DEMO_ENROLL }, () => humanSession(userId, DEMO_PIN, l, OWNER, g)),
       owner: humanSession(userId, DEMO_PIN, l, OWNER, g),
       friend: humanSession(userId, DEMO_PIN, l, FRIEND, g),
       bot: botSession(userId, DEMO_PIN, l),
@@ -145,8 +144,8 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   }, [userId])
 
   async function ensureEnrolled(show: boolean) {
-    for (let i = statusRef.current.enrolled_sessions; i < 3 && !statusRef.current.template_ready; i++) {
-      if (show) await replay(seq.enroll[i], { en: `Hà enrolls · ${i + 1}/3`, vi: `Hà đăng ký · ${i + 1}/3` })
+    for (let i = statusRef.current.enrolled_sessions; i < DEMO_ENROLL && !statusRef.current.template_ready; i++) {
+      if (show) await replay(seq.enroll[i], { en: `Hà sets her rhythm · ${i + 1}/${DEMO_ENROLL}`, vi: `Hà đặt nhịp · ${i + 1}/${DEMO_ENROLL}` })
       await enrollWith(seq.enroll[i])
       statusRef.current = { ...statusRef.current, enrolled_sessions: i + 1 }
     }
@@ -156,6 +155,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     if (!story || !started) return
     play(STEPS[step].cue)
     const act = STEPS[step].act
+    if (act === 'owner' || act === 'bot' || act === 'friend') setOutcome(null)
     let alive = true
     const run = async (fn: () => Promise<void>) => {
       setActing(true); setError(null)
@@ -170,7 +170,6 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     return () => { alive = false }
   }, [step, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const act = story && started ? STEPS[step].act : null
   const mode = status.template_ready ? 'pay' : 'enroll'
 
   return (
@@ -181,7 +180,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           <h1>{storyCase ? tx(STORIES[storyCase].title) : tx({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })}</h1>
           <p className="muted">{story
             ? tx({ en: 'A static walkthrough: the decisions below are illustrative and nothing is sent anywhere. The live scoring runs on the phone app.', vi: 'Bản minh hoạ tĩnh: các quyết định dưới đây là ví dụ, không gửi dữ liệu đi đâu. Chấm điểm thật chạy trên app điện thoại.' })
-            : tx({ en: `Enroll your rhythm with three PIN entries (${DEMO_PIN}), then make a transfer, hand the phone to a friend, or let the malware try.`, vi: `Đăng ký nhịp bằng ba lần nhập PIN (${DEMO_PIN}), rồi chuyển tiền, đưa máy cho người khác thử, hoặc để mã độc thử.` })}</p>
+            : tx({ en: `Set your rhythm with ${DEMO_ENROLL} PIN entries (${DEMO_PIN}), then make a transfer, hand the phone to a friend, or let the malware try.`, vi: `Đặt nhịp bằng ${DEMO_ENROLL} lần nhập PIN (${DEMO_PIN}), rồi chuyển tiền, đưa máy cho người khác thử, hoặc để mã độc thử.` })}</p>
         </div>
         <div className="row">
           {storyCase ? <>
@@ -197,14 +196,18 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
 
       <div className="demo-grid">
         <div className="demo-phone">
-          <Wallet mode={mode} enrollStep={Math.min(status.enrolled_sessions + 1, 3)} busy={busy || (acting && !ghost)} outcome={outcome} ghost={ghost}
+          <Wallet mode={mode} enrollStep={Math.min(status.enrolled_sessions + 1, DEMO_ENROLL)} busy={busy || (acting && !ghost)} outcome={outcome} ghost={ghost}
             onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} />
         </div>
 
         <div className="demo-side">
           {error && <p className="callout strong" role="alert">{tx(error)}</p>}
-          {act && <ActPanel act={act} attempts={attempts} sample={seq.owner} />}
-
+          {story ? (
+            <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
+              hold={acting} onExit={() => { window.location.hash = '#/demo' }}>
+              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} />
+            </StoryPanel>
+          ) : <>
           <section className="box" aria-live="polite">
             <div className="box-head">
               <h2>{tx({ en: 'Innate decision', vi: 'Quyết định của Innate' })}</h2>
@@ -224,11 +227,11 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
             ) : (
               <p className="muted">{status.template_ready
                 ? tx({ en: 'Make a transfer to see how Innate scores it.', vi: 'Chuyển tiền để xem Innate chấm điểm thế nào.' })
-                : tx({ en: `Enrollment ${status.enrolled_sessions}/3. Type the PIN on the wallet as you normally would.`, vi: `Đăng ký ${status.enrolled_sessions}/3. Gõ PIN trên ví như bình thường.` })}</p>
+                : tx({ en: `Rhythm ${status.enrolled_sessions}/${DEMO_ENROLL}. Type the PIN on the wallet as you normally would.`, vi: `Đặt nhịp ${status.enrolled_sessions}/${DEMO_ENROLL}. Gõ PIN trên ví như bình thường.` })}</p>
             )}
           </section>
 
-          {!story && (
+          {(
             <section className="box">
               <div className="box-head"><h2>{tx({ en: 'Two cases to try', vi: 'Hai trường hợp để thử' })}</h2><span className="chip sim"><T k="simulated" /></span></div>
               <p className="muted">{tx({ en: 'The PIN is recorded when the wallet unlocks and never blocks; Innate scores at the transfer confirmation. Static demo: the decisions are illustrative, not scored. Real attacks run from attacker/ (adb) against the API.', vi: 'PIN được ghi lúc mở ví và không chặn; Innate chấm điểm ở bước xác nhận chuyển tiền. Bản demo tĩnh: quyết định là ví dụ minh hoạ, không chấm thật. Tấn công thật chạy bằng attacker/ (adb) vào API.' })}</p>
@@ -248,12 +251,12 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           <section className="box">
             <div className="box-head">
               <h2>{tx({ en: 'Account', vi: 'Tài khoản' })}</h2>
-              {!story && <button className="btn ghost small" onClick={resetUser} disabled={busy}>{tx({ en: 'Start over', vi: 'Làm lại từ đầu' })}</button>}
+              {<button className="btn ghost small" onClick={resetUser} disabled={busy}>{tx({ en: 'Start over', vi: 'Làm lại từ đầu' })}</button>}
             </div>
             <p className="muted mono mini">{userId}</p>
             <p className="muted">{status.template_ready
               ? tx({ en: 'Rhythm enrolled and locked.', vi: 'Đã đăng ký nhịp và khoá mẫu chuẩn.' })
-              : tx({ en: `Enrolled ${status.enrolled_sessions}/3`, vi: `Đã đăng ký ${status.enrolled_sessions}/3` })}</p>
+              : tx({ en: `Rhythm ${status.enrolled_sessions}/${DEMO_ENROLL}`, vi: `Đã đặt nhịp ${status.enrolled_sessions}/${DEMO_ENROLL}` })}</p>
             {attempts.length > 0 && (
               <div className="table-scroll" style={{ marginTop: 12 }}>
                 <table className="mini">
@@ -265,6 +268,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
               </div>
             )}
           </section>
+          </>}
         </div>
       </div>
 
@@ -277,14 +281,6 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           if (navHistory.count > 0) window.history.back()
           else window.location.hash = '#/'
         }} />
-      )}
-      {story && started && (
-        <>
-          <div className="story-pad" aria-hidden="true" />
-          <BehindScenes id={STEPS[step].id} />
-          <StoryBar storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
-            hold={acting} onExit={() => { window.location.hash = '#/demo' }} />
-        </>
       )}
     </div>
   )
@@ -300,79 +296,117 @@ function Meter({ label, v, text, danger }: { label: string; v: number; text: str
   )
 }
 
-/** Story panels for the steps that explain rather than score. */
-function ActPanel({ act, attempts, sample }: { act: string; attempts: Attempt[]; sample: SessionIn }) {
-  const { t, lang } = useT()
+const NEXT: Record<Score['action'], L> = {
+  allow: { en: 'The money goes at once.', vi: 'Tiền đi ngay.' },
+  step_up: { en: 'The app asks for the owner’s sentence. 3 wrong tries lock transfers and email the owner a code.', vi: 'App hỏi câu của chủ ví. Sai 3 lần thì ví khoá chuyển tiền và gửi mã về email chủ ví.' },
+  hold: { en: 'The wallet locks transfers and emails the owner an unlock code.', vi: 'Ví khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.' },
+}
+const STATUS: Record<Score['action'], string> = { allow: 'matched', step_up: 'sent', hold: 'discrepancy' }
+
+/** What Innate sees or does on this story step, in one frame of the same height on every step. */
+function StoryDetail({ act, outcome, enrolled, attempts, sample, busy }: { act: Act; outcome: Score | null; enrolled: number; attempts: Attempt[]; sample: SessionIn; busy: boolean }) {
+  const { t, lang, pct } = useT()
   const tx = (x: L) => x[lang]
-  const who = (id: PersonaId) => persona(id).name
+  const head = (h: L, tag?: ReactNode) => <div className="sp-dhead"><h3>{tx(h)}</h3>{tag}</div>
+  const note = (x: L) => <p className="sp-note">{tx(x)}</p>
   if (act === 'sdk') {
     const tap = sample.pin_taps[0]
-    return (
-      <section className="box act-panel">
-        <div className="box-head"><h2>{tx({ en: 'What the SDK sends', vi: 'SDK gửi gì' })}</h2><span className="chip sim">SessionIn</span></div>
-        <pre className="code">{JSON.stringify({ key: tap.key, t_down: tap.t_down, t_up: tap.t_up, x: tap.x, y: tap.y, w: tap.w, key_cx: tap.key_cx, key_w: tap.key_w }, null, 1)}</pre>
-        <p className="muted mini">{tx({ en: 'One tap of the PIN entry: press and release times, finger position and key centre. Plus swipes and screen idle times.', vi: 'Một cú chạm khi nhập PIN: thời điểm nhấn và nhả, vị trí ngón tay và tâm phím. Kèm các lần vuốt và thời gian dừng ở mỗi màn hình.' })}</p>
-      </section>
-    )
+    const facts: [L, string][] = [
+      [{ en: 'Key', vi: 'Phím' }, String(tap.key)],
+      [{ en: 'Pressed at', vi: 'Nhấn lúc' }, `${Math.round(tap.t_down)} ms`],
+      [{ en: 'Released at', vi: 'Nhả lúc' }, `${Math.round(tap.t_up)} ms`],
+      [{ en: 'Held for', vi: 'Giữ trong' }, `${Math.round(tap.t_up - tap.t_down)} ms`],
+      [{ en: 'Finger at', vi: 'Ngón tay chạm' }, `x ${Math.round(tap.x)} · y ${Math.round(tap.y)}`],
+      [{ en: 'Key centre', vi: 'Tâm phím' }, `x ${Math.round(tap.key_cx)} · y ${Math.round(tap.key_cy)}`],
+    ]
+    return <>
+      {head({ en: 'One tap, as sent to the API', vi: 'Một cú chạm gửi lên API' }, <span className="chip">SessionIn</span>)}
+      <dl className="sp-facts">{facts.map(([k, v]) => <div key={k.en}><dt>{tx(k)}</dt><dd>{v}</dd></div>)}</dl>
+      {note({ en: 'Times in milliseconds, positions in screen pixels. Swipes and the time on each screen are sent too.', vi: 'Thời gian tính bằng mili giây, vị trí bằng pixel màn hình. Kèm các lần vuốt và thời gian dừng ở mỗi màn hình.' })}
+    </>
+  }
+  if (act === 'enroll') {
+    const done = enrolled >= DEMO_ENROLL
+    return <>
+      {head({ en: 'Rhythm set-up', vi: 'Đặt nhịp' }, <span className={`status ${done ? 'matched' : 'sent'}`}>{enrolled}/{DEMO_ENROLL}</span>)}
+      <div className="sp-dots" aria-label={`${enrolled}/${DEMO_ENROLL}`}>{Array.from({ length: DEMO_ENROLL }, (_, i) => <i key={i} className={i < enrolled ? 'on' : ''} />)}</div>
+      <ul className="sp-learn">
+        <li>{tx({ en: 'How long each key is held', vi: 'Giữ mỗi phím bao lâu' })}</li>
+        <li>{tx({ en: 'The gaps between keys', vi: 'Nghỉ bao lâu giữa hai phím' })}</li>
+        <li>{tx({ en: 'Where the finger lands', vi: 'Ngón tay chạm lệch về đâu' })}</li>
+      </ul>
+      {note(done
+        ? { en: 'The rhythm is locked. Next in the app: Hà types a sentence only she knows, twice.', vi: 'Mẫu nhịp đã khoá. Bước tiếp trong app: Hà gõ hai lần một câu chỉ mình nhớ.' }
+        : { en: 'Each entry is one sample of Hà’s rhythm.', vi: 'Mỗi lần gõ là một mẫu nhịp của Hà.' })}
+    </>
+  }
+  if (act === 'owner' || act === 'bot' || act === 'friend') {
+    if (!outcome) return <>
+      {head({ en: 'Innate decision', vi: 'Quyết định của Innate' })}
+      <p className="sp-wait">{busy ? tx({ en: 'Typing the PIN… Innate scores at the transfer confirmation.', vi: 'Đang gõ PIN… Innate chấm điểm ở bước xác nhận chuyển tiền.' }) : ''}</p>
+    </>
+    return <>
+      {head({ en: 'Innate decision', vi: 'Quyết định của Innate' }, <span className={`status ${STATUS[outcome.action]}`}>{t(`act_${outcome.action}`)}</span>)}
+      <div className="meters">
+        <Meter label={t('humanScore')} v={outcome.human_score} text={pct(outcome.human_score)} />
+        <Meter label={t('ownerMatch')} v={outcome.owner_match ?? 0} text={pct(outcome.owner_match)} />
+        <Meter label={t('riskScore')} v={outcome.risk_score} text={pct(outcome.risk_score)} danger />
+      </div>
+      {outcome.reasons.length > 0 && <ul className="pills reasons">{outcome.reasons.map((r) => <li key={r}>{reasonText(r, lang)}</li>)}</ul>}
+      <p className="sp-next"><b>{tx({ en: 'Then: ', vi: 'Tiếp theo: ' })}</b>{tx(NEXT[outcome.action])}</p>
+    </>
   }
   if (act === 'malware-setup') {
-    return (
-      <section className="box act-panel">
-        <div className="box-head"><h2>{tx({ en: 'The fake app asks', vi: 'Ứng dụng giả xin quyền' })}</h2><span className="chip sim"><T k="simulated" /></span></div>
-        <div className="perm">
-          <b>{tx({ en: 'Allow “Public Services ID” to control your device?', vi: 'Cho phép “Dịch vụ công ID” điều khiển thiết bị?' })}</b>
-          <ul>
-            <li>{tx({ en: 'View and control screen', vi: 'Xem và điều khiển màn hình' })}</li>
-            <li>{tx({ en: 'View and perform actions', vi: 'Xem và thực hiện thao tác' })}</li>
-          </ul>
-          <div className="row"><span className="btn ghost small" aria-hidden="true">{tx({ en: 'Deny', vi: 'Từ chối' })}</span><span className="btn small" aria-hidden="true">{tx({ en: 'Allow', vi: 'Cho phép' })}</span></div>
-        </div>
-        <p className="muted mini">{tx({ en: 'Banking malware such as RedHook and Gigabud uses this permission to tap on the victim’s behalf.', vi: 'Mã độc ngân hàng như RedHook, Gigabud dùng quyền này để bấm thay nạn nhân.' })}</p>
-      </section>
-    )
+    return <>
+      {head({ en: 'The fake app asks', vi: 'Ứng dụng giả xin quyền' }, <span className="chip sim"><T k="simulated" /></span>)}
+      <div className="perm">
+        <b>{tx({ en: 'Allow “Public Services ID” to control your device?', vi: 'Cho phép “Dịch vụ công ID” điều khiển thiết bị?' })}</b>
+        <ul>
+          <li>{tx({ en: 'View and control screen', vi: 'Xem và điều khiển màn hình' })}</li>
+          <li>{tx({ en: 'View and perform actions', vi: 'Xem và thực hiện thao tác' })}</li>
+        </ul>
+        <div className="row"><span className="btn ghost small" aria-hidden="true">{tx({ en: 'Deny', vi: 'Từ chối' })}</span><span className="btn small" aria-hidden="true">{tx({ en: 'Allow', vi: 'Cho phép' })}</span></div>
+      </div>
+      {note({ en: 'Banking malware such as RedHook and Gigabud uses this permission to tap on the victim’s behalf.', vi: 'Mã độc ngân hàng như RedHook, Gigabud dùng quyền này để bấm thay nạn nhân.' })}
+    </>
   }
   if (act === 'steal') {
-    return (
-      <section className="box act-panel">
-        <div className="box-head"><h2>{tx({ en: 'What Bảo knows', vi: 'Bảo biết gì' })}</h2><span className="chip sim"><T k="simulated" /></span></div>
-        <ul className="ctl-list compact">
-          <li><span className="status matched">{tx({ en: 'Knows', vi: 'Biết' })}</span> {tx({ en: 'the PIN 159357 (watched her type it)', vi: 'mã PIN 159357 (nhìn Hà gõ)' })}</li>
-          <li><span className="status discrepancy">{tx({ en: 'Cannot copy', vi: 'Không bắt chước được' })}</span> {tx({ en: 'her hold times, key gaps and where her finger lands', vi: 'thời gian giữ phím, khoảng nghỉ và chỗ ngón tay của Hà chạm' })}</li>
-        </ul>
-        <p className="muted mini">{tx({ en: 'Unlocking with the right PIN is only recorded. Innate decides when the transfer is confirmed.', vi: 'Mở khoá bằng PIN đúng chỉ được ghi lại. Innate quyết định khi xác nhận chuyển tiền.' })}</p>
-      </section>
-    )
+    return <>
+      {head({ en: 'What Bảo has', vi: 'Bảo có gì' })}
+      <ul className="sp-rows">
+        <li><span className="status matched">{tx({ en: 'Has', vi: 'Có' })}</span>{tx({ en: 'Hà’s phone and her PIN (he watched her type it)', vi: 'điện thoại và mã PIN của Hà (nhìn Hà gõ)' })}</li>
+        <li><span className="status discrepancy">{tx({ en: 'Lacks', vi: 'Không có' })}</span>{tx({ en: 'her touch rhythm: hold times, key gaps, where her finger lands', vi: 'nhịp chạm của Hà: thời gian giữ phím, khoảng nghỉ, chỗ ngón tay chạm' })}</li>
+        <li><span className="status discrepancy">{tx({ en: 'Lacks', vi: 'Không có' })}</span>{tx({ en: 'the sentence only Hà knows', vi: 'câu xác minh chỉ Hà biết' })}</li>
+      </ul>
+      {note({ en: 'Innate decides when the transfer is confirmed.', vi: 'Innate quyết định ở bước xác nhận chuyển tiền.' })}
+    </>
   }
   if (act === 'ops') {
     const flagged = attempts.filter((a) => a.score.action !== 'allow')
-    return (
-      <section className="box act-panel">
-        <div className="box-head"><h2>{tx({ en: 'Ops dashboard', vi: 'Bảng vận hành' })}</h2><span className="chip">{who('khoa')}</span></div>
-        <ul className="flag-list">
-          {flagged.map((a) => (
-            <li key={a.id}>
-              <span className={`status ${a.score.action === 'step_up' ? 'sent' : 'discrepancy'}`}>{t(`act_${a.score.action}`)}</span>
-              <span>{a.score.reasons.slice(0, 3).map((r) => reasonText(r, lang)).join(' · ')}</span>
-              <span className="status discrepancy">{tx({ en: 'Fraud', vi: 'Gian lận' })}</span>
-            </li>
-          ))}
-          {flagged.length === 0 && <li className="muted">{tx({ en: 'Play the earlier steps first.', vi: 'Hãy xem các bước trước trước.' })}</li>}
-        </ul>
-      </section>
-    )
+    return <>
+      {head({ en: 'Ops dashboard', vi: 'Bảng vận hành' }, <span className="chip">{persona('khoa').name}</span>)}
+      <ul className="sp-rows">
+        {flagged.map((a) => (
+          <li key={a.id}>
+            <span className={`status ${STATUS[a.score.action]}`}>{t(`act_${a.score.action}`)}</span>
+            <span>{a.score.reasons.slice(0, 3).map((r) => reasonText(r, lang)).join(' · ')}</span>
+          </li>
+        ))}
+        {flagged.length === 0 && <li className="muted">{tx({ en: 'Play the earlier steps first.', vi: 'Hãy xem các bước trước trước.' })}</li>}
+      </ul>
+      {note({ en: 'Khoa marks it as fraud; the label goes into the next training round.', vi: 'Khoa đánh dấu gian lận; nhãn được dùng cho lần huấn luyện sau.' })}
+    </>
   }
   if (act === 'policy') {
-    return (
-      <section className="box act-panel">
-        <div className="box-head"><h2>{tx({ en: 'Policy', vi: 'Chính sách' })}</h2><span className="chip">{who('lananh')}</span></div>
-        <ul className="ctl-list compact">
-          <li><span className="status matched">{t('act_allow')}</span> {tx({ en: 'owner, normal context', vi: 'chủ ví, bối cảnh bình thường' })}</li>
-          <li><span className="status sent">{t('act_step_up')}</span> {tx({ en: 'a human who is not the owner, or doubtful context: type a short sentence', vi: 'người thật nhưng không phải chủ, hoặc bối cảnh đáng ngờ: gõ một câu ngắn' })}</li>
-          <li><span className="status discrepancy">{t('act_hold')}</span> {tx({ en: 'machine input, or very high risk: pause and tell the owner', vi: 'thao tác máy, hoặc rủi ro rất cao: tạm hoãn và báo chủ ví' })}</li>
-        </ul>
-        <p className="muted mini">{tx({ en: 'Innate recommends, the wallet decides. Thresholds are configurable per wallet.', vi: 'Innate đề xuất, ví quyết định. Ngưỡng chỉnh được theo từng ví.' })}</p>
-      </section>
-    )
+    return <>
+      {head({ en: 'Three outcomes', vi: 'Ba kết quả' }, <span className="chip">{persona('lananh').name}</span>)}
+      <ul className="sp-rows">
+        <li><span className="status matched">{t('act_allow')}</span>{tx({ en: 'matches the owner: the money goes at once', vi: 'khớp chủ ví: tiền đi ngay' })}</li>
+        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'a real person who is not the owner: type the sentence; 3 wrong tries lock', vi: 'người thật nhưng không phải chủ: gõ câu xác minh, sai 3 lần thì khoá' })}</li>
+        <li><span className="status discrepancy">{t('act_hold')}</span>{tx({ en: 'looks like a machine: transfers lock, a code goes to the owner’s email', vi: 'giống máy: khoá chuyển tiền, gửi mã về email chủ ví' })}</li>
+      </ul>
+      {note({ en: 'Innate recommends, the wallet decides. Thresholds can be set per wallet.', vi: 'Innate đề xuất, ví quyết định. Ngưỡng chỉnh được theo từng ví.' })}
+    </>
   }
   return null
 }
