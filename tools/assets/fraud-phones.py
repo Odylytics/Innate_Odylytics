@@ -73,5 +73,5 @@ add('<polygon points="%d,%d %d,%d %d,%d %d,%d" fill="%s" stroke="#FFFFFF" stroke
 add('</svg>')
 svg = os.path.join(HERE, 'fraud-phones.svg'); png = os.path.join(HERE, 'fraud-phones.png')
 open(svg, 'w').write('\n'.join(o))
-subprocess.run(['rsvg-convert', '-w', str(W * 2), '-b', '#F5FBF9', svg, '-o', png], check=True)
+subprocess.run(['rsvg-convert', '-w', str(W * 2), svg, '-o', png], check=True)
 print(W / PPI, H / PPI)

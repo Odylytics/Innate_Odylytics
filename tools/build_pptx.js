@@ -100,10 +100,10 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     })
     link(s, SX + 3 * SW + 2 * SG, 10.95, y + 0.55, JADE, 0.03)
   }
-  lane(3.05, 'A', 'Remote-control malware', 'Abuses Accessibility, e.g. ToxicPanda 2.0', ['Fake APK gets screen control', 'Reads the screen and the OTP', 'Taps the transfer itself'])
-  lane(4.5, 'B', 'Someone who knows the PIN', 'A relative, a colleague, a thief', ['Sees or guesses the PIN', 'Holds the unlocked phone', 'Confirms the transfer'])
+  lane(3.05, 'A', 'Remote-control\nmalware', 'Abuses the Android\nAccessibility permission', ['Fake APK gets screen control', 'Reads the screen and the OTP', 'Taps the transfer itself'])
+  lane(4.5, 'B', 'Someone who\nknows the PIN', 'A relative, a colleague,\na thief', ['Sees or guesses the PIN', 'Holds the unlocked phone', 'Confirms the transfer'])
   s.addShape(pres.shapes.RECTANGLE, { x: 10.95, y: 3.05, w: 1.63, h: 2.55, fill: { color: INK }, line: { color: INK, width: 0 } })
-  T(s, "TODAY'S CHECKS SEE", { x: 11.08, y: 3.17, w: 1.45, h: 0.22, fontSize: 8, bold: true, charSpacing: 1.5, color: MINT })
+  T(s, "TODAY'S CHECKS", { x: 11.08, y: 3.17, w: 1.45, h: 0.22, fontSize: 8.5, bold: true, charSpacing: 1.5, color: MINT })
   ;['Device is trusted', 'PIN is correct', 'OTP was entered', 'Session is valid'].forEach((t, i) => dl(s, 11.08, 3.52 + i * 0.37, 0.3, JADE, 0.1, t, { w: 1.4, fontSize: 10, color: 'FFFFFF' }))
   hair(s, 11.08, 5.05, 1.4, '2C4547')
   dl(s, 11.08, 5.13, 0.3, CORAL, 0.12, 'Money leaves', { w: 1.4, fontFace: H, fontSize: 11, bold: true, color: 'FFFFFF' })
@@ -177,10 +177,10 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addText('A silent layer between the touch screen and the wallet', { placeholder: 'title' })
   // exploded stack drawn by tools/assets/arch-stack.py; label anchors come from arch-labels.json (inches inside the image)
   const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'arch-labels.json'), 'utf8'))
-  const K = 7.35 / L.size[0], OX = 0.75 - 0.12 * (7.35 / L.size[0]), OY = 1.9 - 0.75 * (7.35 / L.size[0])
+  const K = 7.35 / L.size[0], OX = 0.75 - 0.12 * (7.35 / L.size[0]), OY = 2.2 - 0.75 * (7.35 / L.size[0])
   const X = (v) => OX + v * K, Y = (v) => OY + v * K
   s.addImage({ path: A + 'arch-stack.png', x: OX, y: OY, w: L.size[0] * K, h: L.size[1] * K, altText: 'Exploded view: touch screen on top, the Innate layer as a glass screen in the middle, the wallet app and money transfer below; three charts of biometric data feed the Innate layer' })
-  cap(s, 'Biometric data', 0.75, 1.5, 2.4)
+  cap(s, 'Biometric data', 0.75, 1.8, 2.4)
   ;['Hold time on each key', 'Gap between taps', 'Where it lands'].forEach((t, i) => T(s, t, { x: X(0.12), y: Y(L.cards[i][1] + L.card_wh[1] + 0.04), w: L.card_wh[0] * K + 0.3, h: 0.25, fontSize: 10.5, color: MUTED }))
   ;[['touch', 'Touch screen', 'PIN taps and swipes', false], ['innate', 'Innate', 'scores each transfer', true], ['wallet', 'Wallet app', 'PIN, OTP, face, device', false], ['core', 'Money transfer', 'the wallet\'s core', false]].forEach(([k, h, d, hi]) => {
     const [ax, ay] = L.layers[k]
@@ -383,9 +383,9 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     if (i < 3) T(s, '×', { x: x + TW, y, w: TG, h: 0.9, fontFace: H, fontSize: 22, color: MUTED_D, align: 'center', valign: 'middle' })
   })
   const K = [
-    ['banknote', 'THE PRIZE', [{ text: '8 trillion+', options: { color: 'FFFFFF' } }], 'VND lost to online scams in Vietnam in 2025 (Ministry of Public Security).'],
-    ['shield-check', 'WHAT INNATE CHANGES', [{ text: '100%', options: { color: CORAL } }, { text: ' to ', options: { color: MUTED_D, fontSize: 18 } }, { text: '17%', options: { color: MINT } }], 'of people who know the PIN get through, in a test on 97 people.'],
-    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of normal owner transfers get one extra check (known recipient).'],
+    ['banknote', 'WHAT INNATE CHANGES', [{ text: '100%', options: { color: CORAL } }, { text: ' to ', options: { color: MUTED_D, fontSize: 18 } }, { text: '17%', options: { color: MINT } }], 'of people who know the PIN get through: up to 83% less expected loss from them.'],
+    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of owner transfers get one extra check; 77% pass silently.'],
+    ['shield-check', 'WHAT IS NEXT', [{ text: 'Shadow mode', options: { color: 'FFFFFF' } }], 'Score on the wallet\u2019s own data first, then step-up and hold.'],
   ]
   const KW = 3.75, KG = (11.83 - 3 * KW) / 2
   K.forEach(([ic, lab, big, cap_], i) => {
@@ -403,7 +403,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.25, w: 9, h: 0.28, fontSize: 12, color: 'DCE7E6' })
   T(s, 'Try it live', { x: 7.0, y: 5.2, w: 5.58, h: 0.3, fontSize: 12, color: 'DCE7E6', align: 'right' })
   T(s, URL, { x: 7.0, y: 5.5, w: 5.58, h: 0.55, fontFace: H, fontSize: 24, bold: true, color: MINT, align: 'right' })
-  s.addNotes('Business case in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people (Evidence slide). The impostor used a different phone, so treat that as a best case. The price is friction: 23 percent of normal owner transfers get one more check, which is the wallet\'s own step-up, not a block. Close: thank the judges, point to the QR code and the live link.')
+  s.addNotes('Impact in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people, so up to 83 percent less expected loss from them (best case: the impostor used a different phone). The price is friction: 23 percent of normal owner transfers get one extra check, the wallet\'s own step-up, not a block. Next: shadow mode on the wallet\'s own data. Close: thank the judges and point to the link.')
 }
 
 if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(BOXES))

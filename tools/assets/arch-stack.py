@@ -149,7 +149,7 @@ for (x, y) in cards:
 add('</svg>')
 svg = os.path.join(HERE, 'arch-stack.svg'); png = os.path.join(HERE, 'arch-stack.png')
 open(svg, 'w').write('\n'.join(out))
-subprocess.run(['rsvg-convert', '-w', str(W), '-b', '#F5FBF9', svg, '-o', png], check=True)
+subprocess.run(['rsvg-convert', '-w', str(W), svg, '-o', png], check=True)
 
 def inch(p): return [round(p[0] / PPI, 3), round(p[1] / PPI, 3)]
 labels = {
