@@ -220,34 +220,35 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addText('A silent layer between the touch screen and the wallet', { placeholder: 'title' })
   // exploded stack drawn by tools/assets/arch-stack.py; label anchors come from arch-labels.json (inches inside the image)
   const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets', 'arch-labels.json'), 'utf8'))
-  const K = 7.9 / L.size[0], OX = 0.45, OY = 1.38
+  const K = 7.35 / L.size[0], OX = 0.45, OY = 1.45
   const X = (v) => OX + v * K, Y = (v) => OY + v * K
   s.addImage({ path: A + 'arch-stack.png', x: OX, y: OY, w: L.size[0] * K, h: L.size[1] * K, altText: 'Exploded view: touch screen on top, the Innate layer as a glass screen in the middle, the wallet app and money transfer below; three charts of biometric data feed the Innate layer' })
   cap(s, 'Biometric data', X(0.12), Y(0.5), 1.8)
-  ;['Hold time on each key', 'Gap between taps', 'Landing spot on the key'].forEach((t, i) => T(s, t, { x: X(0.12), y: Y(L.cards[i][1] + L.card_wh[1] + 0.04), w: L.card_wh[0] * K + 0.3, h: 0.25, fontSize: 10.5, color: MUTED }))
+  ;['Hold time on each key', 'Gap between taps', 'Where it lands'].forEach((t, i) => T(s, t, { x: X(0.12), y: Y(L.cards[i][1] + L.card_wh[1] + 0.04), w: L.card_wh[0] * K + 0.3, h: 0.25, fontSize: 10.5, color: MUTED }))
   ;[['touch', 'Touch screen', 'PIN taps and swipes', false], ['innate', 'Innate', 'scores each transfer', true], ['wallet', 'Wallet app', 'PIN, OTP, face, device', false], ['core', 'Money transfer', 'the wallet\'s core', false]].forEach(([k, h, d, hi]) => {
     const [ax, ay] = L.layers[k]
     s.addShape(pres.shapes.LINE, { x: X(ax) + 0.06, y: Y(ay), w: 0.3, h: 0, line: { color: hi ? JADE : '8AA0A3', width: 1 } })
     T(s, [{ text: h + '\n', options: { fontFace: H, bold: true, fontSize: 13, color: hi ? JADE : INK } }, { text: d, options: { fontSize: 10.5, color: MUTED } }], { x: X(ax) + 0.42, y: Y(ay) - 0.25, w: 1.6, h: 0.55 })
   })
   L.lens.forEach(([lx, ly], i) => T(s, String(i + 1), { x: X(lx) - 0.2, y: Y(ly) - 0.14, w: 0.4, h: 0.28, fontFace: H, fontSize: 12, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' }))
-  // the three checks
-  const RX = 8.85, RW = 3.73
-  cap(s, 'Three checks inside Innate', RX, 1.45, RW)
-  ;[['Human or bot?', 'A finger, or a script? Bots tap too evenly and dead-centre.', 'Touch alone spots about 60% of bots; with motion sensors 80 to 90% (BeCAPTCHA, 2021).'],
-    ['The owner?', 'Does the rhythm match the owner\'s own, learned from earlier PIN entries?', 'Best of 14 methods tested: 9.6% error (Killourhy & Maxion, 2009).'],
-    ['A replay?', 'Is it a near copy of a session the account already has?', 'Copied rhythms fooled such systems over 70% of the time (Lovisotto et al., 2020).']].forEach(([h, d, r], i) => {
-    const y = 1.85 + i * 1.2
-    s.addShape(pres.shapes.OVAL, { x: RX, y: y + 0.02, w: 0.34, h: 0.34, fill: { color: JADE }, line: { color: JADE, width: 0 } })
-    T(s, String(i + 1), { x: RX, y: y + 0.02, w: 0.34, h: 0.34, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' })
-    T(s, h, { x: RX + 0.5, y, w: RW - 0.5, h: 0.32, fontFace: H, fontSize: 15, bold: true })
-    T(s, d, { x: RX + 0.5, y: y + 0.34, w: RW - 0.5, h: 0.42, fontSize: 11.5 })
-    T(s, r, { x: RX + 0.5, y: y + 0.76, w: RW - 0.5, h: 0.36, fontSize: 9.5, italic: true, color: MUTED })
+  // the three checks: one white card each
+  const RX = 8.4, RW = 4.18
+  cap(s, 'Three checks inside Innate', RX, 1.4, RW)
+  ;[['Human or bot?', 'A finger, or a script? Bots tap too evenly.', 'Touch alone spots about 60% of bots; with motion sensors 80 to 90% (BeCAPTCHA, 2021).'],
+    ['The owner?', 'Does it match the owner\'s rhythm?', 'Best of 14 methods tested: 9.6% error (Killourhy & Maxion, 2009).'],
+    ['A replay?', 'Is it a near copy of an earlier session?', 'Copied rhythms fooled such systems over 70% of the time (Lovisotto et al., 2020).']].forEach(([h, d, r], i) => {
+    const y = 1.78 + i * 1.3
+    s.addShape(pres.shapes.RECTANGLE, { x: RX, y, w: RW, h: 1.2, fill: { color: 'FFFFFF' }, line: { color: 'C9D8D5', width: 1 } })
+    s.addShape(pres.shapes.OVAL, { x: RX + 0.18, y: y + 0.17, w: 0.34, h: 0.34, fill: { color: JADE }, line: { color: JADE, width: 0 } })
+    T(s, String(i + 1), { x: RX + 0.18, y: y + 0.17, w: 0.34, h: 0.34, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' })
+    T(s, h, { x: RX + 0.7, y: y + 0.13, w: RW - 0.9, h: 0.3, fontFace: H, fontSize: 15, bold: true })
+    T(s, d, { x: RX + 0.7, y: y + 0.46, w: RW - 0.9, h: 0.26, fontSize: 11.5 })
+    T(s, r, { x: RX + 0.7, y: y + 0.76, w: RW - 0.9, h: 0.38, fontSize: 9.5, italic: true, color: MUTED })
   })
-  s.addShape(pres.shapes.RECTANGLE, { x: RX, y: 5.5, w: RW, h: 0.5, fill: { color: INK }, line: { color: INK, width: 0 } })
-  ;[JADE, AMBER, CORAL].forEach((c, i) => dot(s, RX + 0.22 + i * 0.2, 5.68, c, 0.14))
-  T(s, 'allow  ·  step_up  ·  hold', { x: RX + 0.9, y: 5.5, w: RW - 1.0, h: 0.5, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', valign: 'middle' })
-  T(s, 'One weighted score, one plain reason per signal. No LLM sits on the decision path; Innate keeps timings and positions, never the PIN, amount or text.', { x: RX, y: 6.08, w: RW, h: 0.55, fontSize: 10, color: MUTED })
+  s.addShape(pres.shapes.RECTANGLE, { x: RX, y: 5.72, w: RW, h: 0.46, fill: { color: INK }, line: { color: INK, width: 0 } })
+  ;[JADE, AMBER, CORAL].forEach((c, i) => dot(s, RX + 0.2 + i * 0.2, 5.88, c, 0.14))
+  T(s, 'allow  ·  step_up  ·  hold', { x: RX + 0.95, y: 5.72, w: RW - 1.1, h: 0.46, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', valign: 'middle' })
+  T(s, 'One score, one plain reason per signal. No LLM on the decision path; only timings and positions are kept, never the PIN or text.', { x: RX, y: 6.24, w: RW, h: 0.4, fontSize: 9.5, color: MUTED })
   src(s, 'Acien et al., EAAI 2021; Killourhy & Maxion, DSN 2009; Lovisotto et al., IEEE EuroS&P 2020; Freeman et al., NDSS 2016.')
   s.addNotes('Each check maps to a published result; the numbers shown are from those papers, not ours.')
 }
@@ -259,11 +260,11 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   dl(s, 0.75, 1.42, 0.25, JADE, 0.13, 'Allowed, nothing asked', { w: 2.2, fontSize: 11, color: MUTED })
   dl(s, 3.15, 1.42, 0.25, AMBER, 0.13, 'Asked for one more check', { w: 2.4, fontSize: 11, color: MUTED })
   dl(s, 5.75, 1.42, 0.25, CORAL, 0.13, 'Held', { w: 1, fontSize: 11, color: MUTED })
-  const PW = 3.74, PG = (11.83 - 3 * PW) / 2, PY = 1.85, PH = 4.15
+  const PW = 3.74, PG = (11.83 - 3 * PW) / 2, PY = 1.85, PH = 4.3
   const X0 = (i) => 0.75 + i * (PW + PG)
   const panel = (i, title, sub) => {
     const x = X0(i)
-    s.addShape(pres.shapes.LINE, { x, y: PY, w: PW, h: 0, line: { color: INK, width: 1.5 } })
+    s.addShape(pres.shapes.RECTANGLE, { x, y: PY, w: PW, h: PH, fill: { color: 'FFFFFF' }, line: { color: 'C9D8D5', width: 1 } })
     T(s, title, { x: x + 0.25, y: PY + 0.18, w: PW - 0.5, h: 0.32, fontFace: H, fontSize: 14, bold: true })
     T(s, sub, { x: x + 0.25, y: PY + 0.52, w: PW - 0.5, h: 0.25, fontSize: 10.5, color: MUTED })
     return x
@@ -276,8 +277,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
       const c = k < 77 ? JADE : k < 99 ? AMBER : CORAL
       dot(s, gx + (k % 10) * pitch, gy + Math.floor(k / 10) * pitch, c, d)
     }
-    T(s, '77 of 100 owners notice nothing', { x: x + 0.25, y: PY + 3.45, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, '22 get one more check, 1 is held. Sending to a new person: only 15% pass silently.', { x: x + 0.25, y: PY + 3.75, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, '77 of 100 owners notice nothing', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
+    T(s, '22 get one more check, 1 is held. Sending to a new person: only 15% pass silently.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
   // 2 impostor: three comparison bars, out of 100
   {
@@ -289,8 +290,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
       s.addShape(pres.shapes.RECTANGLE, { x: x + 0.25, y: y + 0.28, w: BW * v / 100, h: 0.34, fill: { color: c }, line: { color: c, width: 0 } })
       T(s, String(v), { x: x + 0.25 + BW * v / 100 + 0.1, y: y + 0.28, w: 0.6, h: 0.34, fontFace: H, fontSize: 18, bold: true, valign: 'middle', color: i === 2 ? TEAL : INK })
     })
-    T(s, '17 get through, not 100', { x: x + 0.25, y: PY + 3.45, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, 'The impostor used a different phone, so read 17 as a best case.', { x: x + 0.25, y: PY + 3.75, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, '17 get through, not 100', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
+    T(s, 'The impostor used a different phone, so read 17 as a best case.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
   // 3 bots: stacked bars
   {
@@ -308,10 +309,10 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
         cx += w
       })
     })
-    T(s, 'Simple bots are all held', { x: x + 0.25, y: PY + 3.45, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
-    T(s, 'Bots that copy the owner\'s own rhythm still pass 77 to 89% (next slides).', { x: x + 0.25, y: PY + 3.75, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
+    T(s, 'Simple bots are all held', { x: x + 0.25, y: PY + 3.5, w: PW - 0.5, h: 0.3, fontFace: H, fontSize: 13, bold: true })
+    T(s, 'Bots that copy the owner\'s own rhythm still pass 77 to 89% (next slides).', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
-  T(s, 'A PIN alone lets every impostor in. Innate stops most of them, and asks owners for one more check about 1 time in 4.', { x: 0.75, y: 6.12, w: 11.83, h: 0.3, fontSize: 13, bold: true, color: TEAL, align: 'center' })
+  T(s, 'A PIN alone lets every impostor in. Innate stops most of them, and asks owners for one more check about 1 time in 4.', { x: 0.75, y: 6.25, w: 11.83, h: 0.3, fontSize: 13, bold: true, color: TEAL, align: 'center' })
   src(s, 'Team evaluation on StrokePIN (Yao & Wang, IEEE TDSC 2026): 97 people, each tested by models that never saw them; protocol after Georgiev et al., AsiaCCS 2022.')
   s.addNotes('Left: 100 owner transfers, 77 pass silently. Middle: of 100 impostors who know the PIN, 100 get through with a PIN alone, 89 with the rules only, 17 with the learned models (best case: different phone). Right: simple bots are all held; the hardest simple bot, one that samples human rhythms, is held or challenged 97% of the time. Bots that copy the owner\'s own rhythm still pass 77 to 89%.')
 }
@@ -356,11 +357,11 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   T(s, 'A wallet’s fraud loss is four numbers multiplied. Innate changes the last one.', { x: 0.75, y: 1.5, w: 11.83, h: 0.3, fontSize: 15, color: MUTED_D })
   const TW = 2.5, TG = (11.83 - 4 * TW) / 3
   ;[['Transfers', 'volume the wallet moves', false], ['Fraud rate', 'share of transfers that are fraud', false], ['Loss per case', 'average amount stolen', false], ['Share let through', '100% with a PIN alone, 17% with Innate', true]].forEach(([h, d, hi], i) => {
-    const x = 0.75 + i * (TW + TG), y = 1.95
-    s.addShape(pres.shapes.RECTANGLE, { x, y, w: TW, h: 1.0, fill: { color: hi ? '0F4F4C' : '0E2527' }, line: { color: hi ? MINT : '1F3C3E', width: hi ? 1.5 : 0.75 } })
-    T(s, h, { x: x + 0.15, y: y + 0.15, w: TW - 0.3, h: 0.35, fontFace: H, fontSize: 14, bold: true, color: hi ? MINT : 'FFFFFF', align: 'center' })
-    T(s, d, { x: x + 0.15, y: y + 0.55, w: TW - 0.3, h: 0.4, fontSize: 10.5, color: hi ? 'DCE7E6' : MUTED_D, align: 'center' })
-    if (i < 3) T(s, '×', { x: x + TW, y, w: TG, h: 1.0, fontFace: H, fontSize: 22, color: MUTED_D, align: 'center', valign: 'middle' })
+    const x = 0.75 + i * (TW + TG), y = 1.9
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w: TW, h: 0.9, fill: { color: hi ? '0F4F4C' : '0E2527' }, line: { color: hi ? MINT : '1F3C3E', width: hi ? 1.5 : 0.75 } })
+    T(s, h, { x: x + 0.15, y: y + 0.12, w: TW - 0.3, h: 0.32, fontFace: H, fontSize: 14, bold: true, color: hi ? MINT : 'FFFFFF', align: 'center' })
+    T(s, d, { x: x + 0.15, y: y + 0.48, w: TW - 0.3, h: 0.38, fontSize: 10.5, color: hi ? 'DCE7E6' : MUTED_D, align: 'center' })
+    if (i < 3) T(s, '×', { x: x + TW, y, w: TG, h: 0.9, fontFace: H, fontSize: 22, color: MUTED_D, align: 'center', valign: 'middle' })
   })
   const K = [
     ['banknote', 'THE PRIZE', [{ text: '8 trillion+', options: { color: 'FFFFFF' } }], 'VND lost to online scams in Vietnam in 2025.'],
@@ -369,20 +370,20 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   ]
   const KW = 3.75, KG = (11.83 - 3 * KW) / 2
   K.forEach(([ic, lab, big, cap_], i) => {
-    const x = 0.75 + i * (KW + KG), y = 3.2
+    const x = 0.75 + i * (KW + KG), y = 3.05
     s.addShape(pres.shapes.LINE, { x, y, w: KW, h: 0, line: { color: MINT, width: 1.25 } })
-    s.addImage({ path: A + 'icons/' + ic + '.png', x: x + 0.25, y: y + 0.15, w: 0.34, h: 0.34, altText: lab.toLowerCase() })
-    T(s, lab, { x: x + 0.7, y: y + 0.15, w: KW - 0.9, h: 0.34, fontSize: 10.5, bold: true, charSpacing: 2, color: MINT, valign: 'middle' })
-    T(s, big.map((r) => Object.assign({}, r, { options: Object.assign({ fontFace: H, bold: true, fontSize: 30 }, r.options) })), { x: x + 0.25, y: y + 0.55, w: KW - 0.5, h: 0.55, valign: 'middle' })
-    T(s, cap_, { x: x + 0.25, y: y + 1.1, w: KW - 0.5, h: 0.45, fontSize: 11, color: 'DCE7E6' })
+    s.addImage({ path: A + 'icons/' + ic + '.png', x, y: y + 0.15, w: 0.34, h: 0.34, altText: lab.toLowerCase() })
+    T(s, lab, { x: x + 0.48, y: y + 0.15, w: KW - 0.5, h: 0.34, fontSize: 10.5, bold: true, charSpacing: 2, color: MINT, valign: 'middle' })
+    T(s, big.map((r) => Object.assign({}, r, { options: Object.assign({ fontFace: H, bold: true, fontSize: 30 }, r.options) })), { x, y: y + 0.55, w: KW, h: 0.55, valign: 'middle' })
+    T(s, cap_, { x, y: y + 1.12, w: KW - 0.2, h: 0.45, fontSize: 11, color: 'DCE7E6' })
   })
-  // thank-you band
-  s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 5.05, w: 11.83, h: 1.45, fill: { color: '0F4F4C' }, line: { color: '0F4F4C', width: 0 } })
-  T(s, 'Thank you', { x: 1.15, y: 5.15, w: 6, h: 0.65, fontFace: H, fontSize: 36, bold: true, color: 'FFFFFF', valign: 'middle' })
-  s.addText([{ text: 'PIN is what you know. ', options: { color: 'FFFFFF' } }, { text: 'Innate is how you are.', options: { color: MINT } }], { x: 1.15, y: 5.8, w: 8, h: 0.3, fontFace: H, fontSize: 15, bold: true, margin: 0, valign: 'middle' })
-  T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran  ·  ' + URL, { x: 1.15, y: 6.12, w: 9, h: 0.28, fontSize: 11.5, color: 'DCE7E6' })
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 11.0, y: 5.25, w: 1.05, h: 1.05, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF', width: 0 } })
-  s.addImage({ path: A + 'qr-innate.png', x: 11.04, y: 5.29, w: 0.97, h: 0.97, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
+  // closing: no bar, just type and a large QR on a white square
+  s.addShape(pres.shapes.LINE, { x: 0.75, y: 4.85, w: 11.83, h: 0, line: { color: '2C4547', width: 0.75 } })
+  T(s, 'Thank you', { x: 0.75, y: 5.0, w: 7, h: 0.8, fontFace: H, fontSize: 44, bold: true, color: 'FFFFFF', valign: 'middle' })
+  s.addText([{ text: 'PIN is what you know. ', options: { color: 'FFFFFF' } }, { text: 'Innate is how you are.', options: { color: MINT } }], { x: 0.75, y: 5.85, w: 8, h: 0.35, fontFace: H, fontSize: 16, bold: true, margin: 0, valign: 'middle' })
+  T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.25, w: 9, h: 0.28, fontSize: 12, color: 'DCE7E6' })
+  s.addShape(pres.shapes.RECTANGLE, { x: 10.93, y: 4.95, w: 1.65, h: 1.65, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF', width: 0 } })
+  s.addImage({ path: A + 'qr-innate.png', x: 11.0, y: 5.02, w: 1.51, h: 1.51, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
   T(s, 'Sources: VND 8 trillion+: Ministry of Public Security, 2025, via Saigon Giai Phong and VnEconomy. 100% to 17% and 23%: team evaluation on slide 8.', { x: 0.75, y: 6.7, w: 10.6, h: 0.5, fontSize: 9, italic: true, color: MUTED_D, valign: 'middle' })
   s.addNotes('Business case in one line: expected loss is transfers times fraud rate times loss per case times the share that gets through. Innate attacks the last factor: a PIN check alone lets every person who knows the PIN through, Innate lets 17 percent through in our test on 97 people (slide 8). The impostor used a different phone, so treat that as a best case. The price is friction: 23 percent of normal owner transfers get one more check, which is the wallet\'s own step-up, not a block. Close: thank the judges, point to the QR code and the live link.')
 }
