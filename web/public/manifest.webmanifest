@@ -3,7 +3,7 @@
   "short_name": "Innate",
   "description": "Innate touch data collection: create a practice PIN and type it a few times.",
   "id": "./?app=innate",
-  "start_url": "./#/collect",
+  "start_url": "./#/try",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

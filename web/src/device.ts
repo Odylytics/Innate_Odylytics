@@ -15,7 +15,7 @@ export function isInstalled() {
 export const isIOS = () =>
   !/Android/.test(navigator.userAgent) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
-/** Phone-first entry (rules in entry.ts): the bare address on a phone lands on the chooser (#/start). Runs once, before React mounts. */
+/** Phone-first entry (rules in entry.ts): the bare address on a phone lands on the chooser (#/start), and the old #/collect address becomes #/try. Runs once, before React mounts. */
 export function phoneFirstEntry() {
   const to = entryRedirect(window.location.hash, isPhone())
   if (to) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${to}`)

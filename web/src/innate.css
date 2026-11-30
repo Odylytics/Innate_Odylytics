@@ -90,6 +90,7 @@
 .w-key { aspect-ratio: 1.45; border: 1px solid rgba(13, 27, 42, 0.2); background: #fff; color: var(--navy); font: 600 24px var(--f-display); cursor: pointer; touch-action: manipulation; user-select: none; transition: background 0.08s, transform 0.08s; }
 .w-key.down { background: var(--lime); border-color: var(--navy); transform: scale(0.96); }
 .w-key.del { font-size: 18px; background: transparent; border-color: transparent; }
+.w-key small { font: 600 15px var(--f-body); color: var(--blue); }
 .w-wait { margin-top: auto; margin-bottom: auto; display: grid; justify-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
 .w-spin { width: 28px; height: 28px; border: 3px solid rgba(13, 27, 42, 0.2); border-top-color: var(--navy); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

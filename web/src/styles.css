@@ -1072,3 +1072,5 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .hold { display: inline-grid; }
 .hold > span { grid-area: 1 / 1; }
 .hold-ghost { visibility: hidden; }
+/* in a button the cell is as wide as the longer translation: centre the shorter one instead of leaving it on the left (e.g. "Tự thử" in the room of "Try it myself") */
+.btn .hold { justify-items: center; }

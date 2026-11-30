@@ -3,7 +3,8 @@ import { Arrow, SectionHead, useL } from './ui'
 
 type Tap = { key: string; down: number; up: number; dx: number; dy: number }
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '']
+const CLEAR = 'C' // "Xoá / Delete": empties the dots (same as Reset); not a tap
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '']
 const LEN = 6
 const BOT_PIN = ['1', '5', '9', '3', '5', '7']
 
@@ -118,7 +119,12 @@ export function SignalDemo() {
             </div>
             <div className="grid grid-cols-3 gap-3">
               {KEYS.map((k, i) =>
-                k ? (
+                k === CLEAR ? (
+                  <button key={i} type="button" onClick={() => { if (!botRunning.current) reset() }} aria-label={l({ en: 'Delete all', vi: 'Xoá hết' })}
+                    className="h-16 select-none rounded-2xl text-[15px] font-semibold text-teal transition-colors hover:bg-mist/70">
+                    {l({ en: 'Delete', vi: 'Xoá' })}
+                  </button>
+                ) : k ? (
                   <button
                     key={i}
                     type="button"

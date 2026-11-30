@@ -8,7 +8,8 @@ import type { Layout } from './synth'
 // unlock with the PIN (recorded, not scored, never blocks) → home → transfer → swipe up to confirm → Innate scores → result.
 // In enroll mode it only shows the PIN pad. A "ghost" script replays synthetic taps on the real keys (story, attacker cases).
 export const DEMO_PIN = '159357'
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
+const CLEAR = 'C' // clears every digit typed so far (shown as Xoá / Delete), like the #/collect keypad
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
 type L = { en: string; vi: string }
 
 export const CONTACTS = [
@@ -69,6 +70,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   const acctPress = (k: string) => {
     if (busy || ghost) return
     if (k === '⌫') { if (acct) { setAcct(acct.slice(0, -1)); rec.current.field('recipient', 'delete') } return }
+    if (k === CLEAR) { if (acct) { setAcct(''); rec.current.field('recipient', 'delete') } return }
     if (!k || acct.length >= bankLen) return
     setAcct(acct + k); rec.current.field('recipient', 'key')
   }
@@ -96,7 +98,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
       const l: Layout = {}
       for (const k of KEYS) {
         const el = keyEls.current[k]
-        if (!k || k === '⌫' || !el) continue
+        if (!k || k === '⌫' || k === CLEAR || !el) continue
         const r = el.getBoundingClientRect()
         l[k] = { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }
       }
@@ -146,6 +148,10 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
       if (!digits) return
       setDigits(digits.slice(0, -1)); rec.current.popTap(); setNote(null); return
     }
+    if (k === CLEAR) { // delete every digit and its tap; not a tap itself
+      if (!digits) return
+      setDigits(''); rec.current.clearTaps(); setNote(null); return
+    }
     if (!k) return
     const next = digits + k
     // a click with no pointer tap behind it came from the keyboard (Tab + Enter/Space)
@@ -174,7 +180,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   }, [screen, ghost]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const keyDown = (e: RPointerEvent<HTMLButtonElement>, k: string) => {
-    if (busy || ghost || !k || k === '⌫') return
+    if (busy || ghost || !k || k === '⌫' || k === CLEAR) return
     rec.current.keyDown(e.nativeEvent, k, e.currentTarget)
     setPressed(k)
   }
@@ -192,6 +198,8 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
     onPin(rec.current, ctx())
   }
 
+  const keyName = (k: string) => (k === '⌫' ? (lang === 'en' ? 'Delete one digit' : 'Xoá một số') : k === CLEAR ? (lang === 'en' ? 'Delete all' : 'Xoá hết') : k)
+  const keyFace = (k: string) => (k === CLEAR ? <small>{lang === 'en' ? 'Delete' : 'Xoá'}</small> : k)
   const c = CONTACTS.find((x) => x.id === recipient)!
   const toName = c.known ? tx(c.name) : acctReady ? lookup(acct) : tx(c.name)
   const act = outcome?.action
@@ -268,8 +276,8 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
             <p className="w-hint">{ghost ? tx(ghost.label) : acctReady ? `${lang === 'en' ? 'Name' : 'Tên'}: ${lookup(acct)}` : ''}</p>
             <div className="w-keys w-keys-sm">
               {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
-                <button key={i} className={`w-key ${k === '⌫' ? 'del' : ''}`} disabled={!bank && k !== '⌫'}
-                  onClick={() => acctPress(k)} aria-label={k === '⌫' ? (lang === 'en' ? 'Delete' : 'Xoá') : k}>{k}</button>
+                <button key={i} className={`w-key ${k === '⌫' || k === CLEAR ? 'del' : ''}`} disabled={!bank && k !== '⌫' && k !== CLEAR}
+                  onClick={() => acctPress(k)} aria-label={keyName(k)}>{keyFace(k)}</button>
               ))}
             </div>
             <button className="w-act primary" disabled={!acctReady || !!ghost} onClick={() => setScreen('transfer')}>
@@ -294,9 +302,9 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
               : (
                 <div className="w-keys">
                   {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
-                    <button key={i} ref={(el) => { keyEls.current[k] = el }} className={`w-key ${pressed === k ? 'down' : ''} ${k === '⌫' ? 'del' : ''}`}
+                    <button key={i} ref={(el) => { keyEls.current[k] = el }} className={`w-key ${pressed === k ? 'down' : ''} ${k === '⌫' || k === CLEAR ? 'del' : ''}`}
                       onPointerDown={(e) => keyDown(e, k)} onPointerUp={keyUp} onPointerCancel={(e) => { rec.current.cancelKey(e.nativeEvent); setPressed(null) }} onClick={() => press(k)}
-                      aria-label={k === '⌫' ? (lang === 'en' ? 'Delete' : 'Xoá') : k}>{k}</button>
+                      aria-label={keyName(k)}>{keyFace(k)}</button>
                   ))}
                 </div>
               )}

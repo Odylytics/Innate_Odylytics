@@ -4,7 +4,7 @@ import { Atmosphere } from './Atmosphere'
 import { HeroDevice } from './HeroDevice'
 import { ACTION_STYLE, AppIcon, Arrow, Button, Eyebrow, jump, Logo, SectionHead, useL, type Action, type TT } from './ui'
 
-/* ───────────── Nav (shared by every page except the phone-only #/collect) ───────────── */
+/* ───────────── Nav (shared by every page except the phone-only #/try) ───────────── */
 export function LangSwitch({ dark = false }: { dark?: boolean }) {
   const { lang, setLang } = useContext(LangContext)
   return (
@@ -24,11 +24,12 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
   )
 }
 
-// Three pages (Tom, 29/11): Overview = this landing, Showcase = the animated story with the cast, the Demo button = the 2-minute demo; the wallet (#/demo) is reached from the hero's Try it.
-export type NavPage = 'overview' | 'showcase' | 'try'
+// Pages (Tom, 29/11; 30/11): Overview = this landing, Try it = the real phone app (#/try; a laptop gets a QR code to open it on a phone),
+// the Demo button = the 2-minute demo (#/demo?story=1). The #/demo pages ('demo') have no link of their own in the bar.
+export type NavPage = 'overview' | 'demo' | 'try'
 const PAGE_LINKS: [NavPage, string, TT][] = [
   ['overview', '#/', { en: 'Overview', vi: 'Tổng quan' }],
-  ['showcase', '#/demo?story=1', { en: 'Showcase', vi: 'Trình diễn' }],
+  ['try', '#/try', { en: 'Try it', vi: 'Dùng thử' }],
 ]
 // the header's call to action: the 2-minute demo (the Showcase story)
 const CTA: [string, TT] = ['#/demo?story=1', { en: 'Demo', vi: 'Demo' }]
@@ -87,8 +88,10 @@ export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: Na
   return (
     <header id="lp-head" className="sticky top-0 z-50">
       <nav className={`border-b backdrop-blur-md ${dark ? 'border-white/10 bg-[#0a1522]/70' : 'border-line/60 bg-white/60'}`} aria-label="Main">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
-          <a href="#/" onClick={home} aria-label="Innate" className="shrink-0">
+        {/* from md, three columns with the outer two equal: the page links sit in the exact centre of the bar whatever the language.
+            Below md the links move into the menu and a plain row lets the buttons use the room the logo leaves (360 px phones) */}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <a href="#/" onClick={home} aria-label="Innate" className="shrink-0 justify-self-start">
             <Logo height={22} dark={dark} />
           </a>
           <div className={`hidden items-center gap-7 text-[15px] font-medium md:flex ${dark ? 'text-white/70' : 'text-teal'}`}>
@@ -100,7 +103,7 @@ export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: Na
               )
             })}
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="col-start-3 flex items-center gap-2 justify-self-end sm:gap-3">
             {/* below 640 px the language switch moves into the menu so the bar fits a 360 px phone */}
             <div className="hidden sm:block"><LangSwitch dark={dark} /></div>
             {onTheme && (
@@ -143,6 +146,7 @@ export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: Na
 /* ───────────── 01 Hero ───────────── */
 export function Hero({ dark = false }: { dark?: boolean }) {
   const l = useL()
+  const { lang } = useContext(LangContext)
   return (
     <section id="top" className="lp-hero relative -mt-[var(--lp-head)] overflow-hidden px-5 pb-24 pt-[calc(var(--lp-head)+2rem)] sm:pt-[calc(var(--lp-head)+2.5rem)] md:pb-32 md:pt-[calc(var(--lp-head)+3.5rem)] lg:flex lg:min-h-[min(100svh,60rem)] lg:items-center lg:pb-36 lg:pt-[calc(var(--lp-head)+5rem)] xl:pb-40">
       {/* pale-blue atmosphere that fades into the white page inside the hero (no seam) */}
@@ -154,7 +158,9 @@ export function Hero({ dark = false }: { dark?: boolean }) {
             <span className="truncate">{l({ en: 'Human or bot? Owner or not?', vi: 'Người hay máy? Chủ hay không?' })}</span> <Arrow />
           </a>
           <h1 className="mt-5 font-display text-[38px] font-semibold leading-[1.06] tracking-tight text-ink sm:text-[48px] md:mt-6 md:text-[44px] lg:mt-8 lg:text-[58px] xl:text-[72px]">
-            {l({ en: 'Your behavior is your ', vi: 'Hành vi của bạn là ' })}
+            {/* the Vietnamese line is shorter: break it so it takes as many lines as the English one at every width
+                (2 at sm, 3 at xl), keeping the hero the same height and the phone in the same place in both languages */}
+            {lang === 'en' ? 'Your behavior is your ' : <>Hành vi <br className="hidden xl:inline" />của bạn <br className="hidden sm:inline md:hidden" />là <br className="hidden xl:inline" /></>}
             <span className="whitespace-nowrap text-jade">{l({ en: 'signature.', vi: 'chữ ký.' })}</span>
           </h1>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-teal md:mt-5 lg:mt-7 lg:text-xl xl:text-[22px]">
@@ -168,7 +174,7 @@ export function Hero({ dark = false }: { dark?: boolean }) {
             <Button href="#/demo?story=1" className="justify-center">
               {l({ en: 'Watch the 2-minute demo', vi: 'Xem demo 2 phút' })} <Arrow />
             </Button>
-            <Button href="#/demo" variant="ghost" className="justify-center">
+            <Button href="#/try" variant="ghost" className="justify-center">
               {l({ en: 'Try it', vi: 'Dùng thử' })}
             </Button>
           </div>
@@ -176,7 +182,7 @@ export function Hero({ dark = false }: { dark?: boolean }) {
             {[
               { en: 'Human signal', vi: 'Tín hiệu người thật' },
               { en: 'Quiet security', vi: 'Bảo vệ lặng lẽ' },
-              { en: 'Explainable by default', vi: 'Luôn giải thích được' },
+              { en: 'Explainable by default', vi: 'Giải thích được' },  // short enough to keep the three tags on one row on a tablet, like the English
             ].map((t) => (
               <span key={t.en} className="rounded-full border border-line bg-surface/60 px-3 py-1.5 text-[12px] font-semibold text-teal">{l(t)}</span>
             ))}

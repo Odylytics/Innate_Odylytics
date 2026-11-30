@@ -1,21 +1,25 @@
 import { useContext, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
-import { ApiError, api, explanationText, reasonText, type AccountStatus, type CollectionMeta, type Score, type SessionIn, type UserStatus } from './api'
+import { ApiError, api, reasonText, type AccountStatus, type CollectionMeta, type Score, type SessionIn, type UserStatus } from './api'
 import { MAX_ENROLL, MIN_JUDGE_ENROLL, impostorStopped } from './enrollCurve'
 import { Recorder } from './capture'
 import { LangContext } from './i18n'
+import { TRY_ROUTE } from './entry'
 import { canPromptInstall, isIOS, isInstalled, isPhone, onInstallChange, promptInstall } from './device'
 import { AppIcon, Wordmark } from './landing/ui'
 import qrcode from 'qrcode-generator'
 import './collect.css'
 
-// Data-collection app (#/collect), the phone entry of the project: sign up (one account per email, password hashed on the server)
+// Data-collection app (#/try, "Try it"; #/collect until 30/11), the phone entry of the project: sign up (one account per email, password hashed on the server)
 // or sign in; then the rhythm set-up, a 10-digit pad (+ delete) where the volunteer creates a 6-digit PIN and types it 5 to 10 times,
 // each entry sent and enrolled at once, with the Accuracy check bar under the keypad (enrollCurve.ts); then transfers confirmed
 // with the PIN and scored live against that rhythm. Set-up sessions carry name + email in `meta`; transfer sessions carry none.
 // The PIN digits are stored on purpose (pin_taps[].key, for per-key research); the form warns not to reuse a real one.
 // Phone only: on a desktop it shows a "open on your phone" notice (add ?dev=1 to test in devtools).
 const PIN_LEN = 6
-const CLEAR = 'C'   // clears every digit typed so far (shown as Xoá / Clear)
+// reason codes from backend/app/scoring/explain.py: machine-like cues, and ways the rhythm differs from the owner's template
+const BOT_REASON = /^(timing_too_regular|tap_exact_center|swipe_perfectly_straight|swipe_uniform_speed|replayed_session|ml_bot_pattern|challenge_|text_set_without_keys)/
+const OWNER_REASON = /^(pin_rhythm_|tap_offset_|swipe_(faster|slower|straighter|curvier))/
+const CLEAR = 'C'   // clears every digit typed so far (shown as Xoá / Delete)
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
 const CONTACT = import.meta.env.VITE_COLLECT_CONTACT as string | undefined
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -205,7 +209,7 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
                 onPointerDown={(e) => { if (k !== '⌫' && k !== CLEAR) recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
                 onPointerUp={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
                 onPointerCancel={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
-                onClick={() => press(k)} aria-label={k === '⌫' ? tx('Delete', 'Xoá một số') : k === CLEAR ? tx('Clear', 'Xoá hết') : k}>{k === CLEAR ? <small>{tx('Clear', 'Xoá')}</small> : k}</button>
+                onClick={() => press(k)} aria-label={k === '⌫' ? tx('Delete one digit', 'Xoá một số') : k === CLEAR ? tx('Delete all', 'Xoá hết') : k}>{k === CLEAR ? <small>{tx('Delete', 'Xoá')}</small> : k}</button>
             ))}
           </div>
         )}
@@ -329,6 +333,16 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
     const asking = a === 'step_up' && !verified
     const title = kind === 'allow' ? tx('Sent', 'Đã chuyển') : kind === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')
     const verdict = verified ? tx('Innate · extra check passed', 'Innate · đã xác minh thêm') : kind === 'allow' ? tx('Innate · allow', 'Innate · cho phép') : kind === 'step_up' ? tx('Innate · extra check', 'Innate · xác minh thêm') : tx('Innate · hold', 'Innate · giữ lại')
+    // One short sentence per outcome, built here from the action and reason codes so it never contradicts the coloured result
+    // (the API's free-text explanation can say "matches the owner" on a step-up, when the risk came from elsewhere).
+    // Reason chips are hidden on an allow: small rhythm differences under the threshold read like warnings there.
+    const bot = score.reasons.some((x) => BOT_REASON.test(x)), off = score.reasons.some((x) => OWNER_REASON.test(x))
+    const chips = kind === 'allow' ? [] : score.reasons
+    const resultText = () => verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.')
+      : kind === 'allow' ? tx('Your touch rhythm matches the owner. Transfer allowed.', 'Nhịp gõ khớp với chủ ví. Cho phép giao dịch.')
+      : kind === 'step_up' ? (off ? tx('The touch rhythm differs from the owner’s usual one.', 'Nhịp gõ khác thường lệ của chủ ví.') : tx('Innate is not sure enough that this is the owner.', 'Innate chưa đủ chắc đây là chủ ví.'))
+      : (bot ? tx('The taps look machine-made. Innate recommends holding the transfer and telling the owner.', 'Thao tác có dấu hiệu do máy thực hiện. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.')
+        : tx('High risk. Innate recommends holding the transfer and telling the owner.', 'Rủi ro cao. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.'))
     return (
       <div className="cl cl-app">
         {strip(asking ? tx('Extra check', 'Xác minh thêm') : money(amount))}
@@ -340,7 +354,8 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             <span className="cl-tick" aria-hidden="true">{kind === 'allow' ? '✓' : kind === 'step_up' ? '!' : '■'}</span>
             <h2>{title}</h2>
             <span className="cl-verdict">{verdict}</span>
-            <p>{verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.') : explanationText(score, lang)}</p>
+            <p>{resultText()}</p>
+            {asking && chips.length > 0 && <ul className="cl-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
               ? <PhraseCheck bare account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
               : <>
@@ -348,7 +363,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
                   <span>{tx('Owner match', 'Khớp chủ ví')}<b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b></span>
                   <span>{tx('Human', 'Người thật')}<b>{Math.round(score.human_score * 100)}%</b></span>
                 </div>
-                {score.reasons.length > 0 && <ul className="cl-reasons">{score.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
+                {chips.length > 0 && <ul className="cl-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
                 <button className="cl-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
               </>}
           </div>
@@ -564,7 +579,7 @@ function InstallHint() {
 /** On a laptop or tablet: point to the phone with a QR code of this page. */
 function PhoneGate() {
   const tx = useTx()
-  const url = `${window.location.origin}${window.location.pathname}#/collect`
+  const url = `${window.location.origin}${window.location.pathname}${TRY_ROUTE}`
   const local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname)
   const qr = qrcode(0, 'M')
   qr.addData(url)

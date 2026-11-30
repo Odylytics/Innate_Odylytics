@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { ACTION_STYLE, useL, type Action, type TT } from './ui'
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
+const CLEAR = 'C' // the "Xoá / Delete" key the real keypads have (drawn only: this phone is not typed on)
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
 const PIN = ['1', '5', '9', '3']
 
 type Scenario = {
@@ -107,7 +108,7 @@ export function HeroDevice() {
               const [dx, dy] = pinIdx >= 0 ? s.offsets[pinIdx] : [0, 0]
               return (
                 <div key={idx} className={`relative flex h-12 items-center justify-center rounded-2xl font-display text-lg lg:h-14 lg:text-[22px] xl:h-[60px] xl:text-2xl ${k ? 'bg-surface text-ink shadow-[0_1px_0_var(--color-line)]' : ''}`}>
-                  {k}
+                  {k === CLEAR ? <span className="font-sans text-[13px] font-semibold text-teal lg:text-[15px]">{l({ en: 'Delete', vi: 'Xoá' })}</span> : k}
                   {active && (
                     <span className="pointer-events-none absolute h-6 w-6" style={{ left: `calc(50% + ${dx * 100}% - 12px)`, top: `calc(50% + ${dy * 100}% - 12px)` }}>
                       <span className="absolute inset-0 rounded-full bg-jade/50 animate-pulse-ring" />

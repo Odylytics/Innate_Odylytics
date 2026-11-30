@@ -19,7 +19,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Still open: video not recorded, real consented data and `adb` bots.
 
 ## Status 30/11/2026
-- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests: backend 77, attacker 8, SDK 4, web 12 (101; the deck says 101). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/collect`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
+- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests: backend 77, attacker 8, SDK 4, web 13 (102; the deck still says 101: web gained the #/collect → #/try redirect test on 30/11). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/collect`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
 
 ## Scope (24/11/2026)
 - Focus is the AI core (`backend/app/scoring/`, `attacker/`). This repo holds the API (`backend/`), the AI research, the bot simulator and the website `web/` (landing page + web demo wallet + guided story + ops dashboard, one Vite app; see `web/README.md`); a mobile demo app is to come. The standalone `Innate_website` repo is superseded by `web/` (26/11/2026). Do NOT work on the `nhip-api` deploy unless asked. Code stays in the repo.
@@ -72,7 +72,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - ML/rules decide; an LLM may only explain, never sit on the decision path.
 - System recommends `allow | step_up | hold`; it never locks accounts. (Locking is the WALLET's policy acting on Innate's `hold`, not an Innate decision: see the transfer lock below.)
 - Store only timings + coordinates (+ key label). Never the PIN of a real account. Exception: the `#/collect` research page stores the digits of a throwaway PIN the volunteer creates (with name + email, consent, and a warning not to reuse any real password/PIN); never ship this into the product SDK. Touch data is sensitive under VN law (Luật BVDLCN 2025) — consent required.
-- Accounts live only on `#/collect` (phone entry): sign-up/sign-in (one account per email, hashed password), rhythm set-up (PIN 5-10x + Accuracy check bar), live-scored transfers. The wallet demo (`#/demo`, story, landing demos) is ALWAYS a static frontend: no API calls, nothing stored (`demoSim.ts`); never wire it back to the backend.
+- Accounts live only on `#/try` (phone entry, "Try it / Dùng thử" in the site header; it was `#/collect` until 30/11 and that address still redirects, so older notes in this file still say `#/collect`): sign-up/sign-in (one account per email, hashed password), rhythm set-up (PIN 5-10x + Accuracy check bar), live-scored transfers. The wallet demo (`#/demo`, story, landing demos) is ALWAYS a static frontend: no API calls, nothing stored (`demoSim.ts`); never wire it back to the backend.
 - Don't rely on `pressure` or `isTrusted`.
 - Evaluation per FETA: time-split enroll/test, one device, no impostor data in owner-model training, leave-users-out for pairwise models. Headline metric FAR@FRR=5%.
 - Owner template updates only after confident `allow` + correct PIN; keep the drift cap.

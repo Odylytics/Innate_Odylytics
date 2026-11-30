@@ -85,7 +85,7 @@ function Site() {
           <AppPage />
           <div className="app-atmos" aria-hidden="true">{theme === 'dark' ? <Atmosphere dark /> : <Atmosphere />}</div>
           {/* the landing's header, fixed on top */}
-          <div className="lp lp-bar"><Nav page={storyCase ? 'showcase' : 'try'} theme={theme} onTheme={toggleTheme} /></div>
+          <div className="lp lp-bar"><Nav page="demo" theme={theme} onTheme={toggleTheme} /></div>
           <main id="content" tabIndex={-1} style={{ outline: 'none' }}><Demo key={String(storyCase)} storyCase={storyCase} />{choose && <DemoChoice />}</main>
         </>
       ) : (
@@ -95,19 +95,19 @@ function Site() {
   )
 }
 
-// #/collect (phone-only) and #/start (the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so it is routed before the site mounts.
+// #/try (the phone app, formerly #/collect) and #/start (the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so they are routed before the site mounts.
 export default function App() {
   // The language lives here so the standalone collection page follows the same language as the site.
   // The collection page is for Vietnamese volunteers, so it defaults to Vietnamese until they pick a language.
   const [lang, setLang] = useState<Lang>(() => {
     const saved = store.get('innate.lang')
-    return saved === 'vi' || saved === 'en' ? saved : /^#\/(collect|start)/.test(window.location.hash) ? 'vi' : 'en'
+    return saved === 'vi' || saved === 'en' ? saved : /^#\/(try|collect|start)/.test(window.location.hash) ? 'vi' : 'en'
   })
   useEffect(() => { document.documentElement.lang = lang; store.set('innate.lang', lang) }, [lang])
   const hash = useHash()
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      {hash.startsWith('#/collect') ? <Collect /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
+      {/^#\/(try|collect)(\?|$)/.test(hash) ? <Collect /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
     </LangContext.Provider>
   )
 }
