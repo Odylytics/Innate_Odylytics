@@ -1,7 +1,7 @@
 # 4-Layer Deep Learning Training Pipeline & Phone Account Integration Plan
 
 > Design and implementation plan (27/11/2026). **Plan only — not implemented yet; no code has been modified.**
-> Connects the offline research/training layer (`research/`) with the scoring core (`backend/app/scoring/`) and the phone account creation & enrollment flow (`web/src/Collect.tsx`, route `#/collect`).
+> Connects the offline research/training layer (`research/`) with the scoring core (`backend/app/scoring/`) and the phone account creation & enrollment flow (`web/src/Try.tsx`, route `#/try`).
 
 ---
 
@@ -9,12 +9,12 @@
 
 ### What exists today
 - **Scoring & API (`backend/`):**
-  - `app/db.py` stores `User` (`template`), `Account` (scrypt auth for `#/collect`), and `TouchSession` (`created_at`, `user_id`, `device_id`, `raw`, `features`, `is_enrollment`, `context`, `result`, `risk`, `action`, `label`).
+  - `app/db.py` stores `User` (`template`), `Account` (scrypt auth for `#/try`), and `TouchSession` (`created_at`, `user_id`, `device_id`, `raw`, `features`, `is_enrollment`, `context`, `result`, `risk`, `action`, `label`).
   - `app/scoring/` evaluates each session independently (`features.py`, `bot_features.py`, `human.py`, `human_model.py`, `owner.py`, `owner_model.py`, `fusion.py`), plus a recent-session similarity check in `replay.py` (`REPLAY_HISTORY = 50`).
   - Learned models (`human_lgbm.txt`, `owner_lgbm.txt`) run through a zero-dependency pure-Python parser (`lgbm_text.py`) because Vercel serverless deployment has no `torch` or `libgomp`.
 - **Research & DL (`research/`):**
   - Tabular training scripts (`research/experiments/train_human_model.py`, `train_owner_model.py`) and benchmark scripts (`e29_cv_end_to_end.py`, `e30_enroll_curve.py`, `team_data_dryrun.py`) live separately from PyTorch experiments (`research/finetune/common.py`, `finetune.py` for TypeFormer E32).
-- **Phone account creation & collection (`web/src/Collect.tsx`, `web/src/api.ts`, `web/src/enrollCurve.ts`):**
+- **Phone account creation & collection (`web/src/Try.tsx`, `web/src/api.ts`, `web/src/enrollCurve.ts`):**
   - `Start`: email/password sign-up (`POST /v1/accounts/signup`, `POST /v1/participants`) or login (`POST /v1/accounts/login`).
   - `EnrollRounds`: 5–10 PIN entries (`POST /v1/sessions` + `POST /v1/users/{id}/enroll` with `keep_open=true`, locked via `POST /v1/users/{id}/enroll/finish`).
   - `Transfer`: live-scored transactions (`POST /v1/sessions` + `POST /v1/sessions/{id}/score`).
@@ -23,7 +23,7 @@
 1. **No inter-session history parameters:** Current models look at one session at a time and ignore **how many times the user has entered their PIN/sessions** (`n_enroll`, `n_sessions_total`, `retries`, `n_attempts_10m/1h/24h`) and **the intervals between attempts/sessions** (`dt_prev_session_sec`, `dt_last_enroll_sec`, `dt_cv_recent`, `client_dt_prev_ms`).
 2. **No unified DL experimentation layer:** Switching between architectures (1D-CNN, GRU, Transformer/TypeFormer, Prototypical/Set-to-Session networks) currently requires copying dataset, splitting, and metric scripts.
 3. **No production plug-in path for DL:** E32 TypeFormer improved StrokePIN EER (`0.292 -> 0.203`) and FAR@FRR5% (`0.706 -> 0.418`), yet remains research-only with no calibration, manifest, or lightweight runtime adapter into `backend/app/scoring/`.
-4. **Lost client-side attempt signals during phone enrollment:** `EnrollRounds` in `Collect.tsx` discards mismatched/aborted PIN attempts (`pin_retries`) and exact client-side inter-attempt gaps (`client_dt_prev_ms`), and only renders an extrapolated `k`-curve (`enrollCurve.ts`) rather than live history telemetry.
+4. **Lost client-side attempt signals during phone enrollment:** `EnrollRounds` in `Try.tsx` discards mismatched/aborted PIN attempts (`pin_retries`) and exact client-side inter-attempt gaps (`client_dt_prev_ms`), and only renders an extrapolated `k`-curve (`enrollCurve.ts`) rather than live history telemetry.
 
 ---
 
@@ -197,14 +197,14 @@ To respect Vercel's serverless constraints (no PyTorch, minimal cold-start and b
 
 ---
 
-## 4. Integration Plan with Phone Account Creation (`#/collect`)
+## 4. Integration Plan with Phone Account Creation (`#/try`)
 
-The phone user entry lives in `web/src/Collect.tsx` (`#/collect`), backed by `/v1/accounts/*`, `/v1/users/{id}/enroll*`, `/v1/sessions`, `/v1/sessions/{id}/score`, and `/v1/export` in `backend/app/main.py`.
+The phone user entry lives in `web/src/Try.tsx` (`#/try`), backed by `/v1/accounts/*`, `/v1/users/{id}/enroll*`, `/v1/sessions`, `/v1/sessions/{id}/score`, and `/v1/export` in `backend/app/main.py`.
 
 ### End-to-End Flow After Integration
 
 ```
-[Phone: #/collect]
+[Phone: #/try]
   1. Start (Sign up / Login)
      -> POST /v1/accounts/signup (+ /v1/participants)
      -> Creates User + Account; initializes device_id & flow clock
@@ -244,7 +244,7 @@ The phone user entry lives in `web/src/Collect.tsx` (`#/collect`), backed by `/v
    - Keep `SessionIn.meta` (`CollectionMeta`) unchanged so transfer sessions that intentionally omit `meta` do not pollute `/v1/export?collected_only=true`.
    - Extend `EnrollOut` / `AccountOut` / `UserOut` with an optional `history_summary` object (`n_enroll`, `n_sessions_total`, `mean_enroll_gap_sec`, `dt_last_enroll_sec`, `enroll_span_sec`, `dl_bundle_active`).
 
-2. **Phone Account & Enrollment UI (`web/src/Collect.tsx`, `web/src/enrollCurve.ts`):**
+2. **Phone Account & Enrollment UI (`web/src/Try.tsx`, `web/src/enrollCurve.ts`):**
    - **`Start`:** on successful `signup` or `login`, record `lastEntryAt` timestamp in memory/state and pass `AccountStatus` (including `history_summary` if resuming enrollment on a later day/sitting).
    - **`EnrollRounds`:**
      - Increment a `retriesRef` counter whenever the user submits a mismatched PIN (`digits !== pin.current`), clears/aborts mid-entry, or encounters an incomplete tap error.
@@ -271,16 +271,16 @@ The phone user entry lives in `web/src/Collect.tsx` (`#/collect`), backed by `/v
 
 | Phase | Deliverables | Exit Criteria / Verification |
 |---|---|---|
-| **Phase 1: History Contract & Phone Telemetry** | `backend/app/scoring/history.py`, optional `attempt_meta` in `schemas.py`, `main.py` wiring + `/v1/export` snapshot, `web/src/api.ts` + `Collect.tsx` telemetry & enrollment summary UI. | All existing `backend/tests/` (60 tests) and `web` Vitest suites pass; new unit tests verify `n_enroll`, `retries`, `dt_prev_session_sec`, `dt_last_enroll_sec`, and zero template leakage in `owner.py`. |
+| **Phase 1: History Contract & Phone Telemetry** | `backend/app/scoring/history.py`, optional `attempt_meta` in `schemas.py`, `main.py` wiring + `/v1/export` snapshot, `web/src/api.ts` + `Try.tsx` telemetry & enrollment summary UI. | All existing `backend/tests/` (60 tests) and `web` Vitest suites pass; new unit tests verify `n_enroll`, `retries`, `dt_prev_session_sec`, `dt_last_enroll_sec`, and zero template leakage in `owner.py`. |
 | **Phase 2: Layer 1 Dataset & FETA Splitter** | `training/data/{ingest,history_features,tensors,splits}.py` supporting `/v1/export` JSONL, StrokePIN, and `attacker/` dry-run data. | Reproducible dry-run exports `(pin_seq, tab_feats, history_ctx)` with zero person/time leakage and parity checks against `backend/app/scoring/history.py`. |
 | **Phase 3: Layer 2–3 DL Zoo, Eval & Calibration** | `training/models/{base,encoders,proto_matcher,human_dual}.py`, `training/trainers/*`, `training/eval/{metrics,e2e_sim,calibrate}.py`. | Benchmark table comparing `owner.py`, `owner_lgbm`, `PIN1DCNN`, `PINGRU`, `TimeAwareProtoMatcher`, and `TypeFormer` across `k=2..5+` and same-sitting vs. cross-day `Δt`. |
-| **Phase 4: Layer 4 Export, Adapter & Shadow Rollout** | `training/export/*`, `backend/app/scoring/dl_adapter.py`, `manifest.json` + `.npz`/`.onnx` bundle, shadow-mode logging on `/v1/sessions/{id}/score`. | `verify_parity.py` max diff `<= 1e-5`; `/score` latency p50 `< 15 ms` local; shadow scores logged on `#/collect` sessions without changing `allow \| step_up \| hold` until threshold calibration is approved. |
+| **Phase 4: Layer 4 Export, Adapter & Shadow Rollout** | `training/export/*`, `backend/app/scoring/dl_adapter.py`, `manifest.json` + `.npz`/`.onnx` bundle, shadow-mode logging on `/v1/sessions/{id}/score`. | `verify_parity.py` max diff `<= 1e-5`; `/score` latency p50 `< 15 ms` local; shadow scores logged on `#/try` sessions without changing `allow \| step_up \| hold` until threshold calibration is approved. |
 | **Phase 5: Promotion & Measured `k`-Curve** | Flip `NHIP_OWNER_BACKEND` / `NHIP_HUMAN_BACKEND` to exported DL bundle after real team data validation; replace extrapolated values in `web/src/enrollCurve.ts` with measured DL curve. | Real-data `FAR@FRR=5%` with bootstrap CIs outperforms interim LightGBM baseline across unseen people and cross-day sittings. |
 
 ---
 
 ## 6. Guardrails & Constraints (Do Not Break)
-- **Privacy (PDPL 2025 / Luật BVDLCN 2025):** `HistoryContext` stores only aggregate counts and time intervals ($\Delta t$), never raw PINs/passwords/message content. Keep `#/collect` consent disclosures accurate if new client retry counters are persisted.
+- **Privacy (PDPL 2025 / Luật BVDLCN 2025):** `HistoryContext` stores only aggregate counts and time intervals ($\Delta t$), never raw PINs/passwords/message content. Keep `#/try` consent disclosures accurate if new client retry counters are persisted.
 - **Static demo isolation:** `#/demo` (`web/src/demoSim.ts`) remains strictly offline with zero backend calls.
 - **Rule-first safety:** ML/DL models remain a risk signal inside `fusion.py` (`allow | step_up | hold`); never turn `owner_match` into a hard account lock, and never place an LLM on the decision path.
 - **Backward compatibility:** Existing Neon Postgres / local SQLite databases, `NHIP_API_KEYS` / `NHIP_OPS_KEYS` / `NHIP_ML_KEYS` scopes, and `NHIP_*` env defaults must continue running with zero manual migration steps.

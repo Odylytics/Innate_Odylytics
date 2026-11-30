@@ -93,7 +93,7 @@ class CollectionMeta(BaseModel):
     role: Literal["genuine", "impostor", "bot"]
     tactic: int | None = Field(default=None, ge=1, le=4)  # bot tactic 1–4 (only when role = bot)
     note: str | None = Field(default=None, max_length=200)
-    # the collection page (#/collect) writes the participant's full name + email straight into the session (with consent); /v1/export returns both
+    # Try it (#/try) set-up sessions write the participant's full name + email straight into the session (with consent); /v1/export returns both
     full_name: str | None = Field(default=None, min_length=1, max_length=100)
     email: str | None = Field(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 

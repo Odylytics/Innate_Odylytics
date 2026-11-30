@@ -56,7 +56,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     setError({ en: `Demo error: ${(e as Error).message}`, vi: `Lỗi demo: ${(e as Error).message}` })
   }
 
-  // static demo: nothing leaves the browser (demoSim.ts); the live scoring is on #/collect
+  // static demo: nothing leaves the browser (demoSim.ts); the live scoring is on Try it (#/try)
   async function enrollWith(_s: SessionIn) {
     await sleep(350)
     const next = simEnroll(statusRef.current)

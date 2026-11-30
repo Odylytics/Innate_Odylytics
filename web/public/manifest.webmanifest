@@ -1,7 +1,7 @@
 {
   "name": "Innate",
   "short_name": "Innate",
-  "description": "Innate touch data collection: create a practice PIN and type it a few times.",
+  "description": "Try Innate: make up a practice PIN, set up your touch rhythm and try live-scored transfers.",
   "id": "./?app=innate",
   "start_url": "./#/try",
   "scope": "./",

@@ -34,7 +34,7 @@ backend/                          FastAPI API + scoring core
   tests/                          77 tests (+ synth.py, synth_vi.py: fake data)
 attacker/                         hacker simulator with 4 tactics + real adb attack (8 tests)
 sdk/                              phone input SDK (innate-compose.js), probe.html keyboard probe, Node tests
-web/                              landing + web demo + data collection page (#/collect) + operations (#/ops) (React/Vite)
+web/                              Overview (#/) + Demo (#/demo) + Try it phone app (#/try) + Start chooser (#/start) (React/Vite)
 research/                         experiments
   experiments/                    code (E1–E32, training, team data analysis, dry-run)
   results/                        generated result tables (.md/.txt)

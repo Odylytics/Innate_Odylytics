@@ -49,11 +49,11 @@ The template is updated only when: not an enrollment session, action = allow, ow
 
 **Innate Challenge (additional verification step):** `GET /v1/challenge` issues a random Vietnamese phrase with ≥4 syllables that have a tone-mark choice, with a signed, single-use token. The app sends `fields[challenge]` (token, length, events). `features.extract` adds `vi_*` features through `vi_ime.py`. Currently there is only the soft cue `challenge_no_ime` (≤0.3); `vi_*` is not yet in owner recognition because there is no real Vietnamese data.
 
-**Design constraints:** store only timing, coordinates, key labels; do not store the PIN of a real account; do not rely on `pressure` or `isTrusted`; the template is not taught gradually; the system does not lock accounts. A deliberate exception: the `#/collect` page stores the digits of a throwaway PIN that the volunteer sets, with full name and email (with consent).
+**Design constraints:** store only timing, coordinates, key labels; do not store the PIN of a real account; do not rely on `pressure` or `isTrusted`; the template is not taught gradually; the system does not lock accounts. A deliberate exception: the `#/try` page stores the digits of a throwaway PIN that the volunteer sets, with full name and email (with consent).
 
 ## 3. Team data collection flow
 
-1. A volunteer opens `#/collect` on a phone: enters full name and email, reads the consent form.
+1. A volunteer opens `#/try` on a phone: enters full name and email, reads the consent form.
 2. Sets a 6-digit PIN (entered twice), then re-enters it 5 times through a fake transfer screen.
 3. After each PIN entry, types a random Vietnamese phrase (signed token, paste blocked, with a skip button if the keyboard cannot type tone marks).
 4. All 5 sessions are sent together with `meta` (hash from the email, full name, email, notes).

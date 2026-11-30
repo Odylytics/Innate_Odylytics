@@ -1,6 +1,6 @@
 # Phone app flow: set-up, step-up sentence, transfer lock
 
-The flow of the phone app (`#/collect`). The wallet demo (`#/demo`) is static and does not use it. Innate only recommends `allow | step_up | hold`; **locking is the wallet's own policy acting on that answer.**
+The flow of the phone app (`#/try`). The wallet demo (`#/demo`) is static and does not use it. Innate only recommends `allow | step_up | hold`; **locking is the wallet's own policy acting on that answer.**
 
 ## The user's path
 
@@ -52,4 +52,4 @@ Design basis (read from secondary sources, not checked against the original text
 - The sentence and the PIN cannot be changed after set-up.
 - Real emails need `RESEND_API_KEY` and a verified odylytics.com domain in Resend; without them the code only appears in the server log.
 
-Code: `backend/app/main.py` (`_lock`, `_issue_otp`, `pin_verify`, `phrase_*`, `score_session`), `backend/app/db.py` (`PinGuard`, `PhraseGuard`), `backend/app/mailer.py`, `web/src/Collect.tsx`. Tests: `backend/tests/test_pin_lock.py`.
+Code: `backend/app/main.py` (`_lock`, `_issue_otp`, `pin_verify`, `phrase_*`, `score_session`), `backend/app/db.py` (`PinGuard`, `PhraseGuard`), `backend/app/mailer.py`, `web/src/Try.tsx`. Tests: `backend/tests/test_pin_lock.py`.

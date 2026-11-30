@@ -1,4 +1,4 @@
-# What data to collect from participants (page `#/collect`)
+# What data to collect from participants (page `#/try`)
 
 > 25/11/2026. Answers the question "what kinds of data should we collect". Basis: experiments E9–E27 in [`../research/ai-research.md`](../research/ai-research.md), browser limitations, and the 2025 Personal Data Protection Law (collect the minimum, with consent). Overall collection plan: [`thu-du-lieu-doi.md`](thu-du-lieu-doi.md).
 
@@ -56,6 +56,6 @@ Per participant, minimum: 2 sittings × 5 PIN entries + 5 impostor entries on th
 ## 6. Legal and operational notes
 
 - Full name, email and the trial PIN sit with the touch data in each session, so the `/v1/export` file is personal data: only the holder of the ML key may export it, and it must not go into the repo or the submission zip.
-- The consent form must list exactly what is collected. When adding any item from section 3, edit the form in `web/src/Collect.tsx` at the same time.
+- The consent form must list exactly what is collected. When adding any item from section 3, edit the form in `web/src/Try.tsx` at the same time.
 - State the deletion deadline (suggested: after the final on 11/12/2026) and how to request deletion (set `VITE_COLLECT_CONTACT`).
 - Ask someone with legal knowledge to review the form (Luật BVDLCN 2025, the Personal Data Protection Law), as noted in `thu-du-lieu-doi.md`.

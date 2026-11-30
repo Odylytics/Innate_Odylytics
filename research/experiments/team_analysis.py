@@ -166,7 +166,7 @@ if sum(len(v) >= 8 for v in has_ch.values()) >= 3:
     finally:
         owner.is_identity_feature = saved
 else:
-    L.append("Not enough sessions with a `challenge` field (need ≥ 3 people, each with ≥ 8 sessions that have the sentence). The collection page `#/collect` does not have the sentence-typing step yet.")
+    L.append("Not enough sessions with a `challenge` field (need ≥ 3 people, each with ≥ 8 sessions that have the sentence). The collection page `#/try` does not have the sentence-typing step yet.")
 L.append("")
 
 # ---- T5 ----

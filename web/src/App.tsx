@@ -7,7 +7,7 @@ import { Atmosphere } from './landing/Atmosphere'
 import { AppIcon } from './landing/ui'
 import { Nav } from './landing/Sections'
 import Demo from './Demo'
-import Collect from './Collect'
+import Try from './Try'
 import Chooser from './Chooser'
 import { scrollToEl, scrollToY, startSmoothScroll } from './smooth'
 
@@ -95,10 +95,10 @@ function Site() {
   )
 }
 
-// #/try (the phone app, formerly #/collect) and #/start (the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so they are routed before the site mounts.
+// Try it (#/try, the phone app; old #/collect links are sent there by entry.ts) and Start (#/start, the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so they are routed before the site mounts.
 export default function App() {
-  // The language lives here so the standalone collection page follows the same language as the site.
-  // The collection page is for Vietnamese volunteers, so it defaults to Vietnamese until they pick a language.
+  // The language lives here so the standalone Try it and Start pages follow the same language as the site.
+  // Try it is for Vietnamese volunteers, so those pages default to Vietnamese until they pick a language.
   const [lang, setLang] = useState<Lang>(() => {
     const saved = store.get('innate.lang')
     return saved === 'vi' || saved === 'en' ? saved : /^#\/(try|collect|start)/.test(window.location.hash) ? 'vi' : 'en'
@@ -107,7 +107,7 @@ export default function App() {
   const hash = useHash()
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      {/^#\/(try|collect)(\?|$)/.test(hash) ? <Collect /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
+      {/^#\/(try|collect)(\?|$)/.test(hash) ? <Try /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
     </LangContext.Provider>
   )
 }

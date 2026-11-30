@@ -9,7 +9,7 @@ import type { Layout } from './synth'
 // unlock with the PIN (recorded, not scored, never blocks) → home → transfer → swipe up to confirm → Innate scores → result.
 // In enroll mode it only shows the PIN pad. A "ghost" script replays synthetic taps on the real keys (story, attacker cases).
 export const DEMO_PIN = '159357'
-const CLEAR = 'C' // clears every digit typed so far (shown as Xoá / Delete), like the #/collect keypad
+const CLEAR = 'C' // clears every digit typed so far (shown as Xoá / Delete), like the Try it (#/try) keypad
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
 type L = { en: string; vi: string }
 

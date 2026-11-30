@@ -60,7 +60,7 @@ The owner template is tied to each device: changing device requires a controlled
 - **Proposed features:** mean tilt angle during PIN entry (gravity vector), deviation of the angle during entry, acceleration amplitude around each `t_down`/`t_up`, correlation between acceleration peaks and tap times.
 - **Put in layer 1 (anti-bot), not used for owner recognition.** E23 gives EER 0.04 but that is device noise; repo convention: do not claim IMU owner recognition.
 - **Limits stated up front:** if the victim is holding the phone when the malware taps, the signal weakens; malware with Accessibility can read and replay sensors (ActReal 71–77%), so it is only additional evidence; web `DeviceMotion` limits frequency and permissions, so the official version needs a native Android SDK; sensor data needs additional consent (Personal Data Protection Law (Luật BVDLCN) 2025); StrokePIN is only ~5 Hz so there is **no data yet to measure this idea**.
-- **Work:** (1) add sensor reading at ≥ 50 Hz to `#/collect` on Android, with two conditions (held in hand and lying on a table), and update the consent form; (2) run an `adb`/`dispatchGesture` bot on a real Android phone to get "still phone with injected taps" samples; (3) measure whether the two groups separate, and only then write `imu_*` into `features.py`.
+- **Work:** (1) add sensor reading at ≥ 50 Hz to `#/try` on Android, with two conditions (held in hand and lying on a table), and update the consent form; (2) run an `adb`/`dispatchGesture` bot on a real Android phone to get "still phone with injected taps" samples; (3) measure whether the two groups separate, and only then write `imu_*` into `features.py`.
 
 ### 7.4 PIN entered first, scoring at the transfer step
 **The team's idea:** the PIN is entered when opening the wallet/logging in, **with no blocking there**; a thief can just enter the PIN, and only at the transfer step does Innate start to tell bots, thieves and real people apart. Fits the rule "never lock accounts on its own".
@@ -108,7 +108,7 @@ Decision: **random phrase by default** (anti-bot and anti-replay gate). **A fixe
 ### 7.7 For the pitch: what is collected to analyze person vs person
 **Collected** (behavioral metadata only): press/release time of each key (hold time, gap); touch position and offset from the key center; rhythm of entering the account number and the challenge phrase (only time, key type, length); context (new recipient, amount). Planned, not done: tilt angle and phone shake while tapping (needs separate consent).
 
-**Not collected:** the content of the real PIN, amount, account number, content of the typed phrase, contacts, photos, voice, location. Exception: the research data collection page `#/collect` stores the trial PIN that the volunteer sets themselves (with a warning not to use a real PIN), and it is not put into the product SDK.
+**Not collected:** the content of the real PIN, amount, account number, content of the typed phrase, contacts, photos, voice, location. Exception: the research data collection page `#/try` stores the trial PIN that the volunteer sets themselves (with a warning not to use a real PIN), and it is not put into the product SDK.
 
 **Deliberately not used:** touch area size (device noise, E12b) and swipe for owner recognition (AUC ~0.5, E19). Worth saying proactively as a point of honesty.
 
