@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 TEAM="${TEAM:-Odylytics}"; MEMBERS="${MEMBERS:-}"; WEB_URL="${WEB_URL:-https://innate.odylytics.com}"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 OUT=submission; T=$(mktemp -d)
-rm -rf $OUT; mkdir -p $OUT/Product $OUT/Slide $OUT/Document
+rm -rf $OUT/Product $OUT/Slide $OUT/Document; mkdir -p $OUT/Product $OUT/Slide $OUT/Document   # keep $OUT itself so an open editor does not spawn "Product 2"
 fill() { sed -e "s|@TEAM@|$TEAM|g" -e "s|@WEB_URL@|$WEB_URL|g" "$1"; }
 pdf() { "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=15000 --print-to-pdf="$2" "file://$1" >/dev/null 2>&1; }
 
