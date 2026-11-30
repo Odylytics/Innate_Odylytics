@@ -70,33 +70,47 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addNotes('Open with the one-line promise: a layer that verifies the human at the moment of transfer, with no extra step for the owner.')
 }
 
-// ---- 2 Problem
+// ---- 2 Problem: red numbers first, then the picture of the attack, then the two ways in
 {
+  const RED = 'D92D20'
   const s = pres.addSlide({ masterName: 'LIGHT' }); head(s, 1, 'Problem')
   s.addText("Fraud now arrives with the right PIN, on the owner’s phone", { placeholder: 'title' })
+  // 1) the scale, in red
+  const NW = 3.74, NG = (11.83 - 3 * NW) / 2
+  ;[['8 trillion+', 'VND lost to online scams in Vietnam in 2025'], ['34%', 'of Vietnamese smartphone users hit by a malware incident in 2025, up from 23%'], ['931', 'malware variants posing as popular apps to steal data or take over phones (Vietnam, 2025)']].forEach(([n, d], i) => {
+    const x = 0.75 + i * (NW + NG)
+    T(s, n, { x, y: 1.5, w: NW, h: 0.7, fontFace: H, fontSize: 40, bold: true, color: RED, valign: 'middle' })
+    T(s, d, { x, y: 2.2, w: NW - 0.1, h: 0.5, fontSize: 11.5, color: MUTED })
+  })
+  hair(s, 0.75, 2.85, 11.83, STONE)
+  // 2) what it looks like
+  s.addImage({ path: A + 'fraud-phones.png', x: 0.75, y: 3.0, w: 3.5, h: 2.7, altText: 'Illustration: a fake Security Update app asks for full control of the phone; then the transfer screen shows remote control active while the PIN keys are tapped by themselves' })
+  T(s, 'Fake app asks for control', { x: 0.75, y: 5.72, w: 1.7, h: 0.4, fontSize: 9.5, color: MUTED, align: 'center' })
+  T(s, 'Transfer taps itself', { x: 2.55, y: 5.72, w: 1.7, h: 0.4, fontSize: 9.5, color: MUTED, align: 'center' })
+  // 3) the two ways in
+  const SX = 6.65, SW = 1.2, SG = 0.25
   const lane = (y, tag, name, note, steps) => {
-    T(s, tag, { x: 0.75, y, w: 0.5, h: 0.55, fontFace: H, fontSize: 30, bold: true, color: JADE })
-    T(s, [{ text: name + '\n', options: { bold: true, fontFace: H, fontSize: 14 } }, { text: note, options: { fontSize: 11, color: MUTED } }], { x: 1.3, y: y + 0.05, w: 1.75, h: 1.1 })
+    T(s, tag, { x: 4.6, y, w: 0.4, h: 0.5, fontFace: H, fontSize: 26, bold: true, color: JADE })
+    T(s, [{ text: name + '\n', options: { bold: true, fontFace: H, fontSize: 12 } }, { text: note, options: { fontSize: 10, color: MUTED } }], { x: 5.0, y: y + 0.03, w: 1.55, h: 1.1 })
     steps.forEach((t, i) => {
-      const x = 3.2 + i * 2.05
-      s.addShape(pres.shapes.RECTANGLE, { x, y, w: 1.75, h: 1.2, fill: { color: 'FFFFFF' }, line: { color: STONE, width: 0.75 } })
-      T(s, String(i + 1), { x: x + 0.15, y: y + 0.1, w: 0.3, h: 0.25, fontFace: H, fontSize: 11, bold: true, color: TEAL })
-      T(s, t, { x: x + 0.15, y: y + 0.4, w: 1.55, h: 0.7, fontSize: 12.5 })
-      if (i < 2) link(s, x + 1.75, x + 2.05, y + 0.6, JADE, 0.04)
+      const x = SX + i * (SW + SG)
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: SW, h: 1.1, fill: { color: 'FFFFFF' }, line: { color: STONE, width: 0.75 } })
+      T(s, t, { x: x + 0.12, y, w: SW - 0.24, h: 1.1, fontSize: 11.5, valign: 'middle' })
+      if (i < 2) link(s, x + SW, x + SW + SG, y + 0.55, JADE, 0.03)
     })
+    link(s, SX + 3 * SW + 2 * SG, 10.95, y + 0.55, JADE, 0.03)
   }
-  lane(1.95, 'A', 'Remote-control malware', 'Abuses Accessibility,\ne.g. ToxicPanda 2.0', ['A fake APK gets\nscreen control', 'It reads the screen\nand the OTP', 'It then taps the\ntransfer itself'])
-  lane(3.55, 'B', 'Someone who knows the PIN', 'A relative,\na colleague, a thief', ['Sees or guesses\nthe PIN', 'Holds the\nunlocked phone', 'Confirms the\ntransfer'])
-  s.addShape(pres.shapes.RECTANGLE, { x: 9.55, y: 1.95, w: 3.03, h: 2.8, fill: { color: INK }, line: { color: INK, width: 0 } })
-  T(s, "WHAT TODAY'S CHECKS SEE", { x: 9.8, y: 2.1, w: 2.6, h: 0.25, fontSize: 10, bold: true, charSpacing: 2, color: MINT })
-  ;['Device is trusted', 'PIN is correct', 'OTP was entered', 'Session is valid'].forEach((t, i) => dl(s, 9.8, 2.5 + i * 0.4, 0.3, JADE, 0.12, t, { w: 2.4, fontSize: 13, color: 'FFFFFF' }))
-  hair(s, 9.8, 4.15, 2.55, '2C4547')
-  dl(s, 9.8, 4.27, 0.3, CORAL, 0.14, 'Money leaves', { w: 2.4, fontFace: H, fontSize: 14, bold: true, color: 'FFFFFF' })
-  link(s, 8.95, 9.55, 2.55, JADE, 0.06); link(s, 8.95, 9.55, 4.15, JADE, 0.06)
-  s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 5.4, w: 11.83, h: 0.8, fill: { color: MIST }, line: { color: MIST, width: 0 } })
-  T(s, 'Face and fingerprint unlock fall back to the PIN.\nEvery check passes. None asks who is touching the screen.', { x: 0.75, y: 5.4, w: 11.83, h: 0.8, fontFace: H, fontSize: 17, bold: true, color: INK, valign: 'middle', align: 'center' })
-  src(s, 'Fratantonio et al., IEEE S&P 2017; Naseri et al., PoPETs 2019 (72% of top finance apps exposed); Diao et al., RAID 2019; Malwarebytes, ToxicPanda 2.0, 2026.')
-  s.addNotes('Two ways in, one blind spot. A: malware with Accessibility permission taps the transfer by itself. B: a person who knows the PIN. In both cases every credential check passes, so the wallet cannot tell who is touching the screen.')
+  lane(3.05, 'A', 'Remote-control malware', 'Abuses Accessibility, e.g. ToxicPanda 2.0', ['Fake APK gets screen control', 'Reads the screen and the OTP', 'Taps the transfer itself'])
+  lane(4.5, 'B', 'Someone who knows the PIN', 'A relative, a colleague, a thief', ['Sees or guesses the PIN', 'Holds the unlocked phone', 'Confirms the transfer'])
+  s.addShape(pres.shapes.RECTANGLE, { x: 10.95, y: 3.05, w: 1.63, h: 2.55, fill: { color: INK }, line: { color: INK, width: 0 } })
+  T(s, "TODAY'S CHECKS SEE", { x: 11.08, y: 3.17, w: 1.45, h: 0.22, fontSize: 8, bold: true, charSpacing: 1.5, color: MINT })
+  ;['Device is trusted', 'PIN is correct', 'OTP was entered', 'Session is valid'].forEach((t, i) => dl(s, 11.08, 3.52 + i * 0.37, 0.3, JADE, 0.1, t, { w: 1.4, fontSize: 10, color: 'FFFFFF' }))
+  hair(s, 11.08, 5.05, 1.4, '2C4547')
+  dl(s, 11.08, 5.13, 0.3, CORAL, 0.12, 'Money leaves', { w: 1.4, fontFace: H, fontSize: 11, bold: true, color: 'FFFFFF' })
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 6.1, w: 11.83, h: 0.52, fill: { color: MIST }, line: { color: MIST, width: 0 } })
+  T(s, 'Face and fingerprint unlock fall back to the PIN. Every check passes. None asks who is touching the screen.', { x: 0.95, y: 6.1, w: 11.43, h: 0.52, fontFace: H, fontSize: 14, bold: true, color: INK, valign: 'middle', align: 'center' })
+  src(s, 'Ministry of Public Security via VnEconomy, 2026; nTrust (National Cybersecurity Association) via VietNamNet, 2026. Attack steps: Fratantonio et al., IEEE S&P 2017; Malwarebytes, 2026. Phones are illustrations.')
+  s.addNotes('Open with the numbers: over VND 8 trillion lost to online scams in Vietnam in 2025 (all scam types), a third of Vietnamese smartphone users hit by a malware incident, and hundreds of malware variants posing as popular apps to take over phones. Then the picture: a fake update asks for full control, and the transfer taps itself. Two ways in: malware, or someone who knows the PIN. In both cases every credential check passes, so the wallet cannot tell who is touching the screen.')
 }
 
 // ---- 3 Solution

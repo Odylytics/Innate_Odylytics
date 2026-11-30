@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="540" viewBox="0 0 700 540">
+<defs><filter id="sh" x="-20%%" y="-20%%" width="140%%" height="150%%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#000" flood-opacity=".18"/></filter></defs>
+<rect x="20" y="10" width="300" height="520" rx="40" fill="#071A1C"/>
+<rect x="29" y="19" width="282" height="502" rx="31" fill="#FFFFFF"/>
+<rect x="135" y="28" width="70" height="14" rx="7" fill="#071A1C"/>
+<rect x="29" y="19" width="282" height="502" rx="31" fill="#EEF2F3"/>
+<text x="52" y="72" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#5E7377" text-anchor="start">9:41</text>
+<rect x="48" y="110" width="244" height="330" rx="22" fill="#FFFFFF" filter="url(#sh)"/>
+<circle cx="170" cy="158" r="26" fill="#E3E9EA"/>
+<circle cx="170" cy="158" r="9" fill="none" stroke="#5E7377" stroke-width="5"/>
+<text x="170" y="218" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#071A1C" text-anchor="middle">Security Update</text>
+<text x="170" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5E7377" text-anchor="middle">wants full control of your device</text>
+<circle cx="76" cy="284" r="4" fill="#D92D20"/>
+<text x="90" y="289" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#071A1C" text-anchor="start">View and control the screen</text>
+<circle cx="76" cy="312" r="4" fill="#D92D20"/>
+<text x="90" y="317" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#071A1C" text-anchor="start">Observe your actions</text>
+<circle cx="76" cy="340" r="4" fill="#D92D20"/>
+<text x="90" y="345" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#071A1C" text-anchor="start">Perform taps and swipes</text>
+<circle cx="216" cy="400" r="48" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="216" cy="400" r="34" fill="none" stroke="#D92D20" stroke-width="3"/>
+<text x="120" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5E7377" text-anchor="middle">DENY</text>
+<rect x="162" y="379" width="108" height="42" rx="21" fill="#D92D20"/>
+<text x="216" y="406" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">ALLOW</text>
+<rect x="380" y="10" width="300" height="520" rx="40" fill="#071A1C"/>
+<rect x="389" y="19" width="282" height="502" rx="31" fill="#FFFFFF"/>
+<rect x="495" y="28" width="70" height="14" rx="7" fill="#071A1C"/>
+<rect x="389" y="19" width="282" height="502" rx="31" fill="#FFFFFF"/>
+<rect x="389" y="60" width="282" height="40" fill="#D92D20"/>
+<circle cx="416" cy="80" r="6" fill="#FFFFFF"/>
+<text x="430" y="85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Remote control active</text>
+<text x="412" y="138" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#071A1C" text-anchor="start">Transfer</text>
+<text x="412" y="178" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#071A1C" text-anchor="start">50,000,000 VND</text>
+<text x="412" y="204" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#5E7377" text-anchor="start">To: unknown account</text>
+<circle cx="446" cy="242" r="8" fill="#071A1C"/>
+<circle cx="480" cy="242" r="8" fill="#071A1C"/>
+<circle cx="514" cy="242" r="8" fill="#071A1C"/>
+<circle cx="548" cy="242" r="8" fill="#071A1C"/>
+<circle cx="582" cy="242" r="8" fill="#071A1C"/>
+<circle cx="616" cy="242" r="8" fill="#071A1C"/>
+<rect x="414" y="272" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="449" y="303" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">1</text>
+<rect x="496" y="272" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="531" y="303" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">2</text>
+<rect x="578" y="272" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="613" y="303" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">3</text>
+<rect x="414" y="328" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="449" y="359" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">4</text>
+<rect x="496" y="328" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="531" y="359" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">5</text>
+<rect x="578" y="328" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="613" y="359" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">6</text>
+<rect x="414" y="384" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="449" y="415" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">7</text>
+<rect x="496" y="384" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="531" y="415" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">8</text>
+<rect x="578" y="384" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="613" y="415" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">9</text>
+<rect x="414" y="440" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<rect x="496" y="440" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<text x="531" y="471" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">0</text>
+<rect x="578" y="440" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
+<circle cx="531" cy="295" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="531" cy="295" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="531" cy="351" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="531" cy="351" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="531" cy="407" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="531" cy="407" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="531" cy="463" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="531" cy="463" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<polygon points="539,471 543,511 554,500 572,500" fill="#D92D20" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
