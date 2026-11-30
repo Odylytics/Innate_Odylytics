@@ -1,3 +1,6 @@
 .vite/
 node_modules/
 submission/Document/Innate-source-code.zip
+
+# training logs
+research/finetune/*.log
