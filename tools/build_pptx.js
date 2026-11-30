@@ -342,13 +342,14 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, today, { x: X[1], y: y + 0.03, w: W[1], h: 0.6, fontSize: 13, color: MUTED })
     T(s, next, { x: X[2], y: y + 0.03, w: W[2], h: 0.6, fontSize: 13 })
   })
-  cap(s, 'Two bets on top', 0.75, 5.75, 4)
-  const bets = [['Fine-tuned Transformer', 'error rate 29% to 20%, one run'], ['Innate Challenge', 'a short typed phrase when unsure']]
+  cap(s, 'Next bets', 0.75, 5.58, 4)
+  const bets = [['A deeper AI model', 'In one test on 30 new people, errors fell from 29% to 20%.'], ['A phrase typed when unsure', 'A longer phrase helps: impostors getting in fell from 81% to 49%.']]
   const BW = 5.8, BG = 11.83 - 2 * BW
   bets.forEach(([h, d], i) => {
     const x = 0.75 + i * (BW + BG)
-    s.addShape(pres.shapes.RECTANGLE, { x, y: 6.05, w: BW, h: 0.4, fill: { color: MIST }, line: { color: MIST, width: 0 } })
-    T(s, [{ text: h + '   ', options: { bold: true, color: TEAL, fontFace: H } }, { text: d }], { x, y: 6.05, w: BW, h: 0.4, fontSize: 12.5, align: 'center', valign: 'middle' })
+    s.addShape(pres.shapes.RECTANGLE, { x, y: 5.86, w: BW, h: 0.66, fill: { color: MIST }, line: { color: MIST, width: 0 } })
+    T(s, h, { x: x + 0.2, y: 5.92, w: BW - 0.4, h: 0.26, fontFace: H, fontSize: 12.5, bold: true, color: TEAL })
+    T(s, d, { x: x + 0.2, y: 6.2, w: BW - 0.4, h: 0.26, fontSize: 11.5 })
   })
   src(s, 'Edges: team evaluation, Evidence slide. Stragapede et al., TypeFormer, 2023 (team run, 30 held-out people, not in the live API); Wang et al., ActReal, arXiv 2026; Tey et al., NDSS 2013.')
   s.addNotes('Be direct about the weak spots, and pair each with what keeps it safe today and what closes it. Bots that copy a real rhythm pass 27 to 89 percent in our test, which is why Innate steps up instead of blocking. Owners are asked for face or OTP on 23 percent of known-recipient transfers, never blocked, and the threshold is tuned on the wallet\'s own data, starting in shadow mode. The two bets on top: a fine-tuned transformer, single run and not yet in the API, and the Innate Challenge, a short typed phrase when the wallet is unsure.')

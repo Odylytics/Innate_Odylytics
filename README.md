@@ -15,27 +15,50 @@
 
 </div>
 
-Innate runs silently when a payment is confirmed. It compares *how* the person touches and types with the owner's enrolled habits and with what real humans look like, and answers two questions before the money moves:
+**What it is.** Innate is a risk-scoring layer for wallet transfers: a small machine-learning model (rules plus LightGBM, no LLM), delivered as an SDK and a scoring API. It runs silently when a payment is confirmed, compares *how* the person touches and types with the owner's habits and with what real humans look like, and answers two questions before the money moves:
 
 1. **Human or machine?** (accessibility-service malware, `adb`, scripts)
 2. **If human, the account owner?** (someone who watched the PIN)
 
-It is a **risk signal**: it recommends `allow | step_up | hold` with reasons and never replaces the PIN, OTP or face check. The wallet decides what to do; the phone app asks for a personal sentence on `step_up` and locks transfers until an emailed code is entered on `hold` ([flow](docs/plan/transfer-lock-flow.md)). No LLM is on the decision path. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+It is a **risk signal**: it recommends `allow | step_up | hold` with a plain reason and never replaces the PIN, OTP or face check. The wallet decides what to do. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+
+## Try it
+
+| | |
+|---|---|
+| **Phone app, live scoring** | Open [innate.odylytics.com](https://innate.odylytics.com) on a phone (or scan the QR on the slides): sign up, type a throwaway PIN 5 to 10 times, choose a personal sentence, send money. Hand the phone to someone who knows your PIN to see the difference |
+| **Demo wallet, on a computer** | Same address: a *static* walkthrough, no sign-up, demo PIN `159357`. Decisions are illustrative, nothing is sent |
+| **Scoring API** | [Swagger](https://nhip-api-taupe.vercel.app/docs) (legacy hostname, see the note under Quick start) |
 
 ## How it works
 
 ```
-Enrol     enter the PIN 3-5 times -> a small habit template (means + spreads, no content)
-Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold
-Unsure    step_up: the user types a personal sentence chosen at set-up (SDK option: a short random phrase, Innate Challenge)
-Hold      the wallet locks transfers until a code emailed to the owner is entered
+Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); choose a personal sentence
+Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
+step_up   the phone app asks for the personal sentence (3 wrong tries lock transfers)
+hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
+
+The lock is the wallet's own policy acting on Innate's recommendation ([flow](docs/plan/transfer-lock-flow.md)). The SDK also has an optional short random phrase, the Innate Challenge.
 
 | Check | Compares | Catches |
 |---|---|---|
 | Human vs machine | session vs real-human patterns | scripts, `adb`, naive malware |
 | Owner match | session vs the owner's template | someone who knows the PIN |
 | Replay | session vs the account's own past sessions | malware that recorded real input |
+
+## Measured results
+
+All numbers come from public data of other people (StrokePIN, Aalto, CMU DSL), **not yet from our own users**, and all bots are generator-made. Details and caveats: [`research/EXPERIMENTS.md`](research/EXPERIMENTS.md).
+
+| Question | Result |
+|---|---|
+| Whole system, 97 people, 5-fold split by person | The owner passes silently **77%** of the time (22% get one extra check, 1% is held). Someone who knows the PIN gets through **17%** (a PIN alone: 100%). Naive bots and replays up to 10% noise: **100% held** |
+| Owner match alone, attacker knows the PIN | Error rate (EER) 0.160 to **0.140** with the learned model; impostors accepted at 5% owner rejection: 0.549 to **0.316** |
+| Weak spots | Replay with 15-30% noise passes 27-56%; a bot that knows the victim's template passes 77-89% |
+| Latency (local) | `/score` p50 3.7 ms |
+
+The owner signal is weaker than papers suggest: use it to trigger step-up, never as a gate. Known limits (adaptive attackers, no re-enrolment flow, web SDK blind spots, interim models) are listed in [`CLAUDE.md`](CLAUDE.md) and the docs.
 
 ## What is inside
 
@@ -65,20 +88,22 @@ The owner signal is weaker than papers suggest: use it to trigger step-up, never
 
 ## Quick start
 
-Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
+Python 3.11+, Node 20+ and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 cd backend && uv sync --extra ml
 uv run uvicorn app.main:app --reload --port 8000   # Swagger at /docs, local key: demo-key
-uv run pytest -q
-cd ../web && npm install && npm run dev            # website + demo wallet
+uv run pytest -q                                   # 77 tests
+cd ../attacker && uv sync && uv run pytest -q      # bot simulator, 8 tests
+cd .. && node --test sdk/innate-compose.test.js    # phone input SDK, 4 tests
+cd web && npm install && npm test && npm run dev   # website + demo wallet, 12 tests
 ```
 
-Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.
+Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The hand-in pack in `submission/` is rebuilt with `tools/build_submission.sh`. The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.
 
 ## Privacy
 
-Only timings, coordinates, event kinds and character counts are stored: never PIN content, amounts, recipients or message text. Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
+The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The research phone app (`#/collect`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and a hash of the personal sentence. Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
 
 ## Licence
 

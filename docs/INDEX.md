@@ -1,6 +1,6 @@
 # Map of documents and code (read this file first)
 
-> Updated 29/11/2026. Project root folder: `Innate_Odylytics/` (repo `Odylytics/Innate_Odylytics`; formerly `momo_contest-main/`). Documentation language: English (translated from Vietnamese); the root `README.md` is the entry point.
+> Updated 30/11/2026. Project root folder: `Innate_Odylytics/` (repo `Odylytics/Innate_Odylytics`; formerly `momo_contest-main/`). Documentation language: English (translated from Vietnamese); the root `README.md` is the entry point.
 
 ## If you want to know... read...
 | Question | Read |
@@ -31,12 +31,12 @@ backend/                          FastAPI API + scoring core
   app/scoring/                    AI core: features, human, human_model, owner, owner_model, replay, fusion, explain,
                                   challenge (sentence + single-use token), vi_ime (Vietnamese typing methods), bot_features
   app/models/                     LightGBM models (TEMPORARY: StrokePIN + generated bots), CC BY-NC-SA
-  tests/                          43 tests (+ synth.py, synth_vi.py: fake data)
+  tests/                          77 tests (+ synth.py, synth_vi.py: fake data)
 attacker/                         hacker simulator with 4 tactics + real adb attack (8 tests)
 sdk/                              phone input SDK (innate-compose.js), probe.html keyboard probe, Node tests
 web/                              landing + web demo + data collection page (#/collect) + operations (#/ops) (React/Vite)
 research/                         experiments
-  experiments/                    code (E1–E27, training, team data analysis, dry-run)
+  experiments/                    code (E1–E32, training, team data analysis, dry-run)
   results/                        generated result tables (.md/.txt)
   models/                         fake-data models, reference only
   finetune/                       E32: fine-tune TypeFormer on StrokePIN (research only, not in the API)
