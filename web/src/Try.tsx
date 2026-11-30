@@ -10,7 +10,7 @@ import qrcode from 'qrcode-generator'
 import './try.css'
 
 // Try it (#/try, "Try it" / "Dùng thử"; old #/collect links are redirected here by entry.ts), the phone app with the live backend: sign up (one account per email, password hashed on the server)
-// or sign in; then the rhythm set-up, a 10-digit pad (+ delete) where the volunteer creates a 6-digit PIN and types it 5 to 10 times,
+// or sign in; then the rhythm set-up, a 10-digit pad (+ delete) where the tester creates a 6-digit PIN and types it 5 to 10 times,
 // each entry sent and enrolled at once, with the Accuracy check bar under the keypad (enrollCurve.ts); then transfers confirmed
 // with the PIN and scored live against that rhythm. Set-up sessions carry name + email in `meta`; transfer sessions carry none.
 // The PIN digits are stored on purpose (pin_taps[].key, for per-key research); the form warns not to reuse a real one.
@@ -151,22 +151,22 @@ function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
           autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>
       {mode === 'signup' && <>
         <p className="try-note">{tx(`One account per email. Make up a 6-digit PIN and type it ${MIN_JUDGE_ENROLL} to ${MAX_ENROLL} times; the bar under the keypad shows how well Innate can tell you apart. `, `Mỗi email một tài khoản. Bạn tự đặt một mã PIN 6 số rồi nhập ${MIN_JUDGE_ENROLL} đến ${MAX_ENROLL} lần; thanh dưới bàn phím cho biết Innate nhận ra bạn tốt đến đâu. `)}
-          <b>{tx('The PIN is stored', 'Mã PIN được lưu lại')}</b>{tx(' for research, so it ', ' để nghiên cứu, nên ')}
+          <b>{tx('The PIN is stored', 'Mã PIN được lưu lại')}</b>{tx(' on our server, so it ', ' trên máy chủ, nên ')}
           <b>{tx('must not match', 'không được trùng')}</b>{tx(' any password or PIN you really use. Use a new password here too.',
             ' với mật khẩu hay mã PIN nào bạn đang dùng. Mật khẩu ở đây cũng nên là mật khẩu mới.')}</p>
-        <details className="try-more"><summary>{tx('What we collect and how we use it', 'Chúng tôi thu gì và dùng thế nào')}</summary>
+        <details className="try-more"><summary>{tx('What Innate keeps while you test it', 'Innate lưu gì khi bạn dùng thử')}</summary>
           <ul>
-            <li>{tx('Collected: full name, email, a password (stored only as a hash), the practice PIN you make up, and the time, position and contact size of each tap. No phone number, photos, voice, location or messages.',
-              'Thu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ. Không thu số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
-            <li>{tx('Purpose: to train and evaluate the bot-detection and account-owner models of the Innate product (MoMo Tech Contest 2026); only aggregate figures are published.',
-              'Mục đích: huấn luyện và đánh giá mô hình phát hiện bot và nhận ra chủ tài khoản của sản phẩm Innate (MoMo Tech Contest 2026); chỉ công bố số liệu tổng hợp.')}</li>
-            <li>{tx('Stored in the team database, never sold or shared with third parties. You can withdraw, view or ask for deletion of your data at any time: contact ', 'Lưu trong cơ sở dữ liệu của đội, không bán hay chia cho bên thứ ba. Bạn có thể rút lui, xem hoặc yêu cầu xoá dữ liệu bất cứ lúc nào: liên hệ ')}{CONTACT ?? tx('the person who invited you', 'người mời bạn tham gia')}.</li>
-            <li>{tx('This is personal data (touch data can be sensitive) under the 2025 Vietnamese Personal Data Protection Law; collection is based on your consent.',
-              'Đây là dữ liệu cá nhân (dữ liệu thao tác có thể là dữ liệu nhạy cảm) theo Luật Bảo vệ dữ liệu cá nhân 2025; việc thu dựa trên sự đồng ý của bạn.')}</li>
+            <li>{tx('Kept: full name, email, a password (stored only as a hash), the practice PIN you make up, and the time, position and contact size of each tap. We do not take your phone number, photos, voice, location or messages.',
+              'Lưu: họ tên, email, mật khẩu (chỉ lưu dạng băm), mã PIN thử bạn đặt, thời điểm, vị trí và kích thước vùng chạm khi gõ. Không lấy số điện thoại, ảnh, giọng nói, vị trí hay tin nhắn.')}</li>
+            <li>{tx('Why: to run your test of Innate and to see how well it tells bots and other people apart from you (MoMo Tech Contest 2026); only aggregate figures are published.',
+              'Để làm gì: chạy bản dùng thử của bạn và xem Innate phân biệt bot, người khác với bạn tốt đến đâu (MoMo Tech Contest 2026); chỉ công bố số liệu tổng hợp.')}</li>
+            <li>{tx('Stored in the team database, never sold or shared with third parties. You can stop, view or ask us to delete your data at any time: contact ', 'Lưu trong cơ sở dữ liệu của đội, không bán hay chia cho bên thứ ba. Bạn có thể ngừng dùng, xem hoặc yêu cầu xoá dữ liệu bất cứ lúc nào: liên hệ ')}{CONTACT ?? tx('the Innate team', 'đội Innate')}.</li>
+            <li>{tx('This is personal data (touch data can be sensitive) under the 2025 Vietnamese Personal Data Protection Law; we process it with your consent.',
+              'Đây là dữ liệu cá nhân (dữ liệu thao tác có thể là dữ liệu nhạy cảm) theo Luật Bảo vệ dữ liệu cá nhân 2025; việc xử lý dựa trên sự đồng ý của bạn.')}</li>
           </ul>
         </details>
         <label className="try-check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-          <span>{tx('I agree to take part and will use a new PIN that does not match any password or PIN I really use.', 'Tôi đồng ý tham gia và sẽ đặt mã PIN mới, không trùng mật khẩu hay mã PIN nào tôi đang dùng.')}</span></label>
+          <span>{tx('I agree to test Innate and will use a new PIN that does not match any password or PIN I really use.', 'Tôi đồng ý dùng thử Innate và sẽ đặt mã PIN mới, không trùng mật khẩu hay mã PIN nào tôi đang dùng.')}</span></label>
       </>}
       {!api.hasSdkKey() && <p className="try-err" role="alert">{tx(...NO_KEY)}</p>}
       {err && <p className="try-err" role="alert">{err}</p>}
@@ -599,8 +599,8 @@ function PhoneGate() {
     <div className="try try-gate">
       <AppIcon size={56} className="try-gate-icon" />
       <h1>{tx('Open this page on your phone', 'Mở trang này trên điện thoại')}</h1>
-      <p>{tx('Innate collects touch data from a phone screen, so this page only works on a touchscreen phone. Scan the code with your phone camera.',
-        'Innate thu dữ liệu chạm trên màn hình điện thoại, nên trang này chỉ chạy trên điện thoại cảm ứng. Quét mã bằng camera điện thoại.')}</p>
+      <p>{tx('Innate reads how you touch a phone screen, so this page only works on a touchscreen phone. Scan the code with your phone camera.',
+        'Innate đọc cách bạn chạm màn hình điện thoại, nên trang này chỉ chạy trên điện thoại cảm ứng. Quét mã bằng camera điện thoại.')}</p>
       <svg className="try-qr" viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label={url} shapeRendering="crispEdges">
         <rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" />
         <path d={cells.join('')} fill="#071A1C" />

@@ -98,7 +98,7 @@ function Site() {
 // Try it (#/try, the phone app; old #/collect links are sent there by entry.ts) and Start (#/start, the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so they are routed before the site mounts.
 export default function App() {
   // The language lives here so the standalone Try it and Start pages follow the same language as the site.
-  // Try it is for Vietnamese volunteers, so those pages default to Vietnamese until they pick a language.
+  // Try it is mostly used by Vietnamese testers, so those pages default to Vietnamese until they pick a language.
   const [lang, setLang] = useState<Lang>(() => {
     const saved = store.get('innate.lang')
     return saved === 'vi' || saved === 'en' ? saved : /^#\/(try|collect|start)/.test(window.location.hash) ? 'vi' : 'en'
