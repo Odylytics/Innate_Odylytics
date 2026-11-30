@@ -64,7 +64,7 @@ for r in range(4):
         d = '1234567890'[r * 3 + c] if r * 3 + c < 9 else ('' if c == 0 else ('0' if c == 1 else ''))
         if d: text(kx + 35, ky + 31, d, 20, '600', INK, 'middle')
         keys.append((kx + 35, ky + 23))
-for i in (1, 4, 7, 10):
+for i in (2, 3, 8, 10):   # scattered taps: 3, 4, 9, 0
     ripple(keys[i][0], keys[i][1], 22, False)
 # ghost pointer near the last tap
 x0, y0 = keys[10][0] + 8, keys[10][1] + 8

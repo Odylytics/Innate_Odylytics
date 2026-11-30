@@ -59,12 +59,12 @@
 <rect x="496" y="440" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
 <text x="531" y="471" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#071A1C" text-anchor="middle">0</text>
 <rect x="578" y="440" width="70" height="46" rx="12" fill="#F1F5F5" stroke="#C9D8D5" stroke-width="1.2"/>
-<circle cx="531" cy="295" r="36" fill="#D92D20" fill-opacity=".16"/>
-<circle cx="531" cy="295" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
-<circle cx="531" cy="351" r="36" fill="#D92D20" fill-opacity=".16"/>
-<circle cx="531" cy="351" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
-<circle cx="531" cy="407" r="36" fill="#D92D20" fill-opacity=".16"/>
-<circle cx="531" cy="407" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="613" cy="295" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="613" cy="295" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="449" cy="351" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="449" cy="351" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
+<circle cx="613" cy="407" r="36" fill="#D92D20" fill-opacity=".16"/>
+<circle cx="613" cy="407" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
 <circle cx="531" cy="463" r="36" fill="#D92D20" fill-opacity=".16"/>
 <circle cx="531" cy="463" r="22" fill="none" stroke="#D92D20" stroke-width="3"/>
 <polygon points="539,471 543,511 554,500 572,500" fill="#D92D20" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
