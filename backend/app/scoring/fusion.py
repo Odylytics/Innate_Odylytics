@@ -8,9 +8,10 @@ WEIGHTS = {"bot": 0.40, "owner": 0.35, "new_recipient": 0.15, "amount": 0.10}
 THRESHOLD_A = float(os.environ.get("NHIP_THRESHOLD_A", 0.35))  # < A -> allow
 THRESHOLD_B = float(os.environ.get("NHIP_THRESHOLD_B", 0.55))  # > B -> hold
 HUMAN_HOLD = 0.3  # if it is clearly a machine, hold the order regardless of the other signals
-# Two gates (trial 01/12, OFF by default, NHIP_GATES=on): besides the sum, each score is its own gate. Both cut-offs are the
-# models' operating points (human_model / owner_model map the point where ~5% of real people / owner entries are flagged to 0.5).
-GATES = os.environ.get("NHIP_GATES", "off") == "on"
+# Two gates (01/12, ON by default since 01/12, NHIP_GATES=off restores the sum alone): besides the sum, each score is its own gate.
+# Both cut-offs are the models' operating points (human_model / owner_model map the point where ~5% of real people / owner
+# entries are flagged to 0.5). Not measured end to end yet: E29 prints an off/on table.
+GATES = os.environ.get("NHIP_GATES", "on") != "off"
 HUMAN_GATE = 0.5
 OWNER_GATE = 0.5
 

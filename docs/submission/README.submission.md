@@ -39,7 +39,7 @@ cd .. && node --test sdk/innate-compose.test.js                             # ph
 cd web && npm install && npm test && npm run dev                            # website and demo wallet (Vite)
 ```
 
-Environment: `DATABASE_URL`, `NHIP_API_KEYS` (SDK), `NHIP_OPS_KEYS` (ops endpoints: flagged sessions, labels), `NHIP_ML_KEYS` (ML export), `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A/B`, `RESEND_API_KEY` + `NHIP_MAIL_FROM` (unlock-code email; unset = the code is only logged, dev only), `NHIP_CHALLENGE_SECRET` (signs the sentence tokens), `NHIP_TYPING_MAX_DIST` (typing-check threshold, uncalibrated), `NHIP_HUMAN_MODEL=off`, `NHIP_OWNER_MODEL=off`, `NHIP_POP_PRIOR=off`, `NHIP_REPLAY_THRESHOLD`. The `NHIP_*` prefix is a legacy identifier kept so the live deployment keeps working.
+Environment: `DATABASE_URL`, `NHIP_API_KEYS` (SDK), `NHIP_OPS_KEYS` (ops endpoints: flagged sessions, labels), `NHIP_ML_KEYS` (ML export), `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A/B`, `NHIP_GATES` (on by default: a human or owner score under 0.5 asks for one more step instead of allowing; `off` = the weighted sum alone), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (unlock-code email; unset = the code is only logged, dev only), `NHIP_CHALLENGE_SECRET` (signs the sentence tokens), `NHIP_TYPING_MAX_DIST` (typing-check threshold, uncalibrated), `NHIP_HUMAN_MODEL=off`, `NHIP_OWNER_MODEL=off`, `NHIP_POP_PRIOR=off`, `NHIP_REPLAY_THRESHOLD`. The `NHIP_*` prefix is a legacy identifier kept so the live deployment keeps working.
 
 ## 4. Stack
 

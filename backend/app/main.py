@@ -130,7 +130,8 @@ def root():
 @app.get("/health", tags=["system"])
 def health():
     # models: whether the learned models loaded (false = running on rules/distance only, e.g. lightgbm or libgomp missing on the server)
-    return {"status": "ok", "models": {"human": human_model.loaded(), "owner": owner_model.loaded()}}
+    # gates: whether the two gates of fusion.decide are on (NHIP_GATES)
+    return {"status": "ok", "models": {"human": human_model.loaded(), "owner": owner_model.loaded()}, "gates": fusion.GATES}
 
 
 v1 = APIRouter(prefix="/v1")

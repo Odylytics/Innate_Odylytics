@@ -37,7 +37,7 @@ uv run uvicorn app.main:app --reload --port 8000
 | `RESEND_API_KEY`, `NHIP_MAIL_FROM` | *(empty = no email)* | Unlock code mail through Resend. Unset: nothing is sent and the code goes to the server log (dev only) |
 | `NHIP_THRESHOLD_A` | `0.35` | risk < A → `allow` (0.25 until 30/11; the E29 figures on the slides use 0.25) |
 | `NHIP_THRESHOLD_B` | `0.55` | risk > B → `hold`; between A and B → `step_up` |
-| `NHIP_GATES` | `off` | Trial (01/12): `on` makes each score its own gate as well: human < 0.5 or owner match < 0.5 turns an `allow` into a `step_up` (never a `hold`). Not measured yet: `research/experiments/e29_cv_end_to_end.py` adds an off/on table |
+| `NHIP_GATES` | `on` | Since 01/12 each score is also its own gate: human < 0.5 or owner match < 0.5 turns an `allow` into a `step_up` (never a `hold`). `off` = the weighted sum alone (the rule behind the E29 figures). `/health` reports `gates`. Not measured end to end yet: `research/experiments/e29_cv_end_to_end.py` adds an off/on table |
 
 Every response has an `X-Process-Time-Ms` header (processing latency, used for slide figures). Measured locally: ~6 ms per scoring call.
 

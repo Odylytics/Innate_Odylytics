@@ -88,5 +88,8 @@ No, and we do not claim it. The owner check uses only key timing and where the f
 **23. Have you measured that someone who just learned the PIN types differently?**
 Not as a separate group. In E29 the PIN-knowing impostor is another real person typing the same PIN on another phone, so "different person" and "different phone" are mixed. The owner varies too: in the owner model's held-out report (StrokePIN), at the point where 5% of seated owner entries are mistaken, 22% of walking entries are. That is why a low owner score asks for more instead of blocking. `[TODO: small test on Try it: a few people watch the owner type the PIN once, then type it themselves; report it as a small sample, not a headline figure]`
 
+**24. The live app asked me for a sentence (or let less through) than the slides say. Why?**
+The slide figures are E29: thresholds A=0.25, B=0.55, the weighted sum alone. The live API (since 01/12) uses A=0.35 plus two gates: if the human score or the owner score alone is under 50% (each model's point where about 5% of real people or owner entries are flagged), a transfer the sum would allow gets one more step instead. A gate never holds on its own. This live rule is **not yet measured end to end**; say so. `[TODO: run E29 with the gates table and quote it]`
+
 ## Principles when answering
 State the limits **before** being asked; use "risk signal" and "very hard", not "impossible" or "catches all malware"; say "the owner is used to their PIN, a newcomer is not", not "the impostor is nervous" or "the impostor types it wrong"; say clearly which figures are not the team's own data, which are upper bounds, and which parts of the demo are static.

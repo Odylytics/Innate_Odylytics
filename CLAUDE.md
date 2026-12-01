@@ -66,7 +66,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Deploy: `cd backend; vercel deploy --prod`
 
 ## Env vars (backend)
-`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.35 since 30/11, was 0.25; slides use E29 at 0.25), `NHIP_THRESHOLD_B` (0.55), `NHIP_GATES` (off; `on` = trial two gates of 01/12: human < 0.5 or owner < 0.5 turns an allow into a step_up, never a hold; `fusion.decide`, unmeasured, E29 prints an off/on table), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (OTP email via Resend; unset = no email, the code goes to the server log, dev only).
+`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.35 since 30/11, was 0.25; slides use E29 at 0.25), `NHIP_THRESHOLD_B` (0.55), `NHIP_GATES` (ON by default since 01/12, Tom's decision; `off` = the sum alone: human < 0.5 or owner < 0.5 turns an allow into a step_up, never a hold; `fusion.decide`; `/health` reports `gates`; not measured end to end, E29 prints an off/on table; slide figures are E29 at A=0.25 WITHOUT gates), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (OTP email via Resend; unset = no email, the code goes to the server log, dev only).
 
 ## Design rules — do not break
 - ML/rules decide; an LLM may only explain, never sit on the decision path.

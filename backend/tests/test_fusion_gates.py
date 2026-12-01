@@ -1,4 +1,4 @@
-"""Two gates (NHIP_GATES, off by default): each score is also its own gate; a gate can only turn an allow into a step_up."""
+"""Two gates (NHIP_GATES, on by default since 01/12): each score is also its own gate; a gate can only turn an allow into a step_up."""
 
 import random
 
@@ -10,10 +10,11 @@ from tests.synth import IMPOSTOR, human_session  # noqa: E402
 from tests.test_pin_lock import PIN, make_account  # noqa: E402
 
 
-def test_default_is_the_sum_only():
+def test_gates_are_on_by_default_and_off_restores_the_sum():
     # 01/12 case: someone else typed a friend's PIN, human 88%, owner 23%, saved contact: the sum alone lets it through
-    assert fusion.GATES is False
-    assert fusion.fuse(0.88, 0.23, False, 0.0)[1] == "allow"
+    assert fusion.GATES is True
+    risk = fusion.fuse(0.88, 0.23, False, 0.0)[0]
+    assert fusion.decide(risk, 0.88, 0.23, gates=False) == "allow"
 
 
 def test_owner_gate_steps_up_a_low_owner_match():
@@ -23,8 +24,8 @@ def test_owner_gate_steps_up_a_low_owner_match():
 
 def test_human_gate_steps_up_signs_of_a_machine():
     # human 40%, owner 95%: the sum (0.26) allows; the human gate asks for the extra check
-    risk, action, _ = fusion.fuse(0.40, 0.95, False, 0.0)
-    assert action == "allow"
+    risk = fusion.fuse(0.40, 0.95, False, 0.0)[0]
+    assert fusion.decide(risk, 0.40, 0.95, gates=False) == "allow"
     assert fusion.decide(risk, 0.40, 0.95, gates=True) == "step_up"
 
 
@@ -43,8 +44,13 @@ def test_holds_are_unchanged():
 
 
 def test_switch_reaches_fuse(monkeypatch):
-    monkeypatch.setattr(fusion, "GATES", True)
     assert fusion.fuse(0.88, 0.23, False, 0.0)[1] == "step_up"
+    monkeypatch.setattr(fusion, "GATES", False)
+    assert fusion.fuse(0.88, 0.23, False, 0.0)[1] == "allow"
+
+
+def test_health_reports_the_gates(client):
+    assert client.get("/health").json()["gates"] is True
 
 
 def test_api_uses_the_gates(client, monkeypatch):
@@ -58,7 +64,6 @@ def test_api_uses_the_gates(client, monkeypatch):
         b = base[i % len(base)]
         taps.append({**b, "key": d, "t_down": t, "t_up": t + b["t_up"] - b["t_down"]})
         t += b["t_up"] - b["t_down"] + 260.0
-    monkeypatch.setattr(fusion, "GATES", True)
     sid = _post_session(client, {**s, "pin_taps": taps})
     assert client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid}, headers=H).json()["ok"]
     r = client.post(f"/v1/sessions/{sid}/score", json={"amount": 100000}, headers=H).json()
