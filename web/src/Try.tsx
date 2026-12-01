@@ -547,7 +547,7 @@ function Unlock({ account, why, strip, onUnlocked, onReset }: { account: Account
     setBusy(true); setErr(null); setInfo(null)
     try { const r = await api.pinUnlock(account.user_id, code, resetPin); if (r.pin_reset) onReset(); else onUnlocked() } catch (e) {
       if (e instanceof ApiError && e.message === 'pin_reset_required') { setMustReset(true); setErr(tx('You entered a wrong PIN 5 times: use the code to set a new PIN.', 'Bạn đã nhập sai PIN 5 lần: dùng mã để đặt mã PIN mới.')); return }
-      if (e instanceof ApiError && e.status === 409) { onUnlocked(); return } // already unlocked elsewhere
+      if (e instanceof ApiError && e.status === 409 && e.message === 'PIN is not locked') { onUnlocked(); return } // already unlocked elsewhere: only this exact answer, never another 409
       const k = e instanceof ApiError ? OTP_ERR[e.message] : undefined
       setErr(k ? tx(...k) : e instanceof ApiError && e.status === 0 ? tx('No connection. Check your network.', 'Không có mạng. Kiểm tra kết nối.') : tx('Could not unlock. Try again.', 'Không mở khoá được. Thử lại.'))
       if (k) setCode('')
@@ -561,7 +561,7 @@ function Unlock({ account, why, strip, onUnlocked, onReset }: { account: Account
       if (r.sent) setInfo(tx('A new code was sent.', 'Đã gửi mã mới.'))
       else setErr(tx('Could not send the email. Try again in a minute.', 'Chưa gửi được email. Thử lại sau ít phút.'))
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) { onUnlocked(); return }
+      if (e instanceof ApiError && e.status === 409 && e.message === 'PIN is not locked') { onUnlocked(); return }
       if (e instanceof ApiError && e.status === 429) { setWait(60); setInfo(tx('A code was just sent. Check your inbox.', 'Vừa gửi mã xong. Hãy kiểm tra hộp thư.')) }
       else setErr(tx('Could not send the code. Try again.', 'Không gửi được mã. Thử lại.'))
     } finally { setBusy(false) }

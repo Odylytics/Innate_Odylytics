@@ -98,7 +98,7 @@ def test_forgotten_pin_code_resets_pin_and_rhythm(client):
     assert login()["pin_reset_required"] is True
     code = OTPS[-1][1]
     plain = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code}, headers=H)
-    assert plain.status_code == 409 and plain.json()["detail"] == "pin_reset_required"  # 5 wrong PINs: a new PIN is required
+    assert plain.status_code == 428 and plain.json()["detail"] == "pin_reset_required"  # 5 wrong PINs: a new PIN is required
     wrong = "000000" if code != "000000" else "111111"
     r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": wrong, "reset_pin": True}, headers=H)
     assert r.status_code == 400 and r.json()["detail"] == "otp_wrong"

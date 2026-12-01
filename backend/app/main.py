@@ -452,14 +452,15 @@ def pin_otp_resend(user_id: str, db: Session = Depends(get_db)):
 
 @v1.post("/users/{user_id}/pin/unlock", response_model=schemas.PinUnlockOut, tags=["sdk"], dependencies=[SDK])
 def pin_unlock(user_id: str, body: schemas.PinUnlockIn, db: Session = Depends(get_db)):
-    """Unlock with the emailed code. With reset_pin (forgotten PIN; required when the lock came from 5 wrong PINs, else 409
+    """Unlock with the emailed code. With reset_pin (forgotten PIN; required when the lock came from 5 wrong PINs, else 428
     pin_reset_required) the code also clears the PIN and its rhythm: the app then runs the PIN set-up again. 400 detail:
     otp_none | otp_expired | otp_wrong | otp_exhausted (then request a new code)."""
     g = _guard(db, user_id, lock=True) if _account_of(db, user_id) else None
     if g is None or g.locked_at is None:
         raise HTTPException(409, "PIN is not locked")
     if _needs_pin_reset(g) and not body.reset_pin:
-        raise HTTPException(409, "pin_reset_required")  # checked before the code, so no code try is used up
+        # 428, not 409: older app builds read any 409 here as "already unlocked" and let the user in while still locked
+        raise HTTPException(428, "pin_reset_required")  # checked before the code, so no code try is used up
     if g.otp_hash is None:
         raise HTTPException(400, "otp_none")
     if _aware(g.otp_expires_at) < _now():
