@@ -59,7 +59,19 @@ html[data-page='try'], html[data-page='try'] body { background: #F5FBF9; color: 
 .try-err { color: var(--err); font-size: .9rem; min-height: 1.4em; margin: 0 0 8px; }
 .try-link { border: 0; background: none; color: var(--teal); font-weight: 700; text-decoration: underline; padding: 0; }
 .try-botsim { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.try-botsim .try-sheet { margin-top: 12px; }
+/* bot demo: the bot's finger (a ring that moves to each target and presses it), the banner while it drives the app, the beat note */
+.try-finger { position: fixed; left: 0; top: 0; z-index: 30; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  border: 3px solid var(--coral); background: rgba(255, 122, 107, .18); pointer-events: none;
+  transition: transform .5s cubic-bezier(.4, 0, .2, 1), scale .12s; }
+.try-finger.quick { transition: transform .12s ease-out, scale .05s; }
+.try-finger.down { scale: .7; background: rgba(255, 122, 107, .5); }
+.try-botbar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; background: #FFE3DF; color: #8A2A1F; font-size: .8rem; font-weight: 700; }
+.try-botbar i { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: try-blink 1s infinite; }
+@keyframes try-blink { 50% { opacity: .25; } }
+.try-app.is-bot .try-page, .try-app.is-bot .try-pin, .try-keys.is-ghost { pointer-events: none; }
+.try-keys.is-ghost .try-key.down { background: #FFE3DF; }
+.try-beat { margin: 16px auto 0; max-width: 320px; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .try-finger, .try-finger.quick { transition: none; } .try-botbar i { animation: none; } }
 .try-note-sm { margin: 6px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 .try-wait { display: flex; gap: 10px; justify-content: center; align-items: center; padding: 40px 0; color: var(--muted); }
 .try-spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--ink); animation: try-rot .8s linear infinite; }

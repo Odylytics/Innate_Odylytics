@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from 'react'
 import { ApiError, api, reasonText, type AccountStatus, type CollectionMeta, type Score, type SessionIn, type UserStatus } from './api'
 import { MAX_ENROLL, MIN_JUDGE_ENROLL, impostorStopped } from './enrollCurve'
 import { Recorder } from './capture'
@@ -17,6 +17,9 @@ import './try.css'
 // The PIN digits are stored on purpose (pin_taps[].key, for per-key research); the form warns not to reuse a real one.
 // Phone only: on a desktop it shows a "open on your phone" notice (add ?dev=1 to test in devtools).
 const PIN_LEN = 6
+// the bot demo types at the same beat as the server's bot session (backend/app/main.py BOT_HOLD_MS, BOT_GAP_MS)
+const BOT_KEY_MS = 60, BOT_GAP_MS = 180
+const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 // reason codes from backend/app/scoring/explain.py: machine-like cues, and ways the rhythm differs from the owner's template
 const BOT_REASON = /^(timing_too_regular|tap_exact_center|swipe_perfectly_straight|swipe_uniform_speed|replayed_session|ml_bot_pattern|challenge_|text_set_without_keys)/
 const OWNER_REASON = /^(pin_rhythm_|tap_offset_|swipe_(faster|slower|straighter|curvier))/
@@ -61,6 +64,9 @@ const loadAccount = (): AccountStatus | null => {
 }
 const saveAccount = (a: AccountStatus | null) => { try { if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a)); else localStorage.removeItem(ACCOUNT_KEY) } catch { /* private mode */ } }
 const enrolling = (a: AccountStatus) => !a.template_ready || a.enroll_open === true
+// The PIN the owner typed correctly on this phone during this visit: memory only (never stored or sent again), so the bot demo
+// can light the same keys the server's bot types. Forgotten on reload, sign-out and PIN reset.
+let typedPin: string | null = null
 
 export default function Try() {
   const tx = useTx()
@@ -90,12 +96,12 @@ export default function Try() {
   if (!account) return <Start onDone={setAccount} />
   const strip = (right: string) => (
     <div className="try-strip"><span>{account.full_name || account.email}</span>
-      <span><b>{right}</b> · <button className="try-link try-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
+      <span><b>{right}</b> · <button className="try-link try-out" onClick={() => { typedPin = null; setAccount(null) }}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
   const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked, pin_reset_required: pin_locked && why === 'pin' }) }
   // a forgotten PIN was reset with the emailed code: back to the PIN set-up (new PIN, new rhythm); the typing profile stays
-  const afterReset = () => { setLockWhy(null); setAccount({ ...account, pin_locked: false, pin_reset_required: false, template_ready: false, enroll_open: true, enrolled_sessions: 0, consistency: null }) }
+  const afterReset = () => { typedPin = null; setLockWhy(null); setAccount({ ...account, pin_locked: false, pin_reset_required: false, template_ready: false, enroll_open: true, enrolled_sessions: 0, consistency: null }) }
   if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} onReset={afterReset} />
   if (!account.has_typing) return <TypingSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_typing: true, typing_enrolled: 3 })} />
   return <Transfer account={account} strip={strip} onLocked={(why) => setLocked(true, why)} />
@@ -179,10 +185,12 @@ function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
   )
 }
 
-/** One PIN pad: 6 dots, a 10-digit pad (+ delete). Calls onEntry with the digits once 6 are typed with a finger on each key. */
-function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
+/** One PIN pad: 6 dots, a 10-digit pad (+ delete). Calls onEntry with the digits once 6 are typed with a finger on each key.
+ *  ghost: the bot demo drives it (n dots filled, key pressed); the keys then ignore the visitor. */
+function PinPad({ title, sub, busy, onEntry, recRef, msg, ghost, busyText, foot }: {
   title: string; sub: string; busy: boolean; msg?: string | null
   onEntry: (digits: string) => void; recRef: React.MutableRefObject<Recorder>
+  ghost?: { n: number; key: string | null }; busyText?: string; foot?: ReactNode
 }) {
   const tx = useTx()
   const [digits, setDigits] = useState('')
@@ -206,17 +214,17 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
     <div className="try-pin">
       <h2>{title}</h2>
       <p className="try-sub">{sub}</p>
-      <div className="try-dots" aria-label={`${digits.length}/${PIN_LEN}`}>
-        {Array.from({ length: PIN_LEN }, (_, i) => <i key={i} className={i < digits.length ? 'on' : ''} />)}
+      <div className="try-dots" aria-label={`${ghost ? ghost.n : digits.length}/${PIN_LEN}`}>
+        {Array.from({ length: PIN_LEN }, (_, i) => <i key={i} className={i < (ghost ? ghost.n : digits.length) ? 'on' : ''} />)}
       </div>
       {/* always rendered so the keypad does not jump when a message appears */}
       <p className="try-err" role="alert">{msg}</p>
       {busy
-        ? <div className="try-wait" role="status"><span className="try-spin" aria-hidden="true" />{tx('Saving…', 'Đang ghi nhận…')}</div>
+        ? <div className="try-wait" role="status"><span className="try-spin" aria-hidden="true" />{busyText ?? tx('Saving…', 'Đang ghi nhận…')}</div>
         : (
-          <div className="try-keys">
+          <div className={`try-keys ${ghost ? 'is-ghost' : ''}`} aria-hidden={ghost ? true : undefined}>
             {KEYS.map((k, i) => k === '' ? <span key={i} /> : (
-              <button key={i} className={`try-key ${pressed === k ? 'down' : ''}`}
+              <button key={i} data-key={k} tabIndex={ghost ? -1 : undefined} className={`try-key ${(ghost ? ghost.key === k : pressed === k) ? 'down' : ''}`}
                 onPointerDown={(e) => { if (k !== '⌫' && k !== CLEAR) recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
                 onPointerUp={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
                 onPointerCancel={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
@@ -224,6 +232,7 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg }: {
             ))}
           </div>
         )}
+      {foot}
     </div>
   )
 }
@@ -252,6 +261,7 @@ function EnrollRounds({ account, onStatus, strip }: {
       const { session_id } = await api.createSession(s)
       onStatus(await api.enroll(account.user_id, session_id, true))
       pin.current = digits
+      typedPin = digits
     } catch (e) {
       setMsg(e instanceof ApiError && e.message === 'pin_mismatch' ? tx('Does not match the PIN you made. Try again.', 'Không khớp mã đã tạo. Nhập lại.')
         : e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.')
@@ -293,7 +303,13 @@ const RECIPIENTS = [
 ] as const
 const AMOUNTS = [500_000, 2_000_000, 5_000_000, 20_000_000]
 
-/** After set-up: a transfer confirmed with the PIN, scored live against this account's rhythm. */
+type Finger = { x: number; y: number; down: boolean; quick: boolean }
+
+/** After set-up: a transfer confirmed with the PIN, scored live against this account's rhythm.
+ *  "Simulate a bot attack" lets a bot drive this same screen: it picks a new recipient and 20,000,000 ₫, taps Continue and types
+ *  the PIN at a machine-steady beat, then the live models' answer is shown like any transfer. The server builds and scores the
+ *  bot session from the stored PIN (POST /simulate/bot: nothing locked, emailed or learned); this page only animates it, and lights
+ *  the keys when the owner typed the PIN on this phone during this visit (typedPin). */
 function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: (why?: LockWhy) => void }) {
   const tx = useTx()
   const { lang } = useContext(LangContext)
@@ -308,7 +324,17 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫'
   const r = RECIPIENTS.find((x) => x.id === to)!
 
-  async function onEntry() {
+  // bot demo state: `bot` is set while the bot drives the app (n dots typed, key under its finger, wait = scoring)
+  const [bot, setBot] = useState<{ n: number; key: string | null; wait: boolean } | null>(null)
+  const [botScore, setBotScore] = useState<Score | null>(null)
+  const [botErr, setBotErr] = useState<string | null>(null)
+  const [finger, setFinger] = useState<Finger | null>(null)
+  const botRun = useRef(0) // id of the running animation; bumping it stops that run (unmount, sign-out)
+  const botPrev = useRef({ to, amount })
+  const botLit = useRef(false) // this run lights the keys (the PIN is known on this phone)
+  useEffect(() => () => { botRun.current++ }, [])
+
+  async function onEntry(digits: string) {
     setBusy(true); setMsg(null)
     try {
       const { session_id } = await api.createSession(rec.current.payload(account.user_id))
@@ -319,6 +345,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         else setMsg(tx(`Wrong PIN. ${pin.tries_left} ${pin.tries_left === 1 ? 'try' : 'tries'} left.`, `Sai mã PIN. Còn ${pin.tries_left} lần thử.`))
         return
       }
+      typedPin = digits
       const sc = await api.score(session_id, { recipient_is_new: r.isNew, amount })
       if (sc.locked) { onLocked('hold'); return } // a hold locks the transfers until the emailed code is entered
       setScore(sc); setStep('result')
@@ -328,37 +355,110 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
     } finally { rec.current = new Recorder(); rec.current.screen('pin'); setBusy(false) }
   }
 
+  async function runBot() {
+    const run = ++botRun.current, alive = () => botRun.current === run
+    botPrev.current = { to, amount }
+    botLit.current = typedPin != null
+    setBotErr(null); setMsg(null)
+    // ask the server at once; its answer is shown when the animation ends
+    const answer = api.simulateBot(account.user_id).then((s) => ({ s }), (e: unknown) => ({ e }))
+    const centre = (sel: string) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.left + b.width / 2, y: b.top + b.height / 2 } }
+    // move the finger onto an element, press it (act = what the tap does), lift it
+    const tap = async (sel: string, act: () => void) => {
+      const c = centre(sel)
+      if (c) { setFinger({ ...c, down: false, quick: false }); await sleep(560) }
+      if (!alive()) return false
+      setFinger((f) => f && { ...f, down: true }); act()
+      await sleep(160); if (!alive()) return false
+      setFinger((f) => f && { ...f, down: false }); await sleep(240)
+      return alive()
+    }
+    setBot({ n: 0, key: null, wait: false })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setFinger({ x: window.innerWidth / 2, y: window.innerHeight - 40, down: false, quick: true })
+    await sleep(450); if (!alive()) return
+    if (!await tap('[data-bot="to-new"]', () => setTo('new'))) return
+    if (!await tap('[data-bot="amt-20000000"]', () => setAmount(20_000_000))) return
+    if (!await tap('[data-bot="continue"]', () => setStep('pin'))) return
+    await sleep(500); if (!alive()) return
+    // the PIN: each digit held BOT_KEY_MS, BOT_GAP_MS between keys, on the exact key centre (the server's bot session)
+    const pin = typedPin
+    for (let i = 0; i < PIN_LEN; i++) {
+      const d = pin?.[i] ?? null, c = d && centre(`.try-keys [data-key="${d}"]`)
+      setFinger(c ? { ...c, down: false, quick: true } : null)
+      await sleep(i === 0 ? 420 : BOT_GAP_MS); if (!alive()) return
+      setFinger((f) => f && { ...f, down: true }); setBot({ n: i, key: d, wait: false })
+      await sleep(BOT_KEY_MS); if (!alive()) return
+      setFinger((f) => f && { ...f, down: false }); setBot({ n: i + 1, key: null, wait: false })
+    }
+    await sleep(350); if (!alive()) return
+    setFinger(null); setBot({ n: PIN_LEN, key: null, wait: true })
+    const [got] = await Promise.all([answer, sleep(700)]); if (!alive()) return
+    setBot(null)
+    if ('s' in got) { setBotScore(got.s); setStep('result'); return }
+    setTo(botPrev.current.to); setAmount(botPrev.current.amount); setStep('form')
+    setBotErr(got.e instanceof ApiError && got.e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not run the bot. Try again.', 'Không chạy được bot. Thử lại.'))
+  }
+
+  const fingerEl = finger && <span aria-hidden="true" className={`try-finger ${finger.down ? 'down' : ''} ${finger.quick ? 'quick' : ''}`}
+    style={{ transform: `translate(${finger.x}px, ${finger.y}px)` }} />
+  const botBar = bot && <div className="try-botbar" role="status"><i aria-hidden="true" />{tx('A bot is using this phone · simulated', 'Bot đang điều khiển máy · giả lập')}</div>
+
   if (step === 'pin') return (
-    <div className="try try-app">
+    <div className={`try try-app ${bot ? 'is-bot' : ''}`}>
       {strip(money(amount))}
-      <PinPad recRef={rec} busy={busy} msg={msg} onEntry={() => void onEntry()}
-        title={tx('Enter your PIN to confirm', 'Nhập mã PIN để xác nhận')} sub={`${money(amount)} → ${r.name[lang === 'en' ? 0 : 1]}`} />
-      <button className="try-link try-back" onClick={() => setStep('form')}>{tx('Back', 'Quay lại')}</button>
+      {botBar}
+      {bot
+        ? <PinPad recRef={rec} busy={bot.wait} onEntry={() => undefined} ghost={bot} busyText={tx('Innate is checking…', 'Innate đang chấm…')}
+          title={tx('The bot is typing your PIN', 'Bot đang nhập mã PIN của bạn')} sub={`${money(amount)} → ${r.name[lang === 'en' ? 0 : 1]}`}
+          foot={<p className="try-beat">{botLit.current
+            ? tx('Every digit the same: 60 ms on the key, 180 ms to the next, on the exact centre.', 'Số nào cũng y hệt: giữ 60 ms, 180 ms sang phím sau, chạm đúng tâm phím.')
+            : tx('The bot types your real PIN. This page forgets the PIN on reload, so the keys are not lit.', 'Bot gõ đúng mã PIN của bạn. Trang không nhớ PIN sau khi tải lại nên không tô phím.')}</p>} />
+        : <>
+          <PinPad recRef={rec} busy={busy} msg={msg} onEntry={(d) => void onEntry(d)}
+            title={tx('Enter your PIN to confirm', 'Nhập mã PIN để xác nhận')} sub={`${money(amount)} → ${r.name[lang === 'en' ? 0 : 1]}`} />
+          <button className="try-link try-back" onClick={() => setStep('form')}>{tx('Back', 'Quay lại')}</button>
+        </>}
+      {fingerEl}
     </div>
   )
 
-  if (step === 'result' && score) {
-    const a = score.action
+  const done = botScore ?? score
+  if (step === 'result' && done) {
+    const isBot = botScore != null
+    const a = done.action
     // one result sheet, coloured by Innate's recommendation: jade = allow, amber = step-up (the sentence is asked right here), coral = hold
-    const kind = a === 'allow' || verified ? 'allow' : a === 'step_up' ? 'step_up' : 'hold'
-    const asking = a === 'step_up' && !verified
-    const title = kind === 'allow' ? tx('Sent', 'Đã chuyển') : kind === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')
-    const verdict = verified ? tx('Innate · extra check passed', 'Innate · đã xác minh thêm') : kind === 'allow' ? tx('Innate · allow', 'Innate · cho phép') : kind === 'step_up' ? tx('Innate · extra check', 'Innate · xác minh thêm') : tx('Innate · hold', 'Innate · giữ lại')
+    const kind = a === 'allow' || (verified && !isBot) ? 'allow' : a === 'step_up' ? 'step_up' : 'hold'
+    const asking = a === 'step_up' && !verified && !isBot
+    const title = isBot
+      ? (kind === 'hold' ? tx('Bot stopped: transfer on hold', 'Đã chặn bot: lệnh bị tạm giữ') : kind === 'step_up' ? tx('Bot asked for an extra check', 'Bot bị yêu cầu xác minh thêm') : tx('The bot got through', 'Bot đã lọt qua'))
+      : kind === 'allow' ? tx('Sent', 'Đã chuyển') : kind === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')
+    const verdict = isBot ? tx('Innate · live models · simulated bot', 'Innate · mô hình thật · bot giả lập')
+      : verified ? tx('Innate · extra check passed', 'Innate · đã xác minh thêm') : kind === 'allow' ? tx('Innate · allow', 'Innate · cho phép') : kind === 'step_up' ? tx('Innate · extra check', 'Innate · xác minh thêm') : tx('Innate · hold', 'Innate · giữ lại')
     // One short sentence per outcome, built here from the action and reason codes so it never contradicts the coloured result
     // (the API's free-text explanation can say "matches the owner" on a step-up, when the risk came from elsewhere).
-    // Reason chips are hidden on an allow: small rhythm differences under the threshold read like warnings there.
-    const bot = score.reasons.some((x) => BOT_REASON.test(x)), off = score.reasons.some((x) => OWNER_REASON.test(x))
-    const chips = kind === 'allow' ? [] : score.reasons
-    const resultText = () => verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.')
+    // Reason chips are hidden on an owner's allow: small rhythm differences under the threshold read like warnings there.
+    const botLike = done.reasons.some((x) => BOT_REASON.test(x)), off = done.reasons.some((x) => OWNER_REASON.test(x))
+    const chips = kind === 'allow' && !isBot ? [] : done.reasons
+    const resultText = () => isBot
+      ? (kind === 'allow' ? tx('This time Innate did not tell the bot apart from you.', 'Lần này Innate không phân biệt được bot với bạn.')
+        : kind === 'step_up' ? tx('To finish, the bot would have to copy a sentence in your typing rhythm.', 'Muốn chuyển tiếp, bot phải chép một câu theo đúng nhịp gõ của bạn.')
+        : botLike ? tx('The taps look machine-made. In a real wallet this locks transfers and emails the owner a code.', 'Thao tác có dấu hiệu do máy thực hiện. Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.')
+        : tx('High risk. In a real wallet this locks transfers and emails the owner a code.', 'Rủi ro cao. Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.'))
+      : verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.')
       : kind === 'allow' ? tx('Your touch rhythm matches the owner. Transfer allowed.', 'Nhịp gõ khớp với chủ ví. Cho phép giao dịch.')
       : kind === 'step_up' ? (off ? tx('The touch rhythm differs from the owner’s usual one.', 'Nhịp gõ khác thường lệ của chủ ví.') : tx('Innate is not sure enough that this is the owner.', 'Innate chưa đủ chắc đây là chủ ví.'))
-      : (bot ? tx('The taps look machine-made. Innate recommends holding the transfer and telling the owner.', 'Thao tác có dấu hiệu do máy thực hiện. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.')
+      : (botLike ? tx('The taps look machine-made. Innate recommends holding the transfer and telling the owner.', 'Thao tác có dấu hiệu do máy thực hiện. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.')
         : tx('High risk. Innate recommends holding the transfer and telling the owner.', 'Rủi ro cao. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.'))
+    const again = () => {
+      if (isBot) { setTo(botPrev.current.to); setAmount(botPrev.current.amount) }
+      setScore(null); setBotScore(null); setVerified(false); setStep('form')
+    }
     return (
       <div className="try try-app">
         {strip(asking ? tx('Extra check', 'Xác minh thêm') : money(amount))}
         <div className="try-res">
-          <p className="try-res-what">{tx('Confirm transfer', 'Xác nhận chuyển tiền')}</p>
+          <p className="try-res-what">{isBot ? tx('Simulated bot transfer', 'Bot giả lập chuyển tiền') : tx('Confirm transfer', 'Xác nhận chuyển tiền')}</p>
           <p className="try-res-amt">{money(amount)}</p>
           <p className="try-res-to">{tx('to', 'tới')} {r.name[lang === 'en' ? 0 : 1]}</p>
           <div className={`try-sheet is-${kind}`} role="status">
@@ -368,14 +468,15 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             <p>{resultText()}</p>
             {asking && chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
-              ? <TypingCheck bare account={account} sessionId={score.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
+              ? <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
               : <>
                 <div className="try-stats">
-                  <span>{tx('Owner match', 'Khớp chủ ví')}<b>{score.owner_match == null ? '—' : `${Math.round(score.owner_match * 100)}%`}</b></span>
-                  <span>{tx('Human', 'Người thật')}<b>{Math.round(score.human_score * 100)}%</b></span>
+                  <span>{tx('Owner match', 'Khớp chủ ví')}<b>{done.owner_match == null ? '—' : `${Math.round(done.owner_match * 100)}%`}</b></span>
+                  <span>{tx('Human', 'Người thật')}<b>{Math.round(done.human_score * 100)}%</b></span>
                 </div>
                 {chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
-                <button className="try-btn" onClick={() => { setScore(null); setVerified(false); setStep('form') }}>{tx('Another transfer', 'Giao dịch khác')}</button>
+                {isBot && <p className="try-note-sm">{tx('Simulated: your account is not locked and nothing was learned.', 'Giả lập: tài khoản của bạn không bị khoá, Innate không học gì từ lần này.')}</p>}
+                <button className="try-btn" onClick={again}>{tx('Another transfer', 'Giao dịch khác')}</button>
               </>}
           </div>
         </div>
@@ -384,14 +485,15 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   }
 
   return (
-    <div className="try try-app">
+    <div className={`try try-app ${bot ? 'is-bot' : ''}`}>
       {strip(tx('Rhythm saved', 'Đã lưu nhịp'))}
+      {botBar}
       <div className="try-page">
       <h2 style={{ marginTop: 16 }}>{tx('Send money', 'Chuyển tiền')}</h2>
       <p className="try-sub">{tx('Innate checks your touch rhythm when you confirm with the PIN. Hand the phone to someone who knows your password and PIN to see the difference.', 'Innate kiểm tra nhịp chạm khi bạn xác nhận bằng PIN. Đưa máy cho người biết mật khẩu và PIN của bạn để thấy khác biệt.')}</p>
       <h3>{tx('To', 'Đến')}</h3>
       {RECIPIENTS.map((x) => (
-        <label key={x.id} className={`try-person ${to === x.id ? 'on' : ''}`}>
+        <label key={x.id} data-bot={`to-${x.id}`} className={`try-person ${to === x.id ? 'on' : ''}`}>
           <input type="radio" name="to" checked={to === x.id} onChange={() => setTo(x.id)} />
           <i>{x.name[1][0]}</i><span><b>{x.name[lang === 'en' ? 0 : 1]}</b><small>{x.sub[lang === 'en' ? 0 : 1]}</small></span>
         </label>
@@ -399,14 +501,20 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
       <h3>{tx('Amount', 'Số tiền')}</h3>
       <div className="try-amounts">
         {AMOUNTS.map((v) => (
-          <label key={v} className={`try-chip ${amount === v ? 'on' : ''}`}>
+          <label key={v} data-bot={`amt-${v}`} className={`try-chip ${amount === v ? 'on' : ''}`}>
             <input type="radio" name="amt" checked={amount === v} onChange={() => setAmount(v)} />{money(v)}
           </label>
         ))}
       </div>
-      <button className="try-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
-      <BotSim account={account} />
+      <button className="try-btn" data-bot="continue" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
+      <div className="try-botsim">
+        <button className="try-btn ghost" disabled={bot != null} onClick={() => void runBot()}>{tx('Simulate a bot attack', 'Giả lập bot tấn công')}</button>
+        <p className="try-note-sm">{tx('A bot that knows your PIN takes over this screen, types the PIN like a script and tries to send 20,000,000 ₫ to a new recipient. Simulated: your account is not locked.',
+          'Bot biết mã PIN của bạn sẽ tự điều khiển màn hình này, gõ PIN như máy và thử chuyển 20.000.000 ₫ cho người nhận mới. Giả lập: tài khoản của bạn không bị khoá.')}</p>
+        {botErr && <p className="try-err" role="alert">{botErr}</p>}
       </div>
+      </div>
+      {fingerEl}
     </div>
   )
 }
@@ -511,45 +619,6 @@ function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
       {s.field(tx, true)}
       <p className="try-err" role="alert">{err}</p>
       <button className="try-btn" disabled={busy || !s.c || !s.text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
-    </div>
-  )
-}
-
-/** Try it demo: a bot that knows your PIN (as malware that read it) types it like a script on your own keypad layout, for a
- *  20,000,000 ₫ transfer to a new recipient. The live models score it; nothing is locked, emailed or learned. */
-function BotSim({ account }: { account: AccountStatus }) {
-  const tx = useTx()
-  const { lang } = useContext(LangContext)
-  const [busy, setBusy] = useState(false)
-  const [res, setRes] = useState<Score | null>(null)
-  const [err, setErr] = useState<string | null>(null)
-  const card = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (res) card.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [res]) // the answer appears below the fold
-  async function run() {
-    setBusy(true); setErr(null); setRes(null)
-    try { setRes(await api.simulateBot(account.user_id)) } catch (e) {
-      setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not run the bot. Try again.', 'Không chạy được bot. Thử lại.'))
-    } finally { setBusy(false) }
-  }
-  const a = res?.action
-  const title = a === 'hold' ? tx('Bot stopped: transfer on hold', 'Đã chặn bot: lệnh bị tạm giữ') : a === 'step_up' ? tx('Bot asked for an extra check', 'Bot bị yêu cầu xác minh thêm') : tx('The bot got through', 'Bot đã lọt qua')
-  return (
-    <div className="try-botsim">
-      <button className="try-btn ghost" disabled={busy} onClick={() => void run()}>{busy ? '…' : tx('Simulate a bot attack', 'Giả lập bot tấn công')}</button>
-      <p className="try-note-sm">{tx('A bot that knows your PIN types it like a script and tries to send 20,000,000 ₫ to a new recipient. Simulated: your account is not locked.',
-        'Bot biết mã PIN của bạn, gõ như máy và thử chuyển 20.000.000 ₫ cho người nhận mới. Giả lập: tài khoản của bạn không bị khoá.')}</p>
-      <p className="try-err" role="alert">{err}</p>
-      {res && a && <div ref={card} className={`try-sheet is-${a}`} role="status">
-        <span className="try-tick" aria-hidden="true">{a === 'allow' ? '✓' : a === 'step_up' ? '!' : '■'}</span>
-        <h2>{title}</h2>
-        <span className="try-verdict">{tx('Innate · live models · simulated bot', 'Innate · mô hình thật · bot giả lập')}</span>
-        {a === 'hold' && <p>{tx('In a real wallet this locks transfers and emails the owner a code.', 'Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.')}</p>}
-        <div className="try-stats">
-          <span>{tx('Human', 'Người thật')}<b>{Math.round(res.human_score * 100)}%</b></span>
-          <span>{tx('Owner match', 'Khớp chủ ví')}<b>{res.owner_match == null ? '—' : `${Math.round(res.owner_match * 100)}%`}</b></span>
-        </div>
-        {res.reasons.length > 0 && <ul className="try-reasons">{res.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
-      </div>}
     </div>
   )
 }
