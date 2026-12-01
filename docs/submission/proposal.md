@@ -63,7 +63,7 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 ## 7. Impact and business view
 
 - **Expected loss = transfers × fraud rate × loss per case × share that gets through.** Innate attacks the last factor: against someone who knows the PIN it goes from 100% (a PIN check alone) to 17% in our test (E29, score alone, threshold 0.25). That is an upper bound (different phone; a step-up is a challenge, not a guaranteed stop).
-- **Cost side, friction:** about 23% of normal owner transfers (known recipient) are asked for more (E29; the live rule with the two checks asks more often and is not measured yet). The threshold trades friction against stopping impostors with no free optimum (E24, E31).
+- **Cost side, friction:** about 23% of normal owner transfers (known recipient) are asked for more (E29 at A = 0.25; under the live rule, A = 0.35 plus the two checks, about 11% are asked, but 27% of PIN-knowing impostors get through instead of 17%). The threshold trades friction against stopping impostors with no free optimum (E24, E31).
 - **We have no wallet fraud rate or loss per case, so we state no revenue figure**; the wallet can plug its own numbers into the formula. Strategy: shadow mode first, tune on the wallet's own data, spend friction where loss per case is highest (new recipients, large amounts).
 - **Users:** protected without extra steps; asked for more only when there are signs, with a reason.
 - **Partners (wallets, banks):** SDK + one API call; configurable thresholds; complements the existing authentication layers.
@@ -72,7 +72,7 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 ## 8. Risks and limits
 
 - Human-like bots (replay with noise ≥ 15%, template-aware bots 77–89% allowed) and system-level adaptive attackers (ActReal 2026) can get through: Innate is **one layer** among many.
-- Owners get asked too: 23% of known-recipient transfers get a step-up (face or OTP), and only 1% are held (E29; more with the two checks of the live rule, not yet measured). Owner recognition alone is weak (~32% of PIN-knowing impostors get through at FRR 5%). Fix: tune threshold A on the wallet's own data, starting in shadow mode.
+- Owners get asked too: 23% of known-recipient transfers get a step-up (face or OTP), and only 1% are held (E29 at A = 0.25; the live rule asks about 11% and lets 27% of PIN-knowing impostors through). Owner recognition alone is weak (~32% of PIN-knowing impostors get through at FRR 5%). Fix: tune threshold A on the wallet's own data, starting in shadow mode.
 - The web SDK cannot see text set directly without key events and has no motion signal → a native SDK is needed.
 - **Public data only and no real bots yet**; the current models are temporary. Sessions from people testing the Try it page are not used in any figure. Plan in section 9.
 - The web demo wallet and the guided story are static (illustrative decisions); live scoring runs on the Try it page.

@@ -133,9 +133,9 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, String(i + 1), { x: 8.7, y, w: 0.35, h: 0.4, fontFace: H, fontSize: 18, bold: true, color: JADE })
     T(s, [{ text: h + '\n', options: { bold: true, fontSize: 14 } }, { text: d_, options: { fontSize: 12, color: MUTED } }], { x: 9.15, y, w: 3.4, h: 0.62 })
   })
-  T(s, 'Unsure? A short typed phrase adds signal.', { x: 8.7, y: 5.2, w: 3.9, h: 0.3, fontSize: 11.5, italic: true, color: MUTED })
+  T(s, 'Unsure? A copied sentence adds signal.', { x: 8.7, y: 5.2, w: 3.9, h: 0.3, fontSize: 11.5, italic: true, color: MUTED })
   s.addShape(pres.shapes.RECTANGLE, { x: 0.75, y: 5.75, w: 11.83, h: 0.62, fill: { color: MIST }, line: { color: MIST, width: 0 } })
-  T(s, [{ text: 'One risk score, not four gates in a row. ', options: { bold: true } }, { text: 'Four gates at 95% each would block nearly 1 in 5 genuine owners.' }], { x: 0.75, y: 5.75, w: 11.83, h: 0.62, fontSize: 13, align: 'center', valign: 'middle' })
+  T(s, [{ text: 'One risk score, not four gates in a row. ', options: { bold: true } }, { text: 'Four blocking gates at 95% each would stop nearly 1 in 5 genuine owners. Two checks (bot, owner) also stand alone, but only ever ask for one more step.' }], { x: 0.75, y: 5.75, w: 11.83, h: 0.62, fontSize: 13, align: 'center', valign: 'middle' })
   src(s, 'Chart: two participants of the StrokePIN dataset, Yao & Wang, IEEE TDSC 2026 (illustrative). Zheng et al., IEEE ICNP 2014.')
   s.addNotes('Same PIN, two people: the pattern of hold times and gaps is different and stable. Innate learns the owner pattern and checks it silently.')
 }
@@ -159,7 +159,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   hair(s, X0, 3.55, 8.23)
   cap(s, 'Then one of three things happens', X0, 3.72, 8.23)
   const OW = 2.74
-  const out = [[JADE, 'allow', 'The owner sees nothing.\nThe transfer completes\nas usual.'], [AMBER, 'step_up', "Doubtful: the wallet's\nexisting face or OTP,\nor a typed phrase."], [CORAL, 'hold', 'Bot-like: transfer paused\nuntil the owner confirms,\nops reviews the reasons.']]
+  const out = [[JADE, 'allow', 'The owner sees nothing.\nThe transfer completes\nas usual.'], [AMBER, 'step_up', "Doubtful, or the bot or\nowner check is low: face,\nOTP or a typed sentence."], [CORAL, 'hold', 'Bot-like or high risk:\ntransfer paused until the\nowner confirms; ops review.']]
   out.forEach(([c, h, d], i) => {
     const x = X0 + i * OW, cx = x + OW / 2
     dot(s, cx - 0.07, 4.22, c)
@@ -167,7 +167,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, d, { x, y: 4.9, w: OW, h: 0.8, fontSize: 13, color: MUTED, align: 'center' })
   })
   T(s, [{ text: 'Set-up is a few normal PIN entries. ', options: { bold: true } }, { text: 'Bot detection needs none.' }], { x: X0, y: 5.85, w: 8.23, h: 0.4, fontSize: 12, align: 'center' })
-  src(s, 'Wiefling et al., IFIP SEC 2019 and ACSAC 2020 (risk-based step-up is easier to use than 2FA). Latency: team benchmark, 300 requests, one laptop, network excluded.')
+  src(s, 'Wiefling et al., ACM TOPS 2023 and ACSAC 2020 (users find risk-based step-up more usable than 2FA). Latency: team benchmark, 300 requests, one laptop, network excluded.')
   s.addNotes('Walk the four steps; the owner only ever types the PIN. Branches map to flows the wallet already runs.')
 }
 
@@ -191,9 +191,9 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   // the three checks: one white card each
   const RX = 8.4, RW = 4.18
   cap(s, 'Three checks inside Innate', RX, 1.5, RW)
-  ;[['Human or bot?', 'A finger, or a script? Bots tap too evenly.', 'Touch alone spots about 60% of bots; with motion sensors 80 to 90% (BeCAPTCHA, 2021).'],
+  ;[['Human or bot?', 'A finger, or a script? Bots tap too evenly.', 'Unseen bots: touch alone about 60% accurate; with motion 80 to 90% (BeCAPTCHA, 2021).'],
     ['The owner?', 'Does it match the owner\'s rhythm?', 'Best of 14 methods tested: 9.6% error (Killourhy & Maxion, 2009).'],
-    ['A replay?', 'Is it a near copy of an earlier session?', 'Copied rhythms fooled such systems over 70% of the time (Lovisotto et al., 2020).']].forEach(([h, d, r], i) => {
+    ['A replay?', 'Is it a near copy of an earlier session?', 'Four minutes of practice beat a phone keystroke check 87% of the time (Khan et al., 2018).']].forEach(([h, d, r], i) => {
     const y = 1.88 + i * 1.3
     s.addShape(pres.shapes.RECTANGLE, { x: RX, y, w: RW, h: 1.2, fill: { color: 'FFFFFF' }, line: { color: 'C9D8D5', width: 1 } })
     s.addShape(pres.shapes.OVAL, { x: RX + 0.18, y: y + 0.17, w: 0.34, h: 0.34, fill: { color: JADE }, line: { color: JADE, width: 0 } })
@@ -206,7 +206,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   ;[JADE, AMBER, CORAL].forEach((c, i) => dot(s, RX + 0.2 + i * 0.2, 5.98, c, 0.14))
   T(s, 'allow  ·  step_up  ·  hold', { x: RX + 0.95, y: 5.82, w: RW - 1.1, h: 0.46, fontFace: H, fontSize: 13, bold: true, color: 'FFFFFF', valign: 'middle' })
   T(s, 'One score, one plain reason per signal. No LLM on the decision path; the SDK keeps only timings and positions, never the PIN or text.', { x: RX, y: 6.33, w: RW, h: 0.5, fontSize: 9.5, color: MUTED })
-  src(s, 'Acien et al., EAAI 2021; Killourhy & Maxion, DSN 2009; Lovisotto et al., IEEE EuroS&P 2020; Freeman et al., NDSS 2016.')
+  src(s, 'Acien et al., EAAI 2021; Killourhy & Maxion, DSN 2009; Khan et al., ACM MobiSys 2018; Freeman et al., NDSS 2016.')
   s.addNotes('Each check maps to a published result; the numbers shown are from those papers, not ours.')
 }
 
@@ -270,7 +270,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, 'Hardest one: 97% held or asked.', { x: x + 0.25, y: PY + 3.82, w: PW - 0.5, h: 0.5, fontSize: 10.5, color: MUTED })
   }
   T(s, 'A PIN alone lets every impostor in. With Innate, 17 get through, and owners see one extra check about 1 time in 4.', { x: 0.75, y: 6.25, w: 11.83, h: 0.3, fontSize: 13, bold: true, color: TEAL, align: 'center' })
-  src(s, 'Team evaluation on StrokePIN (Yao & Wang, IEEE TDSC 2026): 97 people, each tested by models that never saw them; protocol after Georgiev et al., AsiaCCS 2022.')
+  src(s, 'Team evaluation on StrokePIN (Yao & Wang, IEEE TDSC 2026): 97 people, each tested by models that never saw them; protocol after Georgiev et al., AsiaCCS 2022. Rule shown: score alone, A 0.25, B 0.55. Live app (A 0.35 plus two stand-alone checks, same test): owners asked 11%, impostors in 27%.')
   s.addNotes('Left: 100 owner transfers, 77 pass silently. Middle: of 100 impostors who know the PIN, 100 get through with a PIN alone, 89 with the rules only, 17 with the learned models (best case: different phone). Right: simple bots are all held; the hardest simple bot, one that samples human rhythms, is held or challenged 97% of the time. Bots that copy the owner\'s own rhythm still pass 77 to 89%.')
 }
 
@@ -308,14 +308,14 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, h, { x: GX, y: y + 0.06, w: GW, h: 0.26, fontFace: H, fontSize: 13, bold: true })
     T(s, d, { x: GX, y: y + 0.32, w: GW, h: 0.24, fontSize: 11.5, color: MUTED })
   })
-  src(s, 'Wiefling et al., IFIP SEC 2019 (risk-based step-up). Decision mix: Evidence slide. The rollout order is our proposal.')
+  src(s, 'Wiefling et al., ACM TOPS 2023 (users find risk-based step-up more usable than 2FA). Decision mix: Evidence slide. The rollout order is our proposal.')
   s.addNotes('What a wallet gets: one SDK in the app, one scoring call per transfer, and a recommendation the wallet maps onto its own flow. Roll out in shadow mode first (score only), then step-up, then hold. Evidence for the 77 percent and the malware and PIN-knower cases is on the Evidence slide.')
 }
 
 // ---- 6 Product (dark)
 {
   const s = pres.addSlide({ masterName: 'DARK' }); head(s, 7, 'Product', true)
-  s.addText('Live today: SDK, API, phone app, demo and ops dashboard', { placeholder: 'title' })
+  s.addText('Live today: SDK, API, Try it page and demo wallet', { placeholder: 'title' })
   const lx = 0.75, ly = 2.0, lw = 6.7, ih = (lw - 0.24) * 1103 / 2000
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: lx, y: ly, w: lw, h: ih + 0.24, rectRadius: 0.12, fill: { color: '0A1112' }, line: { color: '2C4547', width: 0.75 } })
   s.addImage({ path: A + 'innate-home.png', x: lx + 0.12, y: ly + 0.12, w: lw - 0.24, h: ih, altText: 'Innate website on a laptop' })
@@ -323,16 +323,16 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.2, y: 2.0, w: 1.55, h: 1.55, rectRadius: 0.1, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF', width: 0 } })
   s.addImage({ path: A + 'qr-innate.png', x: 8.25, y: 2.05, w: 1.45, h: 1.45, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
   T(s, URL, { x: 10.0, y: 2.15, w: 2.6, h: 0.45, fontFace: H, fontSize: 17, bold: true, color: 'FFFFFF', hyperlink: { url: 'https://' + URL } })
-  T(s, 'Scan to open the live app. On a computer, the demo wallet opens.', { x: 10.0, y: 2.65, w: 2.55, h: 0.85, fontSize: 12, color: MUTED_D })
-  const L = [['Phone app, live scoring', 'Sign up, set your rhythm, then send money.'], ['Demo wallet and story, 90 seconds', 'Static walkthrough on a computer: PIN 159357.'], ['Scoring API and ops dashboard', 'Swagger for developers, reasons for analysts.']]
+  T(s, 'Scan on a phone, then tap Test our product. On a computer, open Demo.', { x: 10.0, y: 2.65, w: 2.55, h: 0.85, fontSize: 12, color: MUTED_D })
+  const L = [['Try it on a phone, live scoring', 'Sign up, set your rhythm, then send money.'], ['Demo wallet and story, 90 seconds', 'Static walkthrough on a computer: PIN 159357.'], ['Scoring API with Swagger docs', 'Try every endpoint; each answer carries reasons.']]
   L.forEach(([h, d], i) => {
     const y = 3.9 + i * 0.85
     dl(s, 8.2, y, 0.3, MINT, 0.12, h, { w: 4.1, fontSize: 14, bold: true, color: 'FFFFFF' })
     T(s, d, { x: 8.45, y: y + 0.32, w: 4.1, h: 0.3, fontSize: 12, color: MUTED_D })
   })
-  T(s, '101 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  open source', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
-  src(s, 'Live product at innate.odylytics.com. Automated tests: server 77, bot simulator 8, phone input library 4, website 12.', true)
-  s.addNotes('The phone app scores live against the API: sign up, make up a practice PIN, type it 5 to 10 times, then send money. The demo wallet and the guided story are static walkthroughs on a computer; their decisions are illustrative. Scan the QR to try the phone app.')
+  T(s, '112 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  open source', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
+  src(s, 'Live product at innate.odylytics.com. Automated tests: server 87, bot simulator 8, phone input library 4, website 13.', true)
+  s.addNotes('The Try it page on a phone scores live against the API: sign up, make up a practice PIN, type it 5 to 10 times, copy 3 short sentences, then send money; a step_up asks you to copy a new sentence. The demo wallet and the guided story are static walkthroughs on a computer; their decisions are illustrative. Scan the QR on a phone and tap Test our product.')
 }
 
 // ---- 9 Roadmap and limits: each known edge paired with its safety net today and what closes it
@@ -344,7 +344,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   hair(s, 0.75, 2.2, 11.83, INK)
   const rows = [
     [CORAL, 'Bots that copy a rhythm', '27 to 89% pass', 'Naive bots and replays within\n10% were all held (see Evidence).', 'Real malware sessions on phones,\nthen retrain and recalibrate.'],
-    [AMBER, 'Owners get asked too', '23% of known-recipient transfers', 'The step-up is the wallet\'s own\nface or OTP, never a block.', 'Tune the decision thresholds on the wallet\'s\nown data, starting in shadow mode.'],
+    [AMBER, 'Owners get asked too', '23% in our test (known recipients)', 'The step-up is the wallet\'s own\nface or OTP, never a block.', 'Tune the decision thresholds on the wallet\'s\nown data, starting in shadow mode.'],
     [AMBER, 'Web SDK blind spots', 'no pasted-text or motion signal', 'Rhythm, touch and swipe\nare still scored.', 'A native SDK that sees pasted\ntext and phone motion.'],
     ['8AA0A3', 'Public data only', '97 people, no real malware', 'Every figure is reproducible from\nthe submitted code, with intervals.', 'Consented volunteers, real bots,\nand the wallet\'s fraud labels.'],
   ]
@@ -357,7 +357,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, next, { x: X[2], y: y + 0.03, w: W[2], h: 0.6, fontSize: 13 })
   })
   cap(s, 'Next bets', 0.75, 5.58, 4)
-  const bets = [['A deeper AI model', 'In one test on 30 new people, errors fell from 29% to 20%.'], ['A phrase typed when unsure', 'A longer phrase helps: impostors getting in fell from 81% to 49%.']]
+  const bets = [['A deeper AI model', 'In one test on 30 new people, errors fell from 29% to 20%.'], ['A longer typed sentence', 'Longer is better: impostors getting in fell from 81% to 49%.']]
   const BW = 5.8, BG = 11.83 - 2 * BW
   bets.forEach(([h, d], i) => {
     const x = 0.75 + i * (BW + BG)
@@ -365,8 +365,8 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, h, { x: x + 0.2, y: 5.92, w: BW - 0.4, h: 0.26, fontFace: H, fontSize: 12.5, bold: true, color: TEAL })
     T(s, d, { x: x + 0.2, y: 6.2, w: BW - 0.4, h: 0.26, fontSize: 11.5 })
   })
-  src(s, 'Edges: team evaluation, Evidence slide. Stragapede et al., TypeFormer, 2023 (team run, 30 held-out people, not in the live API); Wang et al., ActReal, arXiv 2026; Tey et al., NDSS 2013.')
-  s.addNotes('Be direct about the weak spots, and pair each with what keeps it safe today and what closes it. Bots that copy a real rhythm pass 27 to 89 percent in our test, which is why Innate steps up instead of blocking. Owners are asked for face or OTP on 23 percent of known-recipient transfers, never blocked, and the threshold is tuned on the wallet\'s own data, starting in shadow mode. The two bets on top: a fine-tuned transformer, single run and not yet in the API, and the Innate Challenge, a short typed phrase when the wallet is unsure.')
+  src(s, 'Edges: team evaluation, Evidence slide. Stragapede et al., TypeFormer, 2024 (team run, 30 held-out people, not in the live API); Wang et al., ActReal, arXiv 2026; Tey et al., NDSS 2013.')
+  s.addNotes('Be direct about the weak spots, and pair each with what keeps it safe today and what closes it. Bots that copy a real rhythm pass 27 to 89 percent in our test, which is why Innate steps up instead of blocking. In our test (the score alone, thresholds 0.25 and 0.55) owners were asked for face or OTP on 23 percent of known-recipient transfers, never blocked, and the threshold is tuned on the wallet\'s own data, starting in shadow mode. The two bets on top: a fine-tuned transformer, single run and not yet in the API, and a longer typed phrase when unsure (the Try it page already asks for a short sentence).')
 }
 
 // ---- 10 Impact and thank you (dark): the loss equation, what Innate changes, and the close. No footer logo; sources line kept.
@@ -384,7 +384,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   })
   const K = [
     ['banknote', 'WHAT INNATE CHANGES', [{ text: '100%', options: { color: CORAL } }, { text: ' to ', options: { color: MUTED_D, fontSize: 18 } }, { text: '17%', options: { color: MINT } }], 'of people who know the PIN get through: up to 83% less expected loss from them.'],
-    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of owner transfers get one extra check; 77% pass silently.'],
+    ['clock', 'WHAT IT COSTS', [{ text: '23%', options: { color: 'FFFFFF' } }], 'of owner transfers got one extra check in our test; 77% passed silently.'],
     ['shield-check', 'WHAT IS NEXT', [{ text: 'Shadow mode', options: { color: 'FFFFFF' } }], 'Score on the wallet\u2019s own data first, then step-up and hold.'],
   ]
   const KW = 3.75, KG = (11.83 - 3 * KW) / 2

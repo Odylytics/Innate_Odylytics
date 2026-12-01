@@ -84,11 +84,11 @@ Full list with how each was checked: `THIRD_PARTY_NOTICES.md`.
 | **TypeFormer** (Stragapede et al., MIT; pretrained on Aalto) with PyTorch | Research only, in `research/finetune/`: fine-tuned on StrokePIN and compared with LightGBM. **Not in the API.** Third-party code stays in `research/external/` and is not packaged |
 
 ### Papers
-Not included in the package; DOIs are in `docs/research/paper-report.md`: Zheng 2014, Buschek 2015, Killourhy & Maxion 2009, Georgiev 2022 (FETA), Acien 2021, Fratantonio 2017, Lovisotto 2020, Wang 2026 (ActReal), Stragapede 2023 (TypeFormer).
+Not included in the package; DOIs are in `docs/research/paper-report.md`: Zheng 2014, Buschek 2015, Killourhy & Maxion 2009, Georgiev 2022 (FETA), Acien 2021, Fratantonio 2017, Khan 2018, Wang 2026 (ActReal), Stragapede 2024 (TypeFormer).
 
 ## 6. Results (public real-human data, not team-collected)
 
-In short: on 97 real people the owner passes silently 77% of the time, and a person who knows the PIN gets through 17% of the time (a PIN alone lets 100% through). These figures use the score alone at threshold A = 0.25; the live rule since 01/12 (A = 0.35 plus the two checks) is not measured yet. Bots that copy a rhythm are the weak spot (27 to 89% pass). EER (equal error rate) is the error rate at which wrongly accepted and wrongly rejected people are equal: lower is better.
+In short: on 97 real people the owner passes silently 77% of the time, and a person who knows the PIN gets through 17% of the time (a PIN alone lets 100% through). These figures use the score alone at threshold A = 0.25; the live rule since 01/12 (A = 0.35 plus the two checks) was measured on the same data: the owner passes silently 89% of the time and a person who knows the PIN gets through 27% of the time (E29, "Two gates" table; the impostor used a different phone). Bots that copy a rhythm are the weak spot (27 to 89% pass). EER (equal error rate) is the error rate at which wrongly accepted and wrongly rejected people are equal: lower is better.
 
 | Test | Result |
 |---|---|
