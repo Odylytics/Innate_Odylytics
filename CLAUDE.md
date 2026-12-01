@@ -19,7 +19,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Still open: video not recorded, real consented data and `adb` bots.
 
 ## Status 30/11/2026
-- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests: backend 77, attacker 8, SDK 4, web 13 (102; the deck still says 101: web gained the #/try → #/try redirect test on 30/11). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
+- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests (01/12): backend 78, attacker 8, SDK 4, web 13 = 103 (the deck said 101; the slide owner must update it). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
 
 ## Scope (24/11/2026)
 - Focus is the AI core (`backend/app/scoring/`, `attacker/`). This repo holds the API (`backend/`), the AI research, the bot simulator and the website `web/` (landing page + web demo wallet + guided story, one Vite app; see `web/README.md`); a mobile demo app is to come. The standalone `Innate_website` repo is superseded by `web/` (26/11/2026). Do NOT work on the `nhip-api` deploy unless asked. Code stays in the repo.

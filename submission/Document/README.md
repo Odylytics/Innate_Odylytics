@@ -4,17 +4,17 @@
 
 *Your behavior is your signature.* Powered by **Odylytics** · Team: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran · MoMo Tech Contest 2026 · Topics: Cybersecurity + Anti-fraud
 
-Innate is a risk-scoring layer for wallet transfers: a small machine-learning model (rules plus LightGBM, no LLM), delivered as an SDK and a scoring API. It runs silently when a payment is confirmed. It scores how the person touches and types and answers two questions before the money moves: is this a **human or a bot** (Accessibility malware, `adb`, scripts), and if human, is it **the owner**? The result is `allow`, `step_up` or `hold`, each with a plain-language reason. Innate only recommends; locking is the wallet's own policy acting on a `hold` (the phone app locks transfers until a code emailed to the owner is entered). It complements PIN, OTP and face checks and does not replace them.
+Innate is a risk-scoring layer for wallet transfers: a small machine-learning model (rules plus LightGBM, no LLM), delivered as an SDK and a scoring API. It runs silently when a payment is confirmed. It scores how the person touches and types and answers two questions before the money moves: is this a **human or a bot** (Accessibility malware, `adb`, scripts), and if human, is it **the owner**? The result is `allow`, `step_up` or `hold`, each with a plain-language reason. Innate only recommends; locking is the wallet's own policy acting on a `hold` (the Try it page locks transfers until a code emailed to the owner is entered). It complements PIN, OTP and face checks and does not replace them.
 
 ## 1. Try it
 
 | | |
 |---|---|
-| Demo website | **https://innate.odylytics.com/**. On a computer: static demo wallet at `/#/demo` and guided story at `/#/demo?story=1` (no login, nothing is sent, decisions are illustrative). On a phone the site opens the phone app at `/#/try` (live scoring against the API) |
+| Demo website | **https://innate.odylytics.com/**. On a computer: static demo wallet at `/#/demo` and guided story at `/#/demo?story=1` (no login, nothing is sent, decisions are illustrative). On a phone the bare address opens a chooser (`/#/start`): the overview and demo, or **Try it** at `/#/try` (the phone page scored live by the API) |
 | Scoring API | https://nhip-api-taupe.vercel.app (the hostname keeps our earlier project name, Nhịp, so the live deploy does not break) · Swagger at `/docs` · status at `/health` |
-| Credentials | Demo wallet: none, demo PIN `159357` (6 digits). Phone app: sign up with your own email and a password, then make up a throwaway 6-digit practice PIN; do not reuse a real PIN or password. The SDK key is built into the web app |
+| Credentials | Demo wallet: none, demo PIN `159357` (6 digits). Try it: sign up with your own email and a password, then make up a throwaway 6-digit practice PIN; do not reuse a real PIN or password. The SDK key is built into the website |
 
-Phone app (live scoring): sign up, type your practice PIN 5 to 10 times while an accuracy bar shows how well Innate would stop someone who knows it, choose a personal sentence, then send a transfer. A `step_up` asks for that sentence (3 wrong tries lock transfers); a `hold`, or 5 wrong PINs, locks transfers until the owner enters a code emailed to them. Hand the phone to someone who knows your PIN to see the difference. Demo wallet on a computer (static): enroll with PIN `159357` three times, send a transfer, then play the malware or PIN-thief case to see the three decisions, allow, step_up and hold. Those decisions are illustrative, not scored. The product stays online until 11 Dec 2026. Check it any time with `python backend/scripts/check_online.py <API URL>`.
+Try it, on a phone (live scoring): sign up; type your practice PIN 5 to 10 times while an accuracy bar shows how well Innate would stop someone who knows it; copy 3 short sentences shown by the server, letter by letter (their typing rhythm becomes your typing profile); then send a transfer. The server checks the PIN first, then Innate scores the rhythm. A `step_up` shows a new sentence to copy and compares how you type it with your profile: a miss gives a second sentence, two misses lock transfers. A `hold`, or 5 wrong PINs, also locks transfers. To unlock, enter the 6-digit code emailed to the account (email is a temporary recovery channel): after 5 wrong PINs the code is used to set a new PIN and type it 5 to 10 times again; after a hold or typing lock it unlocks, with a "forgot your PIN" option. Hand the phone to someone who knows your PIN to see the difference. Demo wallet on a computer (static): enroll with PIN `159357` five times, send a transfer, then play the malware or PIN-thief case to see the three decisions, allow, step_up and hold. Those decisions are illustrative, not scored. The product stays online until 11 Dec 2026. Check it any time with `python backend/scripts/check_online.py <API URL>`.
 
 ## 2. How it works
 
@@ -23,7 +23,7 @@ Features (timing, coordinates, event type, character count) feed three checks, f
 - **Human or bot:** rules plus a LightGBM model trained on real people and simulated bots, and a replay check against the account's recent sessions.
 - **The owner:** normalized distance to the enrollment template with population shrinkage, then a LightGBM model on the deviations.
 - **Fusion:** weighted risk score, thresholds A and B, Vietnamese or English reasons.
-- **Innate Challenge:** when unsure, the app asks for a short random phrase (server-issued, signed, single-use token) for extra timing signal.
+- **Step-up typing check:** when unsure, the page shows a short Vietnamese sentence (server-issued, signed, single-use token) to copy. The text must match (tone marks and typos tolerated) and its typing rhythm is compared with a profile of 3 sentences copied at set-up (method of the Innate Challenge experiment below; the threshold is not yet calibrated). Only timing is kept, never the text.
 
 Design notes: [`docs/plan/how-it-works.md`](docs/plan/how-it-works.md), positioning: [`docs/plan/positioning.md`](docs/plan/positioning.md).
 
@@ -39,7 +39,7 @@ cd .. && node --test sdk/innate-compose.test.js                             # ph
 cd web && npm install && npm test && npm run dev                            # website and demo wallet (Vite)
 ```
 
-Environment: `DATABASE_URL`, `NHIP_API_KEYS` (SDK), `NHIP_OPS_KEYS` (dashboard), `NHIP_ML_KEYS` (ML export), `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A/B`, `NHIP_HUMAN_MODEL=off`, `NHIP_OWNER_MODEL=off`, `NHIP_POP_PRIOR=off`, `NHIP_REPLAY_THRESHOLD`. The `NHIP_*` prefix is a legacy identifier kept so the live deployment keeps working.
+Environment: `DATABASE_URL`, `NHIP_API_KEYS` (SDK), `NHIP_OPS_KEYS` (ops endpoints: flagged sessions, labels), `NHIP_ML_KEYS` (ML export), `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A/B`, `RESEND_API_KEY` + `NHIP_MAIL_FROM` (unlock-code email; unset = the code is only logged, dev only), `NHIP_CHALLENGE_SECRET` (signs the sentence tokens), `NHIP_TYPING_MAX_DIST` (typing-check threshold, uncalibrated), `NHIP_HUMAN_MODEL=off`, `NHIP_OWNER_MODEL=off`, `NHIP_POP_PRIOR=off`, `NHIP_REPLAY_THRESHOLD`. The `NHIP_*` prefix is a legacy identifier kept so the live deployment keeps working.
 
 ## 4. Stack
 
@@ -62,7 +62,7 @@ Python 3.11+, FastAPI, SQLAlchemy (SQLite locally, Postgres in production), Ligh
 | CMU DSL-StrongPassword (Killourhy & Maxion 2009) | Few-shot experiments in `research/` | No license stated; cite DSN-2009. Nothing derived ships |
 | Touchalytics (Frank et al. 2013) | Swipe-rule checks in `research/` | No license stated. Nothing derived ships |
 | Aalto typing37k (Palin et al. 2019) | Typing experiments and the TypeFormer fine-tune in `research/` | No data license stated. Nothing derived ships |
-| Team-collected data | Consented volunteers via `/#/try` | Consent form; timing, tap position, contact size and event types, plus name, email, a password hash, a throwaway practice PIN and a hash of the personal sentence (research page only). Collection is ongoing; no figure in this README or the slides uses it |
+| Team-collected data | Consented volunteers via `/#/try` | Consent form; timing, tap position, contact size and event types, plus name, email, a password hash, a throwaway practice PIN and the key timing of the copied sentences, never their text (Try it page only). Collection is ongoing; no figure in this README or the slides uses it |
 
 Bots in `attacker/` are generated by our simulator (4 tactics), not real malware.
 
@@ -109,7 +109,7 @@ Details and rerun instructions: [`docs/research/ai-research.md`](docs/research/a
 
 ```
 backend/   API, models, tests            attacker/   bot simulator (4 tactics, adb)
-web/       website, demo, phone app      sdk/        phone input SDK
+web/       website, demo, Try it page    sdk/        phone input SDK
 research/  experiments and results       docs/       plans, explanations, research
 tools/     builds the submission files
 ```
@@ -118,4 +118,4 @@ Excluded from the zip: `papers/` (copyrighted PDFs), `research/data/` and `resea
 
 ## 8. Privacy and legal
 
-The product SDK sends only timing, coordinates, event types and character counts, never a real PIN, amount or message text. The research phone app (`/#/try`) also stores, with consent, name, email, a password hash, the digits of a throwaway practice PIN the volunteer makes up, and a scrypt hash of a personal sentence (normalized text, never stored in clear). Touch and typing data is treated as sensitive under Vietnam's Personal Data Protection Law 2025 and Decree 356/2025 (effective 1 Jan 2026); volunteers consented through the form in `docs/plan/thu-du-lieu-doi.md`. No third-party logo or brand name appears in the product; the demo UI is illustrative.
+The product SDK sends only timing, coordinates, event types and character counts, never a real PIN, amount or message text. The Try it page (`/#/try`) also stores, with consent, name, email, a password hash, the digits of a throwaway practice PIN the tester makes up (the server needs them to check the PIN), and the key timing of the sentences the tester copies (never the text). Touch and typing data is treated as sensitive under Vietnam's Personal Data Protection Law 2025 and Decree 356/2025 (effective 1 Jan 2026); volunteers consented through the form in `docs/plan/thu-du-lieu-doi.md`. No third-party logo or brand name appears in the product; the demo UI is illustrative.

@@ -1,7 +1,7 @@
 # Innate — Idea Proposal
 
 > MoMo Tech Contest 2026 · Theme: **Cybersecurity + Anti-fraud** · Brief: *Imagine the Future Workspace — Human Centered. AI Powered.*
-> Synced 27/11/2026 with the final deck (`submission/Slide/Innate-slides.pdf`). Items marked `[TODO]` need the team to fill in. Every figure comes from [`../research/ai-research.md`](../research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
+> Synced 27/11/2026 with the final deck (`submission/Slide/Innate-slides.pdf`); product description updated 01/12/2026. Every figure comes from [`../research/ai-research.md`](../research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
 
 ## 1. Summary
 
@@ -15,7 +15,7 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 | **AI Powered** | AI is the core: learned models (LightGBM) for human/machine and owner recognition, statistical shrinkage toward the population, replay detection. Not a side feature |
 | **Future Workspace** | The operations team gets a list of suspicious sessions with easy-to-read reasons and marks right/wrong as labels for further learning: AI explains, humans decide |
 | **Theme** | Cybersecurity (detecting automated interaction, tracing remote control) + Anti-fraud (challenging transactions made by someone else before money is lost) |
-| **Usable online** | Phone app with live scoring (scan the QR), static demo wallet and guided story on a computer, scoring API (Swagger) and ops dashboard at https://innate.odylytics.com, online until 11/12/2026 |
+| **Usable online** | Try it page on a phone with live scoring (scan the QR), static demo wallet and guided story on a computer, and the scoring API (Swagger), at https://innate.odylytics.com, online until 11/12/2026 |
 
 ## 3. Problem
 
@@ -74,18 +74,18 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 - Human-like bots (replay with noise ≥ 15%, template-aware bots 77–89% allowed) and system-level adaptive attackers (ActReal 2026) can get through: Innate is **one layer** among many.
 - Owners get asked too: 23% of known-recipient transfers get a step-up (face or OTP), and only 1% are held. Owner recognition alone is weak (~32% of PIN-knowing impostors get through at FRR 5%). Fix: tune threshold A on the wallet's own data, starting in shadow mode.
 - The web SDK cannot see text set directly without key events and has no motion signal → a native SDK is needed.
-- **Public data only and no real bots yet**; the current models are temporary. Our own consented collection through the phone app is ongoing and not used in any figure. Plan in section 9.
-- The web demo wallet and the guided story are static (illustrative decisions); live scoring runs in the phone app.
-- Privacy: the product stores only timing, coordinates, event type and character count; the research phone app also keeps name, email and a throwaway practice PIN with consent. Touch and typing data is sensitive under the Personal Data Protection Law (Luật BVDLCN 2025).
+- **Public data only and no real bots yet**; the current models are temporary. Sessions from people testing the Try it page are not used in any figure. Plan in section 9.
+- The web demo wallet and the guided story are static (illustrative decisions); live scoring runs on the Try it page.
+- Privacy: the product stores only timing, coordinates, event type and character count; the Try it page also keeps, with consent, name, email, a throwaway practice PIN and the key timing of the sentences the tester copies (never the text). Touch and typing data is sensitive under the Personal Data Protection Law (Luật BVDLCN 2025).
 
 ## 9. Plan to the final
 
 | Milestone | Task |
 |---|---|
 | 27/11 | Register for the contest, send questions to the organizers |
-| 28–30/11 | Collect real-human data with consent through the phone app (≥ 2 sittings, one phone) and real bots (`adb`, `dispatchGesture`) |
-| 30/11–01/12 | Retrain (`train_human_model.py --export …`), calibrate thresholds, final figures if the data allows |
-| 02/12 | Feature freeze, load test, README declaring assets |
+| 30/11–01/12 | Try it page: step-up by copying a sentence (typing rhythm, 3-sentence profile), forgotten-PIN reset with the emailed code |
+| 02/12 | Feature freeze: team tests on real phones, typing threshold check, load test, README declaring assets |
+| After the final | Real bots (`adb`, `dispatchGesture`) as an independent test set; calibrate the typing threshold on real typing data |
 | 03/12 | Submission (slides, guide and README cannot be edited afterwards) |
 | 11/12 | Final (product continuously online) |
 

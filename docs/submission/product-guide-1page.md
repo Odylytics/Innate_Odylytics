@@ -18,7 +18,7 @@
 3. **Simulated malware:** in the attacker control panel, click "mã độc" (malware; fills in the account number directly, then taps the PIN) or "người khác" (someone else) to see Innate score right away on the real API.
 
 ## Reading the result
-`allow` lets it through · `step_up` asks for one more check (the personal sentence, face or OTP) · `hold` stops the transfer and the wallet locks it until the owner enters a code emailed to them, with a reason in Vietnamese. Innate **recommends**; the wallet decides.
+`allow` lets it through · `step_up` asks for one more check (copy a short sentence, or the wallet's face or OTP) · `hold` stops the transfer and the wallet locks it until the owner enters a code emailed to them, with a reason in Vietnamese. Innate **recommends**; the wallet decides.
 
 ## Notes
 The wallet UI and the characters are fictional and are not any wallet's app. The malware and character sessions are generated in the browser and sent to the API to be scored like real sessions. Innate is a **risk signal**, not a replacement for PIN/OTP/face. Only timing, coordinates and event type are stored; no PIN or content. Source code and figures: see the `.zip` package. License: code and documents MIT; models CC BY-NC-SA 4.0.
