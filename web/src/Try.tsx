@@ -405,6 +405,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         ))}
       </div>
       <button className="try-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
+      <BotSim account={account} />
       </div>
     </div>
   )
@@ -510,6 +511,45 @@ function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
       {s.field(tx, true)}
       <p className="try-err" role="alert">{err}</p>
       <button className="try-btn" disabled={busy || !s.c || !s.text.trim()} onClick={() => void check()}>{busy ? '…' : tx('Confirm', 'Xác nhận')}</button>
+    </div>
+  )
+}
+
+/** Try it demo: a bot that knows your PIN (as malware that read it) types it like a script on your own keypad layout, for a
+ *  20,000,000 ₫ transfer to a new recipient. The live models score it; nothing is locked, emailed or learned. */
+function BotSim({ account }: { account: AccountStatus }) {
+  const tx = useTx()
+  const { lang } = useContext(LangContext)
+  const [busy, setBusy] = useState(false)
+  const [res, setRes] = useState<Score | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const card = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (res) card.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [res]) // the answer appears below the fold
+  async function run() {
+    setBusy(true); setErr(null); setRes(null)
+    try { setRes(await api.simulateBot(account.user_id)) } catch (e) {
+      setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not run the bot. Try again.', 'Không chạy được bot. Thử lại.'))
+    } finally { setBusy(false) }
+  }
+  const a = res?.action
+  const title = a === 'hold' ? tx('Bot stopped: transfer on hold', 'Đã chặn bot: lệnh bị tạm giữ') : a === 'step_up' ? tx('Bot asked for an extra check', 'Bot bị yêu cầu xác minh thêm') : tx('The bot got through', 'Bot đã lọt qua')
+  return (
+    <div className="try-botsim">
+      <button className="try-btn ghost" disabled={busy} onClick={() => void run()}>{busy ? '…' : tx('Simulate a bot attack', 'Giả lập bot tấn công')}</button>
+      <p className="try-note-sm">{tx('A bot that knows your PIN types it like a script and tries to send 20,000,000 ₫ to a new recipient. Simulated: your account is not locked.',
+        'Bot biết mã PIN của bạn, gõ như máy và thử chuyển 20.000.000 ₫ cho người nhận mới. Giả lập: tài khoản của bạn không bị khoá.')}</p>
+      <p className="try-err" role="alert">{err}</p>
+      {res && a && <div ref={card} className={`try-sheet is-${a}`} role="status">
+        <span className="try-tick" aria-hidden="true">{a === 'allow' ? '✓' : a === 'step_up' ? '!' : '■'}</span>
+        <h2>{title}</h2>
+        <span className="try-verdict">{tx('Innate · live models · simulated bot', 'Innate · mô hình thật · bot giả lập')}</span>
+        {a === 'hold' && <p>{tx('In a real wallet this locks transfers and emails the owner a code.', 'Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.')}</p>}
+        <div className="try-stats">
+          <span>{tx('Human', 'Người thật')}<b>{Math.round(res.human_score * 100)}%</b></span>
+          <span>{tx('Owner match', 'Khớp chủ ví')}<b>{res.owner_match == null ? '—' : `${Math.round(res.owner_match * 100)}%`}</b></span>
+        </div>
+        {res.reasons.length > 0 && <ul className="try-reasons">{res.reasons.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
+      </div>}
     </div>
   )
 }

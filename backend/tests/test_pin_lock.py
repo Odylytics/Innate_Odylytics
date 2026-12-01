@@ -4,7 +4,7 @@ import random
 import pytest
 
 from app import main
-from app.db import PhraseTyping, PinGuard, SessionLocal, TouchSession
+from app.db import PhraseTyping, PinGuard, SessionLocal, TouchSession, User
 from tests.synth import OWNER, human_session
 from tests.test_api import H, _enroll, _post_session, client  # noqa: F401  (client is a fixture)
 
@@ -297,6 +297,31 @@ def test_typing_verify_needs_a_step_up_session_and_a_profile(client, monkeypatch
     sid, r = _scored(client, uid, rng)
     assert r.json()["action"] == "allow"
     assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).status_code == 409
+
+
+def test_simulated_bot_knows_the_pin_is_held_and_locks_nothing(client):
+    rng = random.Random(61)
+    uid = make_account(client, "botsim@example.com", rng)
+    with SessionLocal() as db:
+        before = db.get(User, uid).template
+    r = client.post(f"/v1/users/{uid}/simulate/bot", headers=H)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["action"] == "hold" and out["human_score"] < 0.5 and not out["locked"]
+    assert "tap_exact_center" in out["reasons"] or "timing_too_regular" in out["reasons"]
+    assert not OTPS and not REASONS  # no email, no lock
+    st = client.post("/v1/accounts/login", json={"email": "botsim@example.com", "password": "matkhau1"}, headers=H).json()
+    assert st["pin_locked"] is False
+    with SessionLocal() as db:
+        assert db.get(User, uid).template == before  # nothing learned
+        s = db.get(TouchSession, out["session_id"])
+        assert s.raw["simulated"] == "bot" and _pin_digits_of(s.raw) == PIN  # it typed the account's real PIN
+    assert verify(client, uid, PIN, rng)[1].json()["ok"]  # the owner can still transfer
+    assert client.post("/v1/users/nobody/simulate/bot", headers=H).status_code == 404
+
+
+def _pin_digits_of(raw):
+    return "".join(t["key"] for t in raw["pin_taps"])
 
 
 def test_hold_locks_transfers_and_emails_code(client, monkeypatch):

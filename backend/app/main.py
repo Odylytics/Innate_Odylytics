@@ -514,6 +514,11 @@ def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depe
             raise HTTPException(423, "PIN locked")
         if (s.raw.get("pin_check") or {}).get("ok") is not True:
             raise HTTPException(409, "The PIN of this session has not been verified")
+    return _score(db, s, ctx)
+
+
+def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bool = False) -> dict:
+    """Score a session with the live models. simulate (the demo bot): the same decision, but nothing is locked, emailed or learned."""
     user = db.get(User, s.user_id)
     tpl = user.template
     feats = s.features
@@ -553,7 +558,7 @@ def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depe
         "explanation_vi": text,
     }
 
-    if action == "hold" and not s.is_enrollment:
+    if action == "hold" and not s.is_enrollment and not simulate:
         acct = _account_of(db, s.user_id)
         g = _guard(db, s.user_id, lock=True) if acct else None
         if g is not None and g.locked_at is None:  # app accounts: a hold locks transfers until the owner enters the emailed code
@@ -561,11 +566,38 @@ def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depe
             result["locked"] = True
     first_score = s.result is None
     s.context, s.result, s.risk, s.action = ctx.model_dump(), result, risk, action
-    if (first_score and tpl and not s.is_enrollment and action == "allow"
+    if (first_score and tpl and not s.is_enrollment and not simulate and action == "allow"
             and o is not None and o >= UPDATE_MIN_OWNER and h >= UPDATE_MIN_HUMAN):
         user.template = owner.update(tpl, feats)
     db.commit()
     return result
+
+
+BOT_HOLD_MS, BOT_GAP_MS = 60.0, 180.0  # the demo bot: the same key time and gap for every digit, like a script
+
+
+@v1.post("/users/{user_id}/simulate/bot", response_model=schemas.ScoreOut, tags=["sdk"], dependencies=[SDK])
+def simulate_bot(user_id: str, db: Session = Depends(get_db)):
+    """Try it demo: a bot that KNOWS this account's PIN (as malware that read it) types it at a machine-steady beat, exactly on
+    each key's centre of the owner's own keypad layout, for a 20,000,000 VND transfer to a new recipient. Scored by the live
+    models like any session; nothing is locked, emailed or learned (raw.simulated = "bot"). 409 before the PIN rhythm is set up."""
+    if _account_of(db, user_id) is None:
+        raise HTTPException(404, "Account not found")
+    enrolled = _enrolled(db, user_id)
+    digits = _pin_digits(enrolled[0].raw) if enrolled else None
+    keys = {t["key"]: t for e in enrolled for t in e.raw.get("pin_taps", [])}  # where each key sits on this phone
+    if db.get(User, user_id).template is None or digits is None or any(d not in keys for d in digits):
+        raise HTTPException(409, "Set up the PIN rhythm first")
+    taps = []
+    for i, d in enumerate(digits):
+        k, t = keys[d], i * (BOT_HOLD_MS + BOT_GAP_MS)
+        taps.append({"key": d, "t_down": t, "t_up": t + BOT_HOLD_MS, "x": k["key_cx"], "y": k["key_cy"], "w": 1, "h": 1,
+                     "key_cx": k["key_cx"], "key_cy": k["key_cy"], "key_w": k["key_w"], "key_h": k["key_h"]})
+    raw = {**schemas.SessionIn(user_id=user_id, device_id="simulated-bot", pin_taps=taps).model_dump(), "simulated": "bot"}
+    s = TouchSession(id="s_" + secrets.token_hex(6), user_id=user_id, device_id="simulated-bot", raw=raw, features=features.extract(raw))
+    db.add(s)
+    db.flush()
+    return _score(db, s, schemas.ScoreContext(recipient_is_new=True, amount=20_000_000), simulate=True)
 
 
 @v1.get("/sessions", response_model=list[schemas.SessionSummary], tags=["dashboard"], dependencies=[OPS])

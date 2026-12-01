@@ -71,6 +71,8 @@ export const api = {
   pinResend: (userId: string) =>
     call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
   // resetPin: forgotten PIN; the code also clears the PIN and its rhythm (required after 5 wrong PINs, 428 pin_reset_required otherwise)
+  // Try it demo: a bot that knows this account's PIN types it like a script; scored by the live models, nothing locked or learned
+  simulateBot: (userId: string) => call<Score>(`/v1/users/${encodeURIComponent(userId)}/simulate/bot`, { method: 'POST' }),
   pinUnlock: (userId: string, code: string, resetPin = false) =>
     call<PinCheck & { pin_reset: boolean }>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code, reset_pin: resetPin } }),
   // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
