@@ -43,7 +43,7 @@ Because the end user has only 3–5 samples, this is a **few-shot** problem. Pop
 | Accuracy | Very high | **EER ~14–16%**; at FRR 5%, **32–55%** of PIN-knowing impostors still get through (E9, E12b: 55% with basic distance, 32% with the learned model) |
 | Where the template is stored | In the device's secure chip | **On the server** → must be protected like sensitive biometric data |
 
-Consequence: Innate **does not replace** passwords or Face ID. A low match score **does not hard-block**; it requires stronger authentication. That is why `step_up` exists.
+Consequence: Innate **does not replace** passwords or Face ID. A low match score **does not hard-block**; it requires stronger authentication (since 01/12 an owner score under 50% always does, even when the overall risk is low). That is why `step_up` exists.
 
 ## How enrollment should be done (a little different from Face ID)
 

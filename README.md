@@ -35,6 +35,7 @@ It is a **risk signal**: it recommends `allow | step_up | hold` with a plain rea
 ```
 Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); copy 3 sentences (typing rhythm profile)
 Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
+          (human or owner score under 50% on its own -> at least step_up, never hold; since 01/12)
 step_up   the Try it page shows a sentence to copy; its typing rhythm is compared with the profile (2 misses lock transfers)
 hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
@@ -93,10 +94,10 @@ Python 3.11+, Node 20+ and [`uv`](https://docs.astral.sh/uv/).
 ```bash
 cd backend && uv sync --extra ml
 uv run uvicorn app.main:app --reload --port 8000   # Swagger at /docs, local key: demo-key
-uv run pytest -q                                   # 77 tests
+uv run pytest -q                                   # 87 tests
 cd ../attacker && uv sync && uv run pytest -q      # bot simulator, 8 tests
 cd .. && node --test sdk/innate-compose.test.js    # phone input SDK, 4 tests
-cd web && npm install && npm test && npm run dev   # website + demo wallet, 12 tests
+cd web && npm install && npm test && npm run dev   # website + demo wallet, 13 tests
 ```
 
 Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The hand-in pack in `submission/` is rebuilt with `tools/build_submission.sh`. The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.

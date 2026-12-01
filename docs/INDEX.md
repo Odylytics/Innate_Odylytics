@@ -32,7 +32,7 @@ backend/                          FastAPI API + scoring core
   app/scoring/                    AI core: features, human, human_model, owner, owner_model, replay, fusion, explain,
                                   challenge (sentence + single-use token), vi_ime (Vietnamese typing methods), bot_features
   app/models/                     LightGBM models (TEMPORARY: StrokePIN + generated bots), CC BY-NC-SA
-  tests/                          77 tests (+ synth.py, synth_vi.py: fake data)
+  tests/                          87 tests (+ synth.py, synth_vi.py: fake data)
 attacker/                         hacker simulator with 4 tactics + real adb attack (8 tests)
 sdk/                              phone input SDK (innate-compose.js), probe.html keyboard probe, Node tests
 web/                              Overview (#/) + Demo (#/demo) + Try it phone app (#/try) + Start chooser (#/start) (React/Vite)

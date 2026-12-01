@@ -29,11 +29,11 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 ## 4. Solution and what is novel
 
 1. **A human verification layer at the transaction confirmation step**, complementing the existing layers (device, authentication, transaction risk). Position in the security stack: [`../plan/positioning.md`](../plan/positioning.md).
-2. **Four kinds of evidence, one risk score:** PIN rhythm, transfer form (typed, pasted or set by a script), touch and swipe, and context (new recipient, unusual amount). Fused into one weighted score, not four gates in a row (four gates at 95% each would block nearly 1 in 5 genuine owners).
+2. **Four kinds of evidence, one risk score:** PIN rhythm, transfer form (typed, pasted or set by a script), touch and swipe, and context (new recipient, unusual amount). Fused into one weighted score, not four blocking gates in a row (four gates at 95% each would block nearly 1 in 5 genuine owners). Since 01/12 the human and owner checks also stand on their own, but only to ask: either score under 0.5 turns an allow into a step_up, never a hold.
 3. **Three 1:1 matches from the same interaction session:** human or machine (no enrollment needed), is it the owner (enrollment from the PIN taps users already make), replay of an old session. Fused into a decision `allow / step_up / hold` + reasons.
 4. **A staged rollout for a wallet (our proposal, not yet piloted):** shadow mode (score every transfer, change nothing), then step-up when unsure, then hold for bot-like transfers; the threshold is tuned on the wallet's own data and friction is spent where loss per case is highest.
 5. **Innate Challenge (a bet on top, not a claim):** when unsure, instead of an OTP or face scan, the system shows a random Vietnamese phrase (chosen by the server, signed single-use token) and the user retypes it (~10 seconds). More keys give more signal (measured on English phrases: owner-recognition EER 0.364 → 0.245 going from 6 to 30 keys; see [`../plan/innate-challenge.md`](../plan/innate-challenge.md)). Typing Vietnamese via Telex/VNI leaves additional traces that a replayed typing rhythm does not carry: **this is a hypothesis not yet measured on Vietnamese people** ([`../plan/innate-challenge-vi.md`](../plan/innate-challenge-vi.md)).
-6. **Honest about capability:** the "owner" score is a risk signal, not a gate. The design is built around that (step_up instead of blocking, alternative path).
+6. **Honest about capability:** the "owner" score is a risk signal, not a blocking gate: on its own it can only ask for one more step. The design is built around that (step_up instead of blocking, alternative path).
 
 ## 5. The AI underneath
 
@@ -44,7 +44,7 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 | Is it the owner | Enrollment template (mean, variability; timing variability is **shrunk toward the population** to compensate for few samples) + **LightGBM** learning weights on standardized deviations |
 | Replay | Distance to the account's own 50 most recent sessions |
 | Template safety | Slow update with a drift cap (against "gradual teaching") |
-| Fusion, explanation | Weighted sum; sentence templates; **no LLM on the decision path** (latency, consistency, auditing) |
+| Fusion, explanation | Weighted sum (thresholds 0.35 / 0.55) + two non-blocking checks (human or owner score under 0.5 → step_up, since 01/12); sentence templates; **no LLM on the decision path** (latency, consistency, auditing) |
 
 **Why classical machine learning, not deep learning:** with ~100 people, statistics and decision trees win (shrinkage toward the population alone cut impostors getting through by 17 points); deep models such as TypeNet are trained on >100,000 people. A TypeFormer fine-tuned on StrokePIN improved EER from 0.29 to 0.20 on 30 unseen people (one run, not in the API yet).
 
@@ -62,8 +62,8 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 
 ## 7. Impact and business view
 
-- **Expected loss = transfers × fraud rate × loss per case × share that gets through.** Innate attacks the last factor: against someone who knows the PIN it goes from 100% (a PIN check alone) to 17% in our test. That is an upper bound (different phone; a step-up is a challenge, not a guaranteed stop).
-- **Cost side, friction:** about 23% of normal owner transfers (known recipient) are asked for more. The threshold trades friction against stopping impostors with no free optimum (E24, E31).
+- **Expected loss = transfers × fraud rate × loss per case × share that gets through.** Innate attacks the last factor: against someone who knows the PIN it goes from 100% (a PIN check alone) to 17% in our test (E29, score alone, threshold 0.25). That is an upper bound (different phone; a step-up is a challenge, not a guaranteed stop).
+- **Cost side, friction:** about 23% of normal owner transfers (known recipient) are asked for more (E29; the live rule with the two checks asks more often and is not measured yet). The threshold trades friction against stopping impostors with no free optimum (E24, E31).
 - **We have no wallet fraud rate or loss per case, so we state no revenue figure**; the wallet can plug its own numbers into the formula. Strategy: shadow mode first, tune on the wallet's own data, spend friction where loss per case is highest (new recipients, large amounts).
 - **Users:** protected without extra steps; asked for more only when there are signs, with a reason.
 - **Partners (wallets, banks):** SDK + one API call; configurable thresholds; complements the existing authentication layers.
@@ -72,7 +72,7 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 ## 8. Risks and limits
 
 - Human-like bots (replay with noise ≥ 15%, template-aware bots 77–89% allowed) and system-level adaptive attackers (ActReal 2026) can get through: Innate is **one layer** among many.
-- Owners get asked too: 23% of known-recipient transfers get a step-up (face or OTP), and only 1% are held. Owner recognition alone is weak (~32% of PIN-knowing impostors get through at FRR 5%). Fix: tune threshold A on the wallet's own data, starting in shadow mode.
+- Owners get asked too: 23% of known-recipient transfers get a step-up (face or OTP), and only 1% are held (E29; more with the two checks of the live rule, not yet measured). Owner recognition alone is weak (~32% of PIN-knowing impostors get through at FRR 5%). Fix: tune threshold A on the wallet's own data, starting in shadow mode.
 - The web SDK cannot see text set directly without key events and has no motion signal → a native SDK is needed.
 - **Public data only and no real bots yet**; the current models are temporary. Sessions from people testing the Try it page are not used in any figure. Plan in section 9.
 - The web demo wallet and the guided story are static (illustrative decisions); live scoring runs on the Try it page.

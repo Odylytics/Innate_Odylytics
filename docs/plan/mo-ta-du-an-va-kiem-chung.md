@@ -22,7 +22,7 @@ The input consists only of touch timing and coordinates (key hold, interval betw
 |---|---|---|
 | Human or machine | "Naturalness" rules (baseline) → LightGBM/RF | BeCAPTCHA, Iliou 2021, Serwadda & Phoha 2013 |
 | Is it the owner | Template from 3–5 entries, scaled Manhattan, update with a drift cap | Killourhy & Maxion 2009, Zheng 2014, Buschek 2015 |
-| Fusion | Weighted sum after normalization, 3 zones by thresholds A/B | Freeman 2016, Wiefling 2020–2022 |
+| Fusion | Weighted sum after normalization, 3 zones by thresholds A/B; since 01/12 a human or owner score under 0.5 also asks for a step-up on its own | Freeman 2016, Wiefling 2020–2022 |
 
 ## 2. Current state (24/11/2026)
 

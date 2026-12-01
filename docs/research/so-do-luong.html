@@ -218,7 +218,7 @@ svg .acc{fill:var(--acc-bg);stroke:var(--accent);stroke-width:1.5}
 
       <article class="card"><div class="head"><h3>Risk fusion</h3><span class="tag warn">No optimal point</span></div>
         <dl><dt>Input</dt><dd>human, owner, new recipient, amount off history.</dd>
-        <dt>How it runs</dt><dd>Weighted sum, then two thresholds A = 0.25 and B = 0.55. Not three sequential AND gates, because then the rate of wrongly blocking the owner compounds.</dd>
+        <dt>How it runs</dt><dd>Weighted sum, then two thresholds A = 0.25 and B = 0.55. Not three sequential AND gates, because then the rate of wrongly blocking the owner compounds. Update 01/12: A = 0.35 on the live API, and a human or owner score under 0.5 on its own turns an allow into a step_up (never a hold).</dd>
         <dt>Output</dt><dd>risk, action, the contributions.</dd>
         <dt>Measured</dt><dd>A = 0.25, 97 people (E29, with learned models): owner allowed 77%, PIN-knowing impostor not allowed 83%. Raising A lets the owner through more easily but lets more PIN-knowing impostors in. Tuning the weights on data adds nothing on the test folds (54% → 54%), so they stay as they are (E31).</dd></dl></article>
     </div>

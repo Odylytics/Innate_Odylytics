@@ -40,7 +40,7 @@ Two matchings, both **1:1 verification** (against one specific template), not 1:
 | **Is it the owner** | Current interaction ↔ **the owner's own habit template** (3–5 enrollment rounds) | Yes | Owner-match score |
 | **Replay** | Current interaction ↔ **the account's own earlier sessions** (unusual duplication) | No | "Replay" flag |
 
-Fusion: human/machine score + owner-match score + context (new recipient, unusual amount) → `allow` / `step_up` / `hold` + a reason in Vietnamese. Technical detail and measurements: [`../research/ai-research.md`](../research/ai-research.md).
+Fusion: human/machine score + owner-match score + context (new recipient, unusual amount) → `allow` / `step_up` / `hold` + a reason in Vietnamese. Since 01/12 the human and owner scores also stand on their own: either under 0.5 turns an `allow` into a `step_up` (never a `hold`). Technical detail and measurements: [`../research/ai-research.md`](../research/ai-research.md).
 
 ## Two scenarios blocked
 
@@ -59,7 +59,7 @@ Fusion: human/machine score + owner-match score + context (new recipient, unusua
 
 ## Limits that must be stated plainly (public real-human data; not the team's data yet)
 
-- "Owner" score: **EER ~14–16%; at FRR 5%, 32–55% of PIN-knowing impostors still get through** (E9, E10b, E12b: 55% basic distance, 32% learned model). This is a **risk signal, not an authentication gate**.
+- "Owner" score: **EER ~14–16%; at FRR 5%, 32–55% of PIN-knowing impostors still get through** (E9, E10b, E12b: 55% basic distance, 32% learned model). This is a **risk signal, not a blocking authentication gate**: on its own it can only ask for one more step.
 - Human-like bots (replay tactics, population sampling) are caught weakly; a system-level adaptive attacker can fool both touch and sensors (Wang 2026, ActReal: 71–77%).
 - **Whole-system measurement (E24, E27, 10 people never seen by the learned model):** owners pass 81%, naive bots and replay with noise ≤ ±10% are held 100%; but replay with ±15–30% noise and bots that know the victim's template are let through 44–86% of the time. A 4-digit PIN (web demo) stops the learned owner model from running (E28).
 - The web SDK cannot see text set directly without keys; a native SDK is needed.

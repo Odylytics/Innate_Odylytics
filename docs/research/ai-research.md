@@ -19,7 +19,7 @@ From one session of interaction (PIN taps, swipes, screen rhythm), plus the tran
 |---|---|---|
 | A | Rules: timing CV, taps exactly on center, straight swipes; takes the **max** of the suspicion signals | Does not learn; any bot that gets under one threshold gets through; tactic 3 caught 0%, tactic 4 caught 5–30% (synthetic humans) |
 | B | Template + scaled Manhattan; fixed σ floor; mapping `1/(1+e^{2(d−2)})` | σ estimated from 3–5 samples is very noisy; the mapping is uncalibrated and therefore too lenient |
-| C | Weighted sum 0.40/0.35/0.15/0.10; thresholds 0.25/0.55 | Weights chosen by hand, no data yet to check them |
+| C | Weighted sum 0.40/0.35/0.15/0.10; thresholds 0.25/0.55 (live: 0.35/0.55 since 30/11, plus two non-blocking checks since 01/12: human or owner < 0.5 → step_up) | Weights chosen by hand, no data yet to check them |
 
 ## 3. Research results per component
 

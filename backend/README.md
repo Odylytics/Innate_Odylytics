@@ -23,7 +23,7 @@ uv run uvicorn app.main:app --reload --port 8000
 ```
 
 - Swagger: http://localhost:8000/docs (`/` also redirects here) → click **Authorize**, enter `demo-key` (the SDK key). To try the dashboard/export locally, also set `NHIP_OPS_KEYS` / `NHIP_ML_KEYS`.
-- Tests: `uv run pytest -q` (7 tests, ~2 seconds). SQLite in tests has foreign-key checks turned on to match Postgres.
+- Tests: `uv run pytest -q` (87 tests, ~5 seconds). SQLite in tests has foreign-key checks turned on to match Postgres.
 
 ### Environment variables
 

@@ -18,11 +18,11 @@ Try it, on a phone (live scoring): sign up; type your practice PIN 5 to 10 times
 
 ## 2. How it works
 
-Features (timing, coordinates, event type, character count) feed three checks, fused into one decision. No LLM sits on the decision path.
+Features (timing, coordinates, event type, character count) feed three checks, fused into one decision; the human and owner checks also stand on their own. No LLM sits on the decision path.
 
 - **Human or bot:** rules plus a LightGBM model trained on real people and simulated bots, and a replay check against the account's recent sessions.
 - **The owner:** normalized distance to the enrollment template with population shrinkage, then a LightGBM model on the deviations.
-- **Fusion:** weighted risk score, thresholds A and B, Vietnamese or English reasons.
+- **Fusion:** weighted risk score with thresholds A (0.35) and B (0.55), plus two checks that also stand on their own (since 01/12): a human (bot) or owner score under 0.5 turns an allow into a step_up, never a hold (`NHIP_GATES`); Vietnamese or English reasons.
 - **Step-up typing check:** when unsure, the page shows a short Vietnamese sentence (server-issued, signed, single-use token) to copy. The text must match (tone marks and typos tolerated) and its typing rhythm is compared with a profile of 3 sentences copied at set-up (method of the Innate Challenge experiment below; the threshold is not yet calibrated). Only timing is kept, never the text.
 
 Design notes: [`docs/plan/how-it-works.md`](docs/plan/how-it-works.md), positioning: [`docs/plan/positioning.md`](docs/plan/positioning.md).
@@ -88,7 +88,7 @@ Not included in the package; DOIs are in `docs/research/paper-report.md`: Zheng 
 
 ## 6. Results (public real-human data, not team-collected)
 
-In short: on 97 real people the owner passes silently 77% of the time, and a person who knows the PIN gets through 17% of the time (a PIN alone lets 100% through). Bots that copy a rhythm are the weak spot (27 to 89% pass). EER (equal error rate) is the error rate at which wrongly accepted and wrongly rejected people are equal: lower is better.
+In short: on 97 real people the owner passes silently 77% of the time, and a person who knows the PIN gets through 17% of the time (a PIN alone lets 100% through). These figures use the score alone at threshold A = 0.25; the live rule since 01/12 (A = 0.35 plus the two checks) is not measured yet. Bots that copy a rhythm are the weak spot (27 to 89% pass). EER (equal error rate) is the error rate at which wrongly accepted and wrongly rejected people are equal: lower is better.
 
 | Test | Result |
 |---|---|

@@ -20,10 +20,10 @@ const STEPS: { k: TT; title: TT; body: TT }[] = [
   },
   {
     k: { en: 'Score', vi: 'Chấm' },
-    title: { en: 'Two questions, one risk score', vi: 'Hai câu hỏi, một điểm rủi ro' },
+    title: { en: 'Two questions, one decision', vi: 'Hai câu hỏi, một quyết định' },
     body: {
-      en: "Is this a human finger? Is it the owner's rhythm? Both are fused with transaction context (new recipient, unusual amount) in under 25 ms.",
-      vi: 'Có phải ngón tay người? Có phải nhịp của chủ ví? Hai câu trả lời được gộp với ngữ cảnh giao dịch (người nhận mới, số tiền lạ) trong chưa tới 25 ms.',
+      en: "Is this a human finger? Is it the owner's rhythm? Each answer must pass on its own, then both are fused with transaction context (new recipient, unusual amount) in under 25 ms.",
+      vi: 'Có phải ngón tay người? Có phải nhịp của chủ ví? Mỗi câu trả lời phải tự qua, rồi được gộp với ngữ cảnh giao dịch (người nhận mới, số tiền lạ) trong chưa tới 25 ms.',
     },
   },
   {

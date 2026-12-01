@@ -379,8 +379,8 @@ export function Personas() {
 export function Decisions() {
   const l = useL()
   const items: { a: Action; when: TT; body: TT }[] = [
-    { a: 'allow', when: { en: 'risk < 0.25', vi: 'rủi ro < 0.25' }, body: { en: 'The owner, behaving like the owner. No prompts, no extra steps: security you never notice.', vi: 'Chủ ví, thao tác như chính mình. Không hỏi thêm, không thêm bước: bảo vệ mà bạn không hề nhận ra.' } },
-    { a: 'step_up', when: { en: '0.25 – 0.55', vi: '0.25 – 0.55' }, body: { en: 'Something is off. Ask for one more check (face, OTP or a short typed sentence) before the money moves, instead of blocking outright.', vi: 'Có gì đó lạ. Yêu cầu xác thực thêm (khuôn mặt, OTP hoặc gõ một câu ngắn) trước khi chuyển tiền, thay vì chặn thẳng.' } },
+    { a: 'allow', when: { en: 'risk < 0.35, both checks pass', vi: 'rủi ro < 0.35, qua cả hai rào' }, body: { en: 'The owner, behaving like the owner. No prompts, no extra steps: security you never notice.', vi: 'Chủ ví, thao tác như chính mình. Không hỏi thêm, không thêm bước: bảo vệ mà bạn không hề nhận ra.' } },
+    { a: 'step_up', when: { en: '0.35 – 0.55, or one check fails', vi: '0.35 – 0.55, hoặc rớt một rào' }, body: { en: 'Something is off: the risk is in the middle, or the human or owner score alone is under 50%. Ask for one more check (face, OTP or a short typed sentence) before the money moves, instead of blocking outright.', vi: 'Có gì đó lạ: rủi ro ở mức giữa, hoặc riêng điểm người thật hay khớp chủ ví dưới 50%. Yêu cầu xác thực thêm (khuôn mặt, OTP hoặc gõ một câu ngắn) trước khi chuyển tiền, thay vì chặn thẳng.' } },
     { a: 'hold', when: { en: 'risk > 0.55 or bot', vi: 'rủi ro > 0.55 hoặc bot' }, body: { en: 'Pause the transfer and tell the person. Innate suggests; it never locks an account on its own.', vi: 'Tạm giữ lệnh và báo cho người dùng. Innate chỉ đề xuất, không bao giờ tự khoá tài khoản.' } },
   ]
   return (
@@ -402,12 +402,12 @@ export function Decisions() {
             <span>1.00</span>
           </div>
           <div className="relative mt-3 flex h-4 overflow-hidden rounded-full">
-            <div className="bg-jade" style={{ width: '25%' }} />
-            <div className="bg-stepup" style={{ width: '30%' }} />
+            <div className="bg-jade" style={{ width: '35%' }} />
+            <div className="bg-stepup" style={{ width: '20%' }} />
             <div className="flex-1 bg-hold" />
           </div>
           <div className="relative mt-2 h-5 font-mono text-[12px] text-teal">
-            <span className="absolute -translate-x-1/2" style={{ left: '25%' }}>A = 0.25</span>
+            <span className="absolute -translate-x-1/2" style={{ left: '35%' }}>A = 0.35</span>
             <span className="absolute -translate-x-1/2" style={{ left: '55%' }}>B = 0.55</span>
           </div>
         </div>

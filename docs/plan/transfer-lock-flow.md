@@ -13,6 +13,7 @@ Sign up (email + password)
         PIN right -> Innate scores the session
              allow ............................... sent
              step_up -> copy a new sentence; Innate compares the rhythm with the profile
+                  (since 01/12 also when the human or owner score alone is under 50%)
                   match .......................... sent
                   no match -> copy a second sentence
                        match ..................... sent
@@ -56,7 +57,7 @@ Design basis (read from secondary sources, not checked against the original text
 - The owner gets locked on a false `hold`: E29 measures about 1% of owner transfers (3% to a new recipient).
 - The unlock code goes by email only, the weakest part of the recovery path.
 - Anyone with the public SDK key who knows a PIN can lock that account (the code goes to the owner).
-- The PIN and the typing profile cannot be redone after set-up. Accounts set up before 30/11 with a personal sentence must copy the 3 sentences at their next visit; the old sentence is no longer used.
+- The typing profile cannot be redone after set-up; the PIN and its rhythm can be reset only through the emailed code after a lock (01/12), there is no voluntary re-enrollment. Accounts set up before 30/11 with a personal sentence must copy the 3 sentences at their next visit; the old sentence is no longer used.
 - The typing threshold is not calibrated: owners may be asked twice or locked more often than the numbers above suggest.
 - Real emails need `RESEND_API_KEY` and a verified odylytics.com domain in Resend; without them the code only appears in the server log.
 
