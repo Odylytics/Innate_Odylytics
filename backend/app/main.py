@@ -6,6 +6,7 @@ import re
 import secrets
 import time
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.middleware.cors import CORSMiddleware
@@ -138,9 +139,10 @@ v1 = APIRouter(prefix="/v1")
 
 
 @v1.get("/challenge", tags=["sdk"], dependencies=[SDK])
-def get_challenge():
-    """Issue a Vietnamese challenge phrase + a signed token. The app shows the phrase, the user retypes it, and sends the events with `token` in fields[name=challenge]."""
-    return challenge.issue()
+def get_challenge(lang: Literal["vi", "en"] = "vi"):
+    """Issue a challenge phrase + a signed token. The app shows the phrase, the user retypes it, and sends the events with `token` in fields[name=challenge].
+    `lang=en`: an English sentence, used by the step-up typing check (E34: calibrated on English Aalto typing)."""
+    return challenge.issue(lang=lang)
 
 
 @v1.post("/participants", tags=["sdk"], dependencies=[SDK])

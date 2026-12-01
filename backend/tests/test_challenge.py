@@ -19,6 +19,15 @@ def test_every_phrase_is_phone_friendly_and_has_enough_marks():
         assert sum(vi_ime.tone_choices(w) >= 2 for w in p.split()) >= 4, p
 
 
+def test_english_sentences_roundtrip_and_skip_vi_features():
+    for p in challenge.PHRASES_EN:
+        assert p == p.lower() and all(ch.isalpha() or ch == " " for ch in p) and len(p) >= 30, p
+    c = challenge.issue(lang="en")
+    assert c["phrase"] in challenge.PHRASES_EN and challenge.verify(c["token"]) == c["phrase"]
+    keys = [{"t": 150 * i, "kind": "key", "n": 1} for i in range(len(c["phrase"]))]
+    assert "vi_ime_coverage" not in features.extract(_raw(keys, c["token"]))
+
+
 def _raw(events, token):
     s = human_session("u", __import__("tests.synth", fromlist=["OWNER"]).OWNER, random.Random(1))
     s["fields"] = [{"name": "challenge", "token": token, "events": events}]

@@ -4,8 +4,10 @@ Method of E13 (research/results/e13_length_effect.md): six statistics of the log
 sentences, score = mean |feature - mean| / sd (scaled Manhattan). E13 on real phone typing (Aalto, English, 30 keys): EER 0.245,
 FAR 0.489 at FRR 5%. So this is a weak signal: the app gives a second sentence before locking.
 
-UNCALIBRATED: E13 shrank the 3-sample sd towards a population variance; that prior needs the Aalto data, which is not in the repo,
-so SD_FLOOR and MAX_DIST below are placeholders. No Vietnamese typing data yet. Recalibrate before trusting the threshold.
+Calibrated by E34 (research/results/e34_typing_threshold.md, Aalto, 1000 people, these exact functions): MAX_DIST 1.4 with 2 tries
+locks the owner 2% and lets a PIN-knowing impostor through 44% (the old 2.0: 0.2% and 64%). Enrol and verify came from one sitting,
+so real owners days later will miss more; English copied sentences only (the app shows English sentences), no Vietnamese data.
+SD_FLOOR barely changes the trade-off (E34 table 1), so it stays.
 Pure Python (no numpy on Vercel).
 """
 
@@ -17,8 +19,8 @@ import unicodedata
 
 ENROLL_N = 3  # sentences copied at set-up (as in E13)
 MIN_KEYS = 15  # fewer key events (keyboard suggestions, paste) give no usable rhythm
-SD_FLOOR = 0.15  # log-ms; UNCALIBRATED placeholder for E13's population prior
-MAX_DIST = float(os.environ.get("NHIP_TYPING_MAX_DIST", "2.0"))  # UNCALIBRATED; lenient on purpose (a miss can lock transfers)
+SD_FLOOR = 0.15  # log-ms; stands in for E13's population prior (E34: 0.10-0.25 give the same trade-off)
+MAX_DIST = float(os.environ.get("NHIP_TYPING_MAX_DIST", "1.4"))  # E34: owner locked 2%, impostor through 44% in 2 tries
 
 
 def features(events: list[dict]) -> list[float] | None:
