@@ -4,7 +4,7 @@ import random
 import pytest
 
 from app import main
-from app.db import PhraseTyping, PinGuard, SessionLocal
+from app.db import PhraseTyping, PinGuard, SessionLocal, TouchSession
 from tests.synth import OWNER, human_session
 from tests.test_api import H, _enroll, _post_session, client  # noqa: F401  (client is a fixture)
 
@@ -89,19 +89,43 @@ def test_five_wrong_lock_and_send_otp(client):
     assert lg["pin_locked"] is True
 
 
-def test_otp_unlocks_and_resets(client):
+def test_forgotten_pin_code_resets_pin_and_rhythm(client):
     rng = random.Random(5)
     uid = make_account(client, "unlock@example.com", rng)
     for _ in range(5):
         verify(client, uid, "000000", rng)
+    login = lambda: client.post("/v1/accounts/login", json={"email": "unlock@example.com", "password": "matkhau1"}, headers=H).json()  # noqa: E731
+    assert login()["pin_reset_required"] is True
     code = OTPS[-1][1]
+    plain = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code}, headers=H)
+    assert plain.status_code == 409 and plain.json()["detail"] == "pin_reset_required"  # 5 wrong PINs: a new PIN is required
     wrong = "000000" if code != "000000" else "111111"
-    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": wrong}, headers=H)
+    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": wrong, "reset_pin": True}, headers=H)
     assert r.status_code == 400 and r.json()["detail"] == "otp_wrong"
-    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code}, headers=H)
-    assert r.status_code == 200 and r.json()["locked"] is False
-    _, v = verify(client, uid, PIN, rng)
-    assert v.json() == {"ok": True, "tries_left": 5, "locked": False}
+    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code, "reset_pin": True}, headers=H)
+    assert r.status_code == 200 and r.json() == {"ok": True, "tries_left": 5, "locked": False, "pin_reset": True}
+    st = login()
+    assert (st["pin_locked"], st["pin_reset_required"], st["template_ready"], st["enrolled_sessions"]) == (False, False, False, 0)
+    new_pin = "246802"
+    _enroll(client, uid, [pin_session(uid, new_pin, rng) for _ in range(3)])  # a different PIN is accepted (no pin_mismatch)
+    assert client.post(f"/v1/users/{uid}/enroll/finish", headers=H).status_code == 200
+    assert verify(client, uid, new_pin, rng)[1].json() == {"ok": True, "tries_left": 5, "locked": False}
+    assert verify(client, uid, PIN, rng)[1].json()["ok"] is False  # the old PIN no longer works
+    with SessionLocal() as db:
+        old = [s for s in db.query(TouchSession).filter_by(user_id=uid).all() if (s.raw or {}).get("superseded_by_pin_reset")]
+        assert len(old) == 3 and not any(s.is_enrollment for s in old)  # the old set-up entries are kept but no longer count
+
+
+def test_hold_unlock_keeps_the_pin_unless_asked(client, monkeypatch):
+    rng = random.Random(55)
+    uid = make_account(client, "keep@example.com", rng)
+    _force(monkeypatch, "hold")
+    _scored(client, uid, rng)
+    st = client.post("/v1/accounts/login", json={"email": "keep@example.com", "password": "matkhau1"}, headers=H).json()
+    assert st["pin_locked"] and not st["pin_reset_required"]
+    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[-1][1]}, headers=H)
+    assert r.json() == {"ok": True, "tries_left": 5, "locked": False, "pin_reset": False}
+    assert verify(client, uid, PIN, rng)[1].json()["ok"]  # same PIN, same rhythm
 
 
 def test_correct_pin_resets_counter(client):
@@ -120,10 +144,10 @@ def test_otp_exhausted_after_five_wrong_codes(client):
         verify(client, uid, "000000", rng)
     code = OTPS[-1][1]
     wrong = "000000" if code != "000000" else "111111"
-    d = [client.post(f"/v1/users/{uid}/pin/unlock", json={"code": wrong}, headers=H).json()["detail"] for _ in range(5)]
+    d = [client.post(f"/v1/users/{uid}/pin/unlock", json={"code": wrong, "reset_pin": True}, headers=H).json()["detail"] for _ in range(5)]
     assert d == ["otp_wrong"] * 4 + ["otp_exhausted"]
     # even the right (old) code is dead now
-    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code}, headers=H).json()["detail"] == "otp_none"
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code, "reset_pin": True}, headers=H).json()["detail"] == "otp_none"
 
 
 def test_otp_expired(client):
@@ -137,7 +161,7 @@ def test_otp_expired(client):
         g = db.get(PinGuard, uid)
         g.otp_expires_at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)
         db.commit()
-    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code}, headers=H)
+    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": code, "reset_pin": True}, headers=H)
     assert r.status_code == 400 and r.json()["detail"] == "otp_expired"
 
 
@@ -156,8 +180,8 @@ def test_resend_rate_limit_and_new_code(client):
     r = client.post(f"/v1/users/{uid}/pin/otp/resend", headers=H)
     assert r.status_code == 200 and r.json() == {"sent": True, "resend_in_s": 60}
     assert len(OTPS) == 2
-    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).status_code == 400  # old code replaced
-    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[1][1]}, headers=H).status_code == 200
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1], "reset_pin": True}, headers=H).status_code == 400  # old code replaced
+    assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[1][1], "reset_pin": True}, headers=H).status_code == 200
 
 
 def test_pin_stored_only_as_hash_and_backfilled_lazily(client):

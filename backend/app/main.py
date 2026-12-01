@@ -205,7 +205,7 @@ def _check_pw(password: str, stored: str) -> bool:
 def _account_out(db: Session, a: Account) -> dict:
     g = db.get(PinGuard, a.user_id)
     return {**_enroll_status(db, db.get(User, a.user_id)), "email": a.email, "full_name": a.full_name,
-            "pin_locked": g is not None and g.locked_at is not None,
+            "pin_locked": g is not None and g.locked_at is not None, "pin_reset_required": _needs_pin_reset(g),
             "typing_enrolled": (n := min(len(_typing_samples(db, a.user_id)), typing_rhythm.ENROLL_N)), "has_typing": n >= typing_rhythm.ENROLL_N}
 
 
@@ -450,26 +450,48 @@ def pin_otp_resend(user_id: str, db: Session = Depends(get_db)):
     return {"sent": sent, "resend_in_s": OTP_RESEND_S}
 
 
-@v1.post("/users/{user_id}/pin/unlock", response_model=schemas.PinVerifyOut, tags=["sdk"], dependencies=[SDK])
+@v1.post("/users/{user_id}/pin/unlock", response_model=schemas.PinUnlockOut, tags=["sdk"], dependencies=[SDK])
 def pin_unlock(user_id: str, body: schemas.PinUnlockIn, db: Session = Depends(get_db)):
-    """Unlock the PIN with the emailed code. 400 detail: otp_none | otp_expired | otp_wrong | otp_exhausted (then request a new code)."""
+    """Unlock with the emailed code. With reset_pin (forgotten PIN; required when the lock came from 5 wrong PINs, else 409
+    pin_reset_required) the code also clears the PIN and its rhythm: the app then runs the PIN set-up again. 400 detail:
+    otp_none | otp_expired | otp_wrong | otp_exhausted (then request a new code)."""
     g = _guard(db, user_id, lock=True) if _account_of(db, user_id) else None
     if g is None or g.locked_at is None:
         raise HTTPException(409, "PIN is not locked")
+    if _needs_pin_reset(g) and not body.reset_pin:
+        raise HTTPException(409, "pin_reset_required")  # checked before the code, so no code try is used up
     if g.otp_hash is None:
         raise HTTPException(400, "otp_none")
     if _aware(g.otp_expires_at) < _now():
         raise HTTPException(400, "otp_expired")
     if _check_pw(body.code, g.otp_hash):
-        g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
+        if body.reset_pin:
+            _reset_pin(db, user_id, g)
+        else:
+            g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
         db.commit()
-        return {"ok": True, "tries_left": PIN_MAX_FAILS, "locked": False}
+        return {"ok": True, "tries_left": PIN_MAX_FAILS, "locked": False, "pin_reset": body.reset_pin}
     g.otp_tries += 1
     exhausted = g.otp_tries >= OTP_MAX_TRIES
     if exhausted:
         g.otp_hash = None
     db.commit()  # keep the count even though we raise
     raise HTTPException(400, "otp_exhausted" if exhausted else "otp_wrong")
+
+
+def _needs_pin_reset(g: PinGuard | None) -> bool:
+    # the lock came from wrong PINs (a hold or a typing lock leaves the counter below PIN_MAX_FAILS)
+    return g is not None and g.locked_at is not None and g.failed >= PIN_MAX_FAILS
+
+
+def _reset_pin(db: Session, user_id: str, g: PinGuard) -> None:
+    """Forgotten PIN, after the emailed code: the old set-up entries stop counting (kept, marked), the rhythm template and the PIN
+    hash go, so /enroll accepts a new PIN and _guard() later hashes it from the new first entry. The typing profile stays."""
+    for s in _enrolled(db, user_id):
+        s.is_enrollment = False
+        s.raw = {**s.raw, "superseded_by_pin_reset": True}  # new dict so the JSON column change is detected
+    db.get(User, user_id).template = None
+    db.delete(g)
 
 
 @v1.get("/users/{user_id}", response_model=schemas.UserOut, tags=["sdk"], dependencies=[SDK])

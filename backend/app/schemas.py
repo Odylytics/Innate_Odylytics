@@ -184,6 +184,7 @@ class AccountOut(EnrollOut):
     email: str
     full_name: str | None = None
     pin_locked: bool = False  # the transfer PIN is locked after 5 wrong tries; an emailed code unlocks it
+    pin_reset_required: bool = False  # locked by 5 wrong PINs: the emailed code must be used with reset_pin (a new PIN is set up)
     typing_enrolled: int = 0  # sentences copied at set-up so far
     has_typing: bool = False  # the typing profile is complete (3 sentences)
 
@@ -196,6 +197,10 @@ class PinVerifyOut(BaseModel):
     ok: bool
     tries_left: int
     locked: bool
+
+
+class PinUnlockOut(PinVerifyOut):
+    pin_reset: bool = False  # the PIN and its rhythm were cleared: set up a new PIN
 
 
 class TypingIn(BaseModel):
@@ -226,6 +231,8 @@ class TypingVerifyOut(BaseModel):
 
 class PinUnlockIn(BaseModel):
     code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    # forgotten PIN: the emailed code also clears the PIN and its rhythm, so the app runs the PIN set-up again (required after 5 wrong PINs)
+    reset_pin: bool = False
 
 
 class UserOut(EnrollOut):

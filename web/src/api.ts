@@ -24,7 +24,7 @@ export interface Score {
   session_id: string; human_score: number; owner_match: number | null; risk: 'low' | 'medium' | 'high'
   risk_score: number; action: Action; reasons: string[]; explanation_vi: string; locked?: boolean
 }
-export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; typing_enrolled?: number; has_typing?: boolean }
+export interface AccountStatus extends UserStatus { email: string; full_name?: string | null; pin_locked?: boolean; pin_reset_required?: boolean; typing_enrolled?: number; has_typing?: boolean }
 export interface PinCheck { ok: boolean; tries_left: number; locked: boolean }
 export interface UserStatus { user_id: string; enrolled_sessions: number; template_ready: boolean; template_updates?: number; enroll_open?: boolean; consistency?: number | null }
 
@@ -70,8 +70,9 @@ export const api = {
     call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/verify`, { method: 'POST', body: { session_id: sessionId } }),
   pinResend: (userId: string) =>
     call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
-  pinUnlock: (userId: string, code: string) =>
-    call<PinCheck>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code } }),
+  // resetPin: forgotten PIN; the code also clears the PIN and its rhythm (required after 5 wrong PINs, 409 pin_reset_required otherwise)
+  pinUnlock: (userId: string, code: string, resetPin = false) =>
+    call<PinCheck & { pin_reset: boolean }>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code, reset_pin: resetPin } }),
   // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
   // then one copied at a step-up, compared with that profile (2 misses lock transfers)
   typingEnroll: (userId: string, b: { token: string; text: string; events: FieldEvent[] }) =>

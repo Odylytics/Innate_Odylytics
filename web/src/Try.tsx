@@ -93,8 +93,10 @@ export default function Try() {
       <span><b>{right}</b> · <button className="try-link try-out" onClick={() => setAccount(null)}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
-  const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked }) }
-  if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} />
+  const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked, pin_reset_required: pin_locked && why === 'pin' }) }
+  // a forgotten PIN was reset with the emailed code: back to the PIN set-up (new PIN, new rhythm); the typing profile stays
+  const afterReset = () => { setLockWhy(null); setAccount({ ...account, pin_locked: false, pin_reset_required: false, template_ready: false, enroll_open: true, enrolled_sessions: 0, consistency: null }) }
+  if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} onReset={afterReset} />
   if (!account.has_typing) return <TypingSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_typing: true, typing_enrolled: 3 })} />
   return <Transfer account={account} strip={strip} onLocked={(why) => setLocked(true, why)} />
 }
@@ -313,7 +315,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
       // the server checks the PIN first (the wallet's own authentication); only a correct PIN is scored by Innate
       const pin = await api.pinVerify(account.user_id, session_id)
       if (!pin.ok) {
-        if (pin.locked) onLocked()
+        if (pin.locked) onLocked('pin')
         else setMsg(tx(`Wrong PIN. ${pin.tries_left} ${pin.tries_left === 1 ? 'try' : 'tries'} left.`, `Sai mã PIN. Còn ${pin.tries_left} lần thử.`))
         return
       }
@@ -527,8 +529,9 @@ const LOCK_WHY: Record<LockWhy, [string, string]> = {
 }
 
 /** Transfers are locked (5 wrong PINs, a hold, or 2 sentences typed unlike the owner): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
-function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void }) {
+function Unlock({ account, why, strip, onUnlocked, onReset }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void; onReset: () => void }) {
   const tx = useTx()
+  const [mustReset, setMustReset] = useState(account.pin_reset_required === true || why === 'pin') // locked by wrong PINs: the code sets a new PIN
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -540,9 +543,10 @@ function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; w
     return () => window.clearTimeout(id)
   }, [wait])
 
-  async function unlock() {
+  async function unlock(resetPin: boolean) {
     setBusy(true); setErr(null); setInfo(null)
-    try { await api.pinUnlock(account.user_id, code); onUnlocked() } catch (e) {
+    try { const r = await api.pinUnlock(account.user_id, code, resetPin); if (r.pin_reset) onReset(); else onUnlocked() } catch (e) {
+      if (e instanceof ApiError && e.message === 'pin_reset_required') { setMustReset(true); setErr(tx('You entered a wrong PIN 5 times: use the code to set a new PIN.', 'Bạn đã nhập sai PIN 5 lần: dùng mã để đặt mã PIN mới.')); return }
       if (e instanceof ApiError && e.status === 409) { onUnlocked(); return } // already unlocked elsewhere
       const k = e instanceof ApiError ? OTP_ERR[e.message] : undefined
       setErr(k ? tx(...k) : e instanceof ApiError && e.status === 0 ? tx('No connection. Check your network.', 'Không có mạng. Kiểm tra kết nối.') : tx('Could not unlock. Try again.', 'Không mở khoá được. Thử lại.'))
@@ -568,13 +572,16 @@ function Unlock({ account, why, strip, onUnlocked }: { account: AccountStatus; w
       {strip(tx('Transfers locked', 'Chuyển tiền bị khoá'))}
       <div className="try-page">
         <h2 style={{ marginTop: 16 }}>{tx('Transfers temporarily locked', 'Chuyển tiền tạm thời bị khoá')}</h2>
-        <p className="try-sub">{why ? tx(...LOCK_WHY[why]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
-          `Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 5 phút).`)}</p>
+        <p className="try-sub">{(why ?? (mustReset ? 'pin' : null)) ? tx(...LOCK_WHY[(why ?? 'pin') as LockWhy]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
+          `Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 5 phút).`)}
+          {mustReset && <> {tx('Then make up a new PIN and type it 5 to 10 times, so Innate learns its rhythm.', 'Sau đó bạn đặt mã PIN mới và gõ 5 đến 10 lần để Innate học lại nhịp.')}</>}</p>
         <label className="try-field try-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label>
         <p className="try-err" role="alert">{err}</p>
         <p className="try-info" role="status">{info}</p>
-        <button className="try-btn" disabled={busy || code.length !== 6} onClick={() => void unlock()}>{busy ? '…' : tx('Unlock', 'Mở khoá')}</button>
+        <button className="try-btn" disabled={busy || code.length !== 6} onClick={() => void unlock(mustReset)}>
+          {busy ? '…' : mustReset ? tx('Set a new PIN', 'Đặt mã PIN mới') : tx('Unlock', 'Mở khoá')}</button>
+        {!mustReset && <button className="try-link" disabled={busy || code.length !== 6} onClick={() => void unlock(true)}>{tx('Forgot your PIN? Set a new one', 'Quên PIN? Đặt mã PIN mới')}</button>}
         <button className="try-btn ghost" disabled={busy || wait > 0} onClick={() => void resend()}>
           {wait > 0 ? tx(`Resend code (${wait}s)`, `Gửi lại mã (${wait}s)`) : tx('Resend code', 'Gửi lại mã')}</button>
       </div>
