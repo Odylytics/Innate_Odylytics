@@ -128,22 +128,6 @@ def test_hold_unlock_keeps_the_pin_unless_asked(client, monkeypatch):
     assert verify(client, uid, PIN, rng)[1].json()["ok"]  # same PIN, same rhythm
 
 
-def test_relearn_rhythm_with_the_emailed_code_keeps_the_same_pin(client):
-    rng = random.Random(56)
-    uid = make_account(client, "relearn@example.com", rng)
-    assert client.post("/v1/users/nobody/pin/relearn", headers=H).status_code == 409
-    r = client.post(f"/v1/users/{uid}/pin/relearn", headers=H)
-    assert r.status_code == 200 and r.json()["locked"] and REASONS == ["relearn"] and len(OTPS) == 1
-    assert client.post(f"/v1/users/{uid}/pin/relearn", headers=H).status_code == 423  # already locked: use the code
-    st = client.post("/v1/accounts/login", json={"email": "relearn@example.com", "password": "matkhau1"}, headers=H).json()
-    assert st["pin_locked"] and not st["pin_reset_required"]  # not a wrong-PIN lock
-    r = client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1], "reset_pin": True}, headers=H)
-    assert r.json()["pin_reset"] is True
-    _enroll(client, uid, [pin_session(uid, PIN, rng) for _ in range(3)])  # the same PIN, a new rhythm
-    assert client.post(f"/v1/users/{uid}/enroll/finish", headers=H).status_code == 200
-    assert verify(client, uid, PIN, rng)[1].json()["ok"]
-
-
 def test_correct_pin_resets_counter(client):
     rng = random.Random(6)
     uid = make_account(client, "reset@example.com", rng)

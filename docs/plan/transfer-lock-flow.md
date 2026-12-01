@@ -22,8 +22,6 @@ Sign up (email + password)
   LOCK -> enter the 6-digit code from the email
         locked by wrong PINs ..... the code resets the PIN: set up a new PIN (5-10 entries, new rhythm), then send money
         locked by hold / typing .. the code unlocks (same PIN); "Forgot your PIN?" resets it the same way
-  Re-learn (new phone, new grip): a link under Send money locks transfers and emails a code;
-        the code then runs the PIN set-up again (the same PIN may be typed), or "Cancel, keep my rhythm" just unlocks
 ```
 
 One lock, three causes. The lock screen and the email say which one happened.
