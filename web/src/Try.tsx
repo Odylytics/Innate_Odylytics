@@ -447,7 +447,8 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         : tx('High risk. In a real wallet this locks transfers and emails the owner a code.', 'Rủi ro cao. Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.'))
       : verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.')
       : kind === 'allow' ? tx('Your touch rhythm matches the owner. Transfer allowed.', 'Nhịp gõ khớp với chủ ví. Cho phép giao dịch.')
-      : kind === 'step_up' ? (off ? tx('The touch rhythm differs from the owner’s usual one.', 'Nhịp gõ khác thường lệ của chủ ví.') : tx('Innate is not sure enough that this is the owner.', 'Innate chưa đủ chắc đây là chủ ví.'))
+      : kind === 'step_up' ? (botLike && done.human_score < 0.5 ? tx('Some taps look machine-made, so Innate asks for one more check.', 'Vài thao tác giống máy, nên Innate hỏi thêm một bước.')
+        : off ? tx('The touch rhythm differs from the owner’s usual one.', 'Nhịp gõ khác thường lệ của chủ ví.') : tx('Innate is not sure enough that this is the owner.', 'Innate chưa đủ chắc đây là chủ ví.'))
       : (botLike ? tx('The taps look machine-made. Innate recommends holding the transfer and telling the owner.', 'Thao tác có dấu hiệu do máy thực hiện. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.')
         : tx('High risk. Innate recommends holding the transfer and telling the owner.', 'Rủi ro cao. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.'))
     const again = () => {

@@ -19,7 +19,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Still open: video not recorded, real consented data and `adb` bots.
 
 ## Status 30/11/2026
-- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests (01/12): backend 78, attacker 8, SDK 4, web 13 = 103 (the deck said 101; the slide owner must update it). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
+- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests (01/12): backend 86 (incl. 7 two-gate tests), attacker 8, SDK 4, web 13 = 111 (the deck said 101 and the pitch script 103; the slide owner must update it). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
 
 ## Scope (24/11/2026)
 - Focus is the AI core (`backend/app/scoring/`, `attacker/`). This repo holds the API (`backend/`), the AI research, the bot simulator and the website `web/` (landing page + web demo wallet + guided story, one Vite app; see `web/README.md`); a mobile demo app is to come. The standalone `Innate_website` repo is superseded by `web/` (26/11/2026). Do NOT work on the `nhip-api` deploy unless asked. Code stays in the repo.
@@ -66,7 +66,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Deploy: `cd backend; vercel deploy --prod`
 
 ## Env vars (backend)
-`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.25), `NHIP_THRESHOLD_B` (0.55), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (OTP email via Resend; unset = no email, the code goes to the server log, dev only).
+`DATABASE_URL`, `NHIP_API_KEYS`, `NHIP_CORS_ORIGINS`, `NHIP_THRESHOLD_A` (0.35 since 30/11, was 0.25; slides use E29 at 0.25), `NHIP_THRESHOLD_B` (0.55), `NHIP_GATES` (off; `on` = trial two gates of 01/12: human < 0.5 or owner < 0.5 turns an allow into a step_up, never a hold; `fusion.decide`, unmeasured, E29 prints an off/on table), `RESEND_API_KEY` + `NHIP_MAIL_FROM` (OTP email via Resend; unset = no email, the code goes to the server log, dev only).
 
 ## Design rules — do not break
 - ML/rules decide; an LLM may only explain, never sit on the decision path.

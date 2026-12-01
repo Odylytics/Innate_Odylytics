@@ -160,14 +160,16 @@ if os.environ.get('E29_DUMP'): pickle.dump({g: R[g] for g in GROUPS}, open(os.en
 A0, B0 = fusion.THRESHOLD_A, fusion.THRESHOLD_B
 
 
-def act(risk, h, A, B): return "hold" if h < fusion.HUMAN_HOLD or risk > B else "step_up" if risk >= A else "allow"
+def act(risk, h, o, A, B, gates=False): return fusion.decide(risk, h, o, A, B, gates)  # gates off = the published E29 rule
 
 
-def rate(rows, col, A, B, what):
+
+
+def rate(rows, col, A, B, what, gates=False):
     """Rate per PERSON, then bootstrap over people. what: 'allow' | 'notallow' | 'hold' | 'step_up'."""
     per = defaultdict(list)
     for r in rows:
-        a = act(r[col], r[3], A, B)
+        a = act(r[col], r[3], r[4], A, B, gates)
         per[r[0]].append((a == "allow") if what == "allow" else (a != "allow") if what == "notallow" else (a == what))
     ids = sorted(per); v = np.array([np.mean(per[u]) for u in ids]); n = np.array([len(per[u]) for u in ids])
     est = (v * n).sum() / n.sum()
@@ -192,6 +194,12 @@ L += ["", "## Sweep of threshold A (B=0.55, known recipient): owner allowed / no
 for A in (0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40):
     L.append(f"| {A:.2f}{' ←' if A == A0 else ''} | {fmt(rate(R[GROUPS[0]], 1, A, 0.55, 'allow'))} | "
              + " | ".join(fmt(rate(R[g], 1, A, 0.55, "notallow")) for g in (GROUPS[1], GROUPS[5], GROUPS[10], GROUPS[7])) + " |")
+L += ["", "## Two gates (trial, NHIP_GATES=on): human < 0.5 or owner < 0.5 turns an allow into a step_up (B=0.55, known recipient)", "",
+      "| A | gates | owner allow | PIN-knowing impostor | bot T4 | template-aware 1.0 | replay ±15% |", "|---|---|---|---|---|---|---|"]
+for A in (0.25, 0.30, 0.35):
+    for on in (False, True):
+        L.append(f"| {A:.2f} | {'on' if on else 'off'} | {fmt(rate(R[GROUPS[0]], 1, A, 0.55, 'allow', on))} | "
+                 + " | ".join(fmt(rate(R[g], 1, A, 0.55, "notallow", on)) for g in (GROUPS[1], GROUPS[5], GROUPS[10], GROUPS[7])) + " |")
 v = rate(R[GROUPS[1]], 1, A0, B0, "allow")[3]
 srt = np.sort(v); n = len(srt); gini = float((2 * np.arange(1, n + 1) - n - 1).dot(srt) / (n * srt.sum())) if srt.sum() else 0.0
 L += ["", "## Per-victim distribution (PIN-knowing impostor, known recipient, A=0.25)", "",
