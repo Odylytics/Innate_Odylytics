@@ -405,6 +405,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         ))}
       </div>
       <button className="try-btn" onClick={() => { rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }}>{tx('Continue', 'Tiếp tục')}</button>
+      <Relearn account={account} onLocked={onLocked} />
       </div>
     </div>
   )
@@ -521,17 +522,44 @@ const OTP_ERR: Record<string, [string, string]> = {
   otp_none: ['This code is no longer valid. Ask for a new one.', 'Mã không còn hiệu lực. Hãy gửi lại mã mới.'],
 }
 
-type LockWhy = 'pin' | 'hold' | 'phrase'
+type LockWhy = 'pin' | 'hold' | 'phrase' | 'relearn'
 const LOCK_WHY: Record<LockWhy, [string, string]> = {
   pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
   hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
   phrase: ['The typing rhythm of the sentence did not match twice.', 'Nhịp gõ câu xác minh không khớp 2 lần.'],
+  relearn: ['You asked to re-learn your PIN rhythm.', 'Bạn đã yêu cầu học lại nhịp gõ PIN.'],
+}
+
+/** New phone or a new way of holding it: the owner asks to re-learn the PIN rhythm. The emailed code proves it is the owner;
+ *  transfers stay locked until it is entered and the PIN is typed 5 to 10 times again (the same PIN is allowed). */
+function Relearn({ account, onLocked }: { account: AccountStatus; onLocked: (why?: LockWhy) => void }) {
+  const tx = useTx()
+  const [ask, setAsk] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  async function send() {
+    setBusy(true); setErr(null)
+    try { await api.pinRelearn(account.user_id); onLocked('relearn') } catch (e) {
+      if (e instanceof ApiError && e.status === 423) { onLocked(); return }
+      setErr(e instanceof ApiError && e.status === 0 ? tx('No connection. Try again.', 'Không có mạng. Thử lại.') : tx('Could not send the code. Try again.', 'Không gửi được mã. Thử lại.'))
+    } finally { setBusy(false) }
+  }
+  if (!ask) return <button className="try-link try-relearn" onClick={() => setAsk(true)}>{tx('New phone or a new grip? Re-learn my PIN rhythm', 'Đổi máy hay đổi cách cầm? Học lại nhịp gõ PIN')}</button>
+  return (
+    <div className="try-relearn-box">
+      <p className="try-sub">{tx(`We email a code to ${account.email}. Transfers stay locked until you enter it and type your PIN 5 to 10 times again (your current PIN is fine).`,
+        `Chúng tôi gửi mã tới ${account.email}. Chuyển tiền tạm khoá cho tới khi bạn nhập mã và gõ lại PIN 5 đến 10 lần (giữ nguyên PIN hiện tại cũng được).`)}</p>
+      <p className="try-err" role="alert">{err}</p>
+      <button className="try-btn" disabled={busy} onClick={() => void send()}>{busy ? '…' : tx('Send the code', 'Gửi mã')}</button>
+      <button className="try-btn ghost" disabled={busy} onClick={() => setAsk(false)}>{tx('Cancel', 'Huỷ')}</button>
+    </div>
+  )
 }
 
 /** Transfers are locked (5 wrong PINs, a hold, or 2 sentences typed unlike the owner): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */
 function Unlock({ account, why, strip, onUnlocked, onReset }: { account: AccountStatus; why: LockWhy | null; strip: (right: string) => JSX.Element; onUnlocked: () => void; onReset: () => void }) {
   const tx = useTx()
-  const [mustReset, setMustReset] = useState(account.pin_reset_required === true || why === 'pin') // locked by wrong PINs: the code sets a new PIN
+  const [mustReset, setMustReset] = useState(account.pin_reset_required === true || why === 'pin' || why === 'relearn') // the code sets up the PIN rhythm again
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -574,13 +602,15 @@ function Unlock({ account, why, strip, onUnlocked, onReset }: { account: Account
         <h2 style={{ marginTop: 16 }}>{tx('Transfers temporarily locked', 'Chuyển tiền tạm thời bị khoá')}</h2>
         <p className="try-sub">{(why ?? (mustReset ? 'pin' : null)) ? tx(...LOCK_WHY[(why ?? 'pin') as LockWhy]) : tx('For your safety.', 'Vì lý do an toàn.')}{' '}{tx(`We emailed a 6-digit code to ${account.email}. Enter it to unlock (valid for 5 minutes).`,
           `Chúng tôi đã gửi mã 6 số tới ${account.email}. Nhập mã để mở khoá (hiệu lực 5 phút).`)}
-          {mustReset && <> {tx('Then make up a new PIN and type it 5 to 10 times, so Innate learns its rhythm.', 'Sau đó bạn đặt mã PIN mới và gõ 5 đến 10 lần để Innate học lại nhịp.')}</>}</p>
+          {mustReset && <> {why === 'relearn' ? tx('Then type your PIN 5 to 10 times (the same PIN is fine), so Innate learns your rhythm again.', 'Sau đó bạn gõ PIN 5 đến 10 lần (giữ nguyên PIN cũ cũng được) để Innate học lại nhịp.')
+            : tx('Then make up a new PIN and type it 5 to 10 times, so Innate learns its rhythm.', 'Sau đó bạn đặt mã PIN mới và gõ 5 đến 10 lần để Innate học lại nhịp.')}</>}</p>
         <label className="try-field try-code"><span>{tx('Unlock code', 'Mã mở khoá')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></label>
         <p className="try-err" role="alert">{err}</p>
         <p className="try-info" role="status">{info}</p>
         <button className="try-btn" disabled={busy || code.length !== 6} onClick={() => void unlock(mustReset)}>
-          {busy ? '…' : mustReset ? tx('Set a new PIN', 'Đặt mã PIN mới') : tx('Unlock', 'Mở khoá')}</button>
+          {busy ? '…' : why === 'relearn' ? tx('Re-learn my rhythm', 'Học lại nhịp gõ') : mustReset ? tx('Set a new PIN', 'Đặt mã PIN mới') : tx('Unlock', 'Mở khoá')}</button>
+        {why === 'relearn' && <button className="try-link" disabled={busy || code.length !== 6} onClick={() => void unlock(false)}>{tx('Cancel, keep my rhythm', 'Huỷ, giữ nhịp cũ')}</button>}
         {!mustReset && <button className="try-link" disabled={busy || code.length !== 6} onClick={() => void unlock(true)}>{tx('Forgot your PIN? Set a new one', 'Quên PIN? Đặt mã PIN mới')}</button>}
         <button className="try-btn ghost" disabled={busy || wait > 0} onClick={() => void resend()}>
           {wait > 0 ? tx(`Resend code (${wait}s)`, `Gửi lại mã (${wait}s)`) : tx('Resend code', 'Gửi lại mã')}</button>

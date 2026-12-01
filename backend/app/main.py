@@ -445,9 +445,25 @@ def pin_otp_resend(user_id: str, db: Session = Depends(get_db)):
         raise HTTPException(409, "PIN is not locked")
     if g.otp_sent_at and (_now() - _aware(g.otp_sent_at)).total_seconds() < OTP_RESEND_S:
         raise HTTPException(429, "Wait before asking for another code")
-    sent = _issue_otp(g, acct.email)
+    sent = _issue_otp(g, acct.email, "pin" if _needs_pin_reset(g) else "other")  # the original reason is not stored: say 'wrong PINs' only when it is sure
     db.commit()
     return {"sent": sent, "resend_in_s": OTP_RESEND_S}
+
+
+@v1.post("/users/{user_id}/pin/relearn", tags=["sdk"], dependencies=[SDK])
+def pin_relearn(user_id: str, db: Session = Depends(get_db)):
+    """The owner asks to re-learn the PIN rhythm (new phone, new way of holding it): transfers lock and a code is emailed;
+    /pin/unlock with reset_pin then clears the PIN and its rhythm for a new set-up (the same PIN may be typed again).
+    409: no PIN set up yet; 423: already locked (use the code that was sent)."""
+    acct = _account_of(db, user_id)
+    g = _guard(db, user_id, lock=True) if acct else None
+    if g is None:
+        raise HTTPException(409, "No PIN has been set up for this account")
+    if g.locked_at is not None:
+        raise HTTPException(423, "PIN locked")
+    _lock(g, acct.email, "relearn")
+    db.commit()
+    return {"locked": True, "resend_in_s": OTP_RESEND_S}
 
 
 @v1.post("/users/{user_id}/pin/unlock", response_model=schemas.PinUnlockOut, tags=["sdk"], dependencies=[SDK])
