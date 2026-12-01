@@ -4,7 +4,7 @@
 > **26/11/2026: added section 7 "New flow" at the end of the file** (two layers: human/machine, then person/person; 4 scenarios iPhone/Android × remote takeover/stolen phone; phone tilt while tapping; PIN entered first, scoring at the transfer step). Section 7 is a **design, not implemented and not measured**; sections 1–6 are the 25/11 version.
 
 ## Short answer
-> Update 01/12: the live rule keeps the fusion and adds two checks that only ASK: a human or owner score under 0.5 turns an `allow` into a `step_up`, never a `hold` (`fusion.decide`, `NHIP_GATES`). The compounding below applies to blocking gates; these two add step-ups for the owner (not yet measured).
+> Update 01/12: the live rule keeps the fusion and adds two checks that only ASK: a human or owner score under 0.5 turns an `allow` into a `step_up`, never a `hold` (`fusion.decide`, `NHIP_GATES`). The compounding below applies to blocking gates; these two add step-ups for the owner. Measured 01/12 (E29, "Two gates" table): with A = 0.35 the owner passes silently 89% of the time (95% without the checks) and a PIN-knowing impostor gets through 27% (48% without them).
 
 **Yes, worth doing, but as fusion of 4 evidence channels, not 4 sequential gates that must all be passed.** If each gate wrongly blocks the owner 5% of the time and all 4 must be passed, the owner is wrongly blocked ~18.5% of the time (1 − 0.95⁴). The right way: all 4 channels feed scores into `fusion.py`; only when unsure is a typed phrase requested (channel 3); the result is still `allow | step_up | hold`.
 

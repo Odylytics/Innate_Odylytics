@@ -48,6 +48,17 @@ Each fold retrains the two learned models only on people outside that fold. 97 p
 | 0.35 | 95% [93, 96] | 52% [49, 55] | 84% [82, 87] | 8% [6, 9] | 36% [32, 39] |
 | 0.40 | 97% [96, 98] | 28% [25, 30] | 73% [70, 76] | 6% [4, 7] | 34% [30, 36] |
 
+## Two gates (trial, NHIP_GATES=on): human < 0.5 or owner < 0.5 turns an allow into a step_up (B=0.55, known recipient)
+
+| A | gates | owner allow | PIN-knowing impostor | bot T4 | template-aware 1.0 | replay ±15% |
+|---|---|---|---|---|---|---|
+| 0.25 | off | 77% [74, 80] | 83% [81, 85] | 98% [97, 98] | 23% [20, 27] | 51% [48, 55] |
+| 0.25 | on | 76% [73, 79] | 84% [82, 86] | 98% [97, 98] | 27% [24, 30] | 53% [49, 57] |
+| 0.30 | off | 89% [87, 91] | 67% [65, 70] | 91% [89, 93] | 14% [12, 16] | 42% [38, 45] |
+| 0.30 | on | 86% [84, 88] | 76% [73, 78] | 93% [91, 94] | 21% [19, 24] | 46% [43, 50] |
+| 0.35 | off | 95% [93, 96] | 52% [49, 55] | 84% [82, 87] | 8% [6, 9] | 36% [32, 39] |
+| 0.35 | on | 89% [87, 91] | 73% [70, 75] | 89% [87, 91] | 18% [16, 21] | 43% [40, 47] |
+
 ## Per-victim distribution (PIN-knowing impostor, known recipient, A=0.25)
 
 Share of PIN-knowing impostor sessions allowed, computed separately for each victim (97 people): median 17%, 90th percentile 29%, maximum 46%.
