@@ -44,7 +44,7 @@ ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}u
 .res{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}.res .dc{display:flex;flex-direction:column;gap:5px}.res .dc div{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:0 10px;font-size:10.4px;line-height:1.35;color:var(--soft)}.res .dc i{flex:none;width:9px;height:9px;border-radius:50%}.res .dc b{color:var(--ink)}
 .res figure{display:flex;flex-direction:column;justify-content:center;margin:0;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:6px}
 .res img{width:100%;display:block;border-radius:5px}
-.res figure img{width:60%;margin:0 auto}
+.res figure img{width:46%;margin:0 auto}
 .res figcaption{text-align:center;font-size:10.4px;line-height:1.35;color:var(--soft);margin-top:5px}
 .res figcaption b{color:var(--ink)}
 .dotk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
@@ -65,39 +65,39 @@ ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}u
 <div class="team">Human verification for wallet transfers · Product guide · Team Odylytics · MoMo Tech Contest 2026</div></div>
 <div class="main">
 <div class="lbl" style="margin-top:0">The idea in 20 seconds</div>
-<div class="idea"><p><b>Everyone taps a PIN, or types a phrase, in their own rhythm:</b> how long the finger stays down, the gap between taps, where it lands. Innate runs silently under the wallet's PIN and confirm screens, learns the owner's pattern, and checks it on every transfer. A bot, or someone who only knows the PIN, does not match, so Innate asks for more or holds the transfer. Models: rules + LightGBM, trained on real people and simulated bots.</p>
+<div class="idea"><p><b>Everyone taps a PIN in their own rhythm:</b> how long the finger stays down, the gap between taps, where it lands. Innate learns the owner's pattern and checks it on every transfer. A bot, or someone who only knows the PIN, does not match: Innate asks for one more check or holds the transfer. Rules + LightGBM, trained on real people and simulated bots.</p>
 <div>@MECH@<div class="cap"><span class="lg" style="background:#0F4F4C;margin-left:0"></span>Person A<span class="lg" style="background:#11B88F"></span>Person B · same PIN, real recordings</div></div></div>
 <div class="lbl">Open the product</div>
 <div class="try"><div class="qr"><a href="@WEB_URL@">@QR@</a></div>
 <table>
 <tr><td>Link</td><td><a href="@WEB_URL@" style="color:inherit"><b class="u">@WEB_URL@</b></a> · online until 11 Dec 2026</td></tr>
-<tr><td>Phone</td><td><b>Live scoring.</b> Scan the QR, sign up, set a practice PIN, send money.</td></tr>
+<tr><td>Phone</td><td><b>Live scoring.</b> Scan the QR, choose <b>Test our product</b>.</td></tr>
 <tr><td>Computer</td><td><b>Static demo</b>, no sign-up, PIN <code>159357</code>. Decisions are illustrative.</td></tr>
 <tr><td>Developers</td><td><a href="https://nhip-api-taupe.vercel.app/docs" style="color:inherit"><b class="u">Innate API docs</b></a> (Swagger) · <a href="https://nhip-api-taupe.vercel.app/health" style="color:inherit">status</a></td></tr>
 </table></div>
-<div class="lbl">On a phone, live scoring: 3 minutes</div>
+<div class="lbl">On a phone, live scoring: about 4 minutes</div>
 <div class="steps ph">
-<div class="stp"><div class="hd"><i>1</i><b>Scan and sign up</b></div><p>Scan the QR, sign up with an email and a new password, tick the consent box.</p></div>
-<div class="stp"><div class="hd"><i>2</i><b>Set your rhythm</b></div><p>Make up a 6-digit practice PIN, type it 5 to 10 times, then add a sentence.</p></div>
-<div class="stp"><div class="hd"><i>3</i><b>Send money</b></div><p>Confirm with your PIN. Innate answers allow, step_up or hold.</p></div>
-<div class="stp"><div class="hd"><i>4</i><b>Hand it over</b></div><p>Give the phone to someone who knows your PIN and send again.</p></div>
+<div class="stp"><div class="hd"><i>1</i><b>Sign up</b></div><p>Scan the QR, choose <b>Test our product</b>, sign up with an email and a new password.</p></div>
+<div class="stp"><div class="hd"><i>2</i><b>Set your rhythm</b></div><p>Make up a 6-digit practice PIN, type it 5 to 10 times. Then copy 3 short sentences shown on screen.</p></div>
+<div class="stp"><div class="hd"><i>3</i><b>Send money</b></div><p>Confirm with your PIN. Innate answers allow, step_up or hold. No real money moves.</p></div>
+<div class="stp"><div class="hd"><i>4</i><b>Hand it over</b></div><p>Give the phone to someone who knows your PIN and send again: they get a sentence to copy.</p></div>
 </div>
+<p class="tip"><b>Locked?</b> A code goes to your email: after 5 wrong PINs it lets you set a new PIN, after a hold it unlocks.</p>
 <div class="lbl">Demo wallet on a computer, 3 minutes: open <a href="@WEB_URL@/#/demo" style="color:inherit"><code style="font-size:10.5px">@WEB_URL@/#/demo</code></a></div>
 <div class="steps">
-<div class="stp"><div class="hd"><i>1</i><b>Enroll and unlock</b></div><div class="im"><img src="@ASSETS@/shots/wallet-top.png" alt="Wallet PIN pad"></div><p>Type PIN <b>159357</b> three times to enroll, then once more to unlock the wallet.</p></div>
+<div class="stp"><div class="hd"><i>1</i><b>Enroll and unlock</b></div><div class="im"><img src="@ASSETS@/shots/wallet-top.png" alt="Wallet PIN pad"></div><p>Type PIN <b>159357</b> five times to enroll, then once more to unlock the wallet.</p></div>
 <div class="stp"><div class="hd"><i>2</i><b>Send money</b></div><div class="im"><img src="@ASSETS@/shots/send-money.png" alt="Send money screen"></div><p>Tap <b>Transfer</b>, pick Mum and an amount, swipe up. An illustrative decision appears on the right.</p></div>
 <div class="stp"><div class="hd"><i>3</i><b>Play a case</b></div><div class="im"><img src="@ASSETS@/shots/cases-zoom.png" alt="Two cases to try"></div><p>Press <b>Malware taps the PIN</b> or <b>Thief who knows the PIN</b> and watch the decision change.</p></div>
-<div class="stp"><div class="hd"><i>4</i><b>Or just watch</b></div><div class="im"><img src="@ASSETS@/shots/story-modal.png" alt="Guided story"></div><p>Open <code>/#/demo?story=1</code>: 8 steps, about 90 seconds, illustrative decisions.</p></div>
+<div class="stp"><div class="hd"><i>4</i><b>Or just watch</b></div><div class="im"><img src="@ASSETS@/shots/story-modal.png" alt="Guided story"></div><p>Open <code>/#/demo?story=1</code>: two cases, 6 steps each, about 75 seconds.</p></div>
 </div>
-<p class="tip">Tap at your normal pace: a perfectly even, scripted tap pattern is exactly what Innate holds.</p>
 <div class="lbl">Read the result: every answer comes with reasons</div>
 <div class="res">
 <figure><img src="@ASSETS@/shots/decision-hold.png" alt="Hold decision with reasons"><figcaption>Example answer: <b>hold</b>, with the reasons in plain words.</figcaption></figure>
 <div class="dc">
 <div><i style="background:#11B88F"></i><span><b>allow</b>: the owner's own rhythm. Nothing changes for the user.</span></div>
-<div><i style="background:#F5B941"></i><span><b>step_up</b>: rhythm differs. Asks for your personal sentence.</span></div>
-<div><i style="background:#FF7A6B"></i><span><b>hold</b>: machine-like rhythm. Locks it; code sent by email.</span></div>
+<div><i style="background:#F5B941"></i><span><b>step_up</b>: rhythm differs. Copy a sentence; 2 misses lock.</span></div>
+<div><i style="background:#FF7A6B"></i><span><b>hold</b>: machine-like rhythm. Locks; code sent by email.</span></div>
 </div>
 </div>
-<p class="note">The wallet UI and characters are fictional, not any wallet's app. The owner score is a risk signal, not a replacement for PIN, OTP or face. Innate stores timing, coordinates and event types, never a real PIN or text. The consented phone app also keeps name, email, a practice PIN and a hash of your sentence. License: code MIT; models CC BY-NC-SA 4.0.</p>
+<p class="note">Fictional wallet UI and characters. Innate is a risk signal, not a replacement for PIN, OTP or face. It stores timing, coordinates and event types, never a real PIN or text; with consent the phone page also keeps name, email, a practice PIN and the key timing of copied sentences. Email is a temporary recovery channel. Code MIT; models CC BY-NC-SA 4.0.</p>
 </body></html>
