@@ -331,7 +331,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, d, { x: 8.45, y: y + 0.32, w: 4.1, h: 0.3, fontSize: 12, color: MUTED_D })
   })
   T(s, '112 automated tests  ·  4-tactic bot simulator + real-phone attack tests  ·  open source', { x: 0.75, y: 6.3, w: 11, h: 0.3, fontSize: 11, color: MUTED_D })
-  src(s, 'Live product at innate.odylytics.com. Automated tests: server 87, bot simulator 8, phone input library 4, website 13.', true)
+  src(s, 'Live product at innate.odylytics.com. Automated tests: server 89, bot simulator 8, phone input library 4, website 13.', true)
   s.addNotes('The Try it page on a phone scores live against the API: sign up, make up a practice PIN, type it 5 to 10 times, copy 3 short sentences, then send money; a step_up asks you to copy a new sentence. The demo wallet and the guided story are static walkthroughs on a computer; their decisions are illustrative. Scan the QR on a phone and tap Test our product.')
 }
 
@@ -365,7 +365,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, h, { x: x + 0.2, y: 5.92, w: BW - 0.4, h: 0.26, fontFace: H, fontSize: 12.5, bold: true, color: TEAL })
     T(s, d, { x: x + 0.2, y: 6.2, w: BW - 0.4, h: 0.26, fontSize: 11.5 })
   })
-  src(s, 'Edges: team evaluation, Evidence slide. Stragapede et al., TypeFormer, 2024 (team run, 30 held-out people, not in the live API); Wang et al., ActReal, arXiv 2026; Tey et al., NDSS 2013.')
+  src(s, 'Edges: team evaluation, Evidence slide. Stragapede et al., TypeFormer, 2024 (team run, 30 held-out people, not in the live API); Palin et al., MobileHCI 2019 (Aalto typing data); Wang et al., ActReal, arXiv 2026; Tey et al., NDSS 2013.')
   s.addNotes('Be direct about the weak spots, and pair each with what keeps it safe today and what closes it. Bots that copy a real rhythm pass 27 to 89 percent in our test, which is why Innate steps up instead of blocking. In our test (the score alone, thresholds 0.25 and 0.55) owners were asked for face or OTP on 23 percent of known-recipient transfers, never blocked, and the threshold is tuned on the wallet\'s own data, starting in shadow mode. The two bets on top: a fine-tuned transformer, single run and not yet in the API, and a longer typed phrase when unsure (the Try it page already asks for a short sentence).')
 }
 
