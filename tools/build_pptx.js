@@ -66,7 +66,12 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   T(s, 'Silent human verification for every transfer', { x: 0.75, y: 2.6, w: 8.6, h: 2.0, fontFace: H, fontSize: 44, bold: true, color: 'FFFFFF', lineSpacingMultiple: 0.98 })
   T(s, 'Innate is a risk-scoring layer for wallet transfers. A small machine-learning model, shipped as an SDK and an API, learns how each person taps their PIN and flags bots and impostors.', { x: 0.75, y: 4.4, w: 6.9, h: 1.2, fontSize: 16, color: MUTED_D, lineSpacingMultiple: 1.15 })
   T(s, 'Your behavior is your signature', { x: 0.75, y: 5.95, w: 7, h: 0.4, fontFace: H, fontSize: 20, bold: true, color: MINT })
-  T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.85, w: 9, h: 0.3, fontSize: 11.5, color: MUTED_D })
+  T(s, 'Team Odylytics  ·  Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran', { x: 0.75, y: 6.85, w: 8, h: 0.3, fontSize: 11.5, color: MUTED_D })
+  // partner logos, white on the dark cover, bottom right, centred on the team line
+  const LX = 9.57, CY = 6.98
+  s.addImage({ path: A + 'hcmut.png', x: LX, y: CY - 0.15, w: 0.30 * 5.3892, h: 0.30, altText: 'HCMUT' })
+  s.addShape(pres.shapes.RECTANGLE, { x: LX + 1.617 + 0.15, y: CY - 0.25, w: 0.01, h: 0.5, fill: { color: '3A5557' }, line: { color: '3A5557', width: 0 } })
+  s.addImage({ path: A + 'uts.png', x: LX + 1.617 + 0.31, y: CY - 0.23, w: 0.46 * 2.3622, h: 0.46, altText: 'UTS' })
   s.addNotes('Open with the one-line promise: a layer that verifies the human at the moment of transfer, with no extra step for the owner.')
 }
 
