@@ -29,8 +29,8 @@ export const dict = {
   choiceRemoteSub: { en: 'Malware taps the PIN at 2 a.m. · about 80 seconds, with sound · static walkthrough', vi: 'Mã độc bấm PIN lúc 2 giờ sáng · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
   choiceStolen: { en: 'Case 2 · Phone stolen', vi: 'Trường hợp 2 · Bị trộm điện thoại' },
   choiceStolenSub: { en: 'Someone who saw the PIN picks up the phone · about 80 seconds, with sound · static walkthrough', vi: 'Người từng thấy PIN cầm điện thoại · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
-  choiceTry: { en: 'Try the demo wallet yourself', vi: 'Tự thử ví demo' },
-  choiceTrySub: { en: 'Enroll your rhythm, then hand the phone to a friend', vi: 'Đăng ký nhịp của bạn, rồi đưa máy cho người khác thử' },
+  choiceTry: { en: 'Attack the demo wallet', vi: 'Tấn công ví demo' },
+  choiceTrySub: { en: 'Watch malware, or someone who knows the PIN, try the owner’s wallet', vi: 'Xem mã độc, hoặc người biết PIN, thử ví của chủ' },
 
   storyLabel: { en: 'Story player', vi: 'Trình phát tình huống' },
   exit: { en: 'Exit story', vi: 'Thoát tình huống' },

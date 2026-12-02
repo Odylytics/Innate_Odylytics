@@ -41,7 +41,9 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     if (saved) return saved
     const id = newId('web'); store.set('innate.user', id); return id
   })
-  const [status, setStatus] = useState<UserStatus>({ user_id: userId, enrolled_sessions: 0, template_ready: false })
+  // the wallet demo starts with Hà's rhythm already set (02/12): the visitor only watches the malware and the thief try it
+  const ready = (id: string): UserStatus => ({ user_id: id, enrolled_sessions: story ? 0 : DEMO_ENROLL, template_ready: !story })
+  const [status, setStatus] = useState<UserStatus>(() => ready(userId))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<L | null>(null)
   const [outcome, setOutcome] = useState<Score | null>(null)
@@ -120,7 +122,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   })
   const resetUser = () => {
     const id = newId('web'); store.set('innate.user', id)
-    setUserId(id); setStatus({ user_id: id, enrolled_sessions: 0, template_ready: false }); setOutcome(null); setAttempts([]); setError(null)
+    setUserId(id); setStatus(ready(id)); setOutcome(null); setAttempts([]); setError(null)
   }
 
   // ===== story =====
@@ -205,7 +207,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           <h1>{storyCase ? tx(STORIES[storyCase].title) : tx({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })}</h1>
           <p className="muted">{story
             ? tx({ en: 'Static walkthrough with example decisions; nothing is sent. Live scoring runs in the phone app.', vi: 'Minh hoạ tĩnh với quyết định mẫu, không gửi dữ liệu. Chấm điểm thật chạy trên app điện thoại.' })
-            : tx({ en: `Set your rhythm with ${DEMO_ENROLL} PIN entries (${DEMO_PIN}), then make a transfer, hand the phone to a friend, or let the malware try.`, vi: `Đặt nhịp bằng ${DEMO_ENROLL} lần nhập PIN (${DEMO_PIN}), rồi chuyển tiền, đưa máy cho người khác thử, hoặc để mã độc thử.` })}</p>
+            : tx({ en: 'Hà’s rhythm is already set. Press a case on the right and watch malware, or someone who knows her PIN, try to send money from her wallet.', vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp bên phải để xem mã độc, hoặc người biết PIN của Hà, thử chuyển tiền từ ví của Hà.' })}</p>
         </div>
         <div className="row">
           {storyCase ? <>
@@ -222,7 +224,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       <div className="demo-grid">
         <div className="demo-phone">
           <Wallet mode={mode} enrollStep={Math.min(status.enrolled_sessions + 1, DEMO_ENROLL)} busy={busy || (acting && !ghost)} outcome={outcome} ghost={ghost}
-            onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} viewOnly={story} scene={story ? step : undefined} />
+            onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} viewOnly scene={story ? step : undefined} />
         </div>
 
         <div className="demo-side">
@@ -251,7 +253,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
               </>
             ) : (
               <p className="muted">{status.template_ready
-                ? tx({ en: 'Make a transfer to see how Innate scores it.', vi: 'Chuyển tiền để xem Innate chấm điểm thế nào.' })
+                ? tx({ en: 'Press a case to see how Innate scores it.', vi: 'Bấm một trường hợp để xem Innate chấm điểm thế nào.' })
                 : tx({ en: `Rhythm ${status.enrolled_sessions}/${DEMO_ENROLL}. Type the PIN on the wallet as you normally would.`, vi: `Đặt nhịp ${status.enrolled_sessions}/${DEMO_ENROLL}. Gõ PIN trên ví như bình thường.` })}</p>
             )}
           </section>

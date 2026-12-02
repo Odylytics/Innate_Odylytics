@@ -211,11 +211,11 @@ export function DemoPaths() {
     },
     {
       href: '#/demo',
-      tag: { en: 'PIN 159357 · static demo', vi: 'PIN 159357 · demo tĩnh' },
-      title: { en: 'Try the wallet yourself', vi: 'Tự thử ví demo' },
+      tag: { en: 'Static demo', vi: 'Demo tĩnh' },
+      title: { en: 'Attack the wallet', vi: 'Tấn công ví demo' },
       body: {
-        en: 'Enroll your rhythm with three PIN entries, send money, then let the attacker console replay malware or another person on the same screens.',
-        vi: 'Đăng ký nhịp bằng 3 lần nhập PIN, chuyển tiền, rồi để bảng điều khiển kẻ tấn công thử lại bằng mã độc hoặc người khác trên cùng màn hình.',
+        en: 'Hà’s rhythm is already set. Press a case and watch malware, or someone who knows her PIN, try to send money from her wallet.',
+        vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp để xem mã độc, hoặc người biết PIN, thử chuyển tiền từ ví của Hà.',
       },
       cta: { en: 'Open the wallet', vi: 'Mở ví demo' },
     },

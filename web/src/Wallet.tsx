@@ -80,7 +80,8 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
     if (!k || acct.length >= bankLen) return
     setAcct(acct + k); rec.current.field('recipient', 'key')
   }
-  useEffect(() => { begin('pin') }, [mode, enrollStep]) // eslint-disable-line react-hooks/exhaustive-deps
+  // view-only + already set up: nobody types the unlock PIN, so open on the home screen (the story does the same on its steps)
+  useEffect(() => { begin(viewOnly && mode === 'pay' ? 'home' : 'pin') }, [mode, enrollStep]) // eslint-disable-line react-hooks/exhaustive-deps
   const screenRef = useRef(screen)
   screenRef.current = screen
   // pay mode: a result shows the result screen; "Back to home" (clearing it) goes to the home screen, as its label says
@@ -228,7 +229,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
             <span className="w-hello">{lang === 'en' ? 'Hi, Hà' : 'Chào Hà'}</span>
             <div className="w-balance"><span>{lang === 'en' ? 'Balance' : 'Số dư'}</span><b>{money(12_450_000)}</b></div>
             <div className="w-actions">
-              <button className="w-act primary" onClick={toTransfer}>{lang === 'en' ? 'Transfer' : 'Chuyển tiền'}</button>
+              <button className="w-act primary" onClick={toTransfer} disabled={viewOnly}>{lang === 'en' ? 'Transfer' : 'Chuyển tiền'}</button>
               <button className="w-act" disabled>{lang === 'en' ? 'Top up' : 'Nạp tiền'}</button>
               <button className="w-act" disabled>{lang === 'en' ? 'Bills' : 'Hóa đơn'}</button>
             </div>
