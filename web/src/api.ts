@@ -55,7 +55,7 @@ export const api = {
   hasSdkKey: () => SDK_KEY.length > 0,
   registerParticipant: (p: { participant_id: string; email: string; full_name: string }) =>
     call<{ participant_id: string }>('/v1/participants', { method: 'POST', body: p }),
-  challenge: () => call<Challenge>('/v1/challenge'),
+  challenge: (lang: 'vi' | 'en' = 'vi') => call<Challenge>(`/v1/challenge?lang=${lang}`),
   createSession: (s: SessionIn) => call<{ session_id: string; n_features: number }>('/v1/sessions', { method: 'POST', body: s }),
   enroll: (userId: string, sessionId: string, keepOpen = false) =>
     call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}/enroll`, { method: 'POST', body: { session_id: sessionId, keep_open: keepOpen } }),
@@ -76,7 +76,7 @@ export const api = {
   pinUnlock: (userId: string, code: string, resetPin = false) =>
     call<PinCheck & { pin_reset: boolean }>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code, reset_pin: resetPin } }),
   // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
-  // then one copied at a step-up, compared with that profile (2 misses lock transfers)
+  // then one copied at a step-up, compared with that profile (one miss locks transfers)
   typingEnroll: (userId: string, b: { token: string; text: string; events: FieldEvent[] }) =>
     call<{ enrolled: number; needed: number; ready: boolean }>(`/v1/users/${encodeURIComponent(userId)}/typing/enroll`, { method: 'POST', body: b }),
   typingVerify: (userId: string, sessionId: string, b: { token: string; text: string; events: FieldEvent[] }) =>

@@ -331,7 +331,7 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
               : act === 'step_up' ? (lang === 'en' ? 'Copy a sentence to continue' : 'Gõ lại một câu để tiếp tục')
               : (lang === 'en' ? 'Transfer on hold' : 'Lệnh đang được tạm giữ')}</h3>
             <p>{act === 'allow' ? `${money(amount)} → ${toName}`
-              : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. The app shows a sentence; how it is typed is compared with the owner’s, and 2 misses lock transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. App đưa một câu; cách gõ được so với chủ ví, không khớp 2 lần thì ví khoá chuyển tiền.')
+              : act === 'step_up' ? (lang === 'en' ? 'The touch rhythm differs from the owner’s. The app shows a sentence; how it is typed is compared with the owner’s, and a miss locks transfers.' : 'Nhịp gõ khác thường lệ của chủ ví. App đưa một câu; cách gõ được so với chủ ví, không khớp là ví khoá chuyển tiền.')
               : (lang === 'en' ? 'Transfers are locked and an unlock code was emailed to the owner.' : 'Ví đã khoá chuyển tiền và gửi mã mở khoá về email của chủ ví.')}</p>
             <span className={`status ${act === 'allow' ? 'matched' : act === 'step_up' ? 'sent' : 'discrepancy'}`}>{t(`act_${act!}`)}</span>
             {!viewOnly && <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>}

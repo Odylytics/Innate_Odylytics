@@ -2,10 +2,12 @@
 
 Method of E13 (research/results/e13_length_effect.md): six statistics of the log inter-key interval, a profile from 3 enrolled
 sentences, score = mean |feature - mean| / sd (scaled Manhattan). E13 on real phone typing (Aalto, English, 30 keys): EER 0.245,
-FAR 0.489 at FRR 5%. So this is a weak signal: the app gives a second sentence before locking.
+FAR 0.489 at FRR 5%. So this is a weak signal: the step-up lets only one sentence decide, and a miss locks.
 
-UNCALIBRATED: E13 shrank the 3-sample sd towards a population variance; that prior needs the Aalto data, which is not in the repo,
-so SD_FLOOR and MAX_DIST below are placeholders. No Vietnamese typing data yet. Recalibrate before trusting the threshold.
+Calibrated by E34 (research/results/e34_typing_threshold.md, Aalto, 1000 people, these exact functions). The step-up shows ONE
+sentence, so MAX_DIST 1.40 is the E34 single-try point (chosen 01/12, stricter): the owner is rejected ~10%, a PIN-knowing impostor gets through ~34%.
+Enrol and verify came from one sitting, so real owners days later will miss more; English sentences only, no Vietnamese data.
+SD_FLOOR barely changes the trade-off (E34 table 1), so it stays.
 Pure Python (no numpy on Vercel).
 """
 
@@ -17,8 +19,8 @@ import unicodedata
 
 ENROLL_N = 3  # sentences copied at set-up (as in E13)
 MIN_KEYS = 15  # fewer key events (keyboard suggestions, paste) give no usable rhythm
-SD_FLOOR = 0.15  # log-ms; UNCALIBRATED placeholder for E13's population prior
-MAX_DIST = float(os.environ.get("NHIP_TYPING_MAX_DIST", "2.0"))  # UNCALIBRATED; lenient on purpose (a miss can lock transfers)
+SD_FLOOR = 0.15  # log-ms; stands in for E13's population prior (E34: 0.10-0.25 give the same trade-off)
+MAX_DIST = float(os.environ.get("NHIP_TYPING_MAX_DIST", "1.40"))  # E34 single try: owner rejected ~10%, impostor through ~34% (Aalto backup default)
 
 
 def features(events: list[dict]) -> list[float] | None:

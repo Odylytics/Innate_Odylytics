@@ -261,29 +261,41 @@ def test_typing_enroll_three_sentences(client):
     assert (login()["has_typing"], login()["typing_enrolled"]) == (True, 3)
     assert copy_sentence(client, uid, "enroll", steady(rng)).status_code == 409  # profile complete
     with SessionLocal() as db:
-        rows = db.query(PhraseTyping).filter_by(user_id=uid, purpose="enroll").all()
+        rows = db.query(PhraseTyping).filter_by(user_id=uid, purpose="enrol_en").all()
         assert len(rows) == 3 and all(set(e) == {"t", "kind", "n"} for e in rows[0].events)  # no character class, no text
 
 
-def test_typing_matches_the_owner_and_locks_after_two_misses(client, monkeypatch):
+def test_vietnamese_profile_from_before_english_does_not_count(client):
+    rng = random.Random(71)
+    uid = make_account(client, "oldvi@example.com", rng)
+    with SessionLocal() as db:  # 3 set-up sentences stored the old way (Vietnamese, purpose "enroll")
+        for _ in range(3):
+            db.add(PhraseTyping(user_id=uid, purpose="enroll", events=steady(rng)))
+        db.commit()
+    st = client.post("/v1/accounts/login", json={"email": "oldvi@example.com", "password": "matkhau1"}, headers=H).json()
+    assert (st["has_typing"], st["typing_enrolled"]) == (False, 0)  # copies the 3 English sentences again
+
+
+def test_typing_matches_the_owner_and_one_miss_locks(client, monkeypatch):
     rng = random.Random(3)
     uid = make_account(client, "rhythm@example.com", rng)
     enroll_typing(client, uid, rng)
     _force(monkeypatch, "step_up")
     sid, r = _scored(client, uid, rng)
     assert r.json()["action"] == "step_up" and not r.json()["locked"]
+    few = copy_sentence(client, uid, "verify", typed([180.0] * 5), session_id=sid)  # keyboard suggestions: not a try
+    assert few.status_code == 400 and few.json()["detail"] == "too_few_keys"
     same = copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()
-    assert same["ok"] and same["tries_left"] == 2 and not same["locked"]
+    assert same["ok"] and same["tries_left"] == 1 and not same["locked"]
     sid, _ = _scored(client, uid, rng)
     slow = lambda: typed([rng.gauss(650, 260) for _ in range(26)])  # noqa: E731  another person: much slower, uneven
-    first = copy_sentence(client, uid, "verify", slow(), session_id=sid).json()
-    assert first["ok"] is False and first["reason"] == "rhythm" and first["tries_left"] == 1 and not first["locked"] and not OTPS
-    second = copy_sentence(client, uid, "verify", slow(), session_id=sid).json()
-    assert second == {**second, "ok": False, "tries_left": 0, "locked": True} and REASONS == ["phrase"] and len(OTPS) == 1
+    miss = copy_sentence(client, uid, "verify", slow(), session_id=sid).json()
+    assert miss == {**miss, "ok": False, "reason": "rhythm", "tries_left": 0, "locked": True}  # one sentence: one miss locks
+    assert REASONS == ["phrase"] and len(OTPS) == 1
     assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).status_code == 423  # locked until the emailed code
     assert client.post(f"/v1/users/{uid}/pin/unlock", json={"code": OTPS[0][1]}, headers=H).json()["ok"]
     sid, _ = _scored(client, uid, rng)
-    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()["ok"]  # a new step-up starts with 2 tries again
+    assert copy_sentence(client, uid, "verify", steady(rng), session_id=sid).json()["ok"]  # a new step-up starts fresh
 
 
 def test_typing_verify_needs_a_step_up_session_and_a_profile(client, monkeypatch):

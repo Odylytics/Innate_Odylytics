@@ -36,7 +36,7 @@ It is a **risk signal**: it recommends `allow | step_up | hold` with a plain rea
 Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); copy 3 sentences (typing rhythm profile)
 Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
           (human or owner score under 50% on its own -> at least step_up, never hold; since 01/12)
-step_up   the Try it page shows a sentence to copy; its typing rhythm is compared with the profile (2 misses lock transfers)
+step_up   the Try it page shows a sentence to copy; its typing rhythm is compared with the profile (a miss locks transfers)
 hold      the wallet locks transfers until a code emailed to the owner is entered
 ```
 

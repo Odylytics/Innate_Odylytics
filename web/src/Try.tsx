@@ -544,7 +544,7 @@ function useCopySentence() {
   const [text, setText] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   const rec = useTypingRecorder(ref)
-  const next = () => { setText(''); setC(null); api.challenge().then(setC).catch(() => setC(null)) }
+  const next = () => { setText(''); setC(null); api.challenge('en').then(setC).catch(() => setC(null)) }
   useEffect(next, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (text === '') rec.restart() }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   const take = () => ({ token: c!.token, text, events: rec.take() })
@@ -582,7 +582,7 @@ function TypingSetup({ account, strip, onDone }: { account: AccountStatus; strip
       {strip(`${tx('Sentence', 'Câu')} ${Math.min(k + 1, 3)}/3`)}
       <div className="try-page">
         <h2 style={{ marginTop: 16 }}>{tx('Learn how you type', 'Học cách bạn gõ')}</h2>
-        <p className="try-sub">{tx('Copy 3 short sentences, letter by letter, as you normally type. When Innate is not sure it is you, it shows a new sentence and compares how you type it.', 'Chép lại 3 câu ngắn, gõ từng chữ như bình thường. Khi Innate chưa chắc là bạn, máy sẽ đưa một câu mới và so cách bạn gõ.')}</p>
+        <p className="try-sub">{tx('Copy 3 short English sentences, letter by letter, as you normally type. When Innate is not sure it is you, it shows a new sentence and compares how you type it.', 'Chép lại 3 câu tiếng Anh ngắn, gõ từng chữ như bình thường (không cần bộ gõ tiếng Việt). Khi Innate chưa chắc là bạn, máy sẽ đưa một câu mới và so cách bạn gõ.')}</p>
         {s.field(tx)}
         <p className="try-err" role="alert">{err}</p>
         <button className="try-btn" disabled={busy || !s.c || !s.text.trim()} onClick={() => void save()}>{busy ? '…' : k >= 2 ? tx('Save and finish', 'Lưu và hoàn tất') : tx('Next sentence', 'Câu tiếp theo')}</button>
@@ -592,7 +592,7 @@ function TypingSetup({ account, strip, onDone }: { account: AccountStatus; strip
 }
 
 /** Step-up after a correct PIN: copy a new sentence; its rhythm is compared with the profile. Match = the transfer goes through;
- *  a miss gives a second sentence; a second miss locks transfers and emails a code. A wrongly typed sentence is just typed again. */
+ *  one sentence: a miss locks transfers and emails a code. A sentence typed wrong or with too few keys is just typed again. */
 function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
   const tx = useTx()
   const [busy, setBusy] = useState(false)
@@ -604,7 +604,7 @@ function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
       const r = await api.typingVerify(account.user_id, sessionId, s.take())
       if (r.ok) { onOk(); return }
       if (r.locked) { onLocked('phrase'); return }
-      setErr(r.reason === 'too_few_keys' ? tx(...TYPING_ERR.too_few_keys) : tx('The typing rhythm does not match yet. Try this new sentence (last try).', 'Nhịp gõ chưa khớp. Thử câu mới này (lần cuối).'))
+      setErr(tx('The typing rhythm does not match.', 'Nhịp gõ chưa khớp.'))
       s.next()
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }
@@ -635,7 +635,7 @@ type LockWhy = 'pin' | 'hold' | 'phrase'
 const LOCK_WHY: Record<LockWhy, [string, string]> = {
   pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
   hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
-  phrase: ['The typing rhythm of the sentence did not match twice.', 'Nhịp gõ câu xác minh không khớp 2 lần.'],
+  phrase: ['The typing rhythm of the sentence did not match.', 'Nhịp gõ câu xác minh không khớp.'],
 }
 
 /** Transfers are locked (5 wrong PINs, a hold, or 2 sentences typed unlike the owner): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */

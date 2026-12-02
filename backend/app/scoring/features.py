@@ -85,7 +85,7 @@ def extract(raw: dict) -> dict[str, float]:
         phrase = challenge.verify(fl["token"])
         if not phrase or fl.get("token_status", "ok") != "ok":
             f["fld_challenge_token_bad"] = 1.0  # forged signature, expired or reused: a sign of replaying a recorded session
-        else:
+        elif phrase in challenge.PHRASES:  # an English sentence has no tone marks to type
             f.update(vi_ime.style_features(fl["events"], phrase))
 
     for fld in raw.get("fields", []):
