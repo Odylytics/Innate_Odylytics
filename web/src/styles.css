@@ -650,6 +650,11 @@ textarea { resize: vertical; min-height: 84px; }
 .sp-who { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .story-panel h2 { font-family: var(--f-display); font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; text-transform: none; margin: 2px 0 6px; }
 .sp-line p { color: var(--text-2); font-size: 14.5px; line-height: 1.55; }
+/* the step text types itself out: a caret in the progress colour at the typing point; the rest is laid out but transparent.
+   The caret is a border with an equal negative margin, so it takes no width and never moves a line break. */
+.sp-type { position: relative; }
+.sp-type .tw-on { border-right: 2px solid var(--lime); margin-right: -2px; }
+.sp-type .tw-rest { color: transparent; }
 /* the detail block: one frame, the same minimum height on every step */
 .sp-detail { min-height: 292px; display: grid; align-content: start; gap: 12px; padding: 16px; background: var(--surface-2); border: 1px solid var(--line); animation: line-in 0.5s var(--ease); }
 .sp-dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

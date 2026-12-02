@@ -512,8 +512,10 @@ export function Footer({ dark = false }: { dark?: boolean }) {
     <footer className="px-5 py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <Logo height={20} dark={dark} />
-        <p className="text-[13px] text-teal">
-          {l({ en: 'Built for MoMo Tech Contest 2026 · Behavioral risk scoring for e-wallets', vi: 'Dự thi MoMo Tech Contest 2026 · Chấm điểm rủi ro hành vi cho ví điện tử' })}
+        {/* the team's own logo files (tools/assets, scaled down): black on light, white on dark, never recoloured */}
+        <p className="flex items-center gap-3 text-[13px] text-teal">
+          <span>{l({ en: 'Powered by', vi: 'Phát triển bởi' })}</span>
+          <img src={`${import.meta.env.BASE_URL}brand/odylytics-on-${dark ? 'dark' : 'light'}.png`} alt="Odylytics" width={106} height={32} className="h-8 w-auto" />
         </p>
       </div>
     </footer>

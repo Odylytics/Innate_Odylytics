@@ -52,6 +52,9 @@
 .wallet { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 9 / 18.5; min-height: min-content; display: flex; flex-direction: column; border-radius: 40px; background: #020711; padding: 12px; border: 1px solid var(--line-strong); }
 /* the guided story plays on the wallet; the visitor's taps are not taken there (Wallet viewOnly) */
 .wallet.is-view .wallet-screen { pointer-events: none; }
+/* the phone is an illustration, not text to copy: no selection, no long-press copy menu (its form fields stay editable) */
+.wallet { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wallet :is(input, textarea) { user-select: text; -webkit-user-select: text; }
 .wallet-notch { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; border-radius: 9999px; background: #000; z-index: 2; }
 .wallet-screen { position: relative; flex: 1 0 auto; border-radius: 30px; overflow: hidden; background: var(--ice); color: var(--navy); display: flex; flex-direction: column; font-family: var(--f-body); }
 .wallet-status { display: flex; justify-content: space-between; padding: 16px 26px 8px; font-size: 12px; font-weight: 600; }

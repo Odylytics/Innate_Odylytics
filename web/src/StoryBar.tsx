@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Glyph, T } from './ui'
 import Avatar from './Avatar'
 import { useT } from './i18n'
@@ -14,9 +14,9 @@ const firstStepOf = (steps: StoryStep[], id: PersonaId) => {
 
 /** Story panel, docked next to the phone (it covers nothing): cast, the steps as a clickable progress line with short names,
  *  the speaker's line, a detail block for this step (`children`, same height on every step) and the transport controls. */
-export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, onExit, children }: {
+export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, started = true, onExit, children }: {
   storyCase: StoryCase; step: number; goto: (n: number) => void; playing: boolean; setPlaying: (p: boolean) => void
-  muted: boolean; toggleMute: () => void; hold: boolean; onExit: () => void; children?: ReactNode
+  muted: boolean; toggleMute: () => void; hold: boolean; started?: boolean; onExit: () => void; children?: ReactNode
 }) {
   const { t, lang } = useT()
   const STEPS = stepsOf(storyCase)
@@ -102,7 +102,7 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
         <div>
           <span className="sp-who">{who.name} · {who.role[lang]}</span>
           <h2>{s.title[lang]}</h2>
-          <p>{s.body[lang]}</p>
+          <TypeText text={s.body[lang]} seconds={s.seconds} run={started} />
         </div>
       </div>
 
@@ -120,6 +120,56 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
         </div>
       </div>
     </section>
+  )
+}
+
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** Splits text into user-perceived characters (Vietnamese letters with marks stay whole). */
+const graphemes = (text: string) => {
+  const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter
+  return Seg ? Array.from(new Seg(undefined, { granularity: 'grapheme' }).segment(text), (x) => x.segment) : Array.from(text)
+}
+
+/** The step's text types itself out once, so the eye knows where to read: about 50 characters a second, with a short pause
+ *  after each sentence and comma, and always done by 55% of the step. The whole text is laid out from the first frame (the
+ *  part not typed yet is transparent), so nothing reflows while it types. Screen readers get the full text at once;
+ *  with reduced motion the text is simply there. It waits while `run` is false (the start card still covers the panel). */
+function TypeText({ text, seconds, run }: { text: string; seconds: number; run: boolean }) {
+  const { parts, at } = useMemo(() => {
+    const parts = graphemes(text)
+    // time weight of each character: a full stop or colon holds like 6 characters, a comma like 3
+    const w = parts.map((ch, i) => (i > 0 && /[.:!?]/.test(parts[i - 1]) && ch === ' ' ? 6 : i > 0 && /[,;]/.test(parts[i - 1]) && ch === ' ' ? 3 : 1))
+    const total = w.reduce((a, b) => a + b, 0)
+    let sum = 0
+    return { parts, at: w.map((x) => (sum += x) / total) } // at[i] = fraction of the typing time at which character i appears
+  }, [text])
+  const [n, setN] = useState(() => (reducedMotion() ? parts.length : 0))
+  useEffect(() => {
+    if (reducedMotion()) { setN(parts.length); return }
+    if (!run) { setN(0); return }
+    const DELAY = 300, dur = Math.min(parts.length / 50, seconds * 0.55) * 1000
+    const t0 = performance.now()
+    let raf = 0, i = 0
+    setN(0)
+    const tick = (now: number) => {
+      const k = (now - t0 - DELAY) / dur
+      while (i < parts.length && at[i] <= k) i++
+      setN(i)
+      if (i < parts.length) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [parts, at, seconds, run])
+  const typing = n < parts.length
+  return (
+    <p className="sp-type">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        <span className={typing ? 'tw-on' : undefined}>{parts.slice(0, n).join('')}</span>
+        {typing && <span className="tw-rest">{parts.slice(n).join('')}</span>}
+      </span>
+    </p>
   )
 }
 

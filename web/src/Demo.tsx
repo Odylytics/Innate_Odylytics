@@ -229,7 +229,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           {error && <p className="callout strong" role="alert">{tx(error)}</p>}
           {story ? (
             <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
-              hold={acting} onExit={() => { window.location.hash = '#/demo' }}>
+              hold={acting} started={started} onExit={() => { window.location.hash = '#/demo' }}>
               <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
             </StoryPanel>
           ) : <>
