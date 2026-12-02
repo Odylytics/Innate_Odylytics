@@ -24,13 +24,11 @@ export const dict = {
   riskScore: { en: 'Risk', vi: 'Rủi ro' },
   reasons: { en: 'Reasons', vi: 'Lý do' },
 
-  chooseTitle: { en: 'How would you like to see Innate?', vi: 'Bạn muốn xem Innate theo cách nào?' },
+  chooseTitle: { en: 'Which case would you like to see?', vi: 'Bạn muốn xem trường hợp nào?' },
   choiceRemote: { en: 'Case 1 · Android hijacked remotely', vi: 'Trường hợp 1 · Android bị chiếm từ xa' },
   choiceRemoteSub: { en: 'Malware taps the PIN at 2 a.m. · about 80 seconds, with sound · static walkthrough', vi: 'Mã độc bấm PIN lúc 2 giờ sáng · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
   choiceStolen: { en: 'Case 2 · Phone stolen', vi: 'Trường hợp 2 · Bị trộm điện thoại' },
   choiceStolenSub: { en: 'Someone who saw the PIN picks up the phone · about 80 seconds, with sound · static walkthrough', vi: 'Người từng thấy PIN cầm điện thoại · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
-  choiceTry: { en: 'Attack the demo wallet', vi: 'Tấn công ví demo' },
-  choiceTrySub: { en: 'Watch malware, or someone who knows the PIN, try the owner’s wallet', vi: 'Xem mã độc, hoặc người biết PIN, thử ví của chủ' },
 
   storyLabel: { en: 'Story player', vi: 'Trình phát tình huống' },
   exit: { en: 'Exit story', vi: 'Thoát tình huống' },
@@ -43,9 +41,9 @@ export const dict = {
   replay: { en: 'Replay', vi: 'Xem lại' },
   startRemoteSub: { en: 'The owner and remote-control malware type the same PIN, but only one of them has fingers. The decisions in the story are illustrative; the live scoring runs on the phone app.', vi: 'Chủ ví và mã độc điều khiển từ xa nhập cùng một PIN, nhưng chỉ một bên có ngón tay thật. Quyết định trong tình huống là ví dụ minh hoạ; chấm điểm thật chạy trên app điện thoại.' },
   startStolenSub: { en: 'The owner and a colleague who saw her PIN type the same PIN, and the wallet cannot tell by the PIN alone. The decisions in the story are illustrative; the live scoring runs on the phone app.', vi: 'Chủ ví và đồng nghiệp từng nhìn lén PIN nhập cùng một mã PIN, chỉ dựa vào PIN thì ví không phân biệt được. Quyết định trong tình huống là ví dụ minh hoạ; chấm điểm thật chạy trên app điện thoại.' },
-  playSound: { en: 'Play with sound', vi: 'Phát có âm thanh' },
-  playMuted: { en: 'Play muted', vi: 'Phát không tiếng' },
-  exploreSelf: { en: 'Try it myself', vi: 'Tự thử' },
+  playAuto: { en: 'Play automatically', vi: 'Xem tự động' },
+  playSteps: { en: 'Step through it myself', vi: 'Tự bấm từng bước' },
+  finish: { en: 'Finish', vi: 'Xong' },
 } as const
 
 export type Key = keyof typeof dict

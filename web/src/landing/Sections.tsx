@@ -32,7 +32,7 @@ const PAGE_LINKS: [NavPage, string, TT][] = [
   ['try', '#/try', { en: 'Try it', vi: 'Dùng thử' }],
 ]
 // the header's call to action: the 2-minute demo (the Showcase story)
-const CTA: [string, TT] = ['#/demo?story=1', { en: 'Demo', vi: 'Demo' }]
+const CTA: [string, TT] = ['#/demo?choose=1', { en: 'Demo', vi: 'Demo' }]
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -171,7 +171,7 @@ export function Hero({ dark = false }: { dark?: boolean }) {
           </p>
           {/* one action group: equal-width stack on phones and in the narrow tablet column, a row elsewhere */}
           <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap sm:gap-3 md:grid md:gap-2.5 lg:mt-10 lg:flex lg:gap-3">
-            <Button href="#/demo?story=1" className="justify-center">
+            <Button href="#/demo?choose=1" className="justify-center">
               {l({ en: 'Watch the 2-minute demo', vi: 'Xem demo 2 phút' })} <Arrow />
             </Button>
             <Button href="#/try" variant="ghost" className="justify-center">
@@ -199,7 +199,7 @@ export function DemoPaths() {
   const l = useL()
   const paths: { href: string; tag: TT; title: TT; body: TT; cta: TT; dark?: boolean }[] = [
     {
-      href: '#/demo?story=1',
+      href: '#/demo?choose=1',
       tag: { en: '~2 min · with sound', vi: '~2 phút · có âm thanh' },
       title: { en: 'Watch the story', vi: 'Xem tình huống' },
       body: {
@@ -496,7 +496,7 @@ export function FinalCta() {
             <Button href="#/demo" variant="light">
               {l({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })} <Arrow />
             </Button>
-            <Button href="#/demo?story=1" variant="glass">
+            <Button href="#/demo?choose=1" variant="glass">
               {l({ en: 'Watch the 2-minute demo', vi: 'Xem demo 2 phút' })}
             </Button>
           </div>

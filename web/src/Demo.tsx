@@ -126,10 +126,9 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   }
 
   // ===== story =====
-  const [autostart] = useState(() => { try { return story && sessionStorage.getItem('innate.autostart') === '1' } catch { return false } })
-  useEffect(() => { try { sessionStorage.removeItem('innate.autostart') } catch { /* private mode */ } }, [])
-  const [started, setStarted] = useState(!story || autostart)
-  const [playing, setPlaying] = useState(autostart)
+  const [started, setStarted] = useState(!story)
+  const [playing, setPlaying] = useState(false)
+  const [ended, setEnded] = useState(false) // the case is over: offer the other one
   const [step, setStep] = useState(0)
   const [muted, setMutedState] = useState(isMuted())
   const [acting, setActing] = useState(false)
@@ -231,7 +230,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           {error && <p className="callout strong" role="alert">{tx(error)}</p>}
           {story ? (
             <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
-              hold={acting} started={started} onExit={() => { window.location.hash = '#/demo' }}>
+              hold={acting} started={started} onExit={() => { window.location.hash = '#/demo?choose=1' }} onDone={() => setEnded(true)}>
               <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
             </StoryPanel>
           ) : <>
@@ -300,15 +299,29 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       </div>
 
       {story && !started && (
-        <StoryStart storyCase={storyCase!} onStart={(withSound) => {
-          unlock(); setMuted(!withSound); setMutedState(!withSound)
-          setStarted(true); setStep(0); setPlaying(true)
+        <StoryStart storyCase={storyCase!} onStart={(auto) => {
+          unlock(); setStarted(true); setStep(0); setPlaying(auto)
         }} onClose={() => {
           // closed without choosing = not now: go back to the page they came from (the landing when the story was opened directly)
           if (navHistory.count > 0) window.history.back()
           else window.location.hash = '#/'
         }} />
       )}
+      {story && ended && (() => {
+        const other: StoryCase = storyCase === 'remote' ? 'stolen' : 'remote'
+        return (
+          <div className="modal-c story-start" onClick={(e) => { if (e.target === e.currentTarget) setEnded(false) }}>
+            <div className="modal start-card" role="dialog" aria-modal="true" aria-labelledby="end-title">
+              <h2 id="end-title">{tx({ en: 'Want to see the other case?', vi: 'Bạn có muốn xem trường hợp còn lại?' })}</h2>
+              <p className="muted">{STORIES[other].title[lang]}</p>
+              <div className="row">
+                <a className="btn" autoFocus href={`#/demo?story=${other}`}>{tx({ en: 'Yes, watch it', vi: 'Có, xem tiếp' })}</a>
+                <button className="btn ghost" onClick={() => setEnded(false)}>{tx({ en: 'No, thanks', vi: 'Không, cảm ơn' })}</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

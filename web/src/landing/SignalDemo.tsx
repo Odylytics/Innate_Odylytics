@@ -217,7 +217,7 @@ export function SignalDemo() {
             })}
           </p>
           <a href="#/demo" className="inline-flex shrink-0 items-center gap-2 text-[14px] font-semibold text-ink hover:text-jade-ink">
-            {l({ en: 'Enroll your rhythm on the demo wallet', vi: 'Đăng ký nhịp trên ví demo' })} <Arrow />
+            {l({ en: 'Watch a bot attack the demo wallet', vi: 'Xem bot tấn công ví demo' })} <Arrow />
           </a>
         </div>
       </div>

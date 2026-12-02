@@ -14,9 +14,9 @@ const firstStepOf = (steps: StoryStep[], id: PersonaId) => {
 
 /** Story panel, docked next to the phone (it covers nothing): cast, the steps as a clickable progress line with short names,
  *  the speaker's line, a detail block for this step (`children`, same height on every step) and the transport controls. */
-export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, started = true, onExit, children }: {
+export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, toggleMute, hold, started = true, onExit, onDone, children }: {
   storyCase: StoryCase; step: number; goto: (n: number) => void; playing: boolean; setPlaying: (p: boolean) => void
-  muted: boolean; toggleMute: () => void; hold: boolean; started?: boolean; onExit: () => void; children?: ReactNode
+  muted: boolean; toggleMute: () => void; hold: boolean; started?: boolean; onExit: () => void; onDone: () => void; children?: ReactNode
 }) {
   const { t, lang } = useT()
   const STEPS = stepsOf(storyCase)
@@ -33,6 +33,8 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
   const last = step === STEPS.length - 1
   const holdRef = useRef(hold)
   holdRef.current = hold
+  const doneRef = useRef(onDone) // a ref, so a new callback each render does not end the case again
+  doneRef.current = onDone
 
   useEffect(() => {
     if (!playing) return
@@ -47,9 +49,9 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
   }, [playing, step])
   useEffect(() => {
     if (hold || elapsed < end) return
-    if (last) setPlaying(false)
+    if (last) { if (playing) { setPlaying(false); doneRef.current() } }
     else goto(step + 1)
-  }, [elapsed, end, hold, last, step, goto, setPlaying])
+  }, [elapsed, end, hold, last, step, goto, setPlaying, playing])
 
   // ← / → step, K or P toggles play, M toggles sound
   useEffect(() => {
@@ -116,7 +118,7 @@ export function StoryPanel({ storyCase, step, goto, playing, setPlaying, muted, 
           <button className="btn small" onClick={click(() => (last && !playing && elapsed >= end ? goto(0) : setPlaying(!playing)))}>
             {playing ? t('pause') : last && elapsed >= end ? t('replay') : t('play')}
           </button>
-          <button className="btn ghost small" onClick={click(() => goto(step + 1))} disabled={last}><T k="next" /></button>
+          <button className="btn ghost small" onClick={click(() => (last ? onDone() : goto(step + 1)))}>{last ? t('finish') : t('next')}</button>
         </div>
       </div>
     </section>
@@ -175,7 +177,7 @@ function TypeText({ text, seconds, run }: { text: string; seconds: number; run: 
 
 /** Start gate: browsers only allow sound after a click, and it introduces the cast.
  *  It never traps the visitor: the X, Escape or a click outside closes it (`onClose`). */
-export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCase; onStart: (withSound: boolean) => void; onClose: () => void }) {
+export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCase; onStart: (auto: boolean) => void; onClose: () => void }) {
   const { t, lang } = useT()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -197,9 +199,8 @@ export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCa
           ))}
         </ul>
         <div className="row">
-          <button className="btn" autoFocus onClick={() => onStart(true)}><T k="playSound" /></button>
-          <button className="btn ghost" onClick={() => onStart(false)}><T k="playMuted" /></button>
-          <a className="btn ghost" href="#/demo"><T k="exploreSelf" /></a>
+          <button className="btn" autoFocus onClick={() => onStart(true)}><T k="playAuto" /></button>
+          <button className="btn ghost" onClick={() => onStart(false)}><T k="playSteps" /></button>
         </div>
         <p className="muted mini"><T k="avatarCredit" /></p>
       </div>
