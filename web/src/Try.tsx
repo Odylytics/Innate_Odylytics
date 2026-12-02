@@ -548,10 +548,12 @@ function useCopySentence() {
   useEffect(next, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (text === '') rec.restart() }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   const take = () => ({ token: c!.token, text, events: rec.take() })
+  // phone: lift the sentence + field to the top once the keyboard has opened, so nothing needs a manual scroll
+  const liftIntoView = () => setTimeout(() => ref.current?.closest('label')?.previousElementSibling?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350)
   const field = (tx: (en: string, vi: string) => string, autoFocus = false) => <>
     <p className="try-say" aria-live="polite">{c ? c.phrase : '…'}</p>
     <label className="try-field"><span>{tx('Type the sentence above', 'Gõ lại câu trên')}</span>
-      <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoFocus={autoFocus}
+      <input ref={ref} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoFocus={autoFocus} onFocus={liftIntoView}
         autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /></label>
   </>
   return { c, text, setText, next, take, field }
