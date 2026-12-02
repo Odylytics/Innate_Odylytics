@@ -128,7 +128,7 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
         title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
         body: {
-          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app shows a sentence to copy; Bảo types it his own way, twice, so transfers lock.',
+          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. The app shows a sentence to copy; Bảo types it his own way, so transfers lock.',
           vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. App đưa một câu để gõ lại; Bảo gõ theo cách của Bảo, không khớp nên ví khoá chuyển tiền.',
         },
       },

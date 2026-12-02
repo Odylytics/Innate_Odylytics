@@ -43,6 +43,8 @@ EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw d
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
 TYPING_MAX_TRIES = 1  # one sentence per step-up: a rhythm miss locks the transfers (01/12, was 2 sentences)
+# English set-up sentences since 02/12; profiles copied in Vietnamese before ("enroll") no longer count, so those accounts copy 3 again
+ENROL_PURPOSE = "enrol_en"
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
 OTP_TTL = dt.timedelta(minutes=5)  # Circular 50/2024 (SBV): transaction OTPs live 2-5 minutes
 OTP_RESEND_S = 60
@@ -258,7 +260,7 @@ def _issue_otp(g: PinGuard, email: str, reason: str = "pin") -> bool:
 
 def _lock(g: PinGuard, email: str, reason: str) -> None:
     """The wallet's own policy, not an Innate decision: transfers stay locked until the code emailed to the owner is entered.
-    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (the typing rhythm missed twice at a step-up)."""
+    reason: pin (5 wrong PINs) | hold (Innate recommended hold) | phrase (the typing rhythm missed at a step-up)."""
     g.locked_at = _now()
     _issue_otp(g, email, reason)  # if the email fails, the user can press "resend"
 
@@ -364,7 +366,7 @@ def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(ge
 
 
 def _typing_samples(db: Session, user_id: str) -> list[list[float]]:
-    rows = db.scalars(select(PhraseTyping).where(PhraseTyping.user_id == user_id, PhraseTyping.purpose == "enroll").order_by(PhraseTyping.id))
+    rows = db.scalars(select(PhraseTyping).where(PhraseTyping.user_id == user_id, PhraseTyping.purpose == ENROL_PURPOSE).order_by(PhraseTyping.id))
     return [f for f in (typing_rhythm.features(r.events) for r in rows) if f is not None]
 
 
@@ -400,7 +402,7 @@ def typing_enroll(user_id: str, body: schemas.TypingIn, db: Session = Depends(ge
     if typing_rhythm.features(events) is None:
         raise HTTPException(400, "too_few_keys")
     _take_challenge(db, body.token, body.text)
-    db.add(PhraseTyping(user_id=user_id, purpose="enroll", events=events))
+    db.add(PhraseTyping(user_id=user_id, purpose=ENROL_PURPOSE, events=events))
     db.commit()
     return {"enrolled": have + 1, "needed": typing_rhythm.ENROLL_N, "ready": have + 1 >= typing_rhythm.ENROLL_N}
 

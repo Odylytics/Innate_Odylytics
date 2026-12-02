@@ -98,7 +98,7 @@ class PhraseTyping(Base):
     __tablename__ = "phrase_typing"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    purpose: Mapped[str] = mapped_column(String(8))  # enroll | verify
+    purpose: Mapped[str] = mapped_column(String(8))  # enrol_en (English set-up, 02/12) | verify; old "enroll" rows (Vietnamese) are not read
     session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)  # the step_up session (verify only)
     ok: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # did the rhythm match (verify only)
     events: Mapped[list] = mapped_column(JSON)  # [{t, kind, n}]

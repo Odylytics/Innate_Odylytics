@@ -635,7 +635,7 @@ type LockWhy = 'pin' | 'hold' | 'phrase'
 const LOCK_WHY: Record<LockWhy, [string, string]> = {
   pin: ['You entered a wrong PIN 5 times in a row.', 'Bạn đã nhập sai PIN 5 lần liên tiếp.'],
   hold: ['Innate held your last transfer as high risk.', 'Innate đã tạm giữ giao dịch vừa rồi vì rủi ro cao.'],
-  phrase: ['The typing rhythm of the sentence did not match twice.', 'Nhịp gõ câu xác minh không khớp 2 lần.'],
+  phrase: ['The typing rhythm of the sentence did not match.', 'Nhịp gõ câu xác minh không khớp.'],
 }
 
 /** Transfers are locked (5 wrong PINs, a hold, or 2 sentences typed unlike the owner): a 6-digit code was emailed to the account; the right code unlocks them. The server owns the lock. */

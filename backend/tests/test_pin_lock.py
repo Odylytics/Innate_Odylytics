@@ -261,8 +261,19 @@ def test_typing_enroll_three_sentences(client):
     assert (login()["has_typing"], login()["typing_enrolled"]) == (True, 3)
     assert copy_sentence(client, uid, "enroll", steady(rng)).status_code == 409  # profile complete
     with SessionLocal() as db:
-        rows = db.query(PhraseTyping).filter_by(user_id=uid, purpose="enroll").all()
+        rows = db.query(PhraseTyping).filter_by(user_id=uid, purpose="enrol_en").all()
         assert len(rows) == 3 and all(set(e) == {"t", "kind", "n"} for e in rows[0].events)  # no character class, no text
+
+
+def test_vietnamese_profile_from_before_english_does_not_count(client):
+    rng = random.Random(71)
+    uid = make_account(client, "oldvi@example.com", rng)
+    with SessionLocal() as db:  # 3 set-up sentences stored the old way (Vietnamese, purpose "enroll")
+        for _ in range(3):
+            db.add(PhraseTyping(user_id=uid, purpose="enroll", events=steady(rng)))
+        db.commit()
+    st = client.post("/v1/accounts/login", json={"email": "oldvi@example.com", "password": "matkhau1"}, headers=H).json()
+    assert (st["has_typing"], st["typing_enrolled"]) == (False, 0)  # copies the 3 English sentences again
 
 
 def test_typing_matches_the_owner_and_one_miss_locks(client, monkeypatch):
