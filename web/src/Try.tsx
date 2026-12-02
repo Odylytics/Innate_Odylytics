@@ -592,7 +592,7 @@ function TypingSetup({ account, strip, onDone }: { account: AccountStatus; strip
 }
 
 /** Step-up after a correct PIN: copy a new sentence; its rhythm is compared with the profile. Match = the transfer goes through;
- *  a miss gives a second sentence; a second miss locks transfers and emails a code. A wrongly typed sentence is just typed again. */
+ *  one sentence: a miss locks transfers and emails a code. A sentence typed wrong or with too few keys is just typed again. */
 function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
   const tx = useTx()
   const [busy, setBusy] = useState(false)
@@ -604,7 +604,7 @@ function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
       const r = await api.typingVerify(account.user_id, sessionId, s.take())
       if (r.ok) { onOk(); return }
       if (r.locked) { onLocked('phrase'); return }
-      setErr(r.reason === 'too_few_keys' ? tx(...TYPING_ERR.too_few_keys) : tx('The typing rhythm does not match yet. Try this new sentence (last try).', 'Nhịp gõ chưa khớp. Thử câu mới này (lần cuối).'))
+      setErr(tx('The typing rhythm does not match.', 'Nhịp gõ chưa khớp.'))
       s.next()
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }

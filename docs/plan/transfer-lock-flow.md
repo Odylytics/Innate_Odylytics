@@ -12,13 +12,11 @@ Sign up (email + password)
         wrong PIN x5 ............................ LOCK (code emailed)
         PIN right -> Innate scores the session
              allow ............................... sent
-             step_up -> copy a new sentence; Innate compares the rhythm with the profile
+             step_up -> copy ONE new sentence; Innate compares the rhythm with the profile
                   (since 01/12 also when the human or owner score alone is under 50%)
                   match .......................... sent
-                  no match -> copy a second sentence
-                       match ..................... sent
-                       no match .................. LOCK (code emailed)
-                  (a sentence typed wrong is just typed again; it is not a try)
+                  no match ....................... LOCK (code emailed)
+                  (a sentence typed wrong, or with too few keys, is typed again; it is not a try)
              hold ................................ LOCK (code emailed)
   LOCK -> enter the 6-digit code from the email
         locked by wrong PINs ..... the code resets the PIN: set up a new PIN (5-10 entries, new rhythm), then send money

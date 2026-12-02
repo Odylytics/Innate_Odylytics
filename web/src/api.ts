@@ -76,7 +76,7 @@ export const api = {
   pinUnlock: (userId: string, code: string, resetPin = false) =>
     call<PinCheck & { pin_reset: boolean }>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code, reset_pin: resetPin } }),
   // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
-  // then one copied at a step-up, compared with that profile (2 misses lock transfers)
+  // then one copied at a step-up, compared with that profile (one miss locks transfers)
   typingEnroll: (userId: string, b: { token: string; text: string; events: FieldEvent[] }) =>
     call<{ enrolled: number; needed: number; ready: boolean }>(`/v1/users/${encodeURIComponent(userId)}/typing/enroll`, { method: 'POST', body: b }),
   typingVerify: (userId: string, sessionId: string, b: { token: string; text: string; events: FieldEvent[] }) =>

@@ -42,7 +42,7 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
-TYPING_MAX_TRIES = 2  # sentences whose typing rhythm misses at one step-up before the transfers lock (30/11)
+TYPING_MAX_TRIES = 1  # one sentence per step-up: a rhythm miss locks the transfers (01/12, was 2 sentences)
 PIN_MAX_FAILS = 5  # wrong transfer PINs in a row before the PIN locks (the wallet's own authentication; Innate itself never locks)
 OTP_TTL = dt.timedelta(minutes=5)  # Circular 50/2024 (SBV): transaction OTPs live 2-5 minutes
 OTP_RESEND_S = 60
@@ -408,7 +408,8 @@ def typing_enroll(user_id: str, body: schemas.TypingIn, db: Session = Depends(ge
 @v1.post("/users/{user_id}/typing/verify", response_model=schemas.TypingVerifyOut, tags=["sdk"], dependencies=[SDK])
 def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depends(get_db)):
     """Step-up: copy a new sentence from GET /challenge; the rhythm is compared with the profile. Only for a scored `step_up` session of
-    this account (a correct PIN came first). A miss gives a second sentence; TYPING_MAX_TRIES misses lock transfers and email a code.
+    this account (a correct PIN came first). One sentence per step-up: a rhythm miss locks transfers and emails a code (TYPING_MAX_TRIES).
+    Too few keys is a typing problem, not a miss: 400 too_few_keys, the user types it again.
     A wrongly typed sentence (400 text_mismatch) does not count as a try."""
     acct = _account_of(db, user_id)
     if acct is None:
@@ -422,11 +423,13 @@ def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depe
     samples = _typing_samples(db, user_id)
     if len(samples) < typing_rhythm.ENROLL_N:
         raise HTTPException(409, "typing_not_set")
-    _take_challenge(db, body.token, body.text)
     events = _typed(body.events)
     f = typing_rhythm.features(events)
-    dist = None if f is None else typing_rhythm.distance(f, *typing_rhythm.profile(samples))
-    ok = dist is not None and dist <= typing_rhythm.MAX_DIST
+    if f is None:  # keyboard suggestions or paste: not a try, the token stays usable
+        raise HTTPException(400, "too_few_keys")
+    _take_challenge(db, body.token, body.text)
+    dist = typing_rhythm.distance(f, *typing_rhythm.profile(samples))
+    ok = dist <= typing_rhythm.MAX_DIST
     db.add(PhraseTyping(user_id=user_id, purpose="verify", session_id=s.id, ok=ok, events=events))
     db.flush()
     misses = db.scalar(select(func.count()).select_from(PhraseTyping).where(
@@ -436,7 +439,7 @@ def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depe
         _lock(g, acct.email, "phrase")
     db.commit()
     return {"ok": ok, "tries_left": max(TYPING_MAX_TRIES - misses, 0), "locked": locked,
-            "reason": None if ok else "too_few_keys" if f is None else "rhythm", "distance": None if dist is None else round(dist, 3)}
+            "reason": None if ok else "rhythm", "distance": round(dist, 3)}
 
 
 @v1.post("/users/{user_id}/pin/otp/resend", tags=["sdk"], dependencies=[SDK])
