@@ -34,7 +34,7 @@ Người biết PIN: 27 trên 100 vẫn lọt, so với 100 khi chỉ có PIN. C
 
 ## 8. Why Innate (0:55)
 
-Không thay lớp nào. Kiểm tra thiết bị lo máy bị can thiệp, khuôn mặt chỉ khi được yêu cầu. Innate nhìn vào phần còn lại và chỉ làm được một phần, nên nó là lớp bổ sung. Cái Innate thêm vào: đọc đúng bước PIN, cần ít mẫu, có lý do, ví sở hữu. (Chỉ khi bị hỏi: phân tích hành vi đã có sản phẩm thương mại như BioCatch.) → Giá trị cuối cùng là gì?
+Không thay lớp nào. PIN và kiểm tra thiết bị chạy mọi lần nhưng không nhìn con người; khuôn mặt nhìn con người nhưng chỉ khi được yêu cầu. Innate nhìn con người ở mọi giao dịch, im lặng. Khi không có bước quét mặt, người biết PIN bị để ý khoảng 73 trên 100 lần, không phải tất cả, nên nó là lớp bổ sung. Cái Innate thêm vào: đọc đúng bước PIN, cần ít mẫu, có lý do, ví sở hữu. (Chỉ khi bị hỏi: 73% đo khi người lạ dùng máy khác, cùng máy chưa đo; app bị can thiệp là việc của kiểm tra thiết bị; phân tích hành vi đã có sản phẩm thương mại như BioCatch.) → Giá trị cuối cùng là gì?
 
 ## 9. Impact and next (1:00)
 
