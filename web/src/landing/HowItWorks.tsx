@@ -46,13 +46,13 @@ function Panel({ step }: { step: number }) {
 {
   "key": "5",
   "t_down": 280, "t_up": 408,     `}
-        <span className="text-canvas/40">{'// ms'}</span>
+        <span className="text-canvas/60">{'// ms'}</span>
         {`
   "x": 192, "y": 474,             `}
-        <span className="text-canvas/40">{'// px'}</span>
+        <span className="text-canvas/60">{'// px'}</span>
         {`
   "w": 42,  "h": 41,              `}
-        <span className="text-canvas/40">{l({ en: '// contact size', vi: '// cỡ vùng chạm' })}</span>
+        <span className="text-canvas/60">{l({ en: '// contact size', vi: '// cỡ vùng chạm' })}</span>
         {`
   "key_cx": 180, "key_cy": 480,
   "key_w": 100,  "key_h": 70
