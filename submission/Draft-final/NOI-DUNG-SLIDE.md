@@ -16,10 +16,10 @@ File trong thư mục này:
 | 11 trang: bìa, 9 trang nội dung, trang cảm ơn | Bỏ trang demo riêng, còn **10 trang**. Demo làm trên điện thoại thật khi trang cảm ơn (có QR, thành viên) đang chiếu |
 | Demo nằm ở trang 5, trong khi hướng dẫn của ban tổ chức (8/12) muốn **kết thúc bằng live demo** | Demo chuyển xuống cuối, khi trang 10 đang chiếu |
 | Slide ghi "no digits" / "no digits sent" là **sai**: payload thật có `key` (nhãn phím) và `key_cx/key_cy` | Đã bỏ. Trang 5 ghi đúng payload |
-| Trang kiến trúc toàn hộp to, trống, không thấy kỹ thuật | Vẽ lại: request/response thật, 7 bước trong `/score` theo tên hàm, bảng Postgres, file mô hình |
+| Trang kiến trúc toàn hộp to, trống, không thấy kỹ thuật | Vẽ lại gọn: app gửi gì / nhận gì, 4 việc trong API, Postgres, 2 mô hình trong bộ nhớ (chi tiết hàm để dành cho Q&A) |
 | Trang MoMo lặp lại Allow / Ask again / Hold, chưa rõ cắm vào đâu | Vẽ lại: luồng chuyển tiền của MoMo, chỉ rõ chỗ Innate cắm vào, bảng hạn chế → bước tiếp, lộ trình |
 | Giám khảo nhầm: sao không dùng Face ID luôn? Innate chạy lúc nào? (góp ý số 1 của mentor) | Trang 3 có khối **"When Innate runs"** và **"Who it stops · on the owner's phone"** |
-| Ban tổ chức yêu cầu phần thử thách kỹ thuật và đánh đổi, bản trước không có | Trang 7: bảng so sánh thị trường + **5 thử thách kỹ thuật → cách giải** |
+| Ban tổ chức yêu cầu phần thử thách kỹ thuật và đánh đổi, bản trước không có | Trang 7: bảng so sánh thị trường + **4 thử thách kỹ thuật → cách giải** |
 | Đặc trưng hành vi chỉ liệt kê 3 loại | Trang 4: **24 con số mỗi lần gõ** (6 giữ phím, 5 khoảng cách, 12 độ lệch x/y, 1 tổng thời gian) |
 | Lựa chọn thiết kế chỉ có từ khoá, không có lý do | Trang 5: mỗi lựa chọn kèm một lý do |
 | Chưa phân biệt cái đã làm với cái dự định (ban tổ chức yêu cầu) | Trang 9 ghi **"INTO MOMO · PLANNED"** |
@@ -55,7 +55,7 @@ File trong thư mục này:
 
 ### 2. 01 Problem: "The PIN is correct. Who entered it?"
 - **Trên slide:**
-  - Ba điện thoại: Face ID → không nhận → PIN.
+  - Ba điện thoại trên nền trắng (không bọc khối đen): Face ID → không nhận → PIN.
   - Vụ 31,73 triệu (10 giao dịch trong 58 phút; Bản án 143/2025/HS-ST, TAND Khu vực 5, TP.HCM).
   - Vụ VNeID giả: hơn 160 tỷ, gần 400 nạn nhân (VTV, 15/09/2025).
 - **Khi nói:** máy là của nạn nhân, mật khẩu đúng, chỉ người gõ là sai.
@@ -64,9 +64,9 @@ File trong thư mục này:
 ### 3. 02 Solution: "When Face ID fails, Innate checks the PIN"
 - **Trên slide:**
   - Chồng lớp: Touch screen → Wallet app → Innate → Money transfer; Allow / Ask again / Hold theo ngưỡng.
-  - **When Innate runs:** Face ID qua → không cần PIN; Face ID hỏng hoặc tắt → PIN + Innate; giao dịch không cần quét mặt → PIN + Innate.
-  - **Who it stops (trên máy của chủ):** người khác biết PIN ✓; malware gõ hộ ✓; kẻ dùng máy khác thì để device binding của ví lo.
-- **Đừng nói:** con số hạn mức bắt buộc quét mặt (chưa kiểm chứng cho ví điện tử).
+  - **When Innate runs:** Face ID qua → không cần PIN; Face ID hỏng hoặc tắt → PIN + Innate; giao dịch nhỏ (Small transfer, không cần quét mặt) → PIN + Innate.
+  - **Who it stops (trên máy của chủ):** người khác biết PIN ✓; bot gõ hộ ✓ (đo bằng bot của nhóm, chưa thử malware thật); kẻ dùng máy khác thì để device binding của ví lo.
+- **Đừng nói:** con số hạn mức bắt buộc quét mặt. Với ví điện tử, mức này nằm trong Thông tư 40/2024/TT-NHNN, đã sửa bởi Thông tư 41/2025 và 22/2026; báo chí hay nhắc mốc 10 triệu/giao dịch, 20 triệu/ngày (Quyết định 2345 cho ngân hàng). Nếu bị hỏi: "quét mặt bắt buộc trên một ngưỡng do NHNN quy định; dưới ngưỡng, hoặc khi quét mặt hỏng, người dùng nhập PIN, và đó là chỗ Innate làm việc". Chưa đối chiếu văn bản gốc.
 
 ### 4. 03 Signals & flow: "Your taps decide the next step"
 - **Trên slide:**
@@ -76,12 +76,12 @@ File trong thư mục này:
 - **Khi nói:** **không đo lực nhấn**. "Lệch trái/phải" là **vị trí** ngón tay, không phải lực.
 
 ### 5. 04 Architecture & data flow: "From six taps to a decision in ~4 ms"
-- **Trên slide:**
-  - **Request** `POST /v1/sessions`: `pin_taps × 6` (key, t_down, t_up, x, y, key_cx, key_cy), `fields` (t, kind, n: không có chữ), `recipient_is_new`, `amount`.
-  - **7 bước trong `POST /v1/sessions/{id}/score`:** `features.extract` (24 số PIN + 32 số phiên) → `human.score` (luật + LightGBM → h) → `replay.is_replay` (gần một phiên cũ thì h ≤ 0.1) → `owner.score` (LightGBM trên |z| → o) → `fusion.fuse` (rủi ro 0–1 → action) → `explain` (mẫu câu, không LLM) → `owner.update` (chỉ sau một lần Allow chắc chắn, có giới hạn trôi).
-  - **Response:** `action`, `risk_score`, `reasons`.
-  - **Postgres (Neon):** users (template), accounts, sessions, pin_guard, phrase_typing, challenge_nonces. **Mô hình nạp sẵn trong bộ nhớ:** `human_lgbm.txt`, `owner_lgbm.txt`, đọc bằng Python thuần.
+- **Trên slide (đã rút gọn):**
+  - **Phone app:** gửi 6 lần chạm (thời gian + vị trí), nhận lại quyết định + lý do.
+  - **Innate API (FastAPI, chỉ CPU), 4 việc:** Extract (24 con số mỗi lần nhập PIN) → Check (bot? phát lại? đúng chủ? 2 LightGBM + khoảng cách) → Fuse (một điểm rủi ro 0–1) → Explain & learn (lý do; hồ sơ chỉ cập nhật sau một lần Allow chắc chắn).
+  - **Postgres:** hồ sơ, phiên, lịch sử để bắt phát lại. **2 mô hình trong bộ nhớ:** 0,4 MB, nạp một lần.
   - **Lựa chọn thiết kế:** LightGBM (nhanh trên CPU, 0,4 MB) · bộ đọc cây tự viết (Vercel thiếu libgomp) · luật + ML (lý do đọc được) · không lưu chữ gõ · API không giữ trạng thái (trạng thái nằm trong Postgres).
+- **Nếu hỏi chi tiết:** `POST /v1/sessions` gửi `pin_taps × 6` (key, t_down, t_up, x, y, key_cx, key_cy), `fields` (t, kind, n: không có chữ), `recipient_is_new`, `amount`. `POST /v1/sessions/{id}/score` chạy `features.extract` → `human.score` → `replay.is_replay` → `owner.score` → `fusion.fuse` → `explain` → `owner.update`. Trung vị 3,7 ms.
 - **Nếu hỏi:** app thử có gửi nhãn phím. Toạ độ cũng đủ suy ra phím, nên SDK thật phải mã hoá đường truyền và chạy trong hạ tầng của ví.
 
 ### 6. 05 AI: "Two models and a profile that adapts"
@@ -91,17 +91,21 @@ File trong thư mục này:
 - **Đừng nói:** "sau 100 lần chuyển thì đạt 92%". Trục ngang là **số lần đăng ký**, đo trên **bàn phím máy tính (CMU)**.
 
 ### 7. 06 Innovation & challenges: "What is new, and what was hard"
-- **Trên slide:** bảng so sánh BioCatch / BehavioSec / TypingDNA / Innate và 5 thử thách kỹ thuật:
+- **Bảng so sánh** BioCatch / BehavioSec / TypingDNA / Innate, 4 tiêu chí chọn để làm nổi điểm mạnh của Innate:
+  1. Kiểm tra hành vi, không chỉ PIN: cả bốn đều có.
+  2. Làm riêng cho bước nhập PIN: ba bên kia một phần, Innate có.
+  3. Chốt chặn khi Face ID hỏng: chỉ Innate.
+  4. Mã nguồn mở, test ai cũng chạy lại được: chỉ Innate.
+- **4 thử thách kỹ thuật:**
   1. LightGBM không chạy được trên Vercel → tự viết bộ đọc cây, kết quả lệch dưới 1e-9.
   2. Chỉ có 5–10 lần nhập lúc cài đặt → thống kê dân số (population prior) bù chỗ thiếu.
-  3. Không có dữ liệu gõ tiếng Việt → dùng câu tiếng Anh, dựa trên dữ liệu Aalto.
-  4. Lực nhấn trên điện thoại không tin được → chỉ dùng thời gian và vị trí chạm.
-  5. Mô hình sâu cần GPU và torch → bản chạy thật dùng LightGBM, mô hình sâu để ở phần nghiên cứu.
+  3. Lực nhấn trên điện thoại không tin được → chỉ dùng thời gian và vị trí chạm.
+  4. Mô hình sâu quá nặng cho ~4 ms → bản chạy thật dùng LightGBM, mô hình sâu để ở phần nghiên cứu.
 - **Đừng nói:** "đối thủ không có". Ô trống nghĩa là không tìm thấy trong tài liệu công khai.
 
 ### 8. 07 Evaluation & feasibility: "Tested on PIN entries from 97 people"
 - **Trên slide:**
-  - 89/100 lần chủ máy không bị hỏi · 27/100 người lạ có PIN vẫn lọt · 100% bot đơn giản bị giữ.
+  - 89/100 lần chủ máy không bị hỏi (phần còn lại chủ yếu chỉ gõ một câu ngắn) · 27/100 người lạ có PIN vẫn lọt (73 bị hỏi lại hoặc giữ) · 100% bot đơn giản bị giữ (nhịp đều, nhịp có nhiễu, phát lại sai lệch ≤10%).
   - Tấn công khó: 89% / 43% / 18%.
   - Chi phí: 3,7 ms, khoảng 1,6 CPU-giờ cho 1 triệu giao dịch, không cần GPU.
   - Chưa đo: người lạ trên chính máy chủ, malware thật, tải thật.
@@ -109,13 +113,11 @@ File trong thư mục này:
 ### 9. 08 Future work · planned: "Next: inside MoMo's transfer flow"
 - **Trên slide:**
   - Luồng của MoMo: Recipient, amount → Face ID (qua thì chuyển) → **PIN pad (SDK Innate đọc nhịp chạm)** → **MoMo risk engine (điểm Innate là một đầu vào)**. Chỗ Innate cắm vào: SDK native + dịch vụ chấm điểm trong hạ tầng MoMo, dữ liệu ở Việt Nam.
-  - **Hạn chế hôm nay → bước tiếp:**
-    - web app → SDK Kotlin/Swift;
-    - dữ liệu công khai cấm thương mại → dữ liệu MoMo có đồng ý, huấn luyện lại;
-    - người lạ thử trên máy khác → thử trên chính máy chủ;
-    - bot tự sinh → malware thật và bot accessibility;
-    - bot biết nhịp chủ, chặn 18% → thêm tín hiệu thiết bị và phiên;
-    - câu tiếng Anh → tiếng Việt Telex/VNI khi có dữ liệu.
+  - **Next steps (4 thẻ, mỗi thẻ ghi hôm nay đang ở đâu):**
+    - Native SDK on the PIN pad (hôm nay: app web của nhóm);
+    - Retrain on consented data (hôm nay: dữ liệu công khai, cấm thương mại);
+    - Real malware, own phone (hôm nay: bot của nhóm, người lạ thử trên máy khác);
+    - Stop rhythm-aware bots (hôm nay: chặn 18%).
   - **Lộ trình:** Shadow (chỉ ghi log, 4–8 tuần) → Recalibrate → A/B 1–5% → Expand. Theo dõi số lần phải quét mặt thêm, số vụ gian lận bắt được, số cuộc gọi hỗ trợ.
 - **Khi nói:** đây là **kế hoạch, chưa làm**. Thông tin về app MoMo là hiểu biết của nhóm, chưa kiểm chứng.
 
@@ -137,3 +139,16 @@ File trong thư mục này:
 - **Malware bắt chước người?** Bot có nhịp giống người bị chặn 89%. Bot biết nhịp của chủ chỉ bị chặn 18%: nói thẳng.
 - **Vì sao không dùng deep learning?** Trên CPU cần chạy dưới 5 ms và không gửi dữ liệu ra ngoài. Mô hình sâu (E32) tốt hơn trong nghiên cứu nhưng chưa có đường chạy không cần torch.
 - **Hai mô hình huấn luyện thế nào?** LightGBM 200 cây. Mô hình người/bot: người thật StrokePIN so với 4 loại bot của nhóm. Mô hình chủ máy: cùng PIN, chủ so với người khác.
+
+
+## Đối chiếu góp ý mentor (09/12)
+
+| Góp ý | Ở đâu trong deck |
+|---|---|
+| Innate nằm ở bước nào so với Face ID | Trang 3 "When Innate runs" + trang 9 luồng chuyển tiền |
+| Thấy full luồng xử lý (người nhận mới, số tiền, hành vi PIN) | Trang 4 user flow 1-2-3, trang 6 trọng số 40/35/15/10 |
+| Học theo thời gian, có biểu đồ | Trang 6: 38 → 92%, 59 → 80% |
+| Hỏi lại có bất tiện không | Trang 8: 89/100 không bị hỏi, phần còn lại chủ yếu một câu ngắn; trang 6: giảm dần khi hồ sơ học |
+| Liệt kê yếu tố hành vi (điểm chạm, lệch trái phải, tốc độ) | Trang 4: 24 con số; nói rõ là vị trí, không phải lực |
+| Cite các nghiên cứu | Dòng Sources ở trang 2-9; Aalto (Palin et al., 2019) ở trang 4 |
+| Thuật toán mượt hơn, deep learning | Trang 7, thử thách 4 |
