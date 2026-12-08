@@ -136,6 +136,6 @@ export type Action = 'allow' | 'step_up' | 'hold'
 
 export const ACTION_STYLE: Record<Action, { label: TT; dot: string; chip: string; color: string }> = {
   allow: { label: { en: 'Allow', vi: 'Cho qua' }, dot: 'bg-jade', chip: 'bg-mist text-jade-ink', color: 'var(--color-jade)' },
-  step_up: { label: { en: 'Step-up', vi: 'Xác thực thêm' }, dot: 'bg-stepup', chip: 'bg-stepup/20 text-[#7a5717]', color: 'var(--color-stepup)' },
+  step_up: { label: { en: 'Ask again', vi: 'Xác thực thêm' }, dot: 'bg-stepup', chip: 'bg-stepup/20 text-[#7a5717]', color: 'var(--color-stepup)' },
   hold: { label: { en: 'Hold', vi: 'Giữ lệnh' }, dot: 'bg-hold', chip: 'bg-hold/15 text-[#8c3a30]', color: 'var(--color-hold)' },
 }

@@ -438,7 +438,7 @@ export function Privacy() {
   const items: [TT, TT][] = [
     [{ en: 'Rhythm, not content', vi: 'Nhịp, không phải nội dung' }, { en: 'The SDK sends touch timing and geometry. No screen recording, no text you type (only when keys go down and up), no pressure readings.', vi: 'SDK chỉ gửi thời điểm và toạ độ chạm. Không quay màn hình, không ghi nội dung ô nhập, không đọc lực nhấn.' }],
     [{ en: 'Consent first', vi: 'Đồng ý trước' }, { en: "Behavioral data is treated as sensitive biometric data under Vietnam's 2025 Personal Data Protection Law, collected only with explicit consent.", vi: 'Dữ liệu hành vi được xem là dữ liệu sinh trắc nhạy cảm theo Luật Bảo vệ dữ liệu cá nhân 2025, chỉ thu khi người dùng đồng ý rõ ràng.' }],
-    [{ en: 'Suggests, never locks', vi: 'Đề xuất, không khoá' }, { en: 'Innate recommends allow, step-up or hold. The partner and the person stay in control of the final call.', vi: 'Innate đề xuất cho qua, xác thực thêm hoặc giữ lệnh. Đối tác và người dùng giữ quyền quyết định cuối cùng.' }],
+    [{ en: 'Suggests, never locks', vi: 'Đề xuất, không khoá' }, { en: 'Innate recommends allow, ask again or hold. The partner and the person stay in control of the final call.', vi: 'Innate đề xuất cho qua, xác thực thêm hoặc giữ lệnh. Đối tác và người dùng giữ quyền quyết định cuối cùng.' }],
     [{ en: 'AI that shows its work', vi: 'AI có giải trình' }, { en: 'Every score ships with reason codes. Language models write case summaries for analysts; they are never on the decision path.', vi: 'Mỗi điểm số đi kèm mã lý do. Mô hình ngôn ngữ chỉ viết tóm tắt cho chuyên viên, không bao giờ nằm trên đường ra quyết định.' }],
   ]
   return (
