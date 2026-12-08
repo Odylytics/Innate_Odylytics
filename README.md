@@ -50,13 +50,13 @@ The lock is the wallet's own policy acting on Innate's recommendation ([flow](do
 
 ## Measured results
 
-All numbers come from public data of other people (StrokePIN, Aalto, CMU DSL), **not yet from our own users**, and all bots are generator-made. Details and caveats: [`research/EXPERIMENTS.md`](research/EXPERIMENTS.md).
+All numbers come from public data of other people (StrokePIN, Aalto, CMU DSL), **not yet from our own users**, and all bots are generator-made. Details and caveats: [`research/EXPERIMENTS.md`](research/EXPERIMENTS.md). Whole-system figures are the "Two gates" table of [E29](research/results/e29_cv_end_to_end.md) (A = 0.35, gates on); its other tables use the stricter A = 0.25.
 
 | Question | Result |
 |---|---|
-| Whole system, 97 people, 5-fold split by person | The owner passes silently **77%** of the time (22% get one extra check, 1% is held). Someone who knows the PIN gets through **17%** (a PIN alone: 100%). Naive bots and replays up to 10% noise: **100% held** |
+| Whole system, 97 people, 5-fold split by person, the rule the live API runs | The owner passes silently **89%** of the time (about 10% get one extra check, 1% is held). Someone who knows the PIN gets through **27%** (a PIN alone: 100%). Naive bots and replays up to 10% noise: **100% held** |
 | Owner match alone, attacker knows the PIN | Error rate (EER) 0.160 to **0.140** with the learned model; impostors accepted at 5% owner rejection: 0.549 to **0.316** |
-| Weak spots | Replay with 15-30% noise passes 27-56%; a bot that knows the victim's template passes 77-89% |
+| Weak spots | Same rule: replay with 15% noise passes 57%; a bot that knows the victim's template passes 82% |
 | Latency (local) | `/score` p50 3.7 ms |
 
 The owner signal is weaker than papers suggest: use it to trigger step-up, never as a gate. Known limits (adaptive attackers, no re-enrolment flow, web SDK blind spots, interim models) are listed in [`CLAUDE.md`](CLAUDE.md) and the docs.
@@ -67,25 +67,12 @@ The owner signal is weaker than papers suggest: use it to trigger step-up, never
 |---|---|
 | `backend/` | FastAPI scoring service, scoring core (`app/scoring/`), tests |
 | `attacker/` | Bot simulator (4 tactics) and real-phone `adb` attack |
-| `web/` | Landing page, demo wallet, guided story, data-collection page (one Vite app) |
+| `web/` | Landing page, demo wallet, guided story, Try it phone app (one Vite app) |
 | `sdk/` | Phone text-input recorder and keyboard probe |
 | `research/` | Experiments E1-E35 with code and result tables |
-| `submission/`, `tools/` | Generated hand-in pack and its build scripts |
+| `submission/`, `tools/` | Final-round deck (`submission/Final/`), first-round hand-in pack and build scripts |
 | `dl/` | Research-only deep model (not in the product) |
 | `docs/` | Plans, positioning, research notes, brand kit |
-
-## Measured results
-
-All numbers come from public data of other people (StrokePIN, Aalto, CMU DSL), **not yet from our own users**, and all bots are generator-made. Details and caveats: [`research/EXPERIMENTS.md`](research/EXPERIMENTS.md).
-
-| Question | Result |
-|---|---|
-| Owner match, 97 people, attacker knows the PIN | EER 0.160 to **0.140** with the learned model; false-accept at FRR 5%: 0.549 to **0.316** |
-| Whole system (E29, 5-fold CV by person) | owner allowed 77%; PIN-knowing stranger allowed **17%**; naive bots and replay up to +-10% noise: **100% held** |
-| Adaptive attackers | replay with +-15-30% noise allowed 27-56%; a bot that knows the victim's template allowed 77-89% |
-| Latency (local) | `/score` p50 3.7 ms |
-
-The owner signal is weaker than papers suggest: use it to trigger step-up, never as a gate. Known limits (adaptive attackers, no re-enrolment flow, web SDK blind spots, interim models) are listed in [`CLAUDE.md`](CLAUDE.md) and the docs.
 
 ## Quick start
 
@@ -94,7 +81,7 @@ Python 3.11+, Node 20+ and [`uv`](https://docs.astral.sh/uv/).
 ```bash
 cd backend && uv sync --extra ml
 uv run uvicorn app.main:app --reload --port 8000   # Swagger at /docs, local key: demo-key
-uv run pytest -q                                   # 87 tests
+uv run pytest -q                                   # 89 tests
 cd ../attacker && uv sync && uv run pytest -q      # bot simulator, 8 tests
 cd .. && node --test sdk/innate-compose.test.js    # phone input SDK, 4 tests
 cd web && npm install && npm test && npm run dev   # website + demo wallet, 13 tests
