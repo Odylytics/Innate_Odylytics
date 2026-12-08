@@ -102,7 +102,7 @@ function Panel({ step }: { step: number }) {
         ))}
         <div className="flex items-center justify-between rounded-xl border border-stepup/40 bg-stepup/10 px-4 py-3">
           <span className="text-sm text-canvas/80">{l({ en: 'risk', vi: 'rủi ro' })} 0.47 →</span>
-          <span className="font-mono text-sm font-semibold text-stepup">step_up</span>
+          <span className="font-mono text-sm font-semibold text-stepup">{l({ en: 'Ask again', vi: 'Xác thực thêm' })}</span>
         </div>
       </div>
     )
