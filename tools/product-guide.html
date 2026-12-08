@@ -8,17 +8,17 @@
 html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font:12.5px/1.5 'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--cloud);width:210mm;height:297mm;overflow:hidden;position:relative}
 .top{background:var(--ink);color:#fff;padding:8mm 15mm 6mm;position:relative;overflow:hidden}
-.top .sg{position:absolute;right:-18mm;top:-22mm;width:80mm;height:80mm;opacity:1}
+.top .sg{position:absolute;right:0;top:0;width:55mm;height:100%}
 .top .sg svg{width:100%;height:100%}
-.top h1{font:600 20px/1.2 'Sora',sans-serif;margin-top:6mm;max-width:130mm;letter-spacing:-.01em;position:relative}
+.top h1{font:600 20px/1.2 'Sora',sans-serif;margin-top:4mm;max-width:130mm;letter-spacing:-.01em;position:relative}
 .top .team{margin-top:3mm;color:rgba(255,255,255,.72);font-size:11.5px;position:relative}
 .main{padding:5mm 15mm 0}
-.lbl{font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:7px;margin:5mm 0 2mm}
+.lbl{font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:7px;margin:3.2mm 0 1.8mm}
 .lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--jade)}
 table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:1px solid var(--stone);border-radius:10px;overflow:hidden}
 td{padding:7px 12px;border-bottom:1px solid var(--stone);vertical-align:top}tr:last-child td{border-bottom:0}
 td:first-child{width:30%;font-family:'Sora',sans-serif;font-weight:600;font-size:11.5px;background:var(--mist)}
-code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:var(--cloud);border:1px solid var(--stone);padding:0 4px;border-radius:4px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:var(--cloud);border:1px solid var(--stone);padding:0 4px;border-radius:4px;text-transform:none;letter-spacing:0}
 b.u{font-family:'Sora',sans-serif;font-weight:600;font-size:13px}
 ol{list-style:none;counter-reset:n}ol li{counter-increment:n;position:relative;padding:0 0 7px 30px}
 ol li::before{content:counter(n);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:600 11px/20px 'Sora';text-align:center}
@@ -27,7 +27,7 @@ ol li::before{content:counter(n);position:absolute;left:0;top:0;width:20px;heigh
 .dec i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
 .dec b{font-family:'Sora',sans-serif;font-weight:600}
 ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}ul li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--jade)}
-.qr{width:30mm;height:30mm;border:1px solid var(--stone);border-radius:8px;overflow:hidden;flex:none}.qr svg{width:100%;height:100%;display:block}
+.qr{width:27mm;height:27mm;border:1px solid var(--stone);border-radius:8px;overflow:hidden;flex:none}.qr svg{width:100%;height:100%;display:block}
 .try{display:flex;gap:6mm;align-items:center;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:4mm 5mm}
 .try table{border:0;border-radius:0}.try td{border:0;padding:2px 0;background:none}.try td:first-child{width:24%;font-size:11px;background:none;color:var(--teal)}
 .pw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft);margin-top:9px}.pw img{height:20px}
@@ -38,13 +38,13 @@ ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}u
 .stp .hd{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .stp .hd i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font:600 10.5px/18px 'Sora';text-align:center;flex:none}
 .stp .hd b{font-family:'Sora',sans-serif;font-weight:600;font-size:11.5px}
-.stp .im{height:15mm;border-radius:6px;overflow:hidden;background:#0d1b2a;display:flex;align-items:flex-start;justify-content:center}
+.stp .im{height:23mm;border-radius:6px;overflow:hidden;background:#fff;border:1px solid var(--stone);display:flex;align-items:flex-start;justify-content:center}
 .stp .im img{width:100%;height:100%;object-fit:contain;display:block}
 .stp p{font-size:10px;line-height:1.38;margin-top:6px;color:var(--soft)}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}.res .dc{display:flex;flex-direction:column;gap:5px}.res .dc div{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:0 10px;font-size:10.4px;line-height:1.35;color:var(--soft)}.res .dc i{flex:none;width:9px;height:9px;border-radius:50%}.res .dc b{color:var(--ink)}
 .res figure{display:flex;flex-direction:column;justify-content:center;margin:0;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:6px}
 .res img{width:100%;display:block;border-radius:5px}
-.res figure img{width:46%;margin:0 auto}
+.res figure img{width:100%;margin:0 auto}
 .res figcaption{text-align:center;font-size:10.4px;line-height:1.35;color:var(--soft);margin-top:5px}
 .res figcaption b{color:var(--ink)}
 .dotk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
@@ -60,12 +60,12 @@ ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}u
 .legend b{color:var(--ink)}
 </style></head>
 <body>
-<div class="top"><div class="sg">@GESTURE@</div><div style="display:flex;align-items:center;gap:16px;position:relative">@LOCK_DARK_34@<span style="width:1px;height:26px;background:rgba(255,255,255,.25)"></span><span style="font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:9px">Powered by <img src="@ASSETS@/odylytics-on-dark.png" style="height:22px" alt="Odylytics"></span></div>
+<div class="top"><div class="sg"><svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="none" stroke="#11B88F" stroke-width=".8" opacity=".55"><path d="M0 196 C 110 186, 170 60, 400 70"/><path d="M0 187 C 110 175, 170 55, 400 61"/><path d="M0 178 C 110 164, 170 50, 400 52"/><path d="M0 169 C 110 153, 170 45, 400 43"/><path d="M0 160 C 110 142, 170 40, 400 34"/><path d="M0 151 C 110 131, 170 35, 400 25"/><path d="M0 142 C 110 120, 170 30, 400 16"/><path d="M0 133 C 110 109, 170 25, 400 7"/><path d="M0 124 C 110 98, 170 20, 400 -2"/><path d="M0 115 C 110 87, 170 15, 400 -11"/><path d="M0 106 C 110 76, 170 10, 400 -20"/></svg></div><div style="display:flex;align-items:center;gap:16px;position:relative">@LOCK_DARK_34@<span style="width:1px;height:26px;background:rgba(255,255,255,.25)"></span><span style="font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:9px">Powered by <img src="@ASSETS@/odylytics-on-dark.png" style="height:22px" alt="Odylytics"></span></div>
 <h1>Your behavior is your signature.</h1>
-<div class="team">Human verification for wallet transfers · Product guide · Team Odylytics · MoMo Tech Contest 2026</div></div>
+<div class="team">Silent human verification for every transfer · Product guide · Team Odylytics · MoMo Tech Contest 2026</div></div>
 <div class="main">
 <div class="lbl" style="margin-top:0">The idea in 20 seconds</div>
-<div class="idea"><p><b>Everyone taps a PIN in their own rhythm:</b> how long the finger stays down, the gap between taps, where it lands. Innate learns the owner's pattern and checks it on every transfer. A bot, or someone who only knows the PIN, does not match: Innate asks for one more check or holds the transfer. Rules + LightGBM, trained on real people and simulated bots.</p>
+<div class="idea"><p><b>Everyone taps a PIN in their own rhythm:</b> how long the finger stays down, the gap between taps, where it lands. Innate learns the owner's pattern and checks it on every transfer. A bot, or someone who only knows the PIN, usually does not match: Innate asks for one more check or holds the transfer. Rules + LightGBM, trained on real people and simulated bots.</p>
 <div>@MECH@<div class="cap"><span class="lg" style="background:#0F4F4C;margin-left:0"></span>Person A<span class="lg" style="background:#11B88F"></span>Person B · same PIN, real recordings</div></div></div>
 <div class="lbl">Open the product</div>
 <div class="try"><div class="qr"><a href="@WEB_URL@">@QR@</a></div>
@@ -79,22 +79,22 @@ ul{list-style:none}ul li{position:relative;padding-left:16px;margin-bottom:4px}u
 <div class="steps ph">
 <div class="stp"><div class="hd"><i>1</i><b>Sign up</b></div><p>Scan the QR, choose <b>Test our product</b>, sign up with an email and a new password.</p></div>
 <div class="stp"><div class="hd"><i>2</i><b>Set your rhythm</b></div><p>Make up a 6-digit practice PIN, type it 5 to 10 times. Then copy 3 short sentences shown on screen.</p></div>
-<div class="stp"><div class="hd"><i>3</i><b>Send money</b></div><p>Confirm with your PIN. Innate answers allow, step_up or hold. No real money moves.</p></div>
-<div class="stp"><div class="hd"><i>4</i><b>Hand it over</b></div><p>Give the phone to someone who knows your PIN and send again: they get a sentence to copy.</p></div>
+<div class="stp"><div class="hd"><i>3</i><b>Send money</b></div><p>Confirm with your PIN. Innate answers Allow, Ask again or Hold. No real money moves.</p></div>
+<div class="stp"><div class="hd"><i>4</i><b>Hand it over</b></div><p>Give the phone to someone who knows your PIN and send again: they are usually asked to copy a sentence, or held.</p></div>
 </div>
 <p class="tip"><b>Locked?</b> A code goes to your email: after 5 wrong PINs it lets you set a new PIN, after a hold it unlocks.</p>
 <div class="lbl">Demo wallet on a computer, 2 minutes: open <a href="@WEB_URL@/#/demo" style="color:inherit"><code style="font-size:10.5px">@WEB_URL@/#/demo</code></a></div>
 <div class="steps" style="grid-template-columns:repeat(2,1fr)">
 <div class="stp"><div class="hd"><i>1</i><b>Play a case</b></div><div class="im"><img src="@ASSETS@/shots/cases-zoom.png" alt="Two cases to try"></div><p>Press <b>Malware taps the PIN</b> or <b>Thief who knows the PIN</b> and watch the decision change.</p></div>
-<div class="stp"><div class="hd"><i>2</i><b>Or just watch</b></div><div class="im"><img src="@ASSETS@/shots/story-modal.png" alt="Guided story"></div><p>Open <code>/#/demo?story=1</code>: two cases, 6 steps each, about 75 seconds.</p></div>
+<div class="stp"><div class="hd"><i>2</i><b>Or just watch</b></div><div class="im"><img src="@ASSETS@/shots/story-modal.png" alt="Guided story"></div><p>Open <code>/#/demo?story=1</code>: case 1, then it offers case 2. About 50 seconds each.</p></div>
 </div>
 <div class="lbl">Read the result: every answer comes with reasons</div>
 <div class="res">
-<figure><img src="@ASSETS@/shots/decision-hold.png" alt="Hold decision with reasons"><figcaption>Example answer: <b>hold</b>, with the reasons in plain words.</figcaption></figure>
+<figure><img src="@ASSETS@/shots/decision-hold.png" alt="Hold decision with reasons"><figcaption>Example answer: <b>Hold</b>, with the reasons in plain words.</figcaption></figure>
 <div class="dc">
-<div><i style="background:#11B88F"></i><span><b>allow</b>: the owner's own rhythm. Nothing changes for the user.</span></div>
-<div><i style="background:#F5B941"></i><span><b>step_up</b>: rhythm differs. Copy a new sentence; one miss locks.</span></div>
-<div><i style="background:#FF7A6B"></i><span><b>hold</b>: machine-like rhythm. Locks; code sent by email.</span></div>
+<div><i style="background:#11B88F"></i><span><b>Allow</b>: the owner's own rhythm. Nothing changes for the user.</span></div>
+<div><i style="background:#F5B941"></i><span><b>Ask again</b>: rhythm differs. Copy a new sentence; one miss locks.</span></div>
+<div><i style="background:#FF7A6B"></i><span><b>Hold</b>: machine-like rhythm. Locks; code sent by email.</span></div>
 </div>
 </div>
 <p class="note">Fictional wallet UI and characters. Innate is a risk signal, not a replacement for PIN, OTP or face. It stores timing, coordinates and event types, never a real PIN or text; with consent the phone page also keeps name, email, a practice PIN and the key timing of copied sentences. Email is a temporary recovery channel. Code MIT; models CC BY-NC-SA 4.0.</p>
