@@ -185,7 +185,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
     T(s, d, { x: RX + 0.74, y: y + 0.38, w: RW - 0.86, h: 0.25, fontSize: 11.5 })
     T(s, m, { x: RX + 0.74, y: y + 0.65, w: RW - 0.86, h: 0.24, fontSize: 10.5, bold: true, color: TEAL })
   })
-  s.addImage({ path: A + 'qr-innate.png', x: RX, y: 4.86, w: 1.76, h: 1.76, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
+  s.addImage({ path: A + 'qr-innate-round.png', x: RX, y: 4.86, w: 1.76, h: 1.76, altText: 'QR code for innate.odylytics.com', hyperlink: { url: 'https://' + URL } })
   T(s, 'Try it live.\nTry to break it.', { x: RX + 2.0, y: 5.25, w: RW - 2.0, h: 0.65, fontFace: H, fontSize: 14, bold: true })
   T(s, URL, { x: RX + 2.0, y: 6.02, w: RW - 2.0, h: 0.28, fontSize: 11.5, bold: true, color: TEAL, hyperlink: { url: 'https://' + URL } })
   src(s, 'Yao & Wang, StrokePIN, IEEE TDSC 2026; K. Killourhy, R. Maxion, “Comparing anomaly-detection algorithms for keystroke dynamics”, DSN 2009; A. Acien et al., “BeCAPTCHA”, Eng. Appl. of AI, 2021; H. Khan et al., ACM MobiSys, 2018.')
@@ -427,7 +427,7 @@ const cap = (s, text, x, y, w, dark) => T(s, text.toUpperCase(), { x, y, w, h: 0
   const QX = 9.12, QW = 3.46
   card(s, QX, 2.15, QW, 2.6, MIST)
   card(s, QX + 0.18, 2.33, 1.5, 1.5, 'FFFFFF')
-  s.addImage({ path: A + 'qr-innate.png', x: QX + 0.24, y: 2.39, w: 1.38, h: 1.38, altText: 'QR code for ' + URL, hyperlink: { url: 'https://' + URL } })
+  s.addImage({ path: A + 'qr-innate-round.png', x: QX + 0.24, y: 2.39, w: 1.38, h: 1.38, altText: 'QR code for ' + URL, hyperlink: { url: 'https://' + URL } })
   T(s, 'Scan.\nTry it.\nBreak it.', { x: QX + 1.88, y: 2.55, w: 1.45, h: 1.1, fontFace: H, fontSize: 17, bold: true })
   T(s, URL, { x: QX + 0.18, y: 3.93, w: QW - 0.3, h: 0.25, fontFace: H, fontSize: 11.5, bold: true, color: TEAL })
   T(s, 'github.com/Odylytics/Innate_Odylytics', { x: QX + 0.18, y: 4.2, w: QW - 0.3, h: 0.22, fontSize: 10.5, bold: true })
