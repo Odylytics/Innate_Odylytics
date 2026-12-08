@@ -43,6 +43,8 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 | Design system and frontend shell | **Movago web demo by team Odylytics** (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, ... | Own work, earlier project | **Declared as a pre-existing asset** (see `web/README.md`). All Innate content, wallet, SDK, API client, pages and line art are new |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Third-party commercial template | Grid, spacing, shapes only; no Movora images, logos or text |
 | Sound | Generated in the browser with the Web Audio API (`web/src/sound.ts`), no audio files | n/a | |
+| Team photos (`tools/assets/team/`, also inside the final deck) | Photos of the team members | All rights reserved by the people pictured; **not** covered by MIT | Final pitch deck only |
+| HCMUT and UTS logos (`tools/assets/hcmut.png`, `uts.png`) | The universities | Their trademarks; not covered by MIT | Shows the members' universities |
 | MoMo | No MoMo logo, name or UI is used | n/a | Contest rule |
 
 ## 4. AI tools

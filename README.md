@@ -69,7 +69,7 @@ The owner signal is weaker than papers suggest: use it to trigger step-up, never
 | `attacker/` | Bot simulator (4 tactics) and real-phone `adb` attack |
 | `web/` | Landing page, demo wallet, guided story, data-collection page (one Vite app) |
 | `sdk/` | Phone text-input recorder and keyboard probe |
-| `research/` | Experiments E1-E32 with code and result tables |
+| `research/` | Experiments E1-E35 with code and result tables |
 | `submission/`, `tools/` | Generated hand-in pack and its build scripts |
 | `dl/` | Research-only deep model (not in the product) |
 | `docs/` | Plans, positioning, research notes, brand kit |

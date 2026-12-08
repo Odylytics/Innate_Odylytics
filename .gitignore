@@ -4,3 +4,11 @@ submission/Document/Innate-source-code.zip
 
 # training logs
 research/finetune/*.log
+
+# local files, not part of the project
+.DS_Store
+~$*
+submission/Final/old/
+docs/submission/final-pitch-draft.md
+Brochure v2 /
+Innate_Brochure.zip
