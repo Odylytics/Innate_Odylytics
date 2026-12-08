@@ -102,11 +102,11 @@ File trong thư mục này:
   2. Làm riêng cho bước nhập PIN: ba bên kia một phần, Innate có.
   3. Chốt chặn khi Face ID hỏng: chỉ Innate.
   4. Mã nguồn mở, test ai cũng chạy lại được: chỉ Innate.
-- **4 thử thách kỹ thuật:**
-  1. LightGBM không chạy được trên Vercel → tự viết bộ đọc cây, kết quả lệch dưới 1e-9.
-  2. Chỉ có 5–10 lần nhập lúc cài đặt → thống kê dân số (population prior) bù chỗ thiếu.
-  3. Lực nhấn trên điện thoại không tin được → chỉ dùng thời gian và vị trí chạm.
-  4. Mô hình sâu quá nặng cho ~4 ms → bản chạy thật dùng LightGBM, mô hình sâu để ở phần nghiên cứu.
+- **4 thử thách (Challenge → What we do), nói theo góc người dùng, không sa vào kỹ thuật:**
+  1. False alarms on owner → more data: chủ máy vẫn có lúc bị hỏi lại nhầm (E29: ~11/100 lần); muốn chính xác hơn cần thêm dữ liệu thật để căn ngưỡng.
+  2. PIN-knowers slip by → typing check: 27/100 người lạ biết PIN vẫn lọt; ai bị nghi phải gõ lại một câu ngắn.
+  3. New user, few taps → crowd baseline: người mới chỉ có 5–10 lần nhập; dùng thống kê của nhiều người (population prior) bù chỗ thiếu.
+  4. No real wallet data → consented trial: mới đo trên dữ liệu nghiên cứu công khai; đang thu dữ liệu có đồng ý qua trang Try it.
 - **Đừng nói:** "đối thủ không có". Ô trống nghĩa là không tìm thấy trong tài liệu công khai.
 
 ### 8. 07 Evaluation & feasibility: "Tested on PIN entries from 97 people"
