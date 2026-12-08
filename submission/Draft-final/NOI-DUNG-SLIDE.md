@@ -14,7 +14,7 @@ File trong thư mục này:
 | Vấn đề ở bản trước | Sửa thế nào |
 |---|---|
 | 11 trang: bìa, 9 trang nội dung, trang cảm ơn | Bỏ trang demo riêng, còn **10 trang**. Demo làm trên điện thoại thật khi trang cảm ơn (có QR, thành viên) đang chiếu |
-| Demo nằm ở trang 5, trong khi hướng dẫn của ban tổ chức (8/12) muốn **kết thúc bằng live demo** | Demo chuyển xuống cuối, khi trang 10 đang chiếu |
+| Demo nằm ở trang 5, trong khi hướng dẫn của ban tổ chức (8/12) muốn **kết thúc bằng live demo** | Demo chuyển xuống cuối, khi trang 10 đang chiếu. **Đổi lại (08/12):** demo ngay ở trang 4 Signals & flow, vừa giải thích luồng vừa làm thật; trang 10 chỉ còn lời kết |
 | Slide ghi "no digits" / "no digits sent" là **sai**: payload thật có `key` (nhãn phím) và `key_cx/key_cy` | Đã bỏ. Trang 5 ghi đúng payload |
 | Trang kiến trúc toàn hộp to, trống, không thấy kỹ thuật | Vẽ lại gọn: app gửi gì / nhận gì, 4 việc trong API, Postgres, 2 mô hình trong bộ nhớ (chi tiết hàm để dành cho Q&A) |
 | Trang MoMo lặp lại Allow / Ask again / Hold, chưa rõ cắm vào đâu | Vẽ lại: luồng chuyển tiền của MoMo, chỉ rõ chỗ Innate cắm vào, bảng hạn chế → bước tiếp, lộ trình |
@@ -37,13 +37,13 @@ File trong thư mục này:
 | 1 | Project Introduction | Bìa | 0:20 |
 | 2 | Problem | 01 Problem | 0:50 |
 | 3 | Solution overview | 02 Solution: khi nào Innate chạy | 0:50 |
-| 4 | Solution (product + technical) | 03 Signals & flow | 0:50 |
+| 4 | Solution (product + technical) + **live demo** | 03 Signals & flow | 3:20 (0:50 + demo 2:30) |
 | 5 | Architecture, data flow, design choices | 04 Architecture & data flow | 0:50 |
 | 6 | AI application | 05 AI | 0:50 |
 | 7 | Innovation & engineering challenges | 06 Innovation & challenges | 0:50 |
 | 8 | Evaluation & feasibility | 07 Evaluation & feasibility | 0:50 |
 | 9 | Future work + giá trị cho MoMo (dự định) | 08 Future work · planned | 0:50 |
-| 10 | Live demo & Q&A | Thank you (demo trên điện thoại thật) | 3:00 |
+| 10 | Kết & Q&A | Thank you | 0:30 |
 
 ---
 
@@ -74,6 +74,12 @@ File trong thư mục này:
   - **24 con số:** 6 thời gian giữ phím, 5 khoảng giữa hai lần chạm, 12 độ lệch điểm chạm (x, y), 1 tổng thời gian.
   - Luồng 1-2-3: PIN → Allow / Ask again / Hold → nếu Ask again thì chép một câu tiếng Anh → Allow hoặc Hold.
 - **Khi nói:** **không đo lực nhấn**. "Lệch trái/phải" là **vị trí** ngón tay, không phải lực.
+- **Live demo ngay tại trang này (2:30), trên điện thoại thật:**
+  1. Chủ máy chuyển 500k cho người đã lưu → Allow.
+  2. Bấm "Giả lập bot tấn công" → Hold.
+  3. Đưa máy cho giám khảo gõ cùng PIN.
+- **Nói trước khi demo:** đây là xác suất, người lạ vẫn có thể lọt (khoảng 27/100). Nếu chính chủ bị hỏi lại thì chép câu là xong, đúng thiết kế.
+- Có video dự phòng. Không hardcode kết quả.
 
 ### 5. 04 Architecture & data flow: "From six taps to a decision in ~4 ms"
 - **Trên slide (đã rút gọn):**
@@ -121,14 +127,9 @@ File trong thư mục này:
   - **Lộ trình:** Shadow (chỉ ghi log, 4–8 tuần) → Recalibrate → A/B 1–5% → Expand. Theo dõi số lần phải quét mặt thêm, số vụ gian lận bắt được, số cuộc gọi hỗ trợ.
 - **Khi nói:** đây là **kế hoạch, chưa làm**. Thông tin về app MoMo là hiểu biết của nhóm, chưa kiểm chứng.
 
-### 10. Thank you (trang kết chính thức) + live demo
+### 10. Thank you (trang kết chính thức)
 - **Trên slide:** 3 thành viên, QR, mốc 10 ngày, 250+ commit, 114 test.
-- **Kịch bản demo (2:30), trên điện thoại thật:**
-  1. Chủ máy chuyển 500k cho người đã lưu → Allow.
-  2. Bấm "Giả lập bot tấn công" → Hold.
-  3. Đưa máy cho giám khảo gõ cùng PIN.
-- **Nói trước khi demo:** đây là xác suất, người lạ vẫn có thể lọt (khoảng 27/100). Nếu chính chủ bị hỏi lại thì chép câu là xong, đúng thiết kế.
-- Có video dự phòng. Không hardcode kết quả.
+- **Khi nói (0:30):** giới thiệu đội, mời hội đồng quét mã tự thử và thử phá, cảm ơn, mời hỏi. Demo đã làm ở trang 4.
 
 ---
 
