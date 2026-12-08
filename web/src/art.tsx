@@ -94,7 +94,7 @@ export function ArtModels() {
 /** Step 3: one decision with three outcomes. */
 export function ArtDecide() {
   return (
-    <svg viewBox="0 0 340 300" role="img" aria-label="One input branching to allow, step-up check and hold">
+    <svg viewBox="0 0 340 300" role="img" aria-label="One input branching to allow, ask again and hold">
       <rect x="30" y="125" width="70" height="50" {...S} />
       <path d="M100 150h50M150 70v160M150 70h60M150 150h60M150 230h60" {...S} />
       <circle cx="232" cy="70" r="18" {...S} />

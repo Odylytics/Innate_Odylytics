@@ -17,7 +17,7 @@ export const dict = {
   avatarCredit: { en: 'People and companies are fictional. Illustrations: Open Peeps by Pablo Stanley (CC0).', vi: 'Nhân vật và công ty là giả tưởng. Minh họa: Open Peeps của Pablo Stanley (CC0).' },
 
   act_allow: { en: 'Allow', vi: 'Cho phép' },
-  act_step_up: { en: 'Extra check', vi: 'Xác minh thêm' },
+  act_step_up: { en: 'Ask again', vi: 'Xác minh thêm' },
   act_hold: { en: 'Hold', vi: 'Giữ lại' },
   humanScore: { en: 'Human', vi: 'Người thật' },
   ownerMatch: { en: 'Owner match', vi: 'Khớp chủ' },
