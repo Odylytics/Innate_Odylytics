@@ -1,11 +1,9 @@
-import { useT } from './i18n'
 import { T } from './ui'
 import { unlock } from './sound'
 
 // Start of the demo (#/demo?choose=1): the sample-case workspace sits dimmed behind two options.
 // Two cases (remote hijack, stolen phone); the case's start card then asks: play automatically or step through it yourself.
 export default function DemoChoice() {
-  const { t } = useT()
   return (
     <section className="choose" role="dialog" aria-modal="true" aria-labelledby="choose-title">
       <h1 id="choose-title" className="choose-title"><T k="chooseTitle" /></h1>

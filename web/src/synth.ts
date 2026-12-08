@@ -67,16 +67,14 @@ export function botSession(userId: string, pin: string, layout: Layout, t0 = 300
 export function withAccount(s: SessionIn, mode: 'set_text' | 'typed', digits: number, g?: Rng): { session: SessionIn; typing?: number[] } {
   // PIN first (unlock, as in the wallet), then the transfer step: the account is typed or filled after the last PIN tap
   const start = Math.max(...s.pin_taps.map((tp) => tp.t_up)) + 800
-  let end = start, typing: number[] | undefined
+  let typing: number[] | undefined
   const events: FieldEvent[] = []
   if (mode === 'set_text') {
     events.push({ t: start, kind: 'set_text', n: digits })
-    end = start + 1200
   } else {
     typing = Array.from({ length: digits }, () => Math.max(90, g!.gauss(280, 90)))
     let t = start
     for (const dt of typing) { t += dt; events.push({ t: r1(t), kind: 'key', n: 1, cls: 'digit' }) }
-    end = t + 1500
   }
   const fields: TextField[] = [{ name: 'recipient', events }]
   if (mode === 'set_text') fields.push({ name: 'amount', events: [{ t: start + 40, kind: 'set_text', n: 8 }] })

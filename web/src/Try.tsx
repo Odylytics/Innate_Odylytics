@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ApiError, api, reasonText, type AccountStatus, type CollectionMeta, type Score, type SessionIn, type UserStatus } from './api'
 import { MAX_ENROLL, MIN_JUDGE_ENROLL, impostorStopped } from './enrollCurve'
 import { Recorder } from './capture'

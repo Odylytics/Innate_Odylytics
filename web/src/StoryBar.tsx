@@ -178,7 +178,7 @@ function TypeText({ text, seconds, run }: { text: string; seconds: number; run: 
 /** Start gate: browsers only allow sound after a click, and it introduces the cast.
  *  It never traps the visitor: the X, Escape or a click outside closes it (`onClose`). */
 export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCase; onStart: (auto: boolean) => void; onClose: () => void }) {
-  const { t, lang } = useT()
+  const { lang } = useT()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)

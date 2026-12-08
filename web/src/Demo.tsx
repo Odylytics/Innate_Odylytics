@@ -5,10 +5,10 @@ import { navHistory, store } from './App'
 import type { Recorder } from './capture'
 import { useT } from './i18n'
 import { isMuted, play, setMuted, unlock } from './sound'
-import { STORIES, stepsOf, persona, type Act, type PersonaId, type StoryCase } from './story'
+import { STORIES, stepsOf, persona, type Act, type StoryCase } from './story'
 import { StoryPanel, StoryStart } from './StoryBar'
 import { FRIEND, OWNER, botSession, humanSession, rng, withAccount, type Layout } from './synth'
-import { T, Tx } from './ui'
+import { T } from './ui'
 import Wallet, { DEMO_PIN, type Account, type Ghost, type PayCtx } from './Wallet'
 
 type L = { en: string; vi: string }
@@ -231,7 +231,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           {story ? (
             <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
               hold={acting} started={started} onExit={() => { window.location.hash = '#/demo?choose=1' }} onDone={() => setEnded(true)}>
-              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} attempts={attempts} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
+              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
             </StoryPanel>
           ) : <>
           <section className="box" aria-live="polite">
@@ -344,7 +344,7 @@ const NEXT: Record<Score['action'], L> = {
 const STATUS: Record<Score['action'], string> = { allow: 'matched', step_up: 'sent', hold: 'discrepancy' }
 
 /** What Innate sees or does on this story step, in one frame of the same height on every step. */
-function StoryDetail({ act, outcome, enrolled, attempts, sample, busy, onNext }: { act: Act; outcome: Score | null; enrolled: number; attempts: Attempt[]; sample: SessionIn; busy: boolean; onNext: () => void }) {
+function StoryDetail({ act, outcome, enrolled, sample, busy, onNext }: { act: Act; outcome: Score | null; enrolled: number; sample: SessionIn; busy: boolean; onNext: () => void }) {
   const { t, lang, pct } = useT()
   const [denied, setDenied] = useState(false) // malware step: Hà tapped Deny (this block is remounted on every step)
   const tx = (x: L) => x[lang]
