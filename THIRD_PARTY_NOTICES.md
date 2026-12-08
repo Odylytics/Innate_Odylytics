@@ -56,4 +56,4 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 
 ## 5. Papers
 
-`papers/` (52 PDFs) is the team's reading list for the experiments. They are the property of their publishers: **not part of the submission zip** (listed with DOIs in `docs/research/paper-report.md`).
+`papers/` (52 PDFs, the team's reading list) belongs to the publishers and is **not in this repository** since 08/12/2026: it is git-ignored and kept as local copies only. Titles and DOIs are in `docs/research/paper-report.md`.
