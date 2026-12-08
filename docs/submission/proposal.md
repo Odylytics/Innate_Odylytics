@@ -1,7 +1,7 @@
 # Innate — Idea Proposal
 
 > MoMo Tech Contest 2026 · Theme: **Cybersecurity + Anti-fraud** · Brief: *Imagine the Future Workspace — Human Centered. AI Powered.*
-> Synced 27/11/2026 with the final deck (`submission/Slide/Innate-slides.pdf`); product description updated 01/12/2026. Every figure comes from [`../research/ai-research.md`](../research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
+> Synced 27/11/2026 with the final deck (`submission/Slide/Innate-slides.pdf`, first round, deleted 08/12; final deck now `submission/Final/`); product description updated 01/12/2026. Every figure comes from [`../research/ai-research.md`](../research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
 
 ## 1. Summary
 

@@ -44,7 +44,7 @@ Submitting a pre-existing product · people outside the team take part · sharin
 
 | Component | Status |
 |---|---|
-| Slides ≤ 10 pages | **Full version done** (English, team Odylytics): `submission/Slide/` (editable PPTX + PDF exported from PowerPoint + fonts). Source `tools/build_pptx.js`, built with `tools/build_submission.sh`. **Cannot be edited after submission** |
+| Slides ≤ 10 pages | **Full version done** (English, team Odylytics): `submission/Slide/` (editable PPTX + PDF exported from PowerPoint + fonts; deleted 08/12, in git history; the final-round deck is `submission/Final/`). Source `tools/build_pptx.js`, built with `tools/build_submission.sh`. **Cannot be edited after submission** |
 | Video ≤ 3 minutes | Script exists ([`video-script.md`](../submission/video-script.md)); **not filmed yet** (demo URL exists: https://innate.odylytics.com) |
 | 1-page guide PDF | **Done**: `submission/Product/Innate-product-guide.pdf` (QR, link, demo PIN, images of the steps) |
 | Submission README | **English version done**, product description synced 01/12 (Try it page, sentence step-up, PIN reset): `docs/submission/README.submission.md` = `submission/Document/README.md` |

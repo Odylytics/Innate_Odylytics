@@ -1,11 +1,11 @@
-# Innate: bản nháp deck chung kết (10 trang)
+# Innate: deck chung kết (10 trang)
 
 File trong thư mục này:
 
-- `Innate-slides-draft.pptx`: bản để sửa. Có speaker notes tiếng Việt, mốc thời gian ở đầu mỗi note, tổng **10:00**.
-- `Innate-slides-draft.pdf`: bản xem nhanh.
+- `Innate-slides-final.pptx`: bản gốc để sửa (bản DUY NHẤT, đã chốt 08/12 để người tiếp theo audit và làm đẹp). Có speaker notes tiếng Việt, mốc thời gian ở đầu mỗi note, tổng **10:00**.
+- `Innate-slides-final.pdf`: xuất từ PPTX.
 
-Đây là **bản thử**. Deck chính thức `submission/Final/Innate-slides-final.{pptx,pdf}` vẫn giữ nguyên. Cần cài font Sora và Manrope (`tools/fonts/`) trước khi mở hoặc xuất PDF.
+Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/`) đã xoá, còn trong lịch sử git. Cần cài font Sora và Manrope (`tools/fonts/`) trước khi mở hoặc xuất PDF.
 
 ---
 
