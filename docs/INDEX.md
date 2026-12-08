@@ -47,7 +47,7 @@ tools/                            builds the submission package: build_submissio
 submission/                       GENERATED submission package (Product, Slide, Document); the source code zip is not put into git
 docs/                             documentation (see the table above)
   contest/  plan/  research/  submission/  brand/  (research/notes/ = paper reading notes by group; brand/ = Innate brand kit + asset pack)
-papers/                           52 paper PDFs (publisher copyright: not submitted; list in docs/research/paper-report.md)
+papers/                           52 paper PDFs, local only, git-ignored (publisher copyright; list in docs/research/paper-report.md)
 ```
 Downloaded data (git-ignored): `research/data/` (extracted) and the original zips in `research/data/_archives/` (Touchalytics, Aalto).
 
