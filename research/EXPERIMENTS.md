@@ -1,4 +1,4 @@
-# Experiment index (E1–E34)
+# Experiment index (E1–E35)
 
 > Updated 27/11/2026. Interpretation, hypotheses and limits of each experiment: [`../docs/research/ai-research.md`](../docs/research/ai-research.md) (section 6b). Code in `experiments/`, result tables in `results/`. Data: [`../docs/research/datasets.md`](../docs/research/datasets.md). Data licenses: [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 > Column "Data": **real** = publicly available real people; **synthetic** = self-generated (not shown on slides). Bots are always the team's generator (no real bots yet). In the bot names, T1–T4 are the four attack tactics (T = tactic).
@@ -34,6 +34,7 @@
 | E31 | Tune fusion weights + threshold A on E29 (tune on 3 folds, test on 2) | real + bot | `e31_tune_fusion.py` (reads the `e29` pickle written with `E29_DUMP`) | `e31_tune_fusion.md` | Best is wb 0.50 / wo 0.30 / A 0.26, no gain on the test folds (mean not-allow of the 7 attack groups 54% → 54%; tune folds 55% → 56%) and it lowers blocking of the PIN-knowing impostor 86% → 81%: within the variation, KEEP the current configuration |
 | E32 | Fine-tune TypeFormer (Aalto) on StrokePIN, 60/7/30 people split by person | real (StrokePIN) | `finetune/finetune.py`, `finetune/zero_shot.py` | `e32_typeformer_finetune.md` | k=3: EER 0.292 → 0.203, FAR@FRR5% 0.706 → 0.418 (30 unseen people); a single run, no CI, not in the API yet |
 | E34 | Calibrate the step-up typing threshold (`typing_rhythm.MAX_DIST`), 3-sentence profile, 2 tries | real (Aalto, English, 1000 people) | `e34_typing_threshold.py` | `e34_typing_threshold.md` | Old 2.0: impostor through in 2 tries 64%, owner locked 0.2%. New 1.4: 44% [43, 46], owner locked 2% [1, 3] (one try rejected 10%). SD floor does not change the trade-off. Same-sitting enrol/verify: owner numbers optimistic |
+| E35 | Owner recognition against the number of entries N | real (StrokePIN touch, k=2-4; CMU desktop keyboard as proxy, N=3-200) | `e35_owner_vs_n.py` | `e35_owner_vs_n.md` | Touch, live rule: owner silent 87/90/89% at k=2/3/4. CMU proxy (20% impostors through): owner accepted 38% (N=3), 59% (10), 92% (100); enrol 10 + 20 transfers of template update 80% |
 | E27/E27b | Adaptive bots; replay threshold | real + bot | `e24_end_to_end.py` | `e24_end_to_end.md` | Replay of ±15% and above and the template-aware bot get through |
 
 **Not run / no numbers yet:** E3 on team data (it was run on StrokePIN), E6, E8 (plans in `docs/research/research-plan.md`); combining PIN + sentence; Vietnamese typing style on real people; real bots; team data. Pipeline for team data: `team_analysis.py` (T1–T5), `team_data_dryrun.py` (tests the pipeline with fake data), `train_human_model.py --export ... --out ...`.

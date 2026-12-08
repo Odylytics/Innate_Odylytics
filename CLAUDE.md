@@ -4,7 +4,7 @@ Innate — behavioral risk scoring (touch/PIN dynamics) for e-wallets. Entry for
 All docs, code comments and developer-facing text are in English (translated 27/11/2026; file names such as `bao-cao-tong-hop.md` were kept so links do not break). Keep the Vietnamese copy that wallet users see (decision reasons and explanations, `vi:` strings on the website, challenge phrases, Telex/VNI test data) in Vietnamese: it is product content, not documentation.
 
 ## Where things are
-Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXPERIMENTS.md` (E1-E32: script, result file, one-line conclusion). Licence decision (29/11, replaces 25/11): code and docs MIT (`LICENSE`); StrokePIN-derived `backend/app/models/` + `population_prior.json` stay CC BY-NC-SA 4.0 (`LICENSE-CC-BY-NC-SA-4.0`, share-alike); third-party list in `THIRD_PARTY_NOTICES.md` (Aalto/Touchalytics/CMU state NO data licence: research only, nothing derived shipped; psycopg is LGPL-3.0; avatars CC0).
+Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXPERIMENTS.md` (E1-E35: script, result file, one-line conclusion). Licence decision (29/11, replaces 25/11): code and docs MIT (`LICENSE`); StrokePIN-derived `backend/app/models/` + `population_prior.json` stay CC BY-NC-SA 4.0 (`LICENSE-CC-BY-NC-SA-4.0`, share-alike); third-party list in `THIRD_PARTY_NOTICES.md` (Aalto/Touchalytics/CMU state NO data licence: research only, nothing derived shipped; psycopg is LGPL-3.0; avatars CC0).
 
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).
@@ -18,6 +18,10 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - E32 (`research/finetune/`): TypeFormer fine-tuned on StrokePIN, EER 0.292 to 0.203 and FAR@FRR5% 0.706 to 0.418 on 30 unseen people; one run, no CI, research only. Putting it in the API needs a numpy/ONNX path (Vercel has no torch).
 - Still open: video not recorded, real consented data and `adb` bots.
 - 02/12: the deck must cite Aalto (Palin et al., MobileHCI 2019) wherever typing figures appear, and follow the one-sentence English step-up: see `docs/submission/notes-for-slides.md` (for the slide owner).
+
+## Status 08/12/2026 (final round)
+- Top 5. Final hand-in 12:00 10/12, rehearsal 20:00 10/12, pitch 11/12.
+- Final deck: `submission/Final/Innate-slides-final.{pptx,pdf}`, 10 pages, built by `node tools/build_pptx.js <out.pptx>` then `tools/lib/export_pdf.applescript` (needs `pptxgenjs`). It replaces the deck rules below: soft rounded cards, headline figures from the LIVE rule (A 0.35 + gates: PIN-knower 27% through, owner 89% silent), real citations only in "Sources:". `submission/{Product,Slide,Document}` still hold the first-round hand-in.
 
 ## Status 30/11/2026
 - Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests (01/12): backend 87 (incl. 8 two-gate tests), attacker 8, SDK 4, web 13 = 112 (deck, pitch script and guide say 112 since 01/12; the unit tests must be run from `backend/`, not from the repo root, or `test_sdk_key_has_no_public_default_outside_local` fails on its import path). `docs/submission/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
