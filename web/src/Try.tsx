@@ -455,6 +455,8 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
       if (isBot) { setTo(botPrev.current.to); setAmount(botPrev.current.amount) }
       setScore(null); setBotScore(null); setVerified(false); setStep('form')
     }
+    // leave the extra check and type the PIN again for the same transfer: a fresh /score, the step-up session stays unverified
+    const retryPin = () => { setScore(null); setVerified(false); setMsg(null); rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }
     return (
       <div className="try try-app">
         {strip(asking ? tx('Extra check', 'Xác minh thêm') : money(amount))}
@@ -469,7 +471,10 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             <p>{resultText()}</p>
             {asking && chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
-              ? <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
+              ? <>
+                <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
+                <button className="try-link try-back" onClick={retryPin}>{tx('Leave and enter the PIN again', 'Thoát và nhập lại mã PIN')}</button>
+              </>
               : <>
                 <div className="try-stats">
                   <span>{tx('Owner match', 'Khớp chủ ví')}<b>{done.owner_match == null ? '—' : `${Math.round(done.owner_match * 100)}%`}</b></span>
