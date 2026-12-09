@@ -63,7 +63,7 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
 
 ### 3. 02 Solution: "When Face ID fails, Innate checks the PIN"
 - **Trên slide:**
-  - Chồng lớp: Touch screen → Wallet app → Innate → Money transfer; Allow / Ask again / Hold theo ngưỡng.
+  - Chồng lớp: Touch screen → Wallet app → Innate → Money transfer (ngưỡng Allow / Ask again / Hold nằm ở trang 5).
   - **When Innate runs:** Face ID qua → không cần PIN; Face ID hỏng hoặc tắt → PIN + Innate; giao dịch nhỏ (Small transfer, không cần quét mặt) → PIN + Innate.
   - **Who it stops (trên máy của chủ):** người khác biết PIN ✓; bot gõ hộ ✓ (đo bằng bot của nhóm, chưa thử malware thật); kẻ dùng máy khác thì để device binding của ví lo.
 - **Đừng nói:** con số hạn mức bắt buộc quét mặt. Với ví điện tử, mức này nằm trong Thông tư 40/2024/TT-NHNN, đã sửa bởi Thông tư 41/2025 và 22/2026; báo chí hay nhắc mốc 10 triệu/giao dịch, 20 triệu/ngày (Quyết định 2345 cho ngân hàng). Nếu bị hỏi: "quét mặt bắt buộc trên một ngưỡng do NHNN quy định; dưới ngưỡng, hoặc khi quét mặt hỏng, người dùng nhập PIN, và đó là chỗ Innate làm việc". Chưa đối chiếu văn bản gốc.
@@ -78,7 +78,7 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
   1. Chủ máy chuyển 500k cho người đã lưu → Allow.
   2. Bấm "Giả lập bot tấn công" → Hold.
   3. Đưa máy cho giám khảo gõ cùng PIN.
-- **Nói trước khi demo:** đây là xác suất, người lạ vẫn có thể lọt (khoảng 27/100). Nếu chính chủ bị hỏi lại thì chép câu là xong, đúng thiết kế.
+- **Nói trước khi demo:** đây là xác suất, người lạ vẫn có thể lọt (khoảng 17/100 ở ngưỡng A 0,25; app chạy thật ở 0,35 + gates: 27/100). Nếu chính chủ bị hỏi lại thì chép câu là xong, đúng thiết kế.
 - Có video dự phòng. Không hardcode kết quả.
 
 ### 5. 04 Architecture & data flow: "From six taps to a decision in ~4 ms"
@@ -93,6 +93,7 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
 ### 6. 05 AI: "Two models and a profile that adapts"
 - **Trên slide:**
   - Ba câu hỏi: người hay bot (LightGBM, 32 đặc trưng), có phải phát lại (so khoảng cách), có đúng chủ (LightGBM, 24 đặc trưng) → điểm rủi ro → kết quả.
+  - LightGBM tự huấn luyện: 97 người, 200 cây mỗi mô hình, không cần thư viện ML khi chạy; 89% → 17% người lạ biết PIN lọt qua, trước và sau khi bật hai mô hình (E29b → E29, ngưỡng A 0,25).
   - Học theo thời gian: 59% → 80% (10 lần đăng ký + 20 lần dùng); biểu đồ 38 → 92% theo số mẫu.
 - **Đừng nói:** "sau 100 lần chuyển thì đạt 92%". Trục ngang là **số lần đăng ký**, đo trên **bàn phím máy tính (CMU)**.
 
@@ -103,18 +104,18 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
   3. Chốt chặn khi Face ID hỏng: chỉ Innate.
   4. Mã nguồn mở, test ai cũng chạy lại được: chỉ Innate.
 - **4 thử thách (Challenge → What we do), nói theo góc người dùng, không sa vào kỹ thuật:**
-  1. False alarms on owner → more data: chủ máy vẫn có lúc bị hỏi lại nhầm (E29: ~11/100 lần); muốn chính xác hơn cần thêm dữ liệu thật để căn ngưỡng.
-  2. PIN-knowers slip by → typing check: 27/100 người lạ biết PIN vẫn lọt; ai bị nghi phải gõ lại một câu ngắn.
+  1. False alarms on owner → more data: chủ máy vẫn có lúc bị hỏi lại nhầm (E29, ngưỡng A 0,25: ~23/100 lần); muốn chính xác hơn cần thêm dữ liệu thật để căn ngưỡng.
+  2. PIN-knowers slip by → typing check: 17/100 người lạ biết PIN vẫn lọt; ai bị nghi phải gõ lại một câu ngắn.
   3. New user, few taps → crowd baseline: người mới chỉ có 5–10 lần nhập; dùng thống kê của nhiều người (population prior) bù chỗ thiếu.
   4. No real wallet data → consented trial: mới đo trên dữ liệu nghiên cứu công khai; đang thu dữ liệu có đồng ý qua trang Try it.
 - **Đừng nói:** "đối thủ không có". Ô trống nghĩa là không tìm thấy trong tài liệu công khai.
 
 ### 8. 07 Evaluation & feasibility: "Tested on PIN entries from 97 people"
 - **Trên slide:**
-  - 89/100 lần chủ máy không bị hỏi (phần còn lại chủ yếu chỉ gõ một câu ngắn) · 27/100 người lạ có PIN vẫn lọt (73 bị hỏi lại hoặc giữ) · 100% bot đơn giản bị giữ (nhịp đều, nhịp có nhiễu, phát lại sai lệch ≤10%).
-  - Tấn công khó: 89% / 43% / 18%.
+  - Tất cả ở ngưỡng A 0,25 (E29, người nhận quen, không gates). 77% lần chủ máy không bị hỏi (phần còn lại chủ yếu chỉ gõ một câu ngắn) · 83% người lạ có PIN bị chặn (hỏi lại hoặc giữ) · 100% bot đơn giản bị giữ (nhịp đều, nhịp có nhiễu, phát lại sai lệch ≤10%).
+  - Tấn công khó: bot nhịp giống người bị chặn 98%, replay ±15% bị chặn 51% (bot biết nhịp của chủ: 23%, nằm ở trang 9).
   - Chi phí: 3,7 ms, khoảng 1,6 CPU-giờ cho 1 triệu giao dịch, không cần GPU.
-  - Chưa đo: người lạ trên chính máy chủ, malware thật, tải thật.
+- **Nếu hỏi (không có trên slide):** chưa đo người lạ trên chính máy chủ, malware thật, tải thật; trang 9 ghi là bước tiếp theo.
 
 ### 9. 08 Future work · planned: "Next: inside MoMo's transfer flow"
 - **Trên slide:**
@@ -123,7 +124,7 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
     - Native SDK on the PIN pad (hôm nay: app web của nhóm);
     - Retrain on consented data (hôm nay: dữ liệu công khai, cấm thương mại);
     - Real malware, own phone (hôm nay: bot của nhóm, người lạ thử trên máy khác);
-    - Stop rhythm-aware bots (hôm nay: chặn 18%).
+    - Stop rhythm-aware bots (hôm nay: chặn 23%).
   - **Lộ trình:** Shadow (chỉ ghi log, 4–8 tuần) → Recalibrate → A/B 1–5% → Expand. Theo dõi số lần phải quét mặt thêm, số vụ gian lận bắt được, số cuộc gọi hỗ trợ.
 - **Khi nói:** đây là **kế hoạch, chưa làm**. Thông tin về app MoMo là hiểu biết của nhóm, chưa kiểm chứng.
 
@@ -135,9 +136,9 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
 
 ## Chuẩn bị Q&A
 
-- **Phải gõ câu nhiều quá?** Khoảng 11/100 lần chủ máy bị hỏi thêm (khoảng 1/100 bị giữ luôn). Hồ sơ học thêm thì số lần bị hỏi giảm. Với MoMo, Ask again có thể là quét mặt.
+- **Phải gõ câu nhiều quá?** Ở ngưỡng A 0,25: khoảng 22/100 lần chủ máy bị hỏi thêm, 1/100 bị giữ luôn (app chạy thật ở 0,35 + gates: 11/100). Hồ sơ học thêm thì số lần bị hỏi giảm. Với MoMo, Ask again có thể là quét mặt.
 - **Ngưỡng lấy từ đâu?** Đo trên 97 người StrokePIN, kiểm chéo 5 lần, chia theo người. Ngưỡng của bước câu lấy từ dữ liệu Aalto.
-- **Malware bắt chước người?** Bot có nhịp giống người bị chặn 89%. Bot biết nhịp của chủ chỉ bị chặn 18%: nói thẳng.
+- **Malware bắt chước người?** Bot có nhịp giống người bị chặn 98%. Bot biết nhịp của chủ chỉ bị chặn 23%: nói thẳng.
 - **Vì sao không dùng deep learning?** Trên CPU cần chạy dưới 5 ms và không gửi dữ liệu ra ngoài. Mô hình sâu (E32) tốt hơn trong nghiên cứu nhưng chưa có đường chạy không cần torch.
 - **Hai mô hình huấn luyện thế nào?** LightGBM 200 cây. Mô hình người/bot: người thật StrokePIN so với 4 loại bot của nhóm. Mô hình chủ máy: cùng PIN, chủ so với người khác.
 
@@ -149,7 +150,7 @@ Các deck cũ (bản final trước, Draft-old, bản vòng 1 `submission/Slide/
 | Innate nằm ở bước nào so với Face ID | Trang 3 "When Innate runs" + trang 9 luồng chuyển tiền |
 | Thấy full luồng xử lý (người nhận mới, số tiền, hành vi PIN) | Trang 4 user flow 1-2-3, trang 6 trọng số 40/35/15/10 |
 | Học theo thời gian, có biểu đồ | Trang 6: 38 → 92%, 59 → 80% |
-| Hỏi lại có bất tiện không | Trang 8: 89/100 không bị hỏi, phần còn lại chủ yếu một câu ngắn; trang 6: giảm dần khi hồ sơ học |
+| Hỏi lại có bất tiện không | Trang 8: 77/100 không bị hỏi, phần còn lại chủ yếu một câu ngắn; trang 6: giảm dần khi hồ sơ học |
 | Liệt kê yếu tố hành vi (điểm chạm, lệch trái phải, tốc độ) | Trang 4: 24 con số; nói rõ là vị trí, không phải lực |
 | Cite các nghiên cứu | Dòng Sources ở trang 2-9; Aalto (Palin et al., 2019) ở trang 4 |
 | Thuật toán mượt hơn, deep learning | Trang 7, thử thách 4 |
