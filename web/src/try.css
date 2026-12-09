@@ -144,6 +144,8 @@ html[data-page='try'], html[data-page='try'] body { overscroll-behavior: none; -
 .try-res-to { margin: 0 0 24px; color: var(--muted); font-size: .95rem; }
 .try-sheet { margin-top: auto; padding: 26px 20px max(28px, calc(env(safe-area-inset-bottom) + 20px)); border-radius: 28px 28px 0 0; background: #fff;
   box-shadow: 0 -10px 30px -18px rgba(7,26,28,.35); display: grid; justify-items: center; gap: 6px; animation: try-up .45s cubic-bezier(.2,.8,.2,1) both; }
+.try-sheet { position: relative; }
+.try-sheet .try-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; padding: 0; cursor: pointer; }
 .try-sheet h2 { margin: 6px 0 2px; font-size: 1.35rem; }
 .try-sheet > p { margin: 6px 0 8px; color: var(--muted); line-height: 1.45; max-width: 320px; }
 .try-sheet .try-tick { width: 68px; height: 68px; margin: 0; color: var(--ink); font-weight: 800; }

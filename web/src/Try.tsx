@@ -465,6 +465,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
           <p className="try-res-amt">{money(amount)}</p>
           <p className="try-res-to">{tx('to', 'tới')} {r.name[lang === 'en' ? 0 : 1]}</p>
           <div className={`try-sheet is-${kind}`} role="status">
+            {asking && <button className="try-x" onClick={retryPin} aria-label={tx('Leave and enter the PIN again', 'Thoát và nhập lại mã PIN')}>×</button>}
             <span className="try-tick" aria-hidden="true">{kind === 'allow' ? '✓' : kind === 'step_up' ? '!' : '■'}</span>
             <h2>{title}</h2>
             <span className="try-verdict">{verdict}</span>
@@ -473,7 +474,6 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             {asking
               ? <>
                 <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
-                <button className="try-link try-back" onClick={retryPin}>{tx('Leave and enter the PIN again', 'Thoát và nhập lại mã PIN')}</button>
               </>
               : <>
                 <div className="try-stats">
