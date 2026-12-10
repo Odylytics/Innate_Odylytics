@@ -242,6 +242,8 @@ class UserOut(EnrollOut):
 class ScoreContext(BaseModel):
     recipient_is_new: bool = False
     amount: Annotated[float, Field(ge=0, allow_inf_nan=False)] = 0
+    # admin stage demo only (#/finale, NHIP_ADMIN_EMAILS): replaces the action the models chose; 403 for other accounts
+    script: Literal["allow", "step_up"] | None = Field(None, exclude=True)
 
 
 Action = Literal["allow", "step_up", "hold"]

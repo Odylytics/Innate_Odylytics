@@ -72,7 +72,10 @@ export const api = {
     call<{ sent: boolean; resend_in_s: number }>(`/v1/users/${encodeURIComponent(userId)}/pin/otp/resend`, { method: 'POST' }),
   // resetPin: forgotten PIN; the code also clears the PIN and its rhythm (required after 5 wrong PINs, 428 pin_reset_required otherwise)
   // Try it demo: a bot that knows this account's PIN types it like a script; scored by the live models, nothing locked or learned
-  simulateBot: (userId: string) => call<Score>(`/v1/users/${encodeURIComponent(userId)}/simulate/bot`, { method: 'POST' }),
+  // script = the hidden stage page (#/finale, admin accounts only): the bot's answer is always hold
+  simulateBot: (userId: string, script = false) => call<Score>(`/v1/users/${encodeURIComponent(userId)}/simulate/bot${script ? '?script=true' : ''}`, { method: 'POST' }),
+  // the hidden stage page opens only for admin accounts (server list NHIP_ADMIN_EMAILS)
+  isAdmin: (userId: string) => call<{ admin: boolean }>(`/v1/users/${encodeURIComponent(userId)}/admin`),
   pinUnlock: (userId: string, code: string, resetPin = false) =>
     call<PinCheck & { pin_reset: boolean }>(`/v1/users/${encodeURIComponent(userId)}/pin/unlock`, { method: 'POST', body: { code, reset_pin: resetPin } }),
   // typing rhythm on a sentence from challenge(): 3 copied at set-up (400 detail challenge_expired | text_mismatch | too_few_keys),
@@ -82,7 +85,8 @@ export const api = {
   typingVerify: (userId: string, sessionId: string, b: { token: string; text: string; events: FieldEvent[] }) =>
     call<{ ok: boolean; tries_left: number; locked: boolean; reason?: 'rhythm' | 'too_few_keys' | null }>(`/v1/users/${encodeURIComponent(userId)}/typing/verify`, { method: 'POST', body: { ...b, session_id: sessionId } }),
   user: (userId: string) => call<UserStatus>(`/v1/users/${encodeURIComponent(userId)}`),
-  score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number }) =>
+  // script (admin accounts on #/finale only, 403 otherwise): the answer is this action whatever the models say; nothing is locked or learned
+  score: (sessionId: string, ctx: { recipient_is_new: boolean; amount: number; script?: 'allow' | 'step_up' }) =>
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),
 }
 

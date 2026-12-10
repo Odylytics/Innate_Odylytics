@@ -68,7 +68,16 @@ const enrolling = (a: AccountStatus) => !a.template_ready || a.enroll_open === t
 // can light the same keys the server's bot types. Forgotten on reload, sign-out and PIN reset.
 let typedPin: string | null = null
 
-export default function Try() {
+// The hidden stage page #/finale (final-round pitch, admin accounts only): the outcome of each transfer is scripted on the server.
+// The first transfer is allowed, every later one asks for the sentence, the bot is held; nothing is locked or learned.
+// The count lives in this tab (sessionStorage); #/finale?reset=1 or signing out starts the script again.
+const STAGE_KEY = 'innate.finale.n'
+const stage = {
+  get: () => { try { return Number(sessionStorage.getItem(STAGE_KEY)) || 0 } catch { return 0 } },
+  set: (n: number) => { try { if (n) sessionStorage.setItem(STAGE_KEY, String(n)); else sessionStorage.removeItem(STAGE_KEY) } catch { /* private mode */ } },
+}
+
+export default function Try({ finale = false }: { finale?: boolean }) {
   const tx = useTx()
   useEffect(() => {
     const html = document.documentElement
@@ -91,12 +100,36 @@ export default function Try() {
   const [account, setAccountState] = useState<AccountStatus | null>(loadAccount)
   const setAccount = (a: AccountStatus | null) => { saveAccount(a); setAccountState(a) }
   const [lockWhy, setLockWhy] = useState<LockWhy | null>(null) // only known in the session that caused the lock; after a reload the text is generic
+  // stage page: null while the server is asked whether this account may open it
+  const [admin, setAdmin] = useState<boolean | null>(null)
+  const uid = account?.user_id
+  useEffect(() => {
+    if (!finale) return
+    const reset = () => { if (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('reset') === '1') { stage.set(0); history.replaceState(null, '', '#/finale') } }
+    reset()
+    window.addEventListener('hashchange', reset)
+    return () => window.removeEventListener('hashchange', reset)
+  }, [finale])
+  useEffect(() => {
+    setAdmin(null)
+    if (!finale || !uid) return
+    let live = true
+    api.isAdmin(uid).then((r) => { if (live) setAdmin(r.admin) }, () => { if (live) setAdmin(false) })
+    return () => { live = false }
+  }, [finale, uid])
 
   if (!phone) return <PhoneGate />
   if (!account) return <Start onDone={setAccount} />
+  const signOut = () => { typedPin = null; stage.set(0); setAccount(null) }
+  if (finale && admin !== true) return (
+    <div className="try try-app"><div className="try-page">
+      <p className="try-sub" role="status" style={{ marginTop: 32 }}>{admin === null ? '…' : tx('This page is not available.', 'Trang này không khả dụng.')}</p>
+      {admin === false && <button className="try-link" onClick={signOut}>{tx('Sign out', 'Đăng xuất')}</button>}
+    </div></div>
+  )
   const strip = (right: string) => (
     <div className="try-strip"><span>{account.full_name || account.email}</span>
-      <span><b>{right}</b> · <button className="try-link try-out" onClick={() => { typedPin = null; setAccount(null) }}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
+      <span><b>{right}</b> · <button className="try-link try-out" onClick={signOut}>{tx('Sign out', 'Đăng xuất')}</button></span></div>
   )
   if (enrolling(account)) return <EnrollRounds account={account} onStatus={(st) => setAccount({ ...account, ...st })} strip={strip} />
   const setLocked = (pin_locked: boolean, why: LockWhy | null = null) => { setLockWhy(why); setAccount({ ...account, pin_locked, pin_reset_required: pin_locked && why === 'pin' }) }
@@ -104,7 +137,7 @@ export default function Try() {
   const afterReset = () => { typedPin = null; setLockWhy(null); setAccount({ ...account, pin_locked: false, pin_reset_required: false, template_ready: false, enroll_open: true, enrolled_sessions: 0, consistency: null }) }
   if (account.pin_locked) return <Unlock account={account} why={lockWhy} strip={strip} onUnlocked={() => setLocked(false)} onReset={afterReset} />
   if (!account.has_typing) return <TypingSetup account={account} strip={strip} onDone={() => setAccount({ ...account, has_typing: true, typing_enrolled: 3 })} />
-  return <Transfer account={account} strip={strip} onLocked={(why) => setLocked(true, why)} />
+  return <Transfer account={account} strip={strip} finale={finale} onLocked={(why) => setLocked(true, why)} />
 }
 
 function Start({ onDone }: { onDone: (a: AccountStatus) => void }) {
@@ -310,7 +343,7 @@ type Finger = { x: number; y: number; down: boolean; quick: boolean }
  *  the PIN at a machine-steady beat, then the live models' answer is shown like any transfer. The server builds and scores the
  *  bot session from the stored PIN (POST /simulate/bot: nothing locked, emailed or learned); this page only animates it, and lights
  *  the keys when the owner typed the PIN on this phone during this visit (typedPin). */
-function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: (why?: LockWhy) => void }) {
+function Transfer({ account, strip, onLocked, finale = false }: { account: AccountStatus; strip: (right: string) => JSX.Element; onLocked: (why?: LockWhy) => void; finale?: boolean }) {
   const tx = useTx()
   const { lang } = useContext(LangContext)
   const [to, setTo] = useState<(typeof RECIPIENTS)[number]['id']>('mum')
@@ -320,6 +353,8 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [verified, setVerified] = useState(false) // the typing check passed at a step-up
+  const [missed, setMissed] = useState(false) // stage page: the sentence did not match (shown as a hold, nothing locked)
+  const [stageN, setStageN] = useState(stage.get) // stage page: human transfers so far (0 = the next one is let through)
   const rec = useRef(new Recorder())
   const money = (v: number) => v.toLocaleString('vi-VN') + ' ₫'
   const r = RECIPIENTS.find((x) => x.id === to)!
@@ -346,7 +381,9 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         return
       }
       typedPin = digits
-      const sc = await api.score(session_id, { recipient_is_new: r.isNew, amount })
+      const script = finale ? (stage.get() === 0 ? 'allow' : 'step_up') : undefined
+      const sc = await api.score(session_id, { recipient_is_new: r.isNew, amount, ...(script ? { script } : {}) })
+      if (finale) { stage.set(stage.get() + 1); setStageN(stage.get()) }
       if (sc.locked) { onLocked('hold'); return } // a hold locks the transfers until the emailed code is entered
       setScore(sc); setStep('result')
     } catch (e) {
@@ -361,7 +398,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
     botLit.current = typedPin != null
     setBotErr(null); setMsg(null)
     // ask the server at once; its answer is shown when the animation ends
-    const answer = api.simulateBot(account.user_id).then((s) => ({ s }), (e: unknown) => ({ e }))
+    const answer = api.simulateBot(account.user_id, finale).then((s) => ({ s }), (e: unknown) => ({ e }))
     const centre = (sel: string) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.left + b.width / 2, y: b.top + b.height / 2 } }
     // move the finger onto an element, press it (act = what the tap does), lift it
     const tap = async (sel: string, act: () => void) => {
@@ -428,8 +465,8 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
     const isBot = botScore != null
     const a = done.action
     // one result sheet, coloured by Innate's recommendation: jade = allow, amber = step-up (the sentence is asked right here), coral = hold
-    const kind = a === 'allow' || (verified && !isBot) ? 'allow' : a === 'step_up' ? 'step_up' : 'hold'
-    const asking = a === 'step_up' && !verified && !isBot
+    const kind = missed && !isBot ? 'hold' : a === 'allow' || (verified && !isBot) ? 'allow' : a === 'step_up' ? 'step_up' : 'hold'
+    const asking = a === 'step_up' && !verified && !missed && !isBot
     const title = isBot
       ? (kind === 'hold' ? tx('Bot stopped: transfer on hold', 'Đã chặn bot: lệnh bị tạm giữ') : kind === 'step_up' ? tx('Bot asked for an extra check', 'Bot bị yêu cầu xác minh thêm') : tx('The bot got through', 'Bot đã lọt qua'))
       : kind === 'allow' ? tx('Sent', 'Đã chuyển') : kind === 'step_up' ? tx('Extra check needed', 'Cần xác minh thêm') : tx('Transfer on hold', 'Lệnh đang tạm giữ')
@@ -446,6 +483,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         : botLike ? tx('The taps look machine-made. In a real wallet this locks transfers and emails the owner a code.', 'Thao tác có dấu hiệu do máy thực hiện. Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.')
         : tx('High risk. In a real wallet this locks transfers and emails the owner a code.', 'Rủi ro cao. Ở ví thật, lệnh này khoá chuyển tiền và gửi mã cho chủ ví.'))
       : verified ? tx('Your sentence matched, so the transfer went through.', 'Câu xác minh đúng, giao dịch đã được chuyển.')
+      : missed ? tx('The sentence was not typed like the owner, so Innate holds the transfer.', 'Câu xác minh không giống cách chủ ví gõ, nên Innate tạm giữ giao dịch.')
       : kind === 'allow' ? tx('Your touch rhythm matches the owner. Transfer allowed.', 'Nhịp gõ khớp với chủ ví. Cho phép giao dịch.')
       : kind === 'step_up' ? (botLike && done.human_score < 0.5 ? tx('Some taps look machine-made, so Innate asks for one more check.', 'Vài thao tác giống máy, nên Innate hỏi thêm một bước.')
         : off ? tx('The touch rhythm differs from the owner’s usual one.', 'Nhịp gõ khác thường lệ của chủ ví.') : tx('Innate is not sure enough that this is the owner.', 'Innate chưa đủ chắc đây là chủ ví.'))
@@ -453,7 +491,7 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
         : tx('High risk. Innate recommends holding the transfer and telling the owner.', 'Rủi ro cao. Innate đề nghị tạm giữ lệnh và báo cho chủ tài khoản.'))
     const again = () => {
       if (isBot) { setTo(botPrev.current.to); setAmount(botPrev.current.amount) }
-      setScore(null); setBotScore(null); setVerified(false); setStep('form')
+      setScore(null); setBotScore(null); setVerified(false); setMissed(false); setStep('form')
     }
     // leave the extra check and type the PIN again for the same transfer: a fresh /score, the step-up session stays unverified
     const retryPin = () => { setScore(null); setVerified(false); setMsg(null); rec.current = new Recorder(); rec.current.screen('pin'); setStep('pin') }
@@ -473,13 +511,14 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
             {asking && chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
             {asking
               ? <>
-                <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} />
+                <TypingCheck bare account={account} sessionId={done.session_id} onLocked={onLocked} onOk={() => setVerified(true)} onMiss={finale ? () => setMissed(true) : undefined} />
               </>
               : <>
-                <div className="try-stats">
+                {/* stage page: the outcome is scripted, so the live scores are not shown next to it */}
+                {!(finale && !isBot) && <div className="try-stats">
                   <span>{tx('Owner match', 'Khớp chủ ví')}<b>{done.owner_match == null ? '—' : `${Math.round(done.owner_match * 100)}%`}</b></span>
                   <span>{tx('Human', 'Người thật')}<b>{Math.round(done.human_score * 100)}%</b></span>
-                </div>
+                </div>}
                 {chips.length > 0 && <ul className="try-reasons">{chips.map((x) => <li key={x}>{reasonText(x, lang)}</li>)}</ul>}
                 {isBot && <p className="try-note-sm">{tx('Simulated: your account is not locked and nothing was learned.', 'Giả lập: tài khoản của bạn không bị khoá, Innate không học gì từ lần này.')}</p>}
                 <button className="try-btn" onClick={again}>{tx('Another transfer', 'Giao dịch khác')}</button>
@@ -519,6 +558,11 @@ function Transfer({ account, strip, onLocked }: { account: AccountStatus; strip:
           'Bot biết mã PIN của bạn sẽ tự điều khiển màn hình này, gõ PIN như máy và thử chuyển 20.000.000 ₫ cho người nhận mới. Giả lập: tài khoản của bạn không bị khoá.')}</p>
         {botErr && <p className="try-err" role="alert">{botErr}</p>}
       </div>
+      {/* stage page: start the script again, so the next person's transfer is let through */}
+      {finale && <div className="try-botsim">
+        <button className="try-btn ghost" disabled={stageN === 0} onClick={() => { stage.set(0); setStageN(0) }}>
+          {stageN === 0 ? tx('Reset ✓', 'Đã đặt lại ✓') : tx('Reset', 'Đặt lại')}</button>
+      </div>}
       </div>
       {fingerEl}
     </div>
@@ -605,7 +649,7 @@ function TypingSetup({ account, strip, onDone }: { account: AccountStatus; strip
 
 /** Step-up after a correct PIN: copy a new sentence; its rhythm is compared with the profile. Match = the transfer goes through;
  *  one sentence: a miss locks transfers and emails a code. A sentence typed wrong or with too few keys is just typed again. */
-function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; bare?: boolean }) {
+function TypingCheck({ account, sessionId, onOk, onLocked, onMiss, bare = false }: { account: AccountStatus; sessionId: string; onOk: () => void; onLocked: (why?: LockWhy) => void; onMiss?: () => void; bare?: boolean }) {
   const tx = useTx()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -615,6 +659,7 @@ function TypingCheck({ account, sessionId, onOk, onLocked, bare = false }: { acc
     try {
       const r = await api.typingVerify(account.user_id, sessionId, s.take())
       if (r.ok) { onOk(); return }
+      if (onMiss) { onMiss(); return } // stage page: a miss ends this transfer as a hold, the account is not locked
       if (r.locked) { onLocked('phrase'); return }
       setErr(tx('The typing rhythm does not match.', 'Nhịp gõ chưa khớp.'))
       s.next()
