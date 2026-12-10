@@ -968,9 +968,10 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 .choose-title { color: #fff; font-family: var(--f-display); font-size: clamp(28px, 4vw, 52px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-transform: uppercase; text-align: center; max-width: 18ch; text-wrap: balance; }
 [data-theme='light'] .choose-title { color: var(--navy); }
 [data-theme='light'] .choose { background: rgba(226, 236, 246, 0.93); }
-.choose-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: var(--gap); }
+/* one column per case (two cases since the remote/stolen split): an empty third column pushed the pair off centre */
+.choose-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: var(--gap); justify-content: center; }
 .choose-tile {
-  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px; min-height: 200px; justify-content: flex-end;
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px; min-height: 200px; justify-content: flex-start;
   text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong);
   transition: transform 0.25s var(--ease), background-color 0.25s;
 }
@@ -978,7 +979,7 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 [data-theme='light'] .choose-tile.primary { border-color: var(--navy); }
 .choose-tile:hover { transform: translateY(-3px); }
 .choose-tile b { font-family: var(--f-display); font-size: 24px; line-height: 1.15; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; padding-right: 56px; }
-.choose-sub { font-size: 15px; color: var(--text-2); }
+.choose-sub { font-size: 15px; color: var(--text-2); margin-top: auto; } /* titles line up at the top, descriptions at the bottom */
 .choose-go { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 17px; background: var(--navy); color: var(--lime); }
 .choose-tile:not(.primary) .choose-go { background: var(--lime); color: var(--navy); }
 @media (max-width: 760px) { .choose { justify-content: flex-start; } .choose-tiles { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 420px; } .choose-tile { min-height: 160px; } }
