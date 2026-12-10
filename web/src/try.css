@@ -149,6 +149,10 @@ html[data-page='try'], html[data-page='try'] body { overscroll-behavior: none; -
 .try-sheet h2 { margin: 6px 0 2px; font-size: 1.35rem; }
 .try-sheet > p { margin: 6px 0 8px; color: var(--muted); line-height: 1.45; max-width: 320px; }
 .try-sheet .try-tick { width: 68px; height: 68px; margin: 0; color: var(--ink); font-weight: 800; }
+/* the two final outcomes read at a glance: a bigger mark and a large coloured title (step-up keeps the normal size: it has a form below) */
+.try-sheet.is-allow .try-tick, .try-sheet.is-hold .try-tick { width: 84px; height: 84px; font-size: 2.2rem; }
+.try-sheet.is-allow h2, .try-sheet.is-hold h2 { font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.try-sheet.is-allow h2 { color: var(--teal); } .try-sheet.is-hold h2 { color: var(--err); }
 .try-sheet.is-allow .try-tick { background: var(--jade); } .try-sheet.is-step_up .try-tick { background: var(--amber); } .try-sheet.is-hold .try-tick { background: var(--coral); }
 .try-verdict { padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
 .try-sheet.is-allow .try-verdict { background: var(--mist); color: var(--teal); }
