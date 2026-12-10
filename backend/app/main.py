@@ -42,6 +42,10 @@ MAX_ENROLL = 10  # open enrollment (keep_open) locks itself at this attempt
 EXPORT_BYTE_BUDGET = 3 * 1024 * 1024  # each export page stops at ~3 MB of raw data: under Vercel's 4.5 MB response limit
 UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allowed through with a high match score
 UPDATE_MIN_HUMAN = 0.8
+# Final-round stage demo (11/12): accounts whose email is listed here may open the hidden page #/finale, where the outcome of each
+# transfer is scripted (first one allow, later ones step_up, the bot hold) and nothing is locked or learned.
+# Default: the one stage account (sign it up right after the deploy: sign-up does not verify the email).
+ADMIN_EMAILS = {e.lower() for e in _keys("NHIP_ADMIN_EMAILS", "finale@odylytics.com")}
 TYPING_MAX_TRIES = 1  # one sentence per step-up: a rhythm miss locks the transfers (01/12, was 2 sentences)
 # English set-up sentences since 02/12; profiles copied in Vietnamese before ("enroll") no longer count, so those accounts copy 3 again
 ENROL_PURPOSE = "enrol_en"
@@ -226,6 +230,11 @@ def _account_of(db: Session, user_id: str) -> Account | None:
     return db.scalar(select(Account).where(Account.user_id == user_id))
 
 
+def _is_admin(db: Session, user_id: str) -> bool:
+    acct = _account_of(db, user_id)
+    return acct is not None and acct.email.lower() in ADMIN_EMAILS
+
+
 def _pin_digits(raw: dict) -> str | None:
     """The PIN as typed in a session (pin_taps[].key); None unless it is exactly 6 digits."""
     d = "".join(str(t.get("key", "")) for t in raw.get("pin_taps", []))
@@ -407,6 +416,12 @@ def typing_enroll(user_id: str, body: schemas.TypingIn, db: Session = Depends(ge
     return {"enrolled": have + 1, "needed": typing_rhythm.ENROLL_N, "ready": have + 1 >= typing_rhythm.ENROLL_N}
 
 
+@v1.get("/users/{user_id}/admin", include_in_schema=False, dependencies=[SDK])
+def is_admin(user_id: str, db: Session = Depends(get_db)):
+    """The hidden stage page (#/finale) opens only for accounts listed in NHIP_ADMIN_EMAILS."""
+    return {"admin": _is_admin(db, user_id)}
+
+
 @v1.post("/users/{user_id}/typing/verify", response_model=schemas.TypingVerifyOut, tags=["sdk"], dependencies=[SDK])
 def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depends(get_db)):
     """Step-up: copy a new sentence from GET /challenge; the rhythm is compared with the profile. Only for a scored `step_up` session of
@@ -436,7 +451,8 @@ def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depe
     db.flush()
     misses = db.scalar(select(func.count()).select_from(PhraseTyping).where(
         PhraseTyping.session_id == s.id, PhraseTyping.purpose == "verify", PhraseTyping.ok.is_(False)))
-    locked = not ok and misses >= TYPING_MAX_TRIES and g is not None
+    scripted = (s.result or {}).get("scripted") is True  # stage demo: show the miss, never lock (the run is repeated)
+    locked = not ok and misses >= TYPING_MAX_TRIES and g is not None and not scripted
     if locked:
         _lock(g, acct.email, "phrase")
     db.commit()
@@ -522,11 +538,14 @@ def score_session(session_id: str, ctx: schemas.ScoreContext, db: Session = Depe
             raise HTTPException(423, "PIN locked")
         if (s.raw.get("pin_check") or {}).get("ok") is not True:
             raise HTTPException(409, "The PIN of this session has not been verified")
-    return _score(db, s, ctx)
+    if ctx.script is not None and not _is_admin(db, s.user_id):
+        raise HTTPException(403, "Not allowed")
+    return _score(db, s, ctx, force=ctx.script)
 
 
-def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bool = False) -> dict:
-    """Score a session with the live models. simulate (the demo bot): the same decision, but nothing is locked, emailed or learned."""
+def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bool = False, force: str | None = None) -> dict:
+    """Score a session with the live models. simulate (the demo bot): the same decision, but nothing is locked, emailed or learned.
+    force (admin stage demo only): the models still run, but the action is replaced by `force`; nothing is locked or learned."""
     user = db.get(User, s.user_id)
     tpl = user.template
     feats = s.features
@@ -553,6 +572,8 @@ def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bo
         TouchSession.id != s.id)).all() if c]
     amt = fusion.amount_anomaly(ctx.amount, history)
     risk, action, _ = fusion.fuse(h, o, ctx.recipient_is_new, amt)
+    if force is not None:
+        action, simulate = force, True  # scripted: no lock, no email, no template update
     reasons, text = explain.explain(h, bot_reasons, o, feats, tpl, z, ctx.recipient_is_new, amt, action)
 
     result = {
@@ -565,6 +586,8 @@ def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bo
         "reasons": reasons,
         "explanation_vi": text,
     }
+    if force is not None:
+        result["scripted"] = True
 
     if action == "hold" and not s.is_enrollment and not simulate:
         acct = _account_of(db, s.user_id)
@@ -585,12 +608,14 @@ BOT_HOLD_MS, BOT_GAP_MS = 60.0, 180.0  # the demo bot: the same key time and gap
 
 
 @v1.post("/users/{user_id}/simulate/bot", response_model=schemas.ScoreOut, tags=["sdk"], dependencies=[SDK])
-def simulate_bot(user_id: str, db: Session = Depends(get_db)):
+def simulate_bot(user_id: str, script: bool = False, db: Session = Depends(get_db)):
     """Try it demo: a bot that KNOWS this account's PIN (as malware that read it) types it at a machine-steady beat, exactly on
     each key's centre of the owner's own keypad layout, for a 20,000,000 VND transfer to a new recipient. Scored by the live
     models like any session; nothing is locked, emailed or learned (raw.simulated = "bot"). 409 before the PIN rhythm is set up."""
     if _account_of(db, user_id) is None:
         raise HTTPException(404, "Account not found")
+    if script and not _is_admin(db, user_id):
+        raise HTTPException(403, "Not allowed")
     enrolled = _enrolled(db, user_id)
     digits = _pin_digits(enrolled[0].raw) if enrolled else None
     keys = {t["key"]: t for e in enrolled for t in e.raw.get("pin_taps", [])}  # where each key sits on this phone
@@ -605,7 +630,7 @@ def simulate_bot(user_id: str, db: Session = Depends(get_db)):
     s = TouchSession(id="s_" + secrets.token_hex(6), user_id=user_id, device_id="simulated-bot", raw=raw, features=features.extract(raw))
     db.add(s)
     db.flush()
-    return _score(db, s, schemas.ScoreContext(recipient_is_new=True, amount=20_000_000), simulate=True)
+    return _score(db, s, schemas.ScoreContext(recipient_is_new=True, amount=20_000_000), simulate=True, force="hold" if script else None)
 
 
 @v1.get("/sessions", response_model=list[schemas.SessionSummary], tags=["dashboard"], dependencies=[OPS])

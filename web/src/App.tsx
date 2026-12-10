@@ -94,6 +94,7 @@ function Site() {
   )
 }
 
+// #/finale: the hidden stage copy of Try it for the final-round pitch (admin accounts only, linked from nowhere).
 // Try it (#/try, the phone app; old #/collect links are sent there by entry.ts) and Start (#/start, the phone chooser) are standalone pages (no site nav, footer or smooth scroll), so they are routed before the site mounts.
 export default function App() {
   // The language lives here so the standalone Try it and Start pages follow the same language as the site.
@@ -106,7 +107,7 @@ export default function App() {
   const hash = useHash()
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      {/^#\/(try|collect)(\?|$)/.test(hash) ? <Try /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
+      {/^#\/(try|collect)(\?|$)/.test(hash) ? <Try /> : /^#\/finale(\?|$)/.test(hash) ? <Try finale /> : hash.startsWith('#/start') ? <Chooser /> : <Site />}
     </LangContext.Provider>
   )
 }

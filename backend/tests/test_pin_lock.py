@@ -369,3 +369,42 @@ def test_setup_entry_must_match_first_pin(client):
     r = enroll("246802")  # e.g. the app was closed and reopened, the typed PIN differs
     assert (r.status_code, r.json()["detail"]) == (400, "pin_mismatch")
     assert enroll(PIN).status_code == 200
+
+
+def test_stage_script_is_admin_only_and_never_locks(client, monkeypatch):
+    """#/finale (final-round pitch): first transfer allow, later step_up, the bot hold, whatever the models say; admins only."""
+    monkeypatch.setattr(main, "ADMIN_EMAILS", {"admin@example.com"})
+    rng = random.Random(91)
+    uid = make_account(client, "Admin@Example.com", rng)
+    other = make_account(client, "guest@example.com", rng)
+    assert client.get(f"/v1/users/{uid}/admin", headers=H).json() == {"admin": True}
+    assert client.get(f"/v1/users/{other}/admin", headers=H).json() == {"admin": False}
+    enroll_typing(client, uid, rng)
+
+    def scored(user, script):
+        sid = _post_session(client, pin_session(user, PIN, rng))
+        assert client.post(f"/v1/users/{user}/pin/verify", json={"session_id": sid}, headers=H).json()["ok"]
+        return sid, client.post(f"/v1/sessions/{sid}/score", json={"recipient_is_new": False, "amount": 500000, "script": script}, headers=H)
+
+    assert scored(other, "allow")[1].status_code == 403
+    assert client.post(f"/v1/users/{other}/simulate/bot?script=true", headers=H).status_code == 403
+    with SessionLocal() as db:
+        before = db.get(User, uid).template
+    _force(monkeypatch, "hold")  # the models would hold: the script still wins, and nothing is locked
+    sid, r = scored(uid, "allow")
+    assert r.status_code == 200 and r.json()["action"] == "allow" and not r.json()["locked"]
+    _force(monkeypatch, "allow")
+    sid, r = scored(uid, "step_up")
+    assert r.json()["action"] == "step_up"
+    slow = typed([rng.gauss(650, 260) for _ in range(26)])
+    miss = copy_sentence(client, uid, "verify", slow, session_id=sid).json()
+    assert miss["ok"] is False and miss["locked"] is False  # shown as a miss, but the stage account is not locked
+    monkeypatch.undo()
+    monkeypatch.setattr(main, "ADMIN_EMAILS", {"admin@example.com"})
+    monkeypatch.setattr(main.mailer, "send_otp", lambda *a, **k: OTPS.append(a) or True)
+    bot = client.post(f"/v1/users/{uid}/simulate/bot?script=true", headers=H).json()
+    assert bot["action"] == "hold" and not bot["locked"]
+    assert not OTPS
+    with SessionLocal() as db:
+        assert db.get(User, uid).template == before  # nothing learned
+        assert db.get(PinGuard, uid) is None or db.get(PinGuard, uid).locked_at is None
