@@ -44,8 +44,9 @@ UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allo
 UPDATE_MIN_HUMAN = 0.8
 # Final-round stage demo (11/12): accounts whose email is listed here may open the hidden page #/finale, where the outcome of each
 # transfer is scripted (first one allow, later ones step_up, the bot hold) and nothing is locked or learned.
-# Default: the one stage account (sign it up right after the deploy: sign-up does not verify the email).
-ADMIN_EMAILS = {e.lower() for e in _keys("NHIP_ADMIN_EMAILS", "finale@odylytics.com")}
+# Default: the stage accounts (sign them up right after the deploy: sign-up does not verify the email).
+# Admin accounts are never locked (a lock emails a code to a stage mailbox nobody may read during the pitch).
+ADMIN_EMAILS = {e.lower() for e in _keys("NHIP_ADMIN_EMAILS", "finale@odylytics.com,finale2@odylytics.com")}
 TYPING_MAX_TRIES = 1  # one sentence per step-up: a rhythm miss locks the transfers (01/12, was 2 sentences)
 # English set-up sentences since 02/12; profiles copied in Vietnamese before ("enroll") no longer count, so those accounts copy 3 again
 ENROL_PURPOSE = "enrol_en"
@@ -235,6 +236,10 @@ def _is_admin(db: Session, user_id: str) -> bool:
     return acct is not None and acct.email.lower() in ADMIN_EMAILS
 
 
+def _lockable(acct: Account | None) -> bool:
+    return acct is not None and acct.email.lower() not in ADMIN_EMAILS
+
+
 def _pin_digits(raw: dict) -> str | None:
     """The PIN as typed in a session (pin_taps[].key); None unless it is exactly 6 digits."""
     d = "".join(str(t.get("key", "")) for t in raw.get("pin_taps", []))
@@ -298,6 +303,10 @@ def login(body: schemas.LoginIn, db: Session = Depends(get_db)):
     a = db.get(Account, body.email.strip().lower())
     if a is None or not _check_pw(body.password, a.password_hash):
         raise HTTPException(401, "Wrong email or password")
+    g = db.get(PinGuard, a.user_id)
+    if g is not None and not _lockable(a) and (g.locked_at is not None or g.failed):  # admins: clear a lock from before 11/12
+        g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
+        db.commit()
     return _account_out(db, a)
 
 
@@ -367,7 +376,7 @@ def pin_verify(user_id: str, body: schemas.PinVerifyIn, db: Session = Depends(ge
     if ok:
         g.failed = 0
     else:
-        g.failed += 1
+        g.failed += 1 if _lockable(acct) else 0
         if g.failed >= PIN_MAX_FAILS:
             _lock(g, acct.email, "pin")
     db.commit()
@@ -452,7 +461,7 @@ def typing_verify(user_id: str, body: schemas.TypingVerifyIn, db: Session = Depe
     misses = db.scalar(select(func.count()).select_from(PhraseTyping).where(
         PhraseTyping.session_id == s.id, PhraseTyping.purpose == "verify", PhraseTyping.ok.is_(False)))
     scripted = (s.result or {}).get("scripted") is True  # stage demo: show the miss, never lock (the run is repeated)
-    locked = not ok and misses >= TYPING_MAX_TRIES and g is not None and not scripted
+    locked = not ok and misses >= TYPING_MAX_TRIES and g is not None and not scripted and _lockable(acct)
     if locked:
         _lock(g, acct.email, "phrase")
     db.commit()
@@ -592,7 +601,7 @@ def _score(db: Session, s: TouchSession, ctx: schemas.ScoreContext, simulate: bo
     if action == "hold" and not s.is_enrollment and not simulate:
         acct = _account_of(db, s.user_id)
         g = _guard(db, s.user_id, lock=True) if acct else None
-        if g is not None and g.locked_at is None:  # app accounts: a hold locks transfers until the owner enters the emailed code
+        if g is not None and g.locked_at is None and _lockable(acct):  # app accounts (not admins): a hold locks transfers until the owner enters the emailed code
             _lock(g, acct.email, "hold")
             result["locked"] = True
     first_score = s.result is None

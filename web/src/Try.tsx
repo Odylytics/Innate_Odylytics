@@ -101,7 +101,8 @@ export default function Try({ finale = false }: { finale?: boolean }) {
   const setAccount = (a: AccountStatus | null) => { saveAccount(a); setAccountState(a) }
   const [lockWhy, setLockWhy] = useState<LockWhy | null>(null) // only known in the session that caused the lock; after a reload the text is generic
   // stage page: null while the server is asked whether this account may open it
-  const [admin, setAdmin] = useState<boolean | null>(null)
+  const [admin, setAdmin] = useState<boolean | 'offline' | null>(null)
+  const [adminTry, setAdminTry] = useState(0)
   const uid = account?.user_id
   useEffect(() => {
     if (!finale) return
@@ -114,17 +115,19 @@ export default function Try({ finale = false }: { finale?: boolean }) {
     setAdmin(null)
     if (!finale || !uid) return
     let live = true
-    api.isAdmin(uid).then((r) => { if (live) setAdmin(r.admin) }, () => { if (live) setAdmin(false) })
+    // a network failure is not a "no": say so and let the presenter try again
+    api.isAdmin(uid).then((r) => { if (live) setAdmin(r.admin) }, (e: unknown) => { if (live) setAdmin(e instanceof ApiError && e.status >= 400 && e.status < 500 ? false : 'offline') })
     return () => { live = false }
-  }, [finale, uid])
+  }, [finale, uid, adminTry])
 
   if (!phone) return <PhoneGate />
   if (!account) return <Start onDone={setAccount} />
   const signOut = () => { typedPin = null; stage.set(0); setAccount(null) }
   if (finale && admin !== true) return (
     <div className="try try-app"><div className="try-page">
-      <p className="try-sub" role="status" style={{ marginTop: 32 }}>{admin === null ? '…' : tx('This page is not available.', 'Trang này không khả dụng.')}</p>
-      {admin === false && <button className="try-link" onClick={signOut}>{tx('Sign out', 'Đăng xuất')}</button>}
+      <p className="try-sub" role="status" style={{ marginTop: 32 }}>{admin === null ? '…' : admin === 'offline' ? tx('No connection.', 'Không có mạng.') : tx('This page is not available.', 'Trang này không khả dụng.')}</p>
+      {admin === 'offline' && <button className="try-btn" onClick={() => setAdminTry((n) => n + 1)}>{tx('Try again', 'Thử lại')}</button>}
+      {admin !== null && <button className="try-link" onClick={signOut}>{tx('Sign out', 'Đăng xuất')}</button>}
     </div></div>
   )
   const strip = (right: string) => (

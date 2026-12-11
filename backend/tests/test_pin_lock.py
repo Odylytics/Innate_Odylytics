@@ -408,3 +408,25 @@ def test_stage_script_is_admin_only_and_never_locks(client, monkeypatch):
     with SessionLocal() as db:
         assert db.get(User, uid).template == before  # nothing learned
         assert db.get(PinGuard, uid) is None or db.get(PinGuard, uid).locked_at is None
+
+
+def test_admin_accounts_are_never_locked_and_an_old_lock_is_cleared(client, monkeypatch):
+    monkeypatch.setattr(main, "ADMIN_EMAILS", {"stage2@example.com"})
+    rng = random.Random(93)
+    uid = make_account(client, "stage2@example.com", rng)
+    for _ in range(7):  # wrong PINs do not count for an admin
+        sid = _post_session(client, pin_session(uid, "000000", rng))
+        r = client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid}, headers=H).json()
+        assert r["ok"] is False and r["locked"] is False
+    _force(monkeypatch, "hold")  # a hold outside the script does not lock an admin either
+    _, r = _scored(client, uid, rng)
+    assert r.json()["action"] == "hold" and not r.json()["locked"]
+    assert not OTPS
+    with SessionLocal() as db:  # a lock from before this change
+        g = db.get(PinGuard, uid)
+        g.locked_at, g.failed = main._now(), 5
+        db.commit()
+    st = client.post("/v1/accounts/login", json={"email": "stage2@example.com", "password": "matkhau1"}, headers=H).json()
+    assert st["pin_locked"] is False and st["pin_reset_required"] is False
+    sid = _post_session(client, pin_session(uid, PIN, rng))
+    assert client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid}, headers=H).json()["ok"]
