@@ -6,6 +6,10 @@ All docs, code comments and developer-facing text are in English (translated 27/
 ## Where things are
 Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXPERIMENTS.md` (E1-E35: script, result file, one-line conclusion). Licence decision (29/11, replaces 25/11): code and docs MIT (`LICENSE`); StrokePIN-derived `backend/app/models/` + `population_prior.json` stay CC BY-NC-SA 4.0 (`LICENSE-CC-BY-NC-SA-4.0`, share-alike); third-party list in `THIRD_PARTY_NOTICES.md` (Aalto/Touchalytics/CMU state NO data licence: research only, nothing derived shipped; psycopg is LGPL-3.0; avatars CC0).
 
+## Submission documents: LaTeX only (user rule, 24/12/2026)
+- Write every new submission document (proposal, report, MVP description) in LaTeX and hand in the PDF. Do not create Word files (.docx) or scripts that generate them. If a contest accepts only another format, tell the user and ask first.
+- VNPT proposal: source `vnpt-ai-hackathon/latex/proposal-{vi,en}.tex` (keep both languages in step), layout `innate.sty`, build with `tools/vnpt/build.sh` (tectonic), PDFs in `vnpt-ai-hackathon/submission/`.
+
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).
 - Vietnamese word "nhịp" (rhythm: "nhịp PIN", "nhịp gõ", "đăng ký nhịp") is NOT a brand; keep it where it means rhythm.
