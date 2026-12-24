@@ -203,8 +203,8 @@ export function DemoPaths() {
       tag: { en: '~2 min · with sound', vi: '~2 phút · có âm thanh' },
       title: { en: 'Watch the story', vi: 'Xem tình huống' },
       body: {
-        en: 'Hà enrolls, pays her mum, then malware types her PIN at 2 a.m. and a colleague tries with the PIN he saw. Static walkthrough, illustrative decisions.',
-        vi: 'Hà đăng ký nhịp, chuyển tiền cho mẹ, rồi mã độc gõ PIN lúc 2 giờ sáng và đồng nghiệp thử bằng mã PIN đã nhìn lén. Bản minh hoạ tĩnh, quyết định là ví dụ.',
+        en: 'Malware types Hà’s PIN, a colleague fails the face scan and uses the PIN he saw, and a fake officer talks Hà into paying. Three causes, three different checks. Static walkthrough, all simulated.',
+        vi: 'Mã độc gõ PIN của Hà, đồng nghiệp quét mặt không được nên dùng mã PIN đã nhìn lén, và “công an” giả dụ Hà tự chuyển tiền. Ba nguyên nhân, ba cách kiểm tra. Bản minh hoạ tĩnh, tất cả là mô phỏng.',
       },
       cta: { en: 'Play the story', vi: 'Xem tình huống' },
       dark: true,
@@ -214,8 +214,8 @@ export function DemoPaths() {
       tag: { en: 'Static demo', vi: 'Demo tĩnh' },
       title: { en: 'Attack the wallet', vi: 'Tấn công ví demo' },
       body: {
-        en: 'Hà’s rhythm is already set. Press a case and watch malware, or someone who knows her PIN, try to send money from her wallet.',
-        vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp để xem mã độc, hoặc người biết PIN, thử chuyển tiền từ ví của Hà.',
+        en: 'Hà’s rhythm is already set. Press a case and see which check Innate picks: a face scan, a few questions, or bank staff.',
+        vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp để xem Innate chọn cách kiểm tra nào: quét mặt, hỏi vài câu, hay nhân viên ngân hàng.',
       },
       cta: { en: 'Open the wallet', vi: 'Mở ví demo' },
     },
@@ -380,8 +380,8 @@ export function Decisions() {
   const l = useL()
   const items: { a: Action; when: TT; body: TT }[] = [
     { a: 'allow', when: { en: 'risk < 0.35, both checks pass', vi: 'rủi ro < 0.35, qua cả hai rào' }, body: { en: 'The owner, behaving like the owner. No prompts, no extra steps: security you never notice.', vi: 'Chủ ví, thao tác như chính mình. Không hỏi thêm, không thêm bước: bảo vệ mà bạn không hề nhận ra.' } },
-    { a: 'step_up', when: { en: '0.35 – 0.55, or one check fails', vi: '0.35 – 0.55, hoặc rớt một rào' }, body: { en: 'Something is off: the risk is in the middle, or the human or owner score alone is under 50%. Ask for one more check (face, OTP or a short typed sentence) before the money moves, instead of blocking outright.', vi: 'Có gì đó lạ: rủi ro ở mức giữa, hoặc riêng điểm người thật hay khớp chủ ví dưới 50%. Yêu cầu xác thực thêm (khuôn mặt, OTP hoặc gõ một câu ngắn) trước khi chuyển tiền, thay vì chặn thẳng.' } },
-    { a: 'hold', when: { en: 'risk > 0.55 or bot', vi: 'rủi ro > 0.55 hoặc bot' }, body: { en: 'Pause the transfer and tell the person. Innate suggests; it never locks an account on its own.', vi: 'Tạm giữ lệnh và báo cho người dùng. Innate chỉ đề xuất, không bao giờ tự khoá tài khoản.' } },
+    { a: 'step_up', when: { en: '0.35 – 0.55, or one check fails', vi: '0.35 – 0.55, hoặc rớt một rào' }, body: { en: 'Something is off: the risk is in the middle, or the human or owner score alone is under 50%. One more check before the money moves, chosen by the suspected cause: a face scan if it may be someone else, a few questions if the bank app sees signs that the owner is being pressured.', vi: 'Có gì đó lạ: rủi ro ở mức giữa, hoặc riêng điểm người thật hay khớp chủ ví dưới 50%. Kiểm tra thêm một bước trước khi chuyển tiền, chọn theo nguyên nhân: quét khuôn mặt nếu nghi là người khác, hỏi vài câu nếu ứng dụng ngân hàng thấy dấu hiệu chủ ví bị dẫn dắt.' } },
+    { a: 'hold', when: { en: 'risk > 0.55 or bot', vi: 'rủi ro > 0.55 hoặc bot' }, body: { en: 'Pause the transfer and pass it to bank staff, who contact the owner another way. Innate suggests; it never locks an account on its own.', vi: 'Tạm giữ lệnh và chuyển cho nhân viên ngân hàng, họ liên hệ chủ ví qua kênh khác. Innate chỉ đề xuất, không bao giờ tự khoá tài khoản.' } },
   ]
   return (
     <section className="px-5 py-10 md:py-14 lg:py-16">

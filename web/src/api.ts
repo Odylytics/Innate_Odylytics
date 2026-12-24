@@ -90,14 +90,6 @@ export const api = {
     call<Score>(`/v1/sessions/${sessionId}/score`, { method: 'POST', body: ctx }),
 }
 
-/** The API explains in Vietnamese only (explanation_vi); in English the sentence is rebuilt from the reason codes. */
-export function explanationText(s: { reasons: string[]; action: Action | null; explanation_vi: string | null }, lang: 'en' | 'vi'): string {
-  if (lang === 'vi') return s.explanation_vi ?? ''
-  const why = s.reasons.map((r) => reasonText(r, 'en')).join('; ')
-  const act = s.action === 'allow' ? 'Allow the transfer.' : s.action === 'step_up' ? 'Ask for a short typed sentence before sending.' : s.action === 'hold' ? 'Hold the transfer and tell the owner.' : ''
-  return `${why ? `${why}. ` : ''}${act}`
-}
-
 /** Vietnamese/English text for each reason code the API returns (backend/app/scoring/explain.py). */
 export function reasonText(code: string, lang: 'en' | 'vi'): string {
   const pct = code.match(/_(\d+)pct$/)?.[1]
@@ -126,6 +118,7 @@ export function reasonText(code: string, lang: 'en' | 'vi'): string {
     [/^missing_pin_evidence$/, 'No full PIN entry to compare', 'Thiếu thao tác nhập PIN để đối chiếu'],
     [/^new_recipient$/, 'New recipient', 'Người nhận mới'],
     [/^amount_unusual$/, 'Unusually large amount', 'Số tiền lớn bất thường'],
+    [/^call_active$/, 'Phone call in progress', 'Đang có cuộc gọi'], // from the bank app, static demo only: the API does not send it
     [/^insufficient_data$/, 'Not enough touch data', 'Chưa đủ dữ liệu chạm'],
   ]
   const hit = table.find(([re]) => re.test(code))

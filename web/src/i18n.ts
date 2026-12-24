@@ -26,9 +26,11 @@ export const dict = {
 
   chooseTitle: { en: 'Which case would you like to see?', vi: 'Bạn muốn xem trường hợp nào?' },
   choiceRemote: { en: 'Case 1 · Android hijacked remotely', vi: 'Trường hợp 1 · Android bị chiếm từ xa' },
-  choiceRemoteSub: { en: 'Malware taps the PIN at 2 a.m. · about 80 seconds, with sound · static walkthrough', vi: 'Mã độc bấm PIN lúc 2 giờ sáng · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
+  choiceRemoteSub: { en: 'Malware taps the PIN once the wallet is open · about 1 minute, with sound · static walkthrough', vi: 'Mã độc bấm PIN khi ví vừa mở · khoảng 1 phút, có âm thanh · minh hoạ tĩnh' },
   choiceStolen: { en: 'Case 2 · Phone stolen', vi: 'Trường hợp 2 · Bị trộm điện thoại' },
-  choiceStolenSub: { en: 'Someone who saw the PIN picks up the phone · about 80 seconds, with sound · static walkthrough', vi: 'Người từng thấy PIN cầm điện thoại · khoảng 80 giây, có âm thanh · minh hoạ tĩnh' },
+  choiceStolenSub: { en: 'The face scan fails, so the thief uses the PIN he saw · about 1 minute, with sound · static walkthrough', vi: 'Quét mặt không được, kẻ trộm dùng PIN đã nhìn lén · khoảng 1 phút, có âm thanh · minh hoạ tĩnh' },
+  choiceCoached: { en: 'Case 3 · Owner on a scam call', vi: 'Trường hợp 3 · Chủ ví bị gọi lừa' },
+  choiceCoachedSub: { en: 'The right person, told what to do by a fake officer · about 1 minute, with sound · static walkthrough', vi: 'Đúng người, nhưng bị “công an” giả dẫn dắt · khoảng 1 phút, có âm thanh · minh hoạ tĩnh' },
 
   storyLabel: { en: 'Story player', vi: 'Trình phát tình huống' },
   exit: { en: 'Exit story', vi: 'Thoát tình huống' },
@@ -41,6 +43,7 @@ export const dict = {
   replay: { en: 'Replay', vi: 'Xem lại' },
   startRemoteSub: { en: 'The owner and remote-control malware type the same PIN, but only one of them has fingers. The decisions in the story are illustrative; the live scoring runs on the phone app.', vi: 'Chủ ví và mã độc điều khiển từ xa nhập cùng một PIN, nhưng chỉ một bên có ngón tay thật. Quyết định trong tình huống là ví dụ minh hoạ; chấm điểm thật chạy trên app điện thoại.' },
   startStolenSub: { en: 'The owner and a colleague who saw her PIN type the same PIN, and the wallet cannot tell by the PIN alone. The decisions in the story are illustrative; the live scoring runs on the phone app.', vi: 'Chủ ví và đồng nghiệp từng nhìn lén PIN nhập cùng một mã PIN, chỉ dựa vào PIN thì ví không phân biệt được. Quyết định trong tình huống là ví dụ minh hoạ; chấm điểm thật chạy trên app điện thoại.' },
+  startCoachedSub: { en: 'Hà makes this transfer herself, so the phone, the PIN and the rhythm are all right. What gives it away is the situation. Everything in the story is simulated.', vi: 'Chính Hà thực hiện lệnh này nên điện thoại, mã PIN và nhịp chạm đều đúng. Điều đáng ngờ nằm ở hoàn cảnh. Mọi thứ trong tình huống đều là mô phỏng.' },
   playAuto: { en: 'Play automatically', vi: 'Xem tự động' },
   playSteps: { en: 'Step through it myself', vi: 'Tự bấm từng bước' },
   finish: { en: 'Finish', vi: 'Xong' },

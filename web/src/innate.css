@@ -120,3 +120,19 @@
 .w-keys-sm { gap: 6px; margin-top: 0; }
 .w-keys-sm .w-key { aspect-ratio: 2.2; font-size: 18px; }
 .w-key:disabled { opacity: 0.35; cursor: default; }
+
+/* the extra check in the static demo (Check.tsx): face scan or the assistant's questions */
+.w-check { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 18px 18px; min-height: 0; }
+.w-face { width: 150px; fill: none; stroke: var(--navy); stroke-width: 2.5; }
+.w-face ellipse { fill: #fff; stroke: #2fbf9b; stroke-width: 4; }
+.w-face.no ellipse { stroke: #d9574a; }
+.w-face line { stroke: #2fbf9b; stroke-width: 3; animation: face-scan 1.4s ease-in-out infinite alternate; }
+@keyframes face-scan { to { transform: translateY(90px); } }
+.w-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.w-ticks b { display: inline-block; width: 22px; color: #14715c; }
+.w-ticks .no, .w-ticks .no b { color: #a8382c; font-weight: 700; }
+.w-talk { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.4; }
+.w-talk li { justify-self: start; max-width: 85%; padding: 9px 12px; background: #fff; border-radius: 14px 14px 14px 4px; }
+.w-talk .me { justify-self: end; background: var(--navy); color: #fff; border-radius: 14px 14px 4px 14px; }
+.w-sim { margin-top: auto; font-size: 11.5px; opacity: 0.7; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .w-face line { animation: none; } }
