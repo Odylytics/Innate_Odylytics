@@ -27,6 +27,9 @@ const route = pts => pts.map(([x, y], i) => {
 // Card: icon beside the title, text under both
 const card = (x, y, w, h, k, icon, title, sub = '', o = '') => `<div class="b" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${C[k][0]};border-color:${C[k][1]};border-radius:7px;${o}"><div class="t">${ic(icon, 24, INK[k])}<b>${title}</b></div>${sub ? `<div class="m" style="margin-top:4px">${sub}</div>` : ''}</div>`;
 const INK = { green: '#1F8A5B', amber: '#A86A00', red: '#C8452E', blue: '#2F6DB5', plain: '#0F4F4C', soft: '#0F4F4C', dark: '#fff' };
+// Cards that stand in one row: titles start on the same line whatever the length of the text
+const TOP = 'justify-content:flex-start;padding-top:12px';
+const plus = (x, y, r = 8, c = teal, k = 2.6) => `<path d="M${x - r} ${y}H${x + r}M${x} ${y - r}V${y + r}" stroke="${c}" stroke-width="${k}" stroke-linecap="round"/>`;
 const num = (x, y, n) => `<div class="n" style="left:${x - 11}px;top:${y - 11}px">${n}</div>`;
 const page = (h, body) => ({ h, html: `<div style="position:relative;width:${W}px;height:${h}px">${body}</div>` });
 
@@ -116,13 +119,13 @@ function results(t) {
   const dot = (a, b, c) => `<circle cx="${X(a)}" cy="${Y(b)}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
   g += dot(4.8, 48.1, '#7C9491') + dot(14.8, 73.4, G) + dot(25, 85, G);
   s += txt(X(4.8) + 12, Y(48.1) - 4, 220, t('Ngân sách 5%: 48%', '5% budget: 48%')) + txt(X(14.8) + 12, Y(73.4) + 2, 240, `<b>${t('Ở cửa, 15%: nghi được 73%', 'At the door, 15%: 73%')}</b>`) + txt(X(25) + 10, Y(85) + 2, 190, `<b>${t('Khoản lớn, 25%: 85%', 'Large sums, 25%: 85%')}</b>`);
-  const bx = 590; [[t('Bot đơn giản', 'Simple bot'), 100, G], [t('Phát lại, lệch 10%', 'Replay, 10% noise'), 100, G], [t('Phát lại, lệch 15%', 'Replay, 15% noise'), 43, A], [t('Bot biết mẫu', 'Knows the template'), 18, R]].forEach(([n, v, c], i) => { const y = 48 + i * 43, w = v * 1.65; s += txt(440, y, 140, n, 'right') + txt(bx + w + 8, y, 40, `<b>${v}</b>`); g += `<path d="M${bx} ${y}h${w - 4}q4 0 4 4v10q0 4 -4 4h${4 - w}z" fill="${c}"/>`; });
+  const bx = 590; [[t('Bot đơn giản', 'Simple bot'), 100, G], [t('Phát lại, lệch 10%', 'Replay, 10% noise'), 100, G], [t('Phát lại, lệch 15%', 'Replay, 15% noise'), 43, A], [t('Bot biết mẫu', 'Knows the template'), 18, R]].forEach(([n, v, c], i) => { const y = 48 + i * 43, w = v * 1.65; s += txt(440, y, 140, n, 'right') + txt(bx + w + 8, y, 34, `<b>${v}</b>`); g += `<path d="M${bx} ${y}h${w - 4}q4 0 4 4v10q0 4 -4 4h${4 - w}z" fill="${c}"/>`; });
   g += `<path d="M${bx} 36V${y0}" stroke="#8FA5A3"/>`;
   return page(H, svg(H, g) + s);
 }
 
 function flow(t) {
-  const X = i => 32 + i * 195, w = 183, mid = i => X(i) + w / 2, R = X(3) + w, H = 520, mx = (mid(1) + mid(2)) / 2;
+  const X = i => 32 + i * 195, w = 183, mid = i => X(i) + w / 2, R = X(3) + w, H = 532, mx = (mid(1) + mid(2)) / 2;
   const cols = [
     ['green', 'user-check', t('Rủi ro thấp', 'Low risk'), t('Vào ví đúng cách, giao dịch quen thuộc', 'Signed in cleanly, usual transfer'), 'plain', 'lock-key', t('Mã OTP', 'OTP'), t('Như ví đang làm, Innate không thêm bước', 'As the wallet does today, no step added')],
     ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Từng bị nghi ở cửa, hoặc điểm chưa đủ cho khoản lớn', 'Once suspected at the door, or too weak a score for a large sum'), 'blue', 'scan-smiley', 'VNPT eKYC', t('Khuôn mặt sống khớp ảnh đăng ký, có ghi rõ số tiền và người nhận', 'Live face against the enrolment photo; shows amount, recipient')],
@@ -130,9 +133,9 @@ function flow(t) {
     ['red', 'robot', t('Máy bị điều khiển', 'Remote control'), t('Ứng dụng báo có điều khiển từ xa', 'The app reports remote control'), 'red', 'hand-palm', t('Tạm giữ', 'Hold'), t('Nhân viên gọi số đã đăng ký, không dùng máy đang bị nghi', 'Staff call the registered number, not the suspect phone')]];
   const lab = (y, h, s) => `<div class="a" style="left:0;top:${y}px;width:22px;height:${h}px;display:flex;align-items:center;justify-content:center;background:#EAF1EF;border-radius:3px"><b style="writing-mode:vertical-rl;transform:rotate(180deg);color:${teal};font-size:13.5px;white-space:nowrap">${s}</b></div>`;
   const pill = (cx, cy, pw, s2, k) => `<div class="a" style="left:${cx - pw / 2}px;top:${cy - 12}px;width:${pw}px;height:24px;line-height:22px;border-radius:3px;background:${C[k][0]};border:1.3px solid ${C[k][1]};text-align:center;font-size:13.5px"><b>${s2}</b></div>`;
-  const y1 = 118, h1 = 94, y2 = 233, h2 = 104, yq = 359, y3 = 432, h3 = 86, wo = (R - X(0) - 12) / 2;
+  const y1 = 118, h1 = 104, y2 = 244, h2 = 104, yq = 370, y3 = 443, h3 = 89, wo = (R - X(0) - 12) / 2;
   let s = '', d = plain(`M${(X(0) + R) / 2} 86V102`) + line(route([[(X(0) + R) / 2, 102], [mid(0), 102], [mid(0), y1 - 1]])) + line(route([[(X(0) + R) / 2, 102], [mid(3), 102], [mid(3), y1 - 1]])) + line(`M${mid(1)} 102V${y1 - 1}`) + line(`M${mid(2)} 102V${y1 - 1}`);
-  cols.forEach((c, i) => { s += card(X(i), y1, w, h1, ...c.slice(0, 4)) + card(X(i), y2, w, h2, ...c.slice(4)); d += line(`M${mid(i)} ${y1 + h1}V${y2 - 1}`); });
+  cols.forEach((c, i) => { s += card(X(i), y1, w, h1, ...c.slice(0, 4), TOP) + card(X(i), y2, w, h2, ...c.slice(4), TOP); d += line(`M${mid(i)} ${y1 + h1}V${y2 - 1}`); });
   // Both checks meet in one question, so no line crosses another
   const q = [mx - 122, mx + 122];
   d += line(`M${mid(1)} ${y2 + h2}V${yq - 1}`) + line(`M${mid(2)} ${y2 + h2}V${yq - 1}`) + line(`M${mid(0)} ${y2 + h2}V${y3 - 1}`) + line(`M${mid(3)} ${y2 + h2}V${y3 - 1}`);
@@ -141,9 +144,9 @@ function flow(t) {
   s += card(X(0), y3, wo, h3, 'green', 'paper-plane-tilt', t('Tiền được chuyển', 'The transfer goes through'), t('VNPT Money ra quyết định cuối cùng và thực hiện lệnh; Innate chỉ khuyến nghị', 'VNPT Money makes the final decision and executes it; Innate only recommends'));
   s += card(X(0) + wo + 12, y3, wo, h3, 'red', 'headset', t('Tạm giữ, nhân viên quyết định', 'On hold, a fraud officer decides'), t('Nhận hồ sơ có nguyên nhân, bằng chứng, quy trình. Kết luận thành nhãn để hiệu chỉnh mô hình', 'Receives the cause, evidence and procedure. The verdict becomes a label for recalibration'));
   // What the vault knows: the score from the door plus the context. No PIN is asked again
-  const cx = (X(0) + R) / 2, half = (l, w0, i, a, b2, o) => `<div class="a" style="left:${l}px;top:0;width:${w0}px;height:86px;display:flex;align-items:center;gap:12px;padding:0 18px;${o}">${ic(i, 30, '#fff')}<div><b style="font-size:16px;line-height:22px">${a}</b><div style="font-size:14px;line-height:19px">${b2}</div></div></div>`;
-  const bar = half(X(0), 370, 'hand-tap', t('Điểm từ cửa', 'The score from the door'), t('Lần nhập PIN khi đăng nhập, không hỏi lại', 'The PIN entry at sign-in, not asked again'), `background:${teal};color:#fff;border-radius:12px 0 0 12px`) + half(X(0) + 372, R - X(0) - 372, 'receipt', t('Bối cảnh do ứng dụng gửi', 'Context sent by the app'), t('Người nhận, số tiền, cuộc gọi, điều khiển từ xa', 'Recipient, amount, call, remote control'), `background:#1C6B63;color:#fff;border-radius:0 12px 12px 0;padding-left:26px`)
-    + `<div class="a" style="left:${X(0) + 371 - 15}px;top:28px;width:30px;height:30px;border-radius:50%;background:#fff;color:${teal};font-size:21px;font-weight:700;line-height:28px;text-align:center">+</div>`;
+  const cx = (X(0) + R) / 2, hw = (R - X(0)) / 2 - 1, half = (l, i, a, b2, o) => `<div class="a" style="left:${l}px;top:0;width:${hw}px;height:86px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#fff;${o}">${ic(i, 30, '#fff')}<div style="white-space:nowrap"><b style="font-size:16.5px;line-height:23px">${a}</b><div style="font-size:14px;line-height:19px">${b2}</div></div></div>`;
+  const bar = half(X(0), 'hand-tap', t('Điểm từ cửa', 'The score from the door'), t('Lần nhập PIN khi đăng nhập, không hỏi lại', 'The PIN entry at sign-in, not asked again'), `background:${teal};border-radius:12px 0 0 12px`) + half(cx + 1, 'receipt', t('Bối cảnh do ứng dụng gửi', 'Context sent by the app'), t('Người nhận, số tiền, cuộc gọi, điều khiển từ xa', 'Recipient, amount, call, remote control'), `background:#1C6B63;border-radius:0 12px 12px 0`)
+    + `<svg class="a" style="left:${cx - 17}px;top:26px" width="34" height="34"><circle cx="17" cy="17" r="17" fill="#fff"/>${plus(17, 17, 7.5, teal, 2.8)}</svg>`;
   return page(H, svg(H, d) + bar + s + pill(mid(0) + 100, yq + 46, 62, t('Ổn', 'Yes'), 'green') + pill(mid(3) - 100, yq + 46, 86, t('Đáng ngờ', 'No'), 'red')
     + lab(y1, h1, t('Dấu hiệu', 'Signs')) + lab(y2, h2, t('Kiểm tra', 'Check')) + lab(y3, h3, t('Kết quả', 'Outcome')));
 }
@@ -153,24 +156,24 @@ function arch(t) {
   const L = [0, 196], M = [232, 336], N = [604, 196], T = 404, Y = 472, B = 118, H = Y + B; let d = '', s = '';
   const zone = ([x, w], y, h, k, icon, title) => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:1.5px solid ${C[k][1]};background:${C[k][0]};border-radius:8px"></div><div class="a t" style="left:${x + 14}px;top:${y + 11}px;width:${w - 28}px;height:26px;color:${teal};font-size:14.5px">${ic(icon, 26, INK[k])}<b>${title}</b></div>`;
   const foot = ([x, w], tx) => `<div class="a m" style="left:${x + 14}px;top:${Y + 44}px;width:${w - 28}px;text-wrap:balance">${tx}</div>`;
-  s += zone(L, 0, T, 'soft', 'device-mobile', t('App ngân hàng, ví', 'Bank or wallet app'));
-  s += card(12, 50, 172, 165, 'plain', 'fingerprint', 'Innate SDK', t('Thời điểm chạm, độ lệch so với tâm phím khi đăng nhập; bối cảnh khi chuyển tiền', 'Touch timing and offset from key centre at sign-in; context at the transfer'));
-  s += card(12, 227, 172, 165, 'plain', 'identification-card', t('Màn xác minh', 'Verification'), t('Câu để chép, khuôn mặt, câu hỏi của trợ lý AI, thông báo tạm giữ', 'Sentence to copy, face check, AI questions, hold notice'));
+  s += zone(L, 0, T, 'soft', 'device-mobile', t('Ứng dụng ví', 'Wallet app'));
+  [['fingerprint', 'Innate SDK', t('Thời điểm chạm và độ lệch, lúc đăng nhập', 'Touch timing and offset, at sign-in')], ['receipt', t('Bối cảnh', 'Context'), t('Người nhận, số tiền, cuộc gọi, lúc chuyển tiền', 'Recipient, amount, call, at the transfer')], ['identification-card', t('Màn xác minh', 'Verification'), t('Câu để chép, khuôn mặt, câu hỏi của trợ lý', 'Sentence to copy, face check, questions')]].forEach((c, i) => { s += card(12, 50 + i * 117, 172, 108, 'plain', ...c, TOP); });
   s += zone(M, 0, T, 'green', 'shield-check', t('Lõi Innate, đội tự xây', 'Innate core, built by the team'));
-  [['robot', t('Người / máy', 'Human / bot'), 'LightGBM'], ['user-check', t('Chủ / người lạ', 'Owner / other'), 'LightGBM'], ['repeat', t('Phát lại', 'Replay'), t('So khớp nhịp', 'Rhythm matching')], ['receipt', t('Ngữ cảnh', 'Context'), t('Người nhận, số tiền', 'Recipient, amount')]].forEach((c, i) => { s += card(M[0] + 12 + (i % 2) * 160, 50 + (i >> 1) * 72, 152, 64, 'plain', c[0], c[1], c[2], 'padding:0 9px'); });
+  [['robot', t('Người / máy', 'Human / bot'), 'LightGBM'], ['user-check', t('Chủ / người lạ', 'Owner / other'), 'LightGBM'], ['repeat', t('Phát lại', 'Replay'), t('So khớp nhịp', 'Rhythm matching')], ['receipt', t('Bối cảnh', 'Context'), t('Luật tường minh', 'Explicit rules')]].forEach((c, i) => { s += card(M[0] + 12 + (i % 2) * 160, 50 + (i >> 1) * 72, 152, 64, 'plain', c[0], c[1], c[2], 'padding:0 9px'); });
   s += card(M[0] + 12, 210, 312, 82, 'plain', 'gauge', t('Ngân sách làm phiền', 'Friction budget'), t('Ngưỡng ở cửa 15%, ở két 25% cho khoản lớn tới người mới', 'Door 15%; vault 25% for a large sum to a new recipient'));
-  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ định tuyến nguyên nhân', 'Cause router'), t('Luật tường minh cộng điểm của phiên với bối cảnh, chọn nhánh', 'Explicit rules add the session score to the context, pick a path'));
+  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ chọn nguyên nhân', 'Cause router'), t('Ghép điểm của phiên với bối cảnh, rồi chọn một cách kiểm tra', 'Joins the session score to the context and picks one check'));
   d += line('M400 186V209') + line('M400 292V309');
   s += zone(N, 0, T, 'blue', 'brain', t('VNPT AI, qua API', 'VNPT AI, over APIs'));
   [['scan-smiley', 'eKYC', t('Khuôn mặt sống, so khớp ảnh đăng ký', 'Live face, match with enrolment photo')], ['chats-circle', 'SmartBot', t('Đưa câu để chép, hỏi khách, tra quy trình', 'Shows the sentence, asks, finds procedures')], ['speaker-high', 'SmartVoice', t('Đọc câu hỏi khi khách bấm nút loa', 'Reads questions when the speaker is tapped')], ['megaphone', 'vnSocial', t('Mở rộng: theo dõi kịch bản lừa đảo mới', 'Extension: follows new scam scripts')]].forEach((c, i) => { s += card(616, 50 + i * 87, 172, 81, 'plain', c[0], c[1], c[2], i === 3 ? 'border-style:dashed' : ''); });
+  s += abs(48, (T + Y) / 2 - 10, 90, 20, `line-height:20px;white-space:nowrap`, `<span class="m">${t('quyết định', 'decision')}</span>`);
   s += zone(L, Y, B, 'plain', 'bank', t('Ngân hàng', 'The bank')) + foot(L, t('Giữ quyền quyết định cuối, thực hiện lệnh, gửi thêm điểm từ SIMO nếu có', 'Keep the final decision, execute transfers, add SIMO scores if any'));
   s += zone(M, Y, B, 'plain', 'headset', t('Nhân viên chống gian lận', 'Fraud officers')) + foot(M, t('Nhận hàng đợi hồ sơ gồm nguyên nhân, dòng thời gian, kết quả kiểm tra; liên hệ khách, kết luận và gán nhãn', 'Work through a case queue with the cause, timeline and check results; contact the customer, conclude and label'));
   s += zone(N, Y, B, 'plain', 'notebook', t('Nhật ký và nhãn', 'Audit log, labels')) + foot(N, t('Ghi mọi bước để kiểm toán; nhãn giúp hiệu chỉnh ngưỡng và mô hình', 'Log every step for audit; labels recalibrate thresholds and models'));
   const g = (T + Y) / 2;
-  d += line('M196 132H231') + line('M569 202H603', 'marker-start="url(#h)"');
-  d += line(route([[290, T], [290, g], [150, g], [150, Y - 1]])) + line(`M50 ${Y}V${T + 1}`) + line(`M400 ${T}V${Y - 1}`) + line(`M568 ${Y + B / 2}H603`);
+  d += line('M196 202H231') + line('M569 202H603', 'marker-start="url(#h)"');
+  d += line(route([[290, T], [290, g], [150, g], [150, Y - 1]])) + line(`M40 ${Y}V${T + 1}`) + line(`M400 ${T}V${Y - 1}`) + line(`M568 ${Y + B / 2}H603`);
   d += line(route([[700, Y], [700, g], [510, g], [510, T + 1]]), 'stroke-dasharray="5 4"');
-  return page(H, s + svg(H, d) + num(214, 110, 1) + num(544, 24, 2) + num(586, 180, 3) + num(214, g, 4) + num(400, g, 5) + num(605, g, 6));
+  return page(H, s + svg(H, d) + num(214, 180, 1) + num(544, 24, 2) + num(586, 180, 3) + num(214, g, 4) + num(400, g, 5) + num(605, g, 6));
 }
 
 function ui(t) {
@@ -184,7 +187,7 @@ function ui(t) {
   const li = (a, b) => `<div style="display:grid;grid-template-columns:92px 1fr;gap:10px;border-top:1px solid ${hair};padding:7px 0;font-size:13.5px"><span class="m">${a}</span><b>${b}</b></div>`;
   return page(496, phone(0, 'lock-key', t('Đăng nhập', 'Sign in'), copy, board + btn(t('Gặp nhân viên', 'Talk to a person')))
     + phone(248, 'chats-circle', t('Trợ lý AI ngân hàng', 'Bank AI assistant'), `${bub(t('Tôi là trợ lý AI. Xin hỏi nhanh 2 câu trước khi chuyển 48 triệu cho người nhận mới. Bạn chuyển để làm gì?', 'I am an AI assistant. Two quick questions about this 48 million transfer. What is it for?'))}${bub(t('Cho con làm nhà', 'My son’s new house'), 1)}${bub(t('Số tài khoản này con bạn gửi, hay có người đọc qua điện thoại?', 'Did your son send this account number, or did someone read it on the phone?'))}${bub(t('Anh công an đọc cho tôi', 'The police read it to me'), 1)}${bub(t('Công an không yêu cầu chuyển tiền để điều tra. Hãy gác máy. Giao dịch đang được giữ lại.', 'Police never ask for a transfer. Please hang up. Your money is on hold.'))}`, btn(t('Gặp nhân viên', 'Talk to a person')))
-    + `<div class="a" style="left:496px;top:0;width:304px;height:496px;border:1.3px solid ${hair};border-radius:8px;padding:16px;display:flex;flex-direction:column">${head('headset', t('Hồ sơ cho nhân viên', 'Case file for staff'))}<div style="display:flex;gap:6px;margin:8px 0 10px;font-size:13.5px"><b style="background:${C.red[0]};border-radius:3px;padding:2px 8px">${t('Ưu tiên cao', 'High priority')}</b><b style="background:${C.amber[0]};border-radius:3px;padding:2px 8px">${t('Đang tạm giữ', 'On hold')}</b></div>
+    + `<div class="a" style="left:496px;top:0;width:304px;height:496px;border:1.3px solid ${hair};border-radius:8px;padding:21px 16px 19px;display:flex;flex-direction:column">${head('headset', t('Hồ sơ cho nhân viên', 'Case file for staff'))}<div style="display:flex;gap:6px;margin:8px 0 10px;font-size:13.5px"><b style="background:${C.red[0]};border-radius:3px;padding:2px 8px">${t('Ưu tiên cao', 'High priority')}</b><b style="background:${C.amber[0]};border-radius:3px;padding:2px 8px">${t('Đang tạm giữ', 'On hold')}</b></div>
   ${li(t('Nguyên nhân', 'Cause'), t('Nghi bị dẫn dắt', 'Possibly coached'))}${li(t('Đăng nhập', 'Sign-in'), t('Đúng nhịp của chủ', 'Matches the owner'))}${li(t('Bối cảnh', 'Context'), t('Người nhận mới, đang có cuộc gọi', 'New recipient, on a call'))}${li(t('Kịch bản', 'Script'), t('Giả danh công an', 'Police impersonation'))}${li(t('Câu trả lời', 'Answers'), t('Nói là cho con, nhưng người lạ đọc số tài khoản', 'For a son, but a stranger gave the number'))}
   <div style="background:${C.blue[0]};border-radius:5px;padding:10px 12px;font-size:13.5px;margin-top:6px"><b>SmartBot, ${t('quy trình mẫu mục 4.2', 'sample procedure 4.2')}</b><br>${t('Gọi khách qua số đã đăng ký. Không nhắc nội dung nghi ngờ khi khách còn giữ máy với người khác.', 'Call the registered number. Do not mention the suspicion while the customer is on another call.')}</div>
   <div style="margin-top:auto">${btn(t('Gọi khách', 'Call the customer'), 1)}<div style="display:flex;gap:8px"><div style="flex:1">${btn(t('Cho chuyển', 'Release'))}</div><div style="flex:1">${btn(t('Giữ tiếp', 'Keep hold'))}</div></div></div></div>`);
@@ -214,29 +217,29 @@ function login(t) {
   const H = 372, m = 22, yb = 88, y1 = 106, h1 = 84, y2 = 232, h2 = 66, y3 = 336, Xi = 548;
   const G = [0, 196], A = [212, 356], R = [584, 216], cG = 128, cA = A[0] + A[1] / 2, cR = R[0] + R[1] / 2, hw = (A[1] - 12) / 2, cy = A[0] + hw / 2, cn = A[0] + hw + 12 + hw / 2;
   const say = (x, w, a, b) => abs(x, 0, w, 60, '', `<b style="font-size:17px;line-height:23px;white-space:nowrap">${a}</b><div style="${body2}">${b}</div>`);
-  let g = `<path d="M186 ${m}H330" stroke="${teal}" stroke-width="2"/>` + line(`M486 ${m}H${Xi - 1}`) + line(`M20 42V${y1 - 1}`);
-  g += [216, 252, 288].map(x => `<circle cx="${x}" cy="${m}" r="11" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M${x - 4} ${m - 4}l8 8M${x + 4} ${m - 4}l-8 8" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+  let g = line(`M196 ${m}H329`) + line(`M486 ${m}H${Xi - 1}`) + line(`M20 42V${y1 - 1}`);
+  g += [225, 260, 295].map(x => `<circle cx="${x}" cy="${m}" r="11" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M${x - 4} ${m - 4}l8 8M${x + 4} ${m - 4}l-8 8" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
   g += plain(`M${Xi + 20} 42V${yb}`) + line(route([[Xi + 20, yb], [cG, yb], [cG, y1 - 1]])) + line(`M${cA} ${yb}V${y1 - 1}`) + line(route([[Xi + 20, yb], [cR, yb], [cR, y1 - 1]]));
   const ym = (y1 + h1 + y2) / 2;
   g += plain(`M${cA} ${y1 + h1}V${ym}`) + line(route([[cA, ym], [cy, ym], [cy, y2 - 1]])) + line(route([[cA, ym], [cn, ym], [cn, y2 - 1]]));
   g += line(`M98 ${y1 + h1}V${y3 - 1}`) + line(`M${cy} ${y2 + h2}V${y3 - 1}`);
   let s = node(0, 2, 'scan-smiley') + node(330, 2, 'lock-key') + node(Xi, 2, 'hand-tap', teal, true);
   s += say(50, 140, t('Quét khuôn mặt', 'Face scan'), t('Khớp thì vào ngay', 'A match goes in')) + say(380, 112, t('Nhập PIN', 'PIN'), t('Ai đang nhập?', 'Who is typing?')) + say(Xi + 50, 202, t('Innate chấm một lần', 'Innate scores once'), t('Nhịp và vị trí chạm có giống chủ?', 'Do rhythm and touch match?'));
-  s += abs(190, 38, 124, 20, `text-align:center;font-size:14.5px;line-height:20px;white-space:nowrap;color:${RED}`, `<b>${t('3 lần không khớp', '3 failed scans')}</b>`);
-  s += card(G[0], y1, G[1], h1, 'green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ví như thường', 'The app opens as usual'));
-  s += card(A[0], y1, A[1], h1, 'amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('VNPT SmartBot đưa một câu để chép lại, Innate chấm nhịp gõ', 'VNPT SmartBot shows a sentence to copy, Innate scores the typing rhythm'));
-  s += card(R[0], y1, R[1], h1, 'red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng, xác minh qua kênh khác', 'Stopped, checked on another channel'));
-  s += card(A[0], y2, hw, h2, 'green', 'check-circle', t('Đúng câu, giống nhịp', 'Text and rhythm fit'), t('Vào, ghi “từng bị nghi”', 'In, “once suspected”'));
-  s += card(A[0] + hw + 12, y2, hw, h2, 'red', 'headset', t('Không khớp', 'No match'), t('Gặp nhân viên', 'Meets a person'));
+  s += abs(198, 38, 124, 20, `text-align:center;font-size:14.5px;line-height:20px;white-space:nowrap;color:${RED}`, `<b>${t('3 lần không khớp', '3 failed scans')}</b>`);
+  s += card(G[0], y1, G[1], h1, 'green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ví như thường', 'The app opens as usual'), TOP);
+  s += card(A[0], y1, A[1], h1, 'amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('VNPT SmartBot đưa một câu để chép lại, Innate chấm nhịp gõ', 'VNPT SmartBot shows a sentence to copy, Innate scores the typing rhythm'), TOP);
+  s += card(R[0], y1, R[1], h1, 'red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng, xác minh qua kênh khác', 'Stopped, checked on another channel'), TOP);
+  s += card(A[0], y2, hw, h2, 'green', 'check-circle', t('Khớp', 'A match'), t('Vào, ghi “từng bị nghi”', 'In, “once suspected”'), TOP);
+  s += card(A[0] + hw + 12, y2, hw, h2, 'red', 'headset', t('Không khớp', 'No match'), t('Gặp nhân viên', 'Meets a person'), TOP);
   s += abs(0, y3, A[0] + hw, 36, `background:${teal};color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;white-space:nowrap`, `${ic('lock-key', 21, '#fff')}<b>${t('Vào ví, điểm đi theo phiên tới lúc chuyển tiền', 'In: the score travels with the session')}</b>`);
   return page(H, svg(H, g) + s);
 }
 
 // One real entry of 112233 (first entry of person a in Figure 1): where the 24 numbers come from
 function anatomy(t) {
-  const e = SIG.a.taps[0], H = 238, x0 = 2, sc = 512 / e[5][1], y = 72, X = v => x0 + v * sc, G = '#1F8A63'; let g = '', s = '';
+  const e = SIG.a.taps[0], H = 244, x0 = 2, sc = 512 / e[5][1], y = 72, X = v => x0 + v * sc, G = '#1F8A63'; let g = '', s = '';
   const tx = (x, yy, wd, z, o = '') => abs(x - wd / 2, yy, wd, 18, `text-align:center;line-height:18px;font-size:13.5px;white-space:nowrap;${o}`, z);
-  s += abs(0, 0, 520, 20, 'font-size:14.5px', `<b>${t('Nhịp của một lần nhập (mili giây)', 'Rhythm of one entry (milliseconds)')}</b>`) + abs(574, 0, 226, 20, 'font-size:14.5px', `<b>${t('Vị trí của một lần chạm', 'Position of one tap')}</b>`);
+  s += abs(0, 0, 520, 20, 'font-size:15px', `<b>${t('Nhịp của một lần nhập (mili giây)', 'Rhythm of one entry (milliseconds)')}</b>`) + abs(574, 0, 226, 20, 'font-size:15px', `<b>${t('Vị trí của một lần chạm', 'Position of one tap')}</b>`);
   e.forEach(([a, b], i) => { g += `<rect x="${X(a)}" y="${y}" width="${(b - a) * sc}" height="40" rx="4" fill="${G}"/>`; s += tx((X(a) + X(b)) / 2, y - 24, 40, `<b style="color:${INK.green}">${b - a}</b>`);
     if (i < 5) { const p = X(b) + 3, q = X(e[i + 1][0]) - 3; g += `<path d="M${p} ${y + 20}H${q}" stroke="#7C9491" stroke-width="1.5" stroke-dasharray="3 3"/>`; s += tx((p + q) / 2, y + 46, 50, `<span class="m">${e[i + 1][0] - b}</span>`); } });
   s += e.map(([a, b], i) => tx((X(a) + X(b)) / 2, y + 11, 14, `<b style="color:#fff">${'112233'[i]}</b>`)).join('');
@@ -244,9 +247,9 @@ function anatomy(t) {
   const kx = 574, ky = 30, kw = 226, kh = 112, cx = kx + kw / 2, cy = ky + kh / 2, o = SIG.a.offset['1'][9], px = cx + o[0] * kw, py = cy + o[1] * kh;
   g += `<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" rx="10" fill="#F3F8F6" stroke="#A9BFBB" stroke-width="1.4"/><path d="M${cx - 8} ${cy}H${cx + 8}M${cx} ${cy - 8}V${cy + 8}" stroke="${teal}" stroke-width="2"/><path d="M${cx} ${cy}H${px}V${py}" fill="none" stroke="#C8452E" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="${px}" cy="${py}" r="7" fill="${G}"/>`;
   s += abs(kx + 12, ky + 7, 20, 22, 'font-size:17px', '<b>1</b>') + abs(cx + 14, cy - 10, 90, 20, '', `<span class="m">${t('tâm phím', 'key centre')}</span>`) + abs(px + 12, py + 3, 80, 20, '', `<span class="m">${t('điểm chạm', 'the tap')}</span>`);
-  const Y = 176, col = [0, 170, 340, 510, 680], lab = [['6', t('lần giữ phím', 'hold times')], ['5', t('lần chuyển phím', 'gaps')], ['12', t('độ lệch', 'offsets')], ['1', t('tổng thời gian', 'total time')], ['24', t('con số', 'numbers')]];
-  g += `<path d="M0 ${Y - 14}H800" stroke="${hair}" stroke-width="1.3"/>`;
-  s += lab.map(([v, a], i) => abs(col[i], Y, 118, 60, i === 4 ? `color:${teal}` : '', `<b style="font-size:29px;line-height:34px">${v}</b><div style="font-size:14.5px;line-height:20px;white-space:nowrap">${a}</div>`) + (i ? abs(col[i] - 38, Y, 24, 34, 'text-align:center;line-height:34px;font-size:20px', `<span class="m" style="font-size:20px">${i === 4 ? '=' : '+'}</span>`) : '')).join('');
+  const Y = 180, step = 168, mid = i => 64 + i * step, my = Y + 18, lab = [['6', t('lần giữ phím', 'hold times')], ['5', t('lần chuyển phím', 'gaps')], ['12', t('độ lệch', 'offsets')], ['1', t('tổng thời gian', 'total time')], ['24', t('con số', 'numbers')]];
+  g += `<path d="M0 ${Y - 16}H800" stroke="${hair}" stroke-width="1.3"/>` + [0, 1, 2].map(i => plus(mid(i) + step / 2, my, 9, '#4F6B68', 2.8)).join('') + `<path d="M${mid(3) + step / 2 - 9} ${my - 4.5}h18M${mid(3) + step / 2 - 9} ${my + 4.5}h18" stroke="#4F6B68" stroke-width="2.8" stroke-linecap="round"/>`;
+  s += lab.map(([v, a], i) => abs(mid(i) - 64, Y, 128, 62, `text-align:center;${i === 4 ? `color:${INK.green}` : ''}`, `<b style="display:block;font-size:32px;line-height:36px">${v}</b><div style="font-size:15px;line-height:22px;white-space:nowrap">${a}</div>`)).join('');
   return page(H, svg(H, g) + s);
 }
 
@@ -293,7 +296,7 @@ function scenes(t) {
     ['robot', '3. Bot', t('Đúng PIN, nhịp đều như máy', 'Right PIN, machine-like rhythm'), no, t('Dừng ở cửa', 'Stopped at the door'), 'red'],
     ['phone-call', t('4. Chủ bị dẫn dắt', '4. Coached owner'), t('Quét mặt khớp, vào ngay', 'Face matches, straight in'), t('Đang nghe máy, 48 triệu, người mới; SmartBot hỏi', 'On a call, 48 million, new recipient; SmartBot asks'), t('Gặp nhân viên', 'Meets a person'), 'amber']];
   const cell = (x, w, y, z) => abs(x, y, w, rh, 'display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:19px', z);
-  let g = `<path d="M0 ${y0}H800" stroke="${teal}" stroke-width="2"/>`, s = head.map((z, i) => abs(X[i], 0, 220, 24, 'line-height:24px;font-size:14px;white-space:nowrap', `<b style="color:${teal}">${z}</b>`)).join('');
+  let g = `<path d="M0 ${y0}H800" stroke="${teal}" stroke-width="2"/>`, s = head.map((z, i) => abs(X[i], 0, 164, 24, 'line-height:24px;font-size:15px;white-space:nowrap', `<b style="color:${teal}">${z}</b>`)).join('');
   c.forEach(([i, a, d1, d2, out, k], j) => { const y = y0 + j * rh; if (j) g += `<path d="M0 ${y}H800" stroke="${hair}" stroke-width="1.3"/>`;
     s += cell(X[0], 172, y, `${ic(i, 25)}<b style="white-space:nowrap">${a}</b>`) + cell(X[1], 216, y, `<span style="text-wrap:balance">${d1}</span>`) + cell(X[2], 214, y, `<span style="text-wrap:balance">${d2}</span>`) + abs(X[3], y + 12, 164, rh - 24, `border-radius:7px;background:${VERDICT[k][0]};color:${VERDICT[k][1]};line-height:${rh - 24}px;text-align:center;font-size:15px;white-space:nowrap`, `<b>${out}</b>`); });
   return page(H, svg(H, g) + s);
@@ -305,6 +308,7 @@ function scenes(t) {
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) console.warn(`${n}-${l} is wider than the page and would be shrunk`);
     if (bad.length) console.warn(`text overflows in ${n}-${l}:`, bad);
     await p.pdf({ path: `${OUT}/${n}-${l}.pdf`, width: `${W}px`, height: `${g.h}px`, printBackground: true, pageRanges: '1' });
   }

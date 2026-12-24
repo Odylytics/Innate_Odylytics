@@ -23,7 +23,7 @@ For most customers \textbf{there is no new step}. They still scan their face or 
 
 \begin{keynumbers}
 \keynumber{no}{6 trillion VND}{estimated losses to online scams in Vietnam in the first eleven months of 2025 \cite{losses}} &
-\keynumber{ok}{73\% suspected}{of PIN entries by strangers who \textbf{know the PIN}, when 15\% of owners’ are suspected by mistake (96 people)} &
+\keynumber{ok}{73\% suspected}{of PIN entries by strangers who \textbf{know the PIN}, at 15\% of owners suspected by mistake (96 people)} &
 \keynumber{ok}{100\%}{of simple bots and replays altered by up to 10\% recognised at the PIN (bots built by the team)} \\
 \end{keynumbers}
 
@@ -38,7 +38,7 @@ The scoring core already runs online, and an internal prototype covers the whole
 
 \section{The problem: right PIN, right phone, money still gone}\label{s:problem}
 \subsection{A teller notices, an app does not}
-The case at the start of this document is about someone else holding the phone. Some cases are much harder to notice, because the owner makes the transfer.
+In that night’s ten transfers, someone else was holding the phone. Some cases are much harder to notice, because the owner makes the transfer.
 
 On 2 November 2026 a 64-year-old woman in Ha Tinh went to her bank to withdraw 921 million VND for a caller posing as an official. The caller had told her what to say if anyone asked: the money was for her son to build a house. The teller sensed that something was wrong and called the police, and all of the money was saved \cite{case}. In an app there is nobody to notice. The app checks the PIN and the phone, and both are right.
 
@@ -51,19 +51,19 @@ Behind a transfer that passes every check there may be three different situation
 
 \textbf{A controlled phone.} Malware can operate the phone by itself and get past OTP as well \cite{cloak}. In 2025 police charged 39 people in a ring that posed as officers and had victims install a fake VNeID app to take over their phones; nearly 400 people lost more than \textbf{160 billion VND} \cite{malware}.
 
-\textbf{Someone else holding the phone.} They know or guess the PIN, as in the opening case.
+\textbf{Someone else holding the phone.} They know or guess the PIN, as on that night in June 2025.
 
 \textbf{A coached owner.} The owner sends the money willingly, on a scammer’s orders, as in Ha Tinh.
 
-Banks tend to answer all three with the same extra step, usually a face check, which is already mandatory above 10 million VND per transfer or 20 million per day \cite{tt50}. That step stops the second situation and does nothing for the third, where the face is the right one. Transfers below the limit are not covered.
+Banks tend to answer all three with the same extra step, usually a face check, which is already mandatory above 10 million VND per transfer or 20 million per day \cite{tt50}. That step does nothing for the third situation, where the face is the right one. It helps with the second, but only if the system can tell a fake face: in October 2026 a deputy head of the cybercrime police (A05) said that biometric checks at many banks \textbf{are still being bypassed}, in places with just a still photo or a short video \cite{bypass}. Transfers below the limit are not covered.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={All three situations have the right PIN and the right phone; a face check only stops the stranger}]{cases-en}
-\caption{Three situations that pass the PIN and the device check. A face check fully answers only one of them.}\label{f:cases}
+\caption{All three pass the PIN and the device check. A face check stops only one, if it can spot a fake.}\label{f:cases}
 \end{figure}
 
 \subsection{Users and their needs}
-Innate serves three groups of people, each with a need of its own (Table~\ref{t:users}). The buyer is the risk team of a bank or wallet; for VNPT Money that is VNPT-Media. The daily user is the fraud officer. The person protected is the retail customer, mainly older people and users of wallets and Mobile Money who can be pressured over the phone.
+Innate serves three groups of people, matching three demands of brief 01: risk management, staff productivity and customer experience (Table~\ref{t:users}). The buyer is the risk team of a bank or wallet; for VNPT Money that is VNPT-Media. The daily user is the fraud officer. The person protected is the retail customer, mainly older people and wallet or Mobile Money users who can be pressured by phone.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2100}L{0.4000}L{0.3900}}
@@ -93,12 +93,14 @@ If the rhythm is the owner’s, sign-in continues as usual and the score is kept
 
 \textbf{The vault: sending money.} A face is required above 10 million VND per transfer or 20 million per day, on a new device, and for the first transaction \cite{vnptface}. Innate does not replace those steps and does not ask for the PIN again. It adds the score from the door to the context sent by the app, such as the recipient, the amount, a call in progress or a remote-control signal, and picks the matching check at any amount.
 
-\textbf{What integration takes.} VNPT-Media places the SDK in the app’s number pad and calls the API at sign-in; before the debit the app sends only the transfer context. The box for copying the sentence is Innate’s too, because SmartBot does not return typing rhythm. The models need only time intervals and the offset from the key centre, not which key was pressed, so \textbf{the password never has to leave the app}. A recommended hold also has a place to land: the wallet’s terms allow VNPT-Media to pause suspicious transactions \cite{vnptterms}. Touch capture already runs on the web; SDKs for Android and iOS are the first task of a pilot. Customers who normally use their face or fingerprint rarely type the password, so the template is collected when the password is created, together with three copied sentences.
+\textbf{What integration takes.} VNPT-Media places the SDK in the app’s number pad and calls the API at sign-in; before the debit the app sends only the transfer context. The box for copying the sentence is Innate’s too, because SmartBot does not return typing rhythm. A recommended hold also has a place to land: the wallet’s terms allow VNPT-Media to pause suspicious transactions \cite{vnptterms}. Touch capture already runs on the web; SDKs for Android and iOS are the first task of a pilot.
+
+\textbf{The password never has to leave the app.} The models need only time intervals and the offset from the key centre, not which key was pressed. Customers who normally use their face or fingerprint rarely type the password, so the template and three copied sentences are collected when the password is created; existing customers do it once, when they opt in.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Customer step} & \headcell{Without Innate} & \headcell{With Innate} \\
-\textbf{Everyday use} & The PIN is only right or wrong & With consent, 3–5 PIN entries and three copied sentences become a behavioural template \\ \hline
+\textbf{First use} & The PIN is only right or wrong & With consent, 3–5 PIN entries and three copied sentences become a behavioural template \\ \hline
 \textbf{Signing in} & After three failed face scans, the right PIN is enough & The owner’s rhythm signs in and carries its score; a suspected stranger copies a sentence, and meets staff if it does not match \\ \hline
 \textbf{Sending money} & Checks depend on the amount & The PIN is not asked again; the score from the door meets the context, and low risk needs only an OTP \\ \hline
 \textbf{Something looks wrong} & A face check above the limit & eKYC for a suspected stranger, SmartBot for suspected coaching, a hold for remote control; at any amount \\ \hline
@@ -115,7 +117,7 @@ At the vault, Innate works between the customer’s confirmation and the debit. 
 \caption{The vault: the score from the door plus the context. The suspected cause decides the check.}\label{f:flow}
 \end{figure}
 
-\textbf{Someone else holding the phone.} In a situation like the opening case, the password is right, but the rhythm probably differs from the owner’s. The stranger may still get past the copied sentence, but the mark “once suspected” follows them to the vault: a new recipient or a large amount then requires VNPT eKYC, with a face they do not have. For a large sum to a new recipient, Innate also reads the score more strictly than at the door. This is how the system is designed, not a promise that every case is stopped (Section~\ref{s:results}).
+\textbf{Someone else holding the phone.} The password is then right, but the rhythm probably differs from the owner’s. The stranger may still get past the copied sentence, but the mark “once suspected” follows them to the vault: a new recipient or a large amount then requires VNPT eKYC, with a face they do not have. For a large sum to a new recipient, Innate also reads the score more strictly than at the door. This is how the system is designed, not a promise that every case is stopped (Section~\ref{s:results}).
 
 \textbf{Remote control.} At the door, Innate stops the sign-in only on strong evidence of a machine: a replayed entry, or timing that no person produces. Weaker suspicion leads to the copied sentence. At the vault, malware that acts after the customer has signed in cannot be seen in the PIN rhythm; Innate then relies on the remote-control signal sent by the app to recommend a hold.
 
@@ -134,24 +136,22 @@ Asking “what is this transfer for?” is not enough when the scammer has alrea
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Three designed screens: copying a sentence at sign-in, dialogue with the assistant, case file for staff}]{ui-en}
-\caption{Screen design: the copied sentence at the door, the dialogue at the vault, and the case file for staff. Illustrative data.}\label{f:ui}
+\caption{Screens: the copied sentence at the door, the dialogue at the vault, the case file. Illustrative data.}\label{f:ui}
 \end{figure}
 
 \section{Value and market potential}\label{s:value}
 \subsection{Friction as a budget}
 Today a risk team chooses a score threshold and finds out later how many customers it annoys. Innate reverses the order: the bank states what share of genuine customers it accepts to suspect by mistake, and the threshold follows. SmartBot and eKYC volumes become predictable.
 
-Table~\ref{t:budget} shows what each budget buys. We propose two levels. At the door it is 15\%, because a wrong suspicion only costs the owner one copied sentence. At the vault, a large sum to a new recipient is read more strictly, at 25\%.
+Table~\ref{t:budget} shows what each budget buys. We propose two levels. At the door it is 15\%: most customers get in with their face and never meet this step, and a wrong suspicion only costs the owner one copied sentence. At the vault, a large sum to a new recipient is read more strictly, at 25\%.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.4500}L{0.1100}L{0.1100}L{0.1100}L{0.1100}L{0.1100}}
 \rowcolor{teal}\headcell{Budget: largest share of owner entries suspected by mistake} & \headcell{5\%} & \headcell{10\%} & \headcell{15\%} & \headcell{20\%} & \headcell{25\%} \\
-Entries by PIN-knowing strangers that are suspected & 48\% & 66\% & \textbf{73\%} & 80\% & \textbf{85\%} \\
+Strangers’ entries suspected (PIN known) & 48\% & 66\% & \textbf{73\%} & 80\% & \textbf{85\%} \\
 \end{ktable}
 \caption{Trading friction for safety, measured on PIN entries (Section~\ref{s:results}).}\label{t:budget}
 \end{table}
-
-Most customers never meet this step, because their face lets them in. If 5 sign-ins in 100 fall back to the PIN (an assumption, to be measured in the pilot), a 15\% budget means that fewer than 1 in 100 sign-ins by genuine customers ends with a sentence to copy.
 
 \subsection{Market size}
 We count protected accounts at an assumed price of 2,000 VND a year, less than 170 VND a month, which the interviews will test. Vietnam has 267.4 million personal payment accounts \cite{accounts}, 30.35 million active wallets \cite{wallets} and 10.89 million Mobile Money accounts \cite{mmoney}. The three together are a ceiling (\textbf{TAM}), since one person may hold several accounts. What Innate would serve first (\textbf{SAM}) is wallets and Mobile Money; the three-year goal (\textbf{SOM}) is three institutions (Figure~\ref{f:market}).
@@ -162,6 +162,23 @@ We count protected accounts at an assumed price of 2,000 VND a year, less than 1
 \end{figure}
 
 For VNPT the value goes beyond a licence fee. Innate turns eKYC from a service used once, when an account is opened, into one used every day, and puts SmartBot at two points where until now there was only warning text: at sign-in, and just before money leaves the wallet. Because the budget is set in advance, the volume of both services is steady and predictable.
+
+\subsection{Expected impact}
+Table~\ref{t:impact} works through a wallet with one million accounts. The middle column states every assumption, so that VNPT can put in its own numbers.
+
+\begin{table}[!htb]
+\begin{ktable}{L{0.2400}L{0.4000}L{0.3600}}
+\rowcolor{teal}\headcell{Measure} & \headcell{Today’s baseline and assumptions} & \headcell{Expected with Innate} \\
+\textbf{Strangers with the PIN} & The right PIN is enough; Innate measured on 96 people & At least 70\% of their entries suspected \\ \hline
+\textbf{Coached customers} & About 40\% of SIMO warnings lead customers to stop or cancel \cite{simo} & At least 20 points above a static warning, measured by role play \\ \hline
+\textbf{Friction for owners} & 10 sign-ins a month, 5\% fall back to the PIN, 15\% budget & Less than \textbf{one sentence a year} per customer \\ \hline
+\textbf{SmartBot calls at the door} & Same assumptions, one million accounts & About 900,000 a year, known in advance \\ \hline
+\textbf{Break-even} & A fee of 2 billion VND a year; 31.73 million VND lost per case, as in the opening & \textbf{64 cases a year} prevented among one million customers \\
+\end{ktable}
+\caption{Impact for one million accounts. The last three rows are arithmetic on assumptions, not measurements.}\label{t:impact}
+\end{table}
+
+For comparison, in the survey of late 2025 one user in 555 was a scam victim \cite{survey}, or about 1,800 people in a million. Preventing fewer than 4\% of those cases saves customers as much as Innate costs. The sum leaves out integration and VNPT service fees, and the survey counts every kind of scam.
 
 \subsection{Route to production}
 We would begin with a silent pilot at one wallet, preferably VNPT Money, where Innate scores sign-ins without intervening; this needs VNPT’s consent, and no agreement exists yet. The copied sentence at the door is switched on next, then eKYC and the dialogue at the vault, and each step starts only when the one before has met its target (Figure~\ref{f:roadmap}).
@@ -174,29 +191,31 @@ Beyond the pilot, Innate can be sold alongside VNPT eKYC, which by VNPT’s acco
 \end{figure}
 
 \section{Innovation and competitive position}\label{s:innovation}
-\textbf{First in Vietnam, as far as we can find.} As of December 2026 we have found no bank or wallet in Vietnam that has announced recognising account owners by how they touch the screen when entering a PIN; announcements concern faces, fingerprints and chip-based ID cards. Elsewhere the approach is proven. BioCatch serves more than 400 financial institutions and analyses about 20 billion sessions a month, and Visa completed its 2.4 billion USD acquisition of the company on 1 December 2026 \cite{visa}. VNPT Money has a chance to move first with a technology that already has a market.
+\textbf{First in Vietnam, as far as we can find.} Local banks already use AI to stop unusual transfers. TPBank scores risk from the sign-in device, the recipient and the time, then asks for an ID card and a face when needed \cite{tpbank}. Those signs describe the transfer, not the person touching the screen. As of December 2026 we have found no bank or wallet in Vietnam that has announced recognising account owners by how they touch the screen when entering a PIN.
 
-\textbf{The advance comes after the risk score.} Behavioural products today mainly supply a risk score and leave the response to the bank. Innate goes two steps further: it works out why a transfer looks suspicious in order to choose the right check, and it lets the bank cap interruptions to genuine customers.
+\textbf{Why now.} Elsewhere the approach is proven: BioCatch serves more than 400 financial institutions and analyses about 20 billion sessions a month, and Visa completed its 2.4 billion USD acquisition of the company on 1 December 2026 \cite{visa}. That same month a Visa expert said work was under way to bring behaviour analysis to Vietnam \cite{visavn}. VNPT Money can move first, but not for long.
 
-Table~\ref{t:compare} compares ten core features. Six are common ground; the other four are where Innate differs. In features 7 and 8, the suspected cause selects the type of check, and the assistant speaks first, inside the transfer, whereas Feedzai’s analyses screenshots that customers send in \cite{feedzai}. We have not seen features 9 and 10 in any product. Feature 10 is still a hypothesis; without it, three in ten, or 30\%, still set Innate apart.
+\textbf{The advance comes after the risk score.} Behavioural products today mainly supply a risk score and leave the response to the bank. Innate goes two steps further: it works out why a transfer looks suspicious, to choose the right check, and lets the bank cap interruptions to real customers.
+
+Table~\ref{t:compare} compares ten core features. Six are common ground; the other four are where Innate differs. In features 7 and 8, the suspected cause selects the type of check, and the assistant speaks first, inside the transfer, whereas Feedzai’s analyses screenshots that customers send in \cite{feedzai}. We have not seen features 9 and 10 in any product. Fixing a false-alarm rate is familiar in research; what is new is handing it to the risk team as a number to set for each step. Feature 10 is still a hypothesis; without it, three in ten, or 30\%, still set Innate apart.
 
 The closest project with public source code is FIDES \cite{fides}, which also combines VNPT eKYC and SmartBot. According to its documents, every suspicious case goes through the same camera and voice check, with no owner recognition by rhythm and no limit on interruptions.
 
 \begin{table}[!htb]
 \begin{compare}
-\rowcolor{rivalhead}\multicolumn{1}{c|}{\cellcolor{rivalhead}\headcell{Core feature}} & \cellcolor{ok}\headcell{Innate} & \headcell{BioCatch} & \headcell{Feedzai} & \headcell{Threat Fabric} & \headcell{FIDES} & \headcell{eKYC only} \\ \hline
+\rowcolor{rivalhead}\multicolumn{1}{c|}{\cellcolor{rivalhead}\headcell{Core feature}} & \cellcolor{ok}\headcell{Innate} & \headcell{BioCatch} & \headcell{Feedzai} & \headcell{Threat Fabric} & \headcell{TPBank} & \headcell{FIDES} \\ \hline
 1. Owner known by behaviour & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \No{Not seen} & \No{Not seen} \\ \hline
-2. Bots and remote control & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Part{Partly} & \No{Not seen} \\ \hline
-3. Signs of coaching & \Part{Partly} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \No{Not seen} \\ \hline
-4. Mule-account network & \No{Not seen} & \Yes{Yes} & \Part{Partly} & \No{Not seen} & \Part{Partly} & \No{Not seen} \\ \hline
+2. Bots and remote control & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \No{Not seen} & \Part{Partly} \\ \hline
+3. Signs of coaching & \Part{Partly} & \Yes{Yes} & \Yes{Yes} & \Yes{Yes} & \Part{Partly} & \Yes{Yes} \\ \hline
+4. Mule-account network & \No{No} & \Yes{Yes} & \Part{Partly} & \No{Not seen} & \Part{Partly} & \Part{Partly} \\ \hline
 5. Live face in the flow & \Yes{Yes} & \No{Not seen} & \Part{Partly} & \No{Not seen} & \Yes{Yes} & \Yes{Yes} \\ \hline
 6. Assistant for fraud staff & \Yes{Yes} & \No{Not seen} & \Yes{Yes} & \No{Not seen} & \No{Not seen} & \No{Not seen} \\ \hline
 \textbf{7. Cause selects the check} & \Yes{Yes} & \No{Not seen} & \Part{Partly} & \No{Not seen} & \No{Not seen} & \No{Not seen} \\ \hline
-\textbf{8. Dialogue before the debit} & \Yes{Yes} & \No{Not seen} & \Part{Partly} & \No{Not seen} & \Part{Partly} & \No{Not seen} \\ \hline
+\textbf{8. Dialogue before the debit} & \Yes{Yes} & \No{Not seen} & \Part{Partly} & \No{Not seen} & \Part{Partly} & \Part{Partly} \\ \hline
 \textbf{9. Friction budget} & \Yes{Yes} & \No{Not seen} & \No{Not seen} & \No{Not seen} & \No{Not seen} & \No{Not seen} \\ \hline
 \textbf{10. Vietnamese tone typing} & \Part{Partly} & \No{Not seen} & \No{Not seen} & \No{Not seen} & \No{Not seen} & \No{Not seen} \\
 \end{compare}
-\caption{Core features according to public material, December 2026 \cite{visa}–\cite{fides}. The Innate column is the design scope of the MVP; Table~\ref{t:mvp} shows what already runs.}\label{t:compare}
+\caption{Core features in public material \cite{visa}–\cite{fides}. Innate column: the MVP’s design scope; Table~\ref{t:mvp} shows what runs.}\label{t:compare}
 \end{table}
 
 Innate works with these systems and does not replace them. It can take an outside score from BioCatch as one more signal and then handle verification, the Vietnamese dialogue and the case file. From BioCatch we also learned to read hesitation or an active call as signs of coaching \cite{biocatch}.
@@ -205,21 +224,23 @@ Innate works with these systems and does not replace them. It can take an outsid
 \subsection{From touches to a decision}
 A fixed rule such as “above 10 million, ask for a face” cannot tell who is touching the screen. Typing rhythm can, but it differs between people and drifts over time, so it has to be learned from data. Prior work supports this for PIN entry on phones \cite{strokepin} and shows that touch position reduces errors \cite{buschek}.
 
+Figure~\ref{f:anatomy} shows the raw data of one entry. A six-digit PIN gives 24 numbers: six hold times, five gaps between keys, twelve horizontal and vertical offsets from the key centre, and the total time. None of them says which key was pressed. Each number says little by itself; together they form a habit of the hand that is hard to imitate.
+
+The template needs enough entries. Going from two to four cuts the share of strangers who get through from 86\% to 43\%, with 5\% of owners questioned by mistake and the distance measure alone. Innate therefore collects three to five entries, preferably at least four.
+
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={One entry of 112233: hold times and gaps in milliseconds, the offset of a tap from the key centre, 24 numbers in all}]{anatomy-en}
 \caption{One real entry of 112233 in StrokePIN \cite{strokepin}. Above: hold times. Below: gaps between keys.}\label{f:anatomy}
 \end{figure}
 
-Figure~\ref{f:anatomy} shows the raw data of one entry. A six-digit PIN gives 24 numbers: six hold times, five gaps between keys, twelve horizontal and vertical offsets from the key centre, and the total time. None of them says which key was pressed. Each number says little by itself; together they form a habit of the hand that is hard to imitate.
-
-The template needs enough entries. Going from two to four enrolment entries cuts the share of strangers who get through from 86\% to 43\%, when only 5\% of owners are questioned by mistake and only the distance measure is used. Innate therefore collects three to five entries, preferably at least four.
+Innate works in three steps (Figure~\ref{f:method}). Two gradient-boosted tree models first ask whether a person or a machine is typing, and whether that person is the owner, judged against the enrolment entries. Their scores join replay detection in one risk value that travels with the session. Split conformal calibration \cite{crc} then sets the threshold at a quantile of genuine customers’ risk, which turns a friction budget into a number.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={From touch rhythm to a risk score and a threshold}]{method-en}
-\caption{From touches to a decision. Panel 3 shows the PIN-entry scores of 96 people, with the threshold of a 15\% budget (StrokePIN data \cite{strokepin}).}\label{f:method}
+\caption{From touches to a decision. Panel 3: PIN-entry scores of 96 people and the threshold of a 15\% budget \cite{strokepin}.}\label{f:method}
 \end{figure}
 
-Innate works in three steps (Figure~\ref{f:method}). Two gradient-boosted tree models first ask whether a person or a machine is typing, and whether that person is the owner; the second compares the session with three to five enrolment entries. Their scores are combined with replay detection into one risk value, which travels with the session. Split conformal calibration \cite{crc} then sets the threshold at a quantile of genuine customers’ risk, which is what turns a friction budget into a number. The final step happens at the vault: explicit rules join the session score to the context and name the cause, because a decision that may hold money must be explainable. Generative AI only converses, summarises and retrieves procedures. Table~\ref{t:tech} gives the reason for each choice and its limit.
+The final step happens at the vault: explicit rules join the session score to the context and name the cause, because a decision that may hold money must be explainable. Generative AI only converses, summarises and retrieves procedures. Table~\ref{t:tech} gives the reason for each choice and its limit.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.1900}L{0.4500}L{0.3600}}
@@ -229,7 +250,7 @@ Innate works in three steps (Figure~\ref{f:method}). Two gradient-boosted tree m
 \textbf{Copied sentence} (typing rhythm) & A longer text gives more evidence when six digits are not enough; compared with the owner’s three sentences & Threshold measured on English sentences; must be recalibrated for Vietnamese \\ \hline
 \textbf{Signs of coaching} (rules) & Active call, flagged or new recipient, large amount, long pause; no data to learn from yet & Not validated; measured by role play, then tuned with a bank \\ \hline
 \textbf{Friction budget} (conformal) & Thresholds at the door and the vault, from genuine customers’ risk & Needs representative data and regular recalibration \\ \hline
-\textbf{VNPT eKYC} & Liveness face, Mask face and Compare general; passed iBeta Level 2 spoofing tests \cite{ibeta} & Cannot detect a deceived owner; the dialogue covers that case \\ \hline
+\textbf{VNPT eKYC} & Liveness face, Mask face and Compare general; passed Level 2 spoofing tests \cite{ibeta}, the level the State Bank requires \cite{tt50} & Cannot detect a deceived owner; the dialogue covers that case \\ \hline
 \textbf{VNPT SmartBot} & Shows the sentence to copy, asks scripted questions, finds procedures for staff & Can be wrong; must cite its source and has no authority to decide \\ \hline
 \textbf{VNPT SmartVoice} & Reads questions aloud for people who find small text hard to read & The scammer may overhear; plays only on request \\ \hline
 \textbf{VNPT vnSocial} (extension) & Follows trending topics to update scam scripts & Staff approve each script before use \\
@@ -255,11 +276,11 @@ Reported errors in this field can be almost three times too optimistic because o
 
 \textbf{Bots.} Simple bots and replays with up to 10\% added noise are always recognised. A bot that knows the victim’s template is much harder: the current rule suspects 18\%. There is clear room to improve here. In an offline experiment, comparison with the enrolment entries raised recognition of that kind from 17\% to 72\%, while false alarms on owners rose from 5\% to 7\%.
 
-\textbf{Causes.} Of the suspected stranger entries, 92\% were correctly attributed to another person. Suspected owners are easily mistaken for a machine (56\%), so Innate stops an entry only on strong evidence. This cuts the share of owners stopped from 6\% to 1\%, while simple bots are still always stopped.
+\textbf{Causes.} Of the suspected stranger entries, 92\% were correctly attributed to another person. Suspected owners are easily mistaken for a machine (56\%), so Innate stops an entry only on strong evidence. That cuts the share of owners stopped from 6\% to 1\% and still stops every simple bot.
 
 \textbf{Same phone, different person.} On KDUA-Mobile the equal error rate of typing rhythm moves only from 31\% to 34\% when the stranger uses the owner’s phone. For touch contact size it jumps from 12\% to 39\%: that signal recognises the phone and not the person, so we do not use it to confirm the owner.
 
-\textbf{Limits.} Customers who enter with their face have no rhythm score, so the vault then has only the context; Innate also cannot see someone who takes the phone after the owner has opened the wallet. Strangers in StrokePIN used a different phone, so 73\% may be optimistic. That the app asks for the PIN after three failed face scans is the team’s own observation and needs VNPT’s confirmation. Table~\ref{t:known} separates what exists from what has not been measured; Round 2 goes straight at the right-hand column. One scoring takes 3.7 milliseconds (median, run locally).
+\textbf{Limits.} Customers who enter with their face have no rhythm score, so the vault then has only the context; Innate also cannot see someone who takes the phone after the owner has opened the wallet. Strangers in StrokePIN used a different phone, so 73\% may be optimistic. That the app asks for the PIN after three failed face scans is the team’s own observation and needs VNPT’s confirmation. Table~\ref{t:known} separates what exists from what has not been measured; Round 2 targets the right-hand column.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2600}L{0.3700}L{0.3700}}
@@ -274,16 +295,16 @@ Reported errors in this field can be almost three times too optimistic because o
 \end{table}
 
 \subsection{Research gap and Round 2 evaluation}
-We found no peer-reviewed study that detects coached victims from touch behaviour during a transfer, and none on Telex or VNI typing rhythm as a biometric. That is our opening. For dialogue, one study found that a language model used alone missed 5.5\% of scam conversations and flagged 6.7\% of harmless ones \cite{adnan}, so Innate reads the answers together with the evidence from the transfer. In Round 2 we will collect a small, consented role-play dataset and answer the five questions in Table~\ref{t:targets}.
+We found no peer-reviewed study that detects coached victims from touch behaviour during a transfer, and none on Telex or VNI typing rhythm as a biometric. Round 2 can begin to fill that gap. For dialogue, one study found that a language model used alone missed 5.5\% of scam conversations and flagged 6.7\% of harmless ones \cite{adnan}, so Innate reads the answers together with the evidence from the transfer. Round 2 collects a small, consented role-play dataset and answers the questions in Table~\ref{t:targets}.
 
 \begin{table}[!htb]
-\begin{ktable}{L{0.2700}L{0.4100}L{0.3200}}
+\begin{ktable}{L{0.3000}L{0.3850}L{0.3150}}
 \rowcolor{teal}\headcell{Question} & \headcell{How we measure} & \headcell{Target} \\
-Is the budget respected? & 10–15 Vietnamese participants, enrolment and test on different days & False suspicion close to the budget, with confidence intervals \\ \hline
-Does the door stop strangers? & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the sentence, and both together & At least 70\% suspected at the PIN; the share passing both steps is published \\ \hline
-Does the dialogue help? & Role play of a fake-police call, half coached; dialogue against a static warning, random order & At least 20 points more people stop; at most 10\% false alarms \\ \hline
-Is the assistant reliable? & 50 questions on sample procedures, two independent graders & At least 90\% correct with a source \\ \hline
-Is it fast enough? & Over the network, without customer time & 95\% of scores under 300 ms \\
+\textbf{Is the budget respected?} & 10–15 Vietnamese participants, enrolment and test on different days & False suspicion close to the budget, with confidence intervals \\ \hline
+\textbf{Does the door stop strangers?} & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the sentence, and both together & At least 70\% suspected at the PIN; the share passing both steps is published \\ \hline
+\textbf{Does the dialogue help?} & Role play of a fake-police call, half coached; dialogue against a static warning, random order & At least 20 points more people stop; at most 10\% false alarms \\ \hline
+\textbf{Is the assistant reliable?} & 50 questions on sample procedures, two independent graders & At least 90\% correct with a source \\ \hline
+\textbf{Is it fast enough?} & Over the network, without customer time & 95\% of scores under 300 ms \\
 \end{ktable}
 \caption{Evaluation plan and targets for Round 2.}\label{t:targets}
 \end{table}
@@ -291,6 +312,8 @@ Is it fast enough? & Over the network, without customer time & 95\% of scores un
 \section{Architecture and MVP scope}\label{s:arch}
 \subsection{Data flow}
 Figure~\ref{f:arch} follows one session. At sign-in the app sends touch timing and the offset from the key centre; at the transfer it sends only the context (1). The password and note text are never included. The core scores the PIN entry once, keeps the score with the session, and joins it to the context to name the suspected cause (2). If a check is needed, the server, which holds the API keys, calls eKYC or SmartBot (3). Innate recommends, with reasons, before the debit; the bank decides (4).
+
+The scoring API is written in Python (FastAPI) with a PostgreSQL database. Both models run on a CPU, at 3.7 milliseconds per score (median, run locally), so it can run inside VNPT without a GPU.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={The app sends touch data to the Innate core, which scores it, calls VNPT AI, sends a recommendation to the bank and a case to staff; labels return to recalibrate the models}]{arch-en}
@@ -302,25 +325,27 @@ Held transfers go to a fraud officer, who reviews the file, contacts the custome
 \subsection{What runs today and what Round 2 adds}
 The scoring API is live, and an internal prototype covers the whole flow, from the door to the vault, with VNPT services simulated, because we have no access keys yet. Table~\ref{t:mvp} lists what Round 2 will deliver.
 
+\textbf{Try it now.} At \weblink{https://innate.odylytics.com}{innate.odylytics.com}, create an account, set a test PIN on a phone, enter it a few times, then let someone else enter the same PIN. That page still uses the earlier flow, with the PIN at the transfer, but the scoring core is the same; the money is not real.
+
 \begin{table}[!htb]
-\begin{ktable}{L{0.2600}L{0.1450}L{0.2150}L{0.3800}}
+\begin{ktable}{L{0.2550}L{0.1400}L{0.2250}L{0.3800}}
 \rowcolor{teal}\headcell{Component} & \headcell{Status} & \headcell{Note} & \headcell{Round 2 output} \\
-Scoring API, test page & \pill{okbg}{Running} & innate.odylytics.com & Recalibrated on team data \\ \hline
-Friction budget & \pill{midbg}{Prototype} & Tested offline & In the API, adjustable by risk staff \\ \hline
-Cause router & \pill{midbg}{Prototype} & Measured at the PIN, not at the vault & All three causes measured \\ \hline
-VNPT eKYC & \pill{midbg}{Prototype} & Service simulated & Face check for transfers and recovery \\ \hline
-SmartBot dialogue & \pill{midbg}{Prototype} & Service simulated & Fake-police script; two more if time allows \\ \hline
-Door: PIN score, sentence & \pill{midbg}{Prototype} & Face scan simulated & Real people, Vietnamese sentences \\ \hline
-Vault: session score, OTP & \pill{midbg}{Prototype} & OTP simulated & Real context from the test wallet \\ \hline
-Cases, staff assistant & \pill{midbg}{Prototype} & Service simulated & View, ask, decide, label \\ \hline
-SmartVoice & \pill{midbg}{Prototype} & Browser voice & Reads the assistant’s questions on request \\ \hline
-vnSocial, confirmation calls & \pill{hair}{Not started} & Extension & Only once the items above are done \\
+\textbf{Scoring API, test page} & \pill{okbg}{Running} & innate.odylytics.com & Recalibrated on team data \\ \hline
+\textbf{Friction budget} & \pill{midbg}{Prototype} & Tested offline & In the API, adjustable by risk staff \\ \hline
+\textbf{Cause router} & \pill{midbg}{Prototype} & At the PIN, not the vault & All three causes measured \\ \hline
+\textbf{VNPT eKYC} & \pill{midbg}{Prototype} & Service simulated & Face check for transfers and recovery \\ \hline
+\textbf{SmartBot dialogue} & \pill{midbg}{Prototype} & Service simulated & Fake-police script; two more if time allows \\ \hline
+\textbf{Door: PIN score, sentence} & \pill{midbg}{Prototype} & Face scan simulated & Real people, Vietnamese sentences \\ \hline
+\textbf{Vault: session score, OTP} & \pill{midbg}{Prototype} & OTP simulated & Real context from the test wallet \\ \hline
+\textbf{Cases, staff assistant} & \pill{midbg}{Prototype} & Service simulated & View, ask, decide, label \\ \hline
+\textbf{SmartVoice} & \pill{midbg}{Prototype} & Browser voice & Reads questions aloud on request \\ \hline
+\textbf{vnSocial, call-backs} & \pill{hair}{Not started} & Extension & Only once the items above are done \\
 \end{ktable}
 \caption{Status of each component and its Round 2 output.}\label{t:mvp}
 \end{table}
 
 \FloatBarrier
-The demonstration has four scenes on a simulated wallet (Figure~\ref{f:scenes}). The second recreates the situation at the start of this document, from three failed face scans to the sentence; if the person playing the stranger gets past it, the mark “once suspected” and eKYC at the vault come next. In the fourth, a volunteer plays the victim.
+The demonstration has four scenes on a simulated wallet (Figure~\ref{f:scenes}). The second recreates the opening case, from three failed face scans to the sentence; a stranger who gets past it still meets the mark “once suspected” and eKYC at the vault. In the fourth, a volunteer plays the victim.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Four scenes: the owner fails the face scan but has the right rhythm and pays at once; a stranger with the PIN fails the sentence and meets staff; a bot is stopped at the door; a coached owner is questioned by SmartBot and meets a person}]{scenes-en}
@@ -340,42 +365,29 @@ If we run late, SmartVoice is dropped first and the extra scripts second. The te
 
 \section{Feasibility and risk management}\label{s:risk}
 \subsection{Data and rights}
-\textbf{Today’s models} are trained on StrokePIN, whose licence is non-commercial (CC BY-NC-SA 4.0), so they serve research and this contest only. Before any sale we will retrain on our own data or obtain the authors’ permission.
+\textbf{Today’s models} are trained on StrokePIN, whose licence is non-commercial (CC BY-NC-SA 4.0), so they serve only research and this contest. Before any commercial use we will retrain on our own data or obtain the authors’ permission.
 
 \textbf{Round 2 data} comes from volunteers who have given consent. They enter test PINs, act out conversations and may withdraw their data. Scam scripts come from public warnings by the police and banks, each with its source and a named reviewer.
 
 \textbf{Face photos} are processed through VNPT eKYC. Enrolment photos stay with the bank; Innate keeps only the result, match or no match.
 
-\subsection{Key risks}
-The most harmful mistake is one made on a genuine customer: questioned or held by error, or missed while being scammed. Table~\ref{t:risk} therefore follows two principles. AI only recommends; it never moves or holds money by itself. And at every step the customer can reach a person.
+\subsection{Risks, and correcting mistakes}
+No model is right every time, so each risk in Table~\ref{t:risk} has its own remedy. In every row AI only recommends, it never moves or holds money, and the customer can always reach a person.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2700}L{0.7300}}
 \rowcolor{teal}\headcell{Risk} & \headcell{Mitigation} \\
-Owner wrongly suspected & Capped friction budget; older and motor-impaired customers monitored separately \\ \hline
-A stranger fails the face scan, then enters the PIN & That entry is scored, then a sentence to copy; the mark “once suspected” reaches the vault and asks for eKYC \\ \hline
-The victim lies to the assistant & Answers read with the transfer evidence; large suspicious transfers wait for a call \\ \hline
-SmartBot attacked or wrong & It returns fixed options, cites sources, and cannot release or hold money \\ \hline
-Attackers imitate behaviour & Replay detection, limited template updates, a different sentence every time \\ \hline
-Takeover through recovery & A live face that matches the enrolment photo, otherwise staff \\ \hline
-Privacy & Consent, minimal data, encryption, deletion deadlines (2025 data protection law) \\ \hline
-Circular 53/2026 on AI risk \cite{tt53} & Customers know it is an AI; people supervise; the pilot’s legal staff review it \\
+\textbf{Owner wrongly suspected} & One copied sentence and they are in; the budget caps how often; older and motor-impaired customers are monitored separately \\ \hline
+\textbf{Owner fails the check} & Staff call the registered number, verify and reopen; if a sore hand or a new phone changed the rhythm, the template is collected again \\ \hline
+\textbf{Stranger or scam missed} & The bank’s own checks remain; staff label it, thresholds are recalibrated \\ \hline
+\textbf{Victim lies to the assistant} & Answers read with the transfer evidence; large suspicious transfers wait for a call \\ \hline
+\textbf{SmartBot is wrong} & It returns fixed options, cites sources, and cannot release or hold money \\ \hline
+\textbf{Attackers imitate behaviour} & Replay detection, limited template updates, a different sentence every time \\ \hline
+\textbf{Takeover through recovery} & A live face that matches the enrolment photo, otherwise staff \\ \hline
+\textbf{Privacy} & Consent, minimal data, encryption, deletion deadlines (2025 data protection law) \\ \hline
+\textbf{Circular 53/2026 on AI} \cite{tt53} & Customers know it is an AI; people supervise; the pilot’s legal staff review it \\
 \end{ktable}
-\caption{Key risks and mitigation.}\label{t:risk}
-\end{table}
-
-\subsection{When Innate is wrong}
-No model is right every time, so the way to correct a mistake is designed together with the way to detect fraud (Table~\ref{t:errors}). An owner suspected by mistake copies one sentence and is in. A stranger who gets past Innate still meets the bank’s existing checks.
-
-\begin{table}[!htb]
-\begin{ktable}{L{0.2700}L{0.3500}L{0.3800}}
-\rowcolor{teal}\headcell{Mistake} & \headcell{What the customer meets} & \headcell{How it is corrected} \\
-An owner is suspected & One sentence to copy at sign-in; possibly one look at the camera at the transfer & A matching face removes the mark; the budget caps how often this happens \\ \hline
-The sentence or face does not match, but it is the owner & Passed to a member of staff & Staff call the registered number, verify, and open it again \\ \hline
-Typing changes: a sore hand, a new phone & Sentences to copy more often & The template is collected again after a face check \\ \hline
-A stranger or a scam is missed & The transfer goes through, as it does today & The customer reports it, staff label it, and the thresholds are recalibrated \\
-\end{ktable}
-\caption{Four kinds of mistake and how each is corrected.}\label{t:errors}
+\caption{Key risks, mitigation, and how mistakes are corrected.}\label{t:risk}
 \end{table}
 
 \subsection{Team and prior work}
@@ -395,7 +407,7 @@ The goal is an app as watchful as the teller in Ha Tinh, and still awake when it
 \section*{References}
 {\notefont Looked up in December 2026. Laws and official figures are cited through the press or a legal database.\par}
 
-\begin{thebibliography}{32}
+\begin{thebibliography}{35}
 \sourcegroup{Vietnamese law and statistics}
 \source{case}{Ministry of Public Security; Doi song \& Phap luat.}{921 million VND scam prevented in Ha Tinh}{Nov 2026}{\weblink{https://bocongan.gov.vn/bai-viet/ha-tinh-cong-an-xa-kip-thoi-ngan-chan-vu-lua-dao-bao-toan-921-trieu-dong-cho-nguoi-dan-1793759617}{bocongan.gov.vn} · \weblink{https://doisongphapluat.com.vn/khach-rut-921-trieu-dong-de-cho-con-lam-nha-nhan-vien-ngan-hang-kip-thoi-bao-cong-an-ngan-chan-lua-dao-a737410.html}{doisongphapluat.com.vn}}
 \source{verdict}{People’s Court of Region 5, Ho Chi Minh City.}{First-instance criminal judgment of 31 October 2025, 31.73 million VND taken through an e-wallet}{In a collection of judgments by FDVN Law Firm, 2026}{\weblink{https://fdvn.vn/wp-content/uploads/2026/03/luu-ban-nhap-tu-dong-8-1.pdf}{fdvn.vn}}
@@ -405,14 +417,17 @@ The goal is an app as watchful as the teller in Ha Tinh, and still awake when it
 \source{simo}{Construction Newspaper.}{More than 8.9 million transfers flagged by SIMO}{23 Dec 2026}{\weblink{https://baoxaydung.vn/hon-89-trieu-luot-giao-dich-ngan-hang-bi-nghi-ngo-lua-dao-192261223124447126.htm}{baoxaydung.vn}}
 \source{survey}{Government News, citing the Cybersecurity Association.}{Survey of 60,300 users}{Dec 2025}{\weblink{https://baochinhphu.vn/du-bao-nam-2026-muc-do-tinh-vi-cua-cac-hinh-thuc-lua-dao-truc-tuyen-se-tang-102260107101756364.htm}{baochinhphu.vn}}
 \source{tt50}{State Bank of Vietnam.}{Circular 50/2024/TT-NHNN, amended by Circular 77/2025/TT-NHNN}{Consolidated text 25/VBHN-NHNN, 2026}{\weblink{https://luatvietnam.vn/tai-chinh/van-ban-hop-nhat-25-vbhn-nhnn-2026-quy-dinh-an-toan-bao-mat-dich-vu-truc-tuyen-nganh-ngan-hang-431744-d5.html}{luatvietnam.vn}}
+\source{bypass}{VnExpress, citing A05.}{Biometric checks at many banks are still being bypassed}{Oct 2026}{\weblink{https://vnexpress.net/xac-thuc-sinh-trac-hoc-o-nhieu-ngan-hang-van-bi-vuot-qua-5135657.html}{vnexpress.net}}
 \source{accounts}{VnBusiness, citing the State Bank.}{Personal payment accounts at the end of Q3 2026}{2026}{\weblink{https://vnbusiness.vn/lai-suat-tiet-kiem-tang-nguoi-dan-khong-con-muon-de-tien-trong-tai-khoan-thanh-toan.html}{vnbusiness.vn}}
 \source{wallets}{Banking Review.}{E-wallet market, figures to the end of September 2025}{2025}{\weblink{https://tapchinganhang.gov.vn/phat-trien-thi-truong-vi-dien-tu-gop-phan-thuc-day-thanh-toan-so-va-chuyen-doi-so-16719.html}{tapchinganhang.gov.vn}}
 \source{mmoney}{Nhan Dan Newspaper.}{Cashless payments, Mobile Money accounts at the end of September 2025}{2025}{\weblink{https://nhandan.vn/thanh-toan-khong-tien-mat-tang-truong-an-tuong-post919000.html}{nhandan.vn}}
 \sourcegroup{Products and market}
 \source{visa}{Visa; IDTechWire.}{Visa Completes Acquisition of BioCatch}{Dec 2026}{\weblink{https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-completes-biocatch-acquisition.html}{corporate.visa.com} · \weblink{https://idtechwire.com/visa-completes-2-4-billion-acquisition-of-biocatch/}{idtechwire.com}}
+\source{visavn}{Dan tri.}{Visa expert on helping banks spot suspicious transfers and deepfake scams}{Dec 2026}{\weblink{https://dantri.com.vn/kinh-doanh/chuyen-gia-visa-hien-ke-giup-ngan-hang-nhan-dien-giao-dich-dang-ngo-chan-lua-dao-deepfake-20261223104355886.htm}{dantri.com.vn}}
 \source{feedzai}{Feedzai.}{Scam Prevention; ScamAlert}{2025}{\weblink{https://www.feedzai.com/solutions/scam-prevention/}{feedzai.com} · \weblink{https://www.globenewswire.com/news-release/2025/03/11/3040845/0/en/Feedzai-Launches-ScamAlert-New-GenAI-Agent-to-Detect-and-Prevent-Scams.html}{globenewswire.com}}
 \source{biocatch}{BioCatch.}{Social Engineering Scam Detection; Mule Account Detection}{2026}{\weblink{https://www.biocatch.com/social-engineering-scam-detection}{biocatch.com} · \weblink{https://www.biocatch.com/mule-account-detection}{mule accounts}}
 \source{threatfabric}{ThreatFabric.}{Fraud Risk Suite}{2026}{\weblink{https://threatfabric.com/frs}{threatfabric.com}}
+\source{tpbank}{Dan tri; Vietnam Banks Association.}{TPBank introduces AI early warning of unusual transfers}{Aug 2026}{\weblink{https://dantri.com.vn/kinh-doanh/tpbank-gioi-thieu-ung-dung-ai-canh-bao-som-giao-dich-bat-thuong-bao-ve-khach-hang-20260819102838838.htm}{dantri.com.vn} · \weblink{https://vnba.org.vn/vi/tpbank-gioi-thieu-giai-phap-ai-phong-chong-gian-lan-tai-su-kien-chuyen-doi-so-nganh-ngan-hang-2026-23223.htm}{vnba.org.vn}}
 \source{fides}{FIDES authors.}{Public source code and documents}{Jun–Jul 2026}{\weblink{https://github.com/NguyenVuAnNhan/FIDES}{github.com}}
 \source{vnptscam}{VNPT-Media.}{VNPT Money warning: five scam tricks and how to protect your account}{Nov 2026}{\weblink{https://vnptmedia.vn/tin-tuc/202611/vnpt-money-canh-bao-nhan-dien-5-thu-doan-lua-dao-chu-dong-bao-ve-tai-khoan-7ce06fd/}{vnptmedia.vn}}
 \source{vnptface}{VNPT-Media.}{Face data from chip-based ID cards; New Mobile Money limits}{Jun 2024, Apr 2026}{\weblink{https://vnptmedia.vn/tin-tuc/202406/vnpt-money-ra-mat-tinh-nang-cap-nhat-du-lieu-sinh-trac-hoc-tu-the-cccd-gan-chip-1ae05aa/}{vnptmedia.vn (2024)} · \weblink{https://vnptmedia.vn/tin-tuc/202604/vnpt-money-chinh-thuc-dieu-chinh-han-muc-va-nang-cap-tien-ich-tai-khoan-tien-di-dong-mobile-money-0161dae/}{(2026)}}

@@ -83,6 +83,15 @@ Not known, ask VNPT-Media:
 - The number of VNPT Money users. No recent figure found.
 - Whether Innate suits the VNPT Pay payment gateway for merchants. Not checked; the proposal covers the wallet app only.
 
+## Sources added to the proposal on 24/12 (second audit)
+Seen only as search results and their summaries: the sites are blocked from the cloud session. **A team member must open each link once before hand-in.**
+
+| Claim in the proposal | Link |
+|---|---|
+| A05 deputy head at Smart Banking 2026 (22/10/2026): biometric checks at many banks are still bypassed, in places with a still photo or a short video | [VnExpress](https://vnexpress.net/xac-thuc-sinh-trac-hoc-o-nhieu-ngan-hang-van-bi-vuot-qua-5135657.html), [CafeF](https://cafef.vn/dai-dien-cong-an-canh-bao-sinh-trac-hoc-cua-nhieu-ngan-hang-van-bi-qua-mat-bang-anh-tinh-video-ngan-188261023105545049.chn) |
+| TPBank scores the sign-in device, the recipient and the time, then asks for ID card and face (8/2026) | [Dan tri](https://dantri.com.vn/kinh-doanh/tpbank-gioi-thieu-ung-dung-ai-canh-bao-som-giao-dich-bat-thuong-bao-ve-khach-hang-20260819102838838.htm), [VNBA](https://vnba.org.vn/vi/tpbank-gioi-thieu-giai-phap-ai-phong-chong-gian-lan-tai-su-kien-chuyen-doi-so-nganh-ngan-hang-2026-23223.htm) |
+| A Visa expert says work is under way to bring behaviour analysis to Vietnam (12/2026) | [Dan tri](https://dantri.com.vn/kinh-doanh/chuyen-gia-visa-hien-ke-giup-ngan-hang-nhan-dien-giao-dich-dang-ngo-chan-lua-dao-deepfake-20261223104355886.htm) |
+
 ## To ask the organizers
 - [ ] Which keys do Top 20 teams get, when, and with what quota and rate limit?
 - [ ] Are `liveness-3d` and `compare-general` enabled for the contest?

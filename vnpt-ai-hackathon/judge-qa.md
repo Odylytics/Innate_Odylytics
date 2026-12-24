@@ -53,3 +53,13 @@
 **25. Mã độc chuyển tiền sau khi chủ đã vào ví thì sao?** Nhịp PIN không thấy được. Innate dựa vào tín hiệu điều khiển từ xa do ứng dụng báo để khuyến nghị tạm giữ. Nếu ứng dụng không phát hiện thì Innate cũng không.
 
 **26. SmartBot có chấm nhịp gõ không?** Không. API không trả về thời gian gõ phím, nên SmartBot chỉ đưa câu, còn ô chép câu là của Innate.
+
+**27. TPBank đã có AI chặn giao dịch lạ, khác gì?** TPBank (công bố 8/2026) chấm thiết bị đăng nhập, tài khoản nhận và thời điểm chuyển, rồi đòi căn cước và khuôn mặt khi nghi. Đó là dấu hiệu của GIAO DỊCH. Innate thêm dấu hiệu của NGƯỜI đang chạm, và chọn bước kiểm tra theo nguyên nhân. Nhóm mới đọc tin báo chí, chưa thấy tài liệu kỹ thuật của TPBank, nên chỉ nói "chưa thấy công bố", không nói "không có".
+
+**28. Con số 64 vụ ở đâu ra?** Phí giả định 2.000 đồng × 1 triệu tài khoản = 2 tỷ đồng mỗi năm. Mỗi vụ như vụ mở đầu mất 31,73 triệu đồng, vậy 64 vụ thì số tiền giữ lại cho KHÁCH bằng phí. So sánh: khảo sát cuối 2025 cho 1 nạn nhân trên 555 người, khoảng 1.800 trên một triệu. Chưa gồm phí tích hợp và phí gọi dịch vụ VNPT. Đây là phép tính, chưa phải kết quả đo.
+
+**29. "Chưa tới một câu mỗi năm" tính sao?** 10 lần đăng nhập mỗi tháng × 12 × 5% rơi về PIN × 15% nghi nhầm = 0,9. Hai con số đầu là giả định; VNPT có số thật thì thay vào.
+
+**30. Khuôn mặt đã bắt buộc rồi, cần gì Innate?** Khuôn mặt vô hiệu khi chính chủ bị lừa, và 10/2026 lãnh đạo Cục A05 nói nhiều ngân hàng vẫn bị vượt qua bằng ảnh tĩnh hay video ngắn. Đừng dùng ý này để chê VNPT eKYC: eKYC đã đạt kiểm thử cấp độ 2.
+
+**31. Giám khảo thử trang web mà người lạ vẫn qua thì sao?** Nói trước khi họ thử: khoảng một phần tư lần nhập của người lạ không bị nghi, và trang này còn dùng luồng cũ (hỏi PIN lúc chuyển tiền).
