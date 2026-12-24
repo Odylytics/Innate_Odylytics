@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The vault: sending money. No password is asked again: the score from the door travels with the session, the app adds the context,
-/// and the server names the next step. The customer is never told what was suspected.
+/// The vault: sending money. No PIN is asked again: the score from the door travels with the session, the app adds the context, and the
+/// server names the next step. The customer is never told what was suspected. While Innate is off the wallet asks for its own code only.
 struct TransferView: View {
     private enum Step: Equatable { case form, review, check(Transfer) }
     fileprivate struct Line: Equatable { var me = false; var text: String }
@@ -91,10 +91,14 @@ struct TransferView: View {
     }
 
     private func order() {
-        guard let session = signIn.session else { return }
-        let order = Order(session: session, amount: amount, recipient: recipient, remoteControl: demo.remoteControl, callActive: demo.callActive,
-                          pauseMs: Date.now.timeIntervalSince(reviewed) * 1000)
-        run { try await innate.api.transfer(order) }
+        switch signIn.session {
+        case .innate(let session):
+            let order = Order(session: session, amount: amount, recipient: recipient, remoteControl: demo.remoteControl, callActive: demo.callActive,
+                              recipientFlagged: demo.recipientFlagged, pauseMs: Date.now.timeIntervalSince(reviewed) * 1000)
+            run { try await innate.api.transfer(order) }
+        case .wallet: run { Transfer(walletOnly: amount, to: recipient) }
+        case nil: break
+        }
     }
 
     // MARK: the check the server asks for
@@ -103,7 +107,7 @@ struct TransferView: View {
         switch t.status {
         case .otp:
             heading("Nhập mã OTP", "Mã 6 số để chuyển \(t.amount.dong) tới \(t.recipient).")
-            OtpBox(code: t.demoOtp ?? "", triesLeft: t.triesLeft, busy: busy) { code in run { try await innate.api.otp(t.id, code: code) } }
+            OtpBox(code: t.demoOtp ?? "", triesLeft: t.triesLeft, busy: busy) { code in run { try await alone ? t.entered(code) : innate.api.otp(t.id, code: code) } }
             problem
             Spacer(minLength: 12)
             second("Huỷ lệnh chuyển") { cancel(t) }
@@ -136,19 +140,28 @@ struct TransferView: View {
             Image(systemName: end.icon).font(.system(size: 64)).foregroundStyle(end.color).padding(.top, 72).accessibilityHidden(true)
             Text(end.title).font(.appBold(24, .title2)).multilineTextAlignment(.center).padding(.top, 20).accessibilityAddTraits(.isHeader)
             Text(end.text).font(.app(16)).foregroundStyle(Color.walletSecondary).multilineTextAlignment(.center).lineSpacing(3).padding(.top, 8)
+                .task(id: t.status) { await wait(for: t) }
             Spacer(minLength: 12)
             Button("Về trang chủ") { signIn.transferring = false }.buttonStyle(PillButton())
         }
     }
 
-    /// How a transfer ends, in the words of the team's web demo. A held one says what to do next, not what was noticed.
+    /// How a transfer ends. A held one says where the money is and what happens next: not what was noticed, and no "we will call you",
+    /// which is what a scammer says too.
     static func ending(_ t: Transfer) -> (icon: String, color: Color, title: String, text: String) {
         switch t.status {
         case .done: ("checkmark.circle.fill", .innateJade, "Đã chuyển \(t.amount.dong)", "tới \(t.recipient)")
-        case .waiting: ("phone.down.circle.fill", .walletYellow, "Tạm giữ để bạn có thêm thời gian", "Nếu đang nghe điện thoại, bạn hãy cúp máy. Tổng đài chính thức sẽ gọi cho bạn. Tiền vẫn ở trong tài khoản của bạn.")
-        case .staff: ("person.crop.circle.fill", .walletYellow, "Nhân viên sẽ xem lệnh này", "Lệnh được giữ lại. Tiền vẫn ở trong tài khoản của chủ ví.")
-        case .cancelled: ("xmark.circle.fill", .walletSecondary, "Đã huỷ lệnh chuyển", "Tiền vẫn ở trong tài khoản.")
-        case .held, .otp, .face, .dialogue: ("hand.raised.circle.fill", .walletRed, "Lệnh đang được tạm giữ", "Nhân viên sẽ liên hệ chủ ví qua kênh khác. Tiền vẫn ở trong tài khoản.")
+        case .waiting: ("phone.down.circle.fill", .walletYellow, "Tạm giữ để bạn có thêm thời gian", "Nếu đang nghe điện thoại, bạn hãy cúp máy. Tiền vẫn ở trong ví của bạn.")
+        case .cancelled: ("xmark.circle.fill", .walletSecondary, "Đã huỷ lệnh chuyển", "Tiền vẫn ở trong ví của bạn.")
+        case .staff, .held, .otp, .face, .dialogue: ("clock.fill", .walletYellow, "Khoản này đang được kiểm tra", "Tiền vẫn ở trong ví của bạn. Khi kiểm tra xong, kết quả hiện ngay ở đây.")
+        }
+    }
+
+    /// Staff decide in their own console: ask until they have. The task ends with the screen, or when the status changes.
+    private func wait(for t: Transfer) async {
+        while [.waiting, .staff, .held].contains(t.status), !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(4))
+            if let now = try? await innate.api.transfer(id: t.id), now.status != t.status { show(now) }
         }
     }
 
@@ -176,7 +189,8 @@ struct TransferView: View {
         if let q = t.question { talk += [t.opening, q.text].compactMap { $0.map { Line(text: $0) } } }
         step = .check(t)
     }
-    private func cancel(_ t: Transfer) { run { try await innate.api.cancel(t.id) } }
+    private func cancel(_ t: Transfer) { run { try await alone ? t.cancelled() : innate.api.cancel(t.id) } }
+    private var alone: Bool { signIn.session == .wallet }
 
     // MARK: shared pieces
 
@@ -193,10 +207,30 @@ struct TransferView: View {
         if let error { Text(error).font(.app(14, .subheadline)).foregroundStyle(Color.walletRed).padding(.top, 12) }
     }
     private func main(_ s: String, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { if busy { ProgressView().tint(.white) } else { Text(s) } }.buttonStyle(PillButton()).allowsHitTesting(!busy)
+        Button(action: act) { if busy { Busy().tint(.white) } else { Text(s) } }.buttonStyle(PillButton()).allowsHitTesting(!busy)
     }
     private func second(_ s: String, _ act: @escaping () -> Void) -> some View {
         Button(s, action: act).font(.appBold(16)).foregroundStyle(Color.walletBlue).frame(maxWidth: .infinity, minHeight: 44).disabled(busy)
+    }
+}
+
+/// A transfer while Innate is off: the wallet's own one-time code and nothing else. It never reaches the server.
+extension Transfer {
+    init(walletOnly amount: Int, to recipient: String) {
+        self.init(id: "", status: .otp, amount: amount, recipient: recipient, triesLeft: 3, demoOtp: String(format: "%06d", Int.random(in: 0..<1_000_000)))
+    }
+    func entered(_ code: String) -> Transfer {
+        guard code != demoOtp else { return with(.done) }
+        guard let left = triesLeft, left > 1 else { return cancelled() }
+        var t = self
+        t.triesLeft = left - 1
+        return t
+    }
+    func cancelled() -> Transfer { with(.cancelled) }
+    private func with(_ status: Status) -> Transfer {
+        var t = self
+        t.status = status
+        return t
     }
 }
 

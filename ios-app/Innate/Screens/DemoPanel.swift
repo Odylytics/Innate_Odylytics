@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Always on screen, so nobody takes this for the real wallet and types a real password. Tap it for the test password and the switches.
+/// Always on screen, so nobody takes this for the real wallet and types a real PIN. Tap it for the test PIN and the switches.
 struct SimulationTag: View {
     @State private var open = false
 
@@ -31,8 +31,8 @@ struct DemoPanel: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Mật khẩu thử") { Text(Customer.password).monospacedDigit().textSelection(.enabled) }
-                } footer: { Text("Đây không phải app VNPT Money. Đừng nhập mật khẩu thật. Tiền và dịch vụ VNPT đều là mô phỏng.") }
+                    LabeledContent("Mã PIN thử") { Text(Customer.pin).monospacedDigit().textSelection(.enabled) }
+                } footer: { Text("Đây không phải app VNPT Money. Đừng nhập mã PIN thật. Tiền và dịch vụ VNPT đều là mô phỏng.") }
                 Section("Cảnh") {
                     Picker("Cảnh", selection: $demo.scene) { ForEach(Demo.Scene.allCases) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
                     Text(demo.scene.hint).font(.footnote).foregroundStyle(.secondary)
@@ -40,17 +40,22 @@ struct DemoPanel: View {
                 Section {
                     Toggle("Đang có cuộc gọi", isOn: $demo.callActive)
                     Toggle("Máy bị điều khiển từ xa", isOn: $demo.remoteControl)
+                    Toggle("Tài khoản nhận bị cảnh báo", isOn: $demo.recipientFlagged)
                     Picker("Người trước camera eKYC", selection: $demo.camera) { ForEach(Demo.Camera.allCases) { Text($0.title).tag($0) } }
                 } header: { Text("Điện thoại báo gì") } footer: { Text("Chọn cảnh thì các công tắc này tự đổi theo.") }
+                Section {
+                    Toggle("Hiện lớp Innate khi chấm nhịp", isOn: $demo.showsCheck)
+                } footer: { Text("Tắt thì chủ ví gõ đúng nhịp là vào thẳng trang chủ. Chỉ khi thấy khác lạ Innate mới hiện ra.") }
                 Section {
                     Button("Thiết lập Innate lại từ đầu", role: .destructive) {
                         innate.forget()
                         signIn.signOut()
-                        signIn.askingPassword = false
+                        demo.scene = .owner // set-up needs the owner in front of the camera
                         dismiss()
                     }
                 }
             }
+            .onChange(of: demo.scene) { signIn.refill() }
             .navigationTitle("Bản mô phỏng của Odylytics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }

@@ -1,7 +1,7 @@
 import Foundation
 
-/// The touch part of Innate: when each key of the password pad is pressed and released, and where the finger lands relative to the
-/// key. Same fields as web/src/capture.ts (ms since the start, positions in points), without what would give the password away: the
+/// The touch part of Innate: when each key of the PIN pad is pressed and released, and where the finger lands relative to the
+/// key. Same fields as web/src/capture.ts (ms since the start, positions in points), without what would give the PIN away: the
 /// key label is always "*", and positions start at the middle of the key, not at the corner of the screen. The models only use times
 /// and offsets.
 final class Recorder {

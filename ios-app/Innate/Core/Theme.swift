@@ -50,6 +50,11 @@ struct PillButton: ButtonStyle {
     }
 }
 
+/// The spinner of a button at work. It has a name, or VoiceOver reads only "1".
+struct Busy: View {
+    var body: some View { ProgressView().accessibilityLabel("Đang xử lý") }
+}
+
 /// Under every screen with an OTP, eKYC or SmartBot step (rule of the team's video brief).
 struct MockNote: View {
     var body: some View { Text("Bản mẫu, dịch vụ VNPT được mô phỏng").font(.app(13, .footnote)).opacity(0.75).frame(maxWidth: .infinity) }

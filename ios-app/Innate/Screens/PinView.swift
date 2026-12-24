@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// "Nhập mật khẩu VNPT Money để đăng nhập", after a failed face scan. A right password goes to Innate, not straight to the home page.
-/// During set-up the same screen takes the entries Innate learns the owner's rhythm from.
-struct PasswordView: View {
+/// "Nhập mã PIN VNPT Money để đăng nhập", after a failed face scan. A right PIN goes to Innate, not straight to the home page: Innate
+/// checks the rhythm, or offers to be turned on. During set-up the same screen takes the entries the owner's rhythm is learned from.
+struct PinView: View {
     static let length = 6
 
     @Environment(SignIn.self) private var signIn
     @Environment(InnateGuard.self) private var innate
+    @Environment(Demo.self) private var demo
     @State private var digits = ""
     @State private var recorder = Recorder()
     @State private var shown = false
@@ -16,7 +17,7 @@ struct PasswordView: View {
     @State private var notInDemo = false
 
     private var prompt: String {
-        if case .password(let done, let of) = innate.setUp { "Nhập mật khẩu để Innate học nhịp của bạn (\(done + 1)/\(of))" } else { "Nhập mật khẩu VNPT Money để đăng nhập" }
+        if case .pin(let done, let of) = innate.setUp { "Nhập mã PIN để Innate học nhịp của bạn (\(done + 1)/\(of))" } else { "Nhập mã PIN VNPT Money để đăng nhập" }
     }
 
     var body: some View {
@@ -30,13 +31,13 @@ struct PasswordView: View {
                     .padding(.top, 34)
                 slots.padding(.top, 20)
                 Text(error ?? " ").font(.app(14, .subheadline)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Color.walletRed).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
-                Button("Quên mật khẩu") { notInDemo = true }.padding(.top, 10)
+                Button("Quên mã PIN") { notInDemo = true }.padding(.top, 10)
                 Button("Đăng nhập bằng tài khoản khác") { notInDemo = true }.padding(.top, 34)
             }
             .font(.appBold(16))
             .foregroundStyle(Color.walletBlue)
             Spacer(minLength: 12)
-            Button { confirm() } label: { if busy { ProgressView().tint(.white) } else { Text("Xác nhận") } }
+            Button { confirm() } label: { if busy { Busy().tint(.white) } else { Text("Xác nhận") } }
                 .buttonStyle(PillButton())
                 .disabled(digits.count < Self.length || busy)
                 .padding(.bottom, 12)
@@ -50,20 +51,15 @@ struct PasswordView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { SimulationTag() } }
         .alert("Phần này không có trong bản mô phỏng.", isPresented: $notInDemo) { Button("Đóng", role: .cancel) {} }
-        .onAppear {
-            switch innate.setUp {
-            case .none: innateStep = InnateStep(phase: .consent)
-            case .sentences: innateStep = InnateStep(phase: .preparing) // left half-way
-            case .password, .ready: break
-            }
-        }
+        .onAppear { if signIn.session != nil, innate.setUp == .none { innateStep = InnateStep(phase: .consent) } } // from the home page, to turn it on
+        .onDisappear { if !innate.ready { innate.forget() } } // set-up is one sitting: left half-way, it starts again with the face
         .sheet(item: $innateStep) { step in
             InnateSheet(step: step) { exit in
                 innateStep = nil
                 switch exit {
                 case .enter(let session): signIn.enter(session)
-                case .home: signIn.askingPassword = false
-                case .typePassword(let note): error = note
+                case .home: signIn.signOut()
+                case .typePin(let note): error = note
                 }
             }
         }
@@ -86,7 +82,7 @@ struct PasswordView: View {
             Spacer(minLength: 4)
             Button { shown.toggle() } label: { Image(systemName: shown ? "eye" : "eye.slash").font(.system(size: 15)).frame(width: 44, height: 44, alignment: .trailing) }
                 .foregroundStyle(Color.walletSecondary)
-                .accessibilityLabel(shown ? "Ẩn mật khẩu" : "Hiện mật khẩu")
+                .accessibilityLabel(shown ? "Ẩn mã PIN" : "Hiện mã PIN")
         }
     }
 
@@ -105,19 +101,32 @@ struct PasswordView: View {
         let typed = digits, entry = recorder
         digits = ""
         recorder = Recorder()
-        // the wallet's own check, on this phone; a wrong password is never scored
-        guard typed == Customer.password else { error = "Mật khẩu chưa đúng. Xem nút Mô phỏng."; return }
+        // the wallet's own check, on this phone; a wrong PIN is never scored
+        guard typed == Customer.pin else { error = "Mã PIN chưa đúng. Xem nút Mô phỏng."; return }
         error = nil
-        if innate.ready { innateStep = InnateStep(entry: entry, phase: .checking); return }
+        switch innate.setUp {
+        case .none, .sentences: innateStep = InnateStep(entry: entry, phase: .consent) // Innate is off: the wallet opens, with an offer to turn it on
+        case .pin: ask {
+            try await innate.learn(entry)
+            if case .sentences = innate.setUp { innateStep = InnateStep(entry: entry, phase: .preparing) }
+        }
+        case .ready where demo.showsCheck: innateStep = InnateStep(entry: entry, phase: .checking)
+        case .ready: ask {
+            let door = try await innate.check(entry, remoteControl: demo.remoteControl)
+            if door.access == .open, let session = door.session { signIn.enter(.innate(session)) } else {
+                innateStep = InnateStep(entry: entry, phase: InnateSheet.phase(after: door), session: door.session)
+            }
+        }
+        }
+    }
+
+    private func ask(_ work: @escaping () async throws -> Void) {
         busy = true
         Task {
             defer { busy = false }
-            do {
-                try await innate.learn(entry)
-                if case .sentences = innate.setUp { innateStep = InnateStep(entry: entry, phase: .preparing) }
-            } catch APIError(status: 404) {
-                innate.forget() // the server no longer knows this customer
-                innateStep = InnateStep(phase: .consent)
+            do { try await work() } catch APIError(status: 404) {
+                innate.forget()
+                error = InnateGuard.forgotten
             } catch { self.error = "Không kết nối được máy chủ Innate. Bạn nhập lại nhé." }
         }
     }

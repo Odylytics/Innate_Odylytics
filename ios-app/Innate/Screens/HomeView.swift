@@ -19,16 +19,16 @@ struct HomeView: View {
             .background(Color.white)
             .ignoresSafeArea(edges: .top)
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $signIn.askingPassword) { PasswordView() }
+            .navigationDestination(isPresented: $signIn.askingPin) { PinView() }
             .navigationDestination(isPresented: $signIn.transferring) { TransferView() }
         }
         .overlay { if signIn.scanning { Splash() } }
         .animation(.easeOut(duration: 0.2), value: signIn.scanning)
         .alert(signIn.notice ?? "", isPresented: Binding(get: { signIn.notice != nil }, set: { if !$0 { signIn.notice = nil } })) { Button("Đóng", role: .cancel) {} }
         .alert("Face Not Recognized", isPresented: $signIn.faceFailed) {
-            Button("Enter Password") { signIn.askingPassword = true }.keyboardShortcut(.defaultAction)
+            Button(SignIn.fallback) { signIn.askingPin = true }.keyboardShortcut(.defaultAction)
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Enter your password") }
+        } message: { Text(SignIn.reason) }
     }
 
     private var header: some View {
@@ -100,6 +100,7 @@ struct HomeView: View {
 
     private var services: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if signIn.session == .wallet { offer.padding(.bottom, 6) }
             HStack {
                 Text("Dành cho bạn").font(.appBold(18, .headline)).foregroundStyle(Color.walletText).accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -123,6 +124,24 @@ struct HomeView: View {
         .padding(.top, 20)
         .padding(.bottom, 40)
         .background(.white, in: UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20, style: .continuous))
+    }
+
+    /// While Innate is off the wallet works as it always did, and this stays here.
+    private var offer: some View {
+        Button { signIn.askingPin = true } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Image(.logo).resizable().scaledToFit().frame(height: 20).accessibilityLabel("Innate")
+                    Text("Bảo vệ ví bằng cách bạn chạm").font(.app(15)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                Text("Bật").font(.appBold(15)).foregroundStyle(Color.innateInk).padding(.horizontal, 22).frame(height: 45).background(Color.innateMint, in: .capsule)
+            }
+            .padding(15)
+            .background(LinearGradient(colors: [.innateInk, .innateTeal], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .environment(\.colorScheme, .dark) // the white logo
     }
 
     private func service(_ title: String, _ symbol: String, _ tint: Color, badge: String? = nil) -> some View {
@@ -168,17 +187,17 @@ struct HomeView: View {
         .background(LinearGradient(colors: [Color(rgb: 0x2F7BEA), Color(rgb: 0x0F52D0)], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 16))
     }
 
-    /// The door. A matching face lets the customer in with no rhythm score; after a failed one the password screen takes over.
+    /// The door. A matching face lets the customer in with no rhythm score; after a failed one the PIN screen takes over.
     private func login() {
-        guard innate.ready else { signIn.askingPassword = true; return } // set-up comes first, on the password screen
         Task {
             guard await signIn.scanFace() else { return }
+            guard innate.ready else { signIn.enter(.wallet); return }
             do {
                 let door = try await innate.faceMatched()
-                if door.access == .open, let session = door.session { signIn.enter(session) }
-            } catch APIError(status: 404) { // the server no longer knows this customer: set up again
+                if door.access == .open, let session = door.session { signIn.enter(.innate(session)) }
+            } catch APIError(status: 404) { // the server no longer knows this customer: Innate is off again
                 innate.forget()
-                signIn.askingPassword = true
+                signIn.enter(.wallet)
             } catch { signIn.notice = "Không kết nối được máy chủ. Bạn thử lại nhé." }
         }
     }

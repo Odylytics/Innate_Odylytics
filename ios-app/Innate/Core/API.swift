@@ -50,7 +50,7 @@ struct Order: Encodable, Equatable {
     var session: String
     var amount: Int
     var recipient: String
-    var remoteControl, callActive: Bool
+    var remoteControl, callActive, recipientFlagged: Bool
     var pauseMs: Double // time on the last screen before confirming
 }
 
@@ -80,7 +80,7 @@ struct API {
     }()
 
     private func send<T: Decodable>(_ method: String, _ path: String, type: String? = nil, body: Data? = nil) async throws -> T {
-        var req = URLRequest(url: baseURL.appending(path: "api/" + path), timeoutInterval: 10)
+        var req = URLRequest(url: baseURL.appending(path: "api/" + path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         req.httpMethod = method
         req.httpBody = body
         if let type { req.setValue(type, forHTTPHeaderField: "Content-Type") }
@@ -103,6 +103,10 @@ struct API {
         return try await send("POST", path, type: "multipart/form-data; boundary=\(edge)", body: body)
     }
 
+    /// The first call into the local network makes iOS ask for permission, and iOS may refuse that call before the customer has answered.
+    /// Let it be this one, at launch, not the first step of set-up.
+    func hello() async { _ = try? await load(URLRequest(url: baseURL.appending(path: "api/status"), timeoutInterval: 5)) }
+
     // set-up
     func createCustomer(name: String, photo: Data) async throws -> (id: String, needed: Int) {
         struct Created: Decodable { var id: String; var needed: Int }
@@ -113,10 +117,17 @@ struct API {
     func sentence(_ customer: String) async throws -> Phrase { try await send("GET", "customers/\(customer)/sentence") }
     func enroll(_ customer: String, typed: Typed) async throws -> Progress { try await post("customers/\(customer)/sentence", Copy(typed)) }
 
+    /// VNPT eKYC: a live face against the photo on file. A match also clears an earlier suspicion. false = no match, or eKYC is down.
+    func liveFace(_ customer: String, photo: Data, simulate: String) async throws -> Bool {
+        struct Answer: Decodable { var ok: Bool }
+        let a: Answer = try await post("customers/\(customer)/recover", photo: photo, ["simulate": simulate])
+        return a.ok
+    }
+
     // the door
     func faceMatched(_ customer: String) async throws -> Door { try await send("POST", "customers/\(customer)/signin/face") }
     func signIn(_ customer: String, taps: [Tap], remoteControl: Bool) async throws -> Door {
-        // iOS runs the scans and does not say how many failed; it offers the password only after they did. 3 is the flow's number.
+        // iOS runs the scans and does not say how many failed; it offers the PIN only after they did. 3 is the flow's number.
         struct Body: Encodable { var taps: [Tap]; var faceFailed = 3; var remoteControl: Bool }
         return try await post("customers/\(customer)/signin", Body(taps: taps, remoteControl: remoteControl))
     }

@@ -1,20 +1,23 @@
 import SwiftUI
 
-/// One visit to Innate: set-up, or a password entry on its way through the door.
+/// One visit to Innate: set-up, or a PIN entry on its way through the door.
 struct InnateStep: Identifiable {
     enum Phase: Equatable {
-        case consent, face, preparing, sentence(String), learned // set-up; `sentence` also at the door
-        case checking, owner, staff, stopped, unreachable
+        case consent, refused, preparing, learned // set-up
+        case face, sentence(String), unreachable // set-up and the door
+        case checking, owner(byFace: Bool)
+        case closed(face: Bool) // face: a live face can open it again on this phone
     }
     let id = UUID()
     var entry: Recorder? = nil
     var phase: Phase
+    var session: String? = nil // from a door that was checked before the sheet opened
 }
 
-/// The layer in the middle: Innate, in its own dark look, between the wallet's password screen and its home page.
+/// The layer in the middle: Innate, in its own dark look, between the wallet's PIN screen and its home page.
 /// It shows no score, and a closed door does not say what was noticed: a thief holding the phone would read that too.
 struct InnateSheet: View {
-    enum Exit: Equatable { case enter(String), home, typePassword(String?) }
+    enum Exit: Equatable { case enter(SignIn.Session), home, typePin(String?) }
 
     @Environment(InnateGuard.self) private var innate
     @Environment(Demo.self) private var demo
@@ -22,7 +25,7 @@ struct InnateSheet: View {
     var onDone: (Exit) -> Void
 
     @State private var phase: InnateStep.Phase
-    @State private var session: String? // from the door; nil during set-up
+    @State private var session: String? // nil during set-up
     @State private var count: String? // "Câu 2/3 …" during set-up. Set with its sentence, so it stays put while the answer is on its way
     @State private var note: String?
     @State private var busy = false
@@ -33,6 +36,7 @@ struct InnateSheet: View {
         self.step = step
         self.onDone = onDone
         _phase = State(initialValue: step.phase)
+        _session = State(initialValue: step.session)
         _detent = State(initialValue: Self.detent(step.phase))
     }
 
@@ -58,7 +62,7 @@ struct InnateSheet: View {
                 // runs on below: this view takes the new height at once, the sheet slides there and would show its own white
                 .background(alignment: .top) { Color.innateInk.frame(height: 1200) }
         }
-        .presentationDetents([.height(430), .height(520), .large], selection: $detent)
+        .presentationDetents([.height(430), .height(560), .large], selection: $detent)
         .presentationDragIndicator(.hidden)
         .interactiveDismissDisabled()
         .animation(.smooth(duration: 0.35), value: phase)
@@ -70,8 +74,10 @@ struct InnateSheet: View {
     }
 
     private static func detent(_ p: InnateStep.Phase) -> PresentationDetent {
-        switch p { case .consent, .face: .height(520); case .sentence: .large; default: .height(430) }
+        switch p { case .consent, .face, .refused, .closed(face: true): .height(560); case .sentence: .large; default: .height(430) }
     }
+    /// Leaving without a session from Innate. While it is off the wallet opens as it always did; once it is on, the door stays closed.
+    private var leave: Exit { innate.ready ? .home : .enter(.wallet) }
 
     // MARK: what is asked, and what the answer does
 
@@ -81,8 +87,8 @@ struct InnateSheet: View {
         defer { busy = false }
         do { try await work() } catch is CancellationError {} catch APIError(status: 404) {
             innate.forget() // the server no longer knows this customer
-            await show(.consent)
-        } catch APIError(status: 401), APIError(status: 403) { onDone(.typePassword("Bạn nhập lại mật khẩu nhé.")) // this session is over
+            onDone(.typePin(InnateGuard.forgotten))
+        } catch APIError(status: 401), APIError(status: 403) { onDone(.typePin(Self.again)) // this session is over
         } catch { await show(.unreachable) }
     }
 
@@ -103,7 +109,7 @@ struct InnateSheet: View {
 
     private func check(_ entry: Recorder) async throws {
         // a copy of an entry the server may have seen already would look like a machine replaying it: after an outage, type again
-        retry = { onDone(.typePassword("Bạn nhập lại mật khẩu nhé.")) }
+        retry = { onDone(.typePin(Self.again)) }
         // the answer takes a few ms: wait for one replay of the rhythm, and long enough to read the text
         async let pause: Void = Task.sleep(for: .seconds(max(1.4, RhythmLine.delay + RhythmLine.replayTime(entry.taps) + 0.4)))
         let door = try await innate.check(entry, remoteControl: demo.remoteControl)
@@ -118,24 +124,34 @@ struct InnateSheet: View {
         try await nextSentence()
     }
 
-    private func follow(_ door: Door) async throws {
+    /// VNPT eKYC. During set-up it decides who may teach Innate; at a closed door it lets an owner in who was stopped.
+    private func scan() async throws {
+        try await Task.sleep(for: .seconds(1.2)) // one pass of the scan line
+        let photo = FaceFrame.sample, live = demo.camera.rawValue
+        if innate.ready {
+            if let door = try await innate.reopen(photo: photo, live: live) { try await follow(door, byFace: true) } else { await show(.closed(face: false)) }
+        } else if try await innate.start(photo: photo, live: live) { onDone(.typePin(nil)) } else { await show(.refused) }
+    }
+
+    private func follow(_ door: Door, byFace: Bool = false) async throws {
         session = door.session ?? session
         note = door.retry == true ? Self.unreadable : nil
-        await show(Self.phase(after: door))
-        guard phase == .owner, let session else { return }
+        await show(byFace && door.access == .open ? .owner(byFace: true) : Self.phase(after: door))
+        guard door.access == .open, let session else { return }
         try await Task.sleep(for: .seconds(1.1))
-        onDone(.enter(session))
+        onDone(.enter(.innate(session)))
     }
 
     static func phase(after door: Door) -> InnateStep.Phase {
         switch door.access {
-        case .open: .owner
-        case .copy: door.phrase.map { .sentence($0) } ?? .staff
-        case .staff: .staff
-        case .stopped: .stopped
+        case .open: .owner(byFace: false)
+        case .copy: door.phrase.map { .sentence($0) } ?? .closed(face: true)
+        case .staff: .closed(face: true)
+        case .stopped: .closed(face: false) // the phone itself may be in other hands: no check on it counts
         }
     }
     private static let unreadable = "Lần vừa rồi chưa đọc được nhịp gõ. Bạn chép câu mới này nhé."
+    private static let again = "Bạn nhập lại mã PIN nhé."
 
     // MARK: what is shown
 
@@ -144,15 +160,15 @@ struct InnateSheet: View {
         case .consent:
             heading.padding(.top, 18)
             VStack(alignment: .leading, spacing: 16) {
-                Label("Đăng ký một ảnh khuôn mặt", systemImage: "faceid")
-                Label("Nhập mật khẩu 3 lần", systemImage: "circle.grid.3x3")
+                Label("Xác minh khuôn mặt", systemImage: "faceid")
+                Label("Nhập mã PIN 3 lần", systemImage: "circle.grid.3x3")
                 Label("Chép 3 câu ngắn", systemImage: "keyboard")
             }
             .labelStyle(ListRow()).font(.app(16)).padding(.top, 22)
-            Text("Mật khẩu không rời khỏi điện thoại, Innate chỉ gửi đi thời gian bấm và chỗ chạm lệch trên phím. Ảnh khuôn mặt và câu đã chép được gửi lên máy chủ để so.")
+            Text("Mã PIN không rời khỏi điện thoại, Innate chỉ gửi đi thời gian bấm và chỗ chạm lệch trên phím. Ảnh khuôn mặt và câu đã chép được gửi lên máy chủ để so.")
                 .font(.app(14, .subheadline)).foregroundStyle(.white.opacity(0.78)).lineSpacing(3).padding(.top, 20)
-        case .face:
-            FaceFrame(scanning: busy).frame(width: 132, height: 165).frame(maxWidth: .infinity).padding(.top, 14)
+        case .face, .refused:
+            FaceFrame(scanning: busy, color: icon?.color ?? .innateMint).frame(width: 132, height: 165).frame(maxWidth: .infinity).padding(.top, 14)
             heading.padding(.top, 20)
         case .sentence(let phrase):
             heading.padding(.top, 18)
@@ -167,6 +183,7 @@ struct InnateSheet: View {
         }
         Spacer(minLength: 16)
         buttons
+        if phase == .face { MockNote().padding(.top, 4) }
     }
 
     private var heading: some View {
@@ -181,24 +198,30 @@ struct InnateSheet: View {
         switch phase {
         case .consent, .face, .preparing, .sentence, .checking: nil
         case .learned, .owner: ("checkmark.circle.fill", .innateMint)
-        case .staff: ("person.crop.circle.fill", .innateAmber)
-        case .stopped: ("hand.raised.circle.fill", .innateCoral)
+        case .closed: ("lock.circle.fill", .innateAmber)
+        case .refused: ("person.crop.circle.badge.exclamationmark", .innateAmber)
         case .unreachable: ("wifi.exclamationmark", .innateAmber)
         }
     }
 
     private var copy: (title: String, text: String) {
+        let (title, text) = Self.copy(phase, ready: innate.ready)
+        return if case .sentence = phase, let count { (title, count) } else { (title, text) }
+    }
+    static func copy(_ phase: InnateStep.Phase, ready: Bool) -> (title: String, text: String) {
         switch phase {
-        case .consent: ("Bật Innate cho ví này", "Innate nhận ra bạn qua nhịp chạm khi nhập mật khẩu. Thiết lập một lần, gồm:")
-        case .face: ("Đăng ký khuôn mặt", "Ảnh này để so khi một lệnh chuyển cần quét mặt. Bản mô phỏng dùng hình vẽ, không mở camera.")
+        case .consent: ("Bật Innate cho ví này", "Innate nhận ra bạn qua nhịp chạm khi nhập mã PIN. Thiết lập một lần, gồm:")
+        case .face: ("Xác minh khuôn mặt", "VNPT eKYC so khuôn mặt với ảnh ví đã có\(ready ? ". Khớp thì ví mở lại." : ", để chỉ chủ ví bật được Innate.") Bản mô phỏng dùng hình vẽ, không mở camera.")
+        case .refused: ("Chưa bật được Innate", "Chưa xác minh được khuôn mặt. Ví vẫn dùng như trước. Muốn bật Innate, bạn mang căn cước tới quầy giao dịch.")
         case .preparing: ("Đang lấy câu để chép", "Innate học thêm nhịp gõ chữ của bạn.")
-        case .sentence: ("Chép lại câu này", count ?? "Thêm một bước để xác nhận đúng là bạn.")
-        case .learned: ("Innate đã nhớ nhịp của bạn", "Từ giờ, khi quét mặt không được và ví hỏi mật khẩu, Innate so nhịp chạm với nhịp này.")
-        case .checking: ("Đang kiểm tra nhịp chạm", "Mật khẩu đúng. Innate so cách bạn vừa gõ với nhịp của chủ ví.")
-        case .owner: ("Đúng nhịp của bạn", "Đang vào ví.")
-        case .staff: ("Cần gặp nhân viên", "Ví chưa mở. Nhân viên sẽ gọi vào số đã đăng ký.")
-        case .stopped: ("Đã dừng đăng nhập", "Lần này chưa vào ví được. Nhân viên sẽ liên hệ chủ ví qua kênh khác.")
-        case .unreachable: ("Innate chưa kiểm tra được", "Không kết nối được máy chủ Innate, nên ví chưa mở.")
+        case .sentence: ("Chép lại câu này", "Thêm một bước để xác nhận đúng là bạn.")
+        case .learned: ("Innate đã nhớ nhịp của bạn", "Khi quét mặt không được và ví hỏi mã PIN, Innate so nhịp chạm với nhịp này. Bạn đăng nhập lại để bắt đầu.")
+        case .checking: ("Đang kiểm tra nhịp chạm", "Mã PIN đúng. Innate so cách bạn vừa gõ với nhịp của chủ ví.")
+        case .owner(let byFace): (byFace ? "Đã xác minh khuôn mặt" : "Đúng nhịp của bạn", "Đang vào ví.")
+        // never "we will call you": the number on file rings on the phone in the thief's hand
+        case .closed(let face): ("Chưa mở được ví", "Tiền của bạn vẫn an toàn. Để mở lại, bạn \(face ? "xác minh khuôn mặt, " : "")mang căn cước tới quầy giao dịch, hoặc gọi tổng đài từ một máy khác.")
+        case .unreachable where ready: ("Innate chưa kiểm tra được", "Không kết nối được máy chủ Innate, nên ví chưa mở.")
+        case .unreachable: ("Chưa bật được Innate", "Không kết nối được máy chủ Innate. Ví vẫn dùng như trước.")
         }
     }
 
@@ -207,25 +230,24 @@ struct InnateSheet: View {
             switch phase {
             case .consent:
                 main("Đồng ý và bắt đầu") { phase = .face }
-                second("Để sau") { onDone(.home) }
+                second("Để sau") { onDone(leave) }
             case .face:
-                main("Chụp ảnh") {
-                    await attempt {
-                        try await Task.sleep(for: .seconds(1.2)) // one pass of the scan line
-                        try await innate.start(photo: FaceFrame.sample)
-                        onDone(.typePassword(nil))
-                    }
-                }
-            case .learned, .staff, .stopped: main("Về trang chủ") { onDone(.home) }
+                main("Quét khuôn mặt") { await attempt(scan) }
+                second(innate.ready ? "Về trang chủ" : "Để sau") { onDone(leave) }
+            case .refused: main("Vào ví") { onDone(leave) }
+            case .learned, .closed(face: false): main("Về trang chủ") { onDone(leave) }
+            case .closed(face: true):
+                main("Xác minh khuôn mặt") { phase = .face }
+                second("Về trang chủ") { onDone(leave) }
             case .unreachable:
                 main("Thử lại") { await attempt(retry) }
-                second("Về trang chủ") { onDone(.home) }
+                second(innate.ready ? "Về trang chủ" : "Để sau") { onDone(leave) }
             case .preparing, .sentence, .checking, .owner: EmptyView()
             }
         }
     }
     private func main(_ title: String, _ act: @escaping () async -> Void) -> some View {
-        Button { Task { await act() } } label: { if busy { ProgressView().tint(Color.innateInk) } else { Text(title) } }
+        Button { Task { await act() } } label: { if busy { Busy().tint(Color.innateInk) } else { Text(title) } }
             .buttonStyle(PillButton(fill: .innateMint, text: .innateInk))
             .allowsHitTesting(!busy)
     }
@@ -245,7 +267,7 @@ private struct ListRow: LabelStyle {
 
 /// The key presses just typed, on a time line: bar length = how long the key was held, space = time to the next key. While Innate
 /// checks, the bars light up in the typed rhythm. Core Animation plays it, off the main thread. The light starts at the bars, never at the
-/// places of the keys: those would show the password to anyone looking on.
+/// places of the keys: those would show the PIN to anyone looking on.
 struct RhythmLine: UIViewRepresentable {
     static let delay: TimeInterval = 0.45 // the sheet is still sliding in
 

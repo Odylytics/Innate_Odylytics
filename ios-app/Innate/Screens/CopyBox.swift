@@ -21,7 +21,7 @@ struct CopyBox: View {
                 .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.innateMint, lineWidth: 1.5) }
             Text(note ?? "Gõ từng phím như bạn vẫn gõ, không dùng gợi ý hay dán.").font(.app(14, .subheadline))
                 .foregroundStyle(note == nil ? .white.opacity(0.78) : Color.innateAmber)
-            Button(action: send) { if busy { ProgressView().tint(Color.innateInk) } else { Text("Gửi câu") } }
+            Button(action: send) { if busy { Busy().tint(Color.innateInk) } else { Text("Gửi câu") } }
                 .buttonStyle(PillButton(fill: .innateMint, text: .innateInk))
                 .disabled(typed.text.isEmpty)
                 .allowsHitTesting(!busy)
