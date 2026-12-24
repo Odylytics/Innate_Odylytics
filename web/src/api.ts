@@ -118,6 +118,8 @@ export function reasonText(code: string, lang: 'en' | 'vi'): string {
     [/^missing_pin_evidence$/, 'No full PIN entry to compare', 'Thiếu thao tác nhập PIN để đối chiếu'],
     [/^new_recipient$/, 'New recipient', 'Người nhận mới'],
     [/^amount_unusual$/, 'Unusually large amount', 'Số tiền lớn bất thường'],
+    [/^remote_control$/, 'Remote control reported by the app', 'Ứng dụng báo máy bị điều khiển từ xa'], // from the wallet app, static demo only
+    [/^once_suspected$/, 'Suspected at sign-in', 'Từng bị nghi lúc đăng nhập'], // static demo only
     [/^call_active$/, 'Phone call in progress', 'Đang có cuộc gọi'], // from the bank app, static demo only: the API does not send it
     [/^insufficient_data$/, 'Not enough touch data', 'Chưa đủ dữ liệu chạm'],
   ]

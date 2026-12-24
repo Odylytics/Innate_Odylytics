@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { reasonText, type Score, type SessionIn, type UserStatus } from './api'
-import { LOGIN_FACE_MS, checkMs } from './Check'
+import { checkMs } from './Check'
 import { DEMO_ENROLL, simEnroll, simScore, type CheckKind, type DemoScore, type SimWho } from './demoSim'
 import { navHistory, store } from './App'
-import type { Recorder } from './capture'
 import { useT } from './i18n'
 import { isMuted, play, setMuted, unlock } from './sound'
 import { STORIES, stepsOf, persona, type Act, type StoryCase } from './story'
 import { StoryPanel, StoryStart } from './StoryBar'
-import { FRIEND, OWNER, botSession, humanSession, rng, withAccount, type Layout } from './synth'
+import { FRIEND, OWNER, humanSession, rng, type Layout } from './synth'
 import { T } from './ui'
-import Wallet, { DEMO_PIN, type Account, type Ghost, type PayCtx } from './Wallet'
+import Wallet, { DEMO_PIN, ghostMs, type Account, type Ghost, type PayCtx } from './Wallet'
 
 type L = { en: string; vi: string }
 interface Attempt { id: string; who: L; ctx: PayCtx; score: DemoScore; at: Date }
@@ -21,17 +20,30 @@ const DEFAULT_LAYOUT: Layout = Object.fromEntries(
 )
 const STORY_SEED = 2 // fixed seed so the synthetic taps replay the same way every run
 const LOGIN: PayCtx = { recipient: '', recipient_is_new: false, amount: 0 } // a login, not a transfer
+const READ_MS = 2600 // time to read the sign-in result before the transfer starts
+const TYPING = Array.from({ length: 13 }, () => 160) // ms per digit of an account number typed by hand
+type Pay = PayCtx & { id: string; account?: Account }
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 const CASES = Object.keys(STORIES) as StoryCase[]
 const newId = (p: string) => `${p}_${Math.random().toString(36).slice(2, 10)}`
 
 const WHO: Record<SimWho, L> = {
-  you: { en: 'You', vi: 'Bạn' },
+  ownerLogin: { en: 'Hà signs in with the PIN', vi: 'Hà đăng nhập bằng PIN' },
   owner: { en: 'Hà (owner)', vi: 'Hà (chủ ví)' },
-  friendLogin: { en: 'Bảo logs in with the PIN', vi: 'Bảo đăng nhập bằng PIN' },
-  friend: { en: 'Bảo (knows the PIN)', vi: 'Bảo (biết PIN)' },
+  friendLogin: { en: 'Bảo signs in with the PIN', vi: 'Bảo đăng nhập bằng PIN' },
+  friend: { en: 'Bảo, if he had got in', vi: 'Bảo, giả sử đã vào được' },
   bot: { en: 'Malware', vi: 'Mã độc' },
   coached: { en: 'Hà, on a scam call', vi: 'Hà, đang bị gọi lừa' },
+}
+
+/** The line shown on the wallet while a replay plays */
+const GHOST: Record<SimWho, L> = {
+  ownerLogin: { en: 'Hà types her PIN as always…', vi: 'Hà gõ PIN như mọi ngày…' },
+  owner: { en: 'No PIN this time', vi: 'Lần này không hỏi PIN' },
+  friendLogin: { en: 'Bảo types the PIN he saw…', vi: 'Bảo gõ mã PIN đã nhìn lén…' },
+  friend: { en: 'Suppose Bảo had got in…', vi: 'Giả sử Bảo đã vào được…' },
+  bot: { en: 'Malware fills the account by itself…', vi: 'Mã độc tự điền số tài khoản…' },
+  coached: { en: 'Hà types the account read to her…', vi: 'Hà gõ số tài khoản được đọc cho…' },
 }
 
 export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
@@ -59,6 +71,9 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   const statusRef = useRef(status)
   statusRef.current = status
 
+  const mum = (): Pay => ({ id: 'me', recipient: tx({ en: 'Mum', vi: 'Mẹ' }), recipient_is_new: false, amount: 500_000 })
+  const stranger = (amount: number, account: Account): Pay => ({ id: 'new', account, recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount })
+
   function fail(e: unknown) {
     setError({ en: `Demo error: ${(e as Error).message}`, vi: `Lỗi demo: ${(e as Error).message}` })
   }
@@ -72,13 +87,12 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     statusRef.current = next
     setStatus(next)
   }
-  async function scoreWith(_s: SessionIn, ctx: PayCtx, who: L, ok = () => true) {
+  async function score(key: SimWho, ctx: PayCtx, ok = () => true) {
     await sleep(300)
     if (!ok()) return null
-    const key = (Object.keys(WHO) as SimWho[]).find((k) => WHO[k] === who) ?? 'you'
     const sc = simScore(key, ctx.recipient_is_new)
     setOutcome(sc)
-    setAttempts((a) => [{ id: sc.session_id, who, ctx, score: sc, at: new Date() }, ...a].slice(0, 12))
+    setAttempts((a) => [{ id: sc.session_id, who: WHO[key], ctx, score: sc, at: new Date() }, ...a].slice(0, 12))
     play(sc.action === 'allow' ? 'focus' : 'duplicate')
     return sc
   }
@@ -87,56 +101,43 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
     try { await fn() } catch (e) { fail(e) } finally { setBusy(false) }
   }
 
-  // your own taps on the wallet
-  const onPin = (rec: Recorder, ctx: PayCtx) => guarded(async () => {
-    const s = rec.payload(userId)
-    if (statusRef.current.template_ready) await scoreWith(s, ctx, WHO.you)
-    else await enrollWith(s)
-  })
-
-  // replay a synthetic session on the wallet keys, then send it
+  // replay a synthetic sign-in or transfer on the wallet
   const ghostId = useRef(0)
-  async function replay(s: SessionIn, label: L, pay?: PayCtx & { id: string; account?: Account }, login = false) {
+  async function replay(g: Omit<Ghost, 'id'>) {
     setOutcome(null)
-    setGhost({ id: ++ghostId.current, taps: s.pin_taps, label, login, pay: pay && { recipient: pay.id, amount: pay.amount, account: pay.account } })
-    const taps = s.pin_taps
-    const a = pay?.account  // same lead time as the wallet's ghost playback
-    const lead = login ? LOGIN_FACE_MS : !a ? 0 : a.typing ? a.typing.reduce((x, y) => x + y, 500) + 900 : 1900
-    await sleep(lead + taps[taps.length - 1].t_up - taps[0].t_down + 250)
+    setGhost({ id: ++ghostId.current, ...g })
+    await sleep(ghostMs(g))
   }
   const lay = () => layout.current ?? DEFAULT_LAYOUT
+  /** The door: three failed face scans, then the PIN, scored once */
+  const door = (s: SessionIn, label: L): Omit<Ghost, 'id'> => ({ taps: s.pin_taps, label, login: true })
+  /** The vault: the account and the amount. No PIN is asked again, so there are no taps to score. */
+  const vault = (p: Pay, label: L): Omit<Ghost, 'id'> => ({ taps: [], label, pay: { recipient: p.id, amount: p.amount, account: p.account } })
 
   const botAttack = () => guarded(async () => {
-    const ctx = { id: 'new', recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount: 9_000_000 }
-    // malware writes the mule account straight into the field (no keys), then taps the PIN
-    const { session: s } = withAccount(botSession(userId, DEMO_PIN, lay()), 'set_text', 13)
-    await replay(s, { en: 'Malware fills the account and taps the PIN…', vi: 'Mã độc điền thẳng số tài khoản rồi bấm PIN…' },
-      { ...ctx, account: { bank: 'vcb', acct: '0071000123456' } })
-    await scoreWith(s, ctx, WHO.bot)
+    const ctx = stranger(9_000_000, { bank: 'vcb', acct: '0071000123456' }) // written straight into the field, no keys
+    await replay(vault(ctx, GHOST.bot))
+    await score('bot', ctx)
     setGhost(null)
   })
   const friendTry = () => guarded(async () => {
-    const ctx = { id: 'new', recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount: 2_000_000 }
-    // another person types their own account number by hand, then the PIN they saw
-    const g = rng(Date.now() % 100000)
-    const { session: s, typing } = withAccount(humanSession(userId, DEMO_PIN, lay(), FRIEND, g), 'typed', 14, g)
-    // login first: the face scan fails, the app falls back to the PIN
-    await replay(s, { en: 'Someone else types the PIN they saw…', vi: 'Người khác gõ mã PIN đã nhìn lén…' }, undefined, true)
-    await scoreWith(s, LOGIN, WHO.friendLogin)
-    await sleep(3000) // time to read the login result
-    await replay(s, { en: 'Someone else types an account and the PIN…', vi: 'Người khác gõ số tài khoản rồi gõ PIN…' },
-      { ...ctx, account: { bank: 'bidv', acct: '21510000887766', typing } })
-    await scoreWith(s, ctx, WHO.friend)
+    await replay(door(humanSession(userId, DEMO_PIN, lay(), FRIEND, rng(Date.now() % 100000)), GHOST.friendLogin))
+    await score('friendLogin', LOGIN)
+    setGhost(null)
+  })
+  const ownerTry = () => guarded(async () => {
+    await replay(door(humanSession(userId, DEMO_PIN, lay(), OWNER, rng(Date.now() % 100000)), GHOST.ownerLogin))
+    await score('ownerLogin', LOGIN)
+    await sleep(READ_MS)
+    const ctx = mum()
+    await replay(vault(ctx, GHOST.owner))
+    await score('owner', ctx)
     setGhost(null)
   })
   const coachedPay = () => guarded(async () => {
-    const ctx = { id: 'new', recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount: 9_000_000 }
-    // the owner herself types the account a scammer reads to her on the phone
-    const g = rng(Date.now() % 100000)
-    const { session: s, typing } = withAccount(humanSession(userId, DEMO_PIN, lay(), OWNER, g), 'typed', 13, g)
-    await replay(s, { en: 'Hà types the account the caller reads out…', vi: 'Hà gõ số tài khoản người gọi đọc cho…' },
-      { ...ctx, account: { bank: 'mb', acct: '0680112233445', typing } })
-    await scoreWith(s, ctx, WHO.coached)
+    const ctx = stranger(9_000_000, { bank: 'mb', acct: '0680112233445', typing: TYPING })
+    await replay(vault(ctx, GHOST.coached))
+    await score('coached', ctx)
     setGhost(null)
   })
   const resetUser = () => {
@@ -162,8 +163,6 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       enroll: Array.from({ length: DEMO_ENROLL }, () => humanSession(userId, DEMO_PIN, l, OWNER, g)),
       owner: humanSession(userId, DEMO_PIN, l, OWNER, g),
       friend: humanSession(userId, DEMO_PIN, l, FRIEND, g),
-      bot: botSession(userId, DEMO_PIN, l),
-      coached: humanSession(userId, DEMO_PIN, l, OWNER, g),
     }
   }, [userId])
 
@@ -175,7 +174,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   }
   async function ensureEnrolled(show: boolean, ok = () => true) {
     for (let i = statusRef.current.enrolled_sessions; i < DEMO_ENROLL && !statusRef.current.template_ready && ok(); i++) {
-      if (show) await replay(seq.enroll[i], { en: `Hà sets her rhythm · ${i + 1}/${DEMO_ENROLL}`, vi: `Hà đặt nhịp · ${i + 1}/${DEMO_ENROLL}` })
+      if (show) await replay({ taps: seq.enroll[i].pin_taps, label: { en: `Hà sets her rhythm · ${i + 1}/${DEMO_ENROLL}`, vi: `Hà đặt nhịp · ${i + 1}/${DEMO_ENROLL}` } })
       if (!ok()) return
       await enrollWith(seq.enroll[i], ok)
       if (!ok()) return
@@ -201,22 +200,25 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       setActing(true); setError(null)
       try { await fn() } catch (e) { if (alive) fail(e) } finally { if (alive) { setActing(false); setGhost(null) } }
     }
-    const transfer = (s: SessionIn, ctx: PayCtx & { id: string; account?: Account }, who: L, login = false) => run(async () => {
+    const scene = (...legs: [SimWho, Omit<Ghost, 'id'>, PayCtx][]) => run(async () => {
       await sleep(400)
-      if (!alive) return
-      await replay(s, who, login ? undefined : ctx, login)
-      const sc = alive ? await scoreWith(s, ctx, who, ok) : null
-      if (sc) await sleep(checkMs(sc.check)) // the face scan or the questions play before the step may end
+      for (const [i, [who, g, ctx]] of legs.entries()) {
+        if (i) await sleep(READ_MS)
+        if (!alive) return
+        await replay(g)
+        const sc = alive ? await score(who, ctx, ok) : null
+        if (sc) await sleep(checkMs(sc.check)) // the sentence, the face scan or the questions play before the step may end
+      }
     })
-    const me = { id: 'me', recipient: tx({ en: 'Mum', vi: 'Mẹ' }), recipient_is_new: false, amount: 500_000 }
-    const typing = Array.from({ length: 13 }, () => 160)
-    const stranger = (amount: number, account: Account) => ({ id: 'new', account, recipient: tx({ en: 'New recipient', vi: 'Người nhận mới' }), recipient_is_new: true, amount })
+    const bao = stranger(2_000_000, { bank: 'agr', acct: '2151000088776', typing: TYPING })
+    const mule = stranger(9_000_000, { bank: 'vcb', acct: '0071000123456' })
+    const read = stranger(9_000_000, { bank: 'mb', acct: '0680112233445', typing: TYPING })
     if (act === 'enroll') run(() => ensureEnrolled(true, ok))
-    else if (act === 'owner') transfer(seq.owner, me, WHO.owner)
-    else if (act === 'bot') transfer(seq.bot, stranger(9_000_000, { bank: 'vcb', acct: '0071000123456' }), WHO.bot)
-    else if (act === 'login') transfer(seq.friend, { id: '', ...LOGIN }, WHO.friendLogin, true)
-    else if (act === 'friend') transfer(seq.friend, stranger(2_000_000, { bank: 'agr', acct: '2151000088776', typing }), WHO.friend)
-    else if (act === 'coached') transfer(seq.coached, stranger(9_000_000, { bank: 'mb', acct: '0680112233445', typing }), WHO.coached)
+    else if (act === 'owner') scene(['ownerLogin', door(seq.owner, GHOST.ownerLogin), LOGIN], ['owner', vault(mum(), GHOST.owner), mum()])
+    else if (act === 'bot') scene(['bot', vault(mule, GHOST.bot), mule])
+    else if (act === 'login') scene(['friendLogin', door(seq.friend, GHOST.friendLogin), LOGIN])
+    else if (act === 'friend') scene(['friend', vault(bao, GHOST.friend), bao])
+    else if (act === 'coached') scene(['coached', vault(read, GHOST.coached), read])
     return () => { alive = false; setActing(false); setGhost(null) }
   }, [step, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -230,7 +232,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           <h1>{storyCase ? tx(STORIES[storyCase].title) : tx({ en: 'Try the demo wallet', vi: 'Tự thử ví demo' })}</h1>
           <p className="muted">{story
             ? tx({ en: 'Static walkthrough with example decisions; nothing is sent. Live scoring runs in the phone app.', vi: 'Minh hoạ tĩnh với quyết định mẫu, không gửi dữ liệu. Chấm điểm thật chạy trên app điện thoại.' })
-            : tx({ en: 'Hà’s rhythm is already set. Press a case on the right and see who is behind the transfer and which check Innate picks. Everything here is simulated.', vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp bên phải để xem ai đứng sau lệnh chuyển và Innate chọn cách kiểm tra nào. Mọi thứ ở đây đều là mô phỏng.' })}</p>
+            : tx({ en: 'Hà’s rhythm is already set. Press a case on the right to see who is holding the phone and which check Innate picks. Everything here is simulated.', vi: 'Nhịp của Hà đã được đăng ký sẵn. Bấm một trường hợp bên phải để xem ai đang cầm máy và Innate chọn cách kiểm tra nào. Mọi thứ ở đây đều là mô phỏng.' })}</p>
         </div>
         <div className="row">
           {CASES.filter((c) => c !== storyCase).map((c) => <a key={c} className="btn ghost small" href={`#/demo?story=${c}`}>{tx(STORIES[c].title)}</a>)}
@@ -242,7 +244,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
       <div className="demo-grid">
         <div className="demo-phone">
           <Wallet mode={mode} enrollStep={Math.min(status.enrolled_sessions + 1, DEMO_ENROLL)} busy={busy || (acting && !ghost)} outcome={outcome} ghost={ghost}
-            onLayout={onLayout} onPin={onPin} onDone={() => setOutcome(null)} viewOnly scene={story ? step : undefined} />
+            onLayout={onLayout} onPin={() => {}} onDone={() => setOutcome(null)} viewOnly scene={story ? step : undefined} />
         </div>
 
         <div className="demo-side">
@@ -250,7 +252,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
           {story ? (
             <StoryPanel storyCase={storyCase!} step={step} goto={goto} playing={playing} setPlaying={setPlaying} muted={muted} toggleMute={toggleMute}
               hold={acting} started={started} onExit={() => { window.location.hash = '#/demo?choose=1' }} onDone={() => setEnded(true)}>
-              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} sample={seq.owner} busy={acting} onNext={() => goto(step + 1)} />
+              <StoryDetail act={STEPS[step].act} outcome={outcome} enrolled={status.enrolled_sessions} sample={seq.owner} busy={acting} paying={!!ghost?.pay} onNext={() => goto(step + 1)} />
             </StoryPanel>
           ) : <>
           <section className="box" aria-live="polite">
@@ -260,11 +262,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
             </div>
             {outcome ? (
               <>
-                <div className="meters">
-                  <Meter label={t('humanScore')} v={outcome.human_score} text={pct(outcome.human_score)} />
-                  <Meter label={t('ownerMatch')} v={outcome.owner_match ?? 0} text={pct(outcome.owner_match)} />
-                  <Meter label={t('riskScore')} v={outcome.risk_score} text={pct(outcome.risk_score)} danger />
-                </div>
+                <Scores o={outcome} />
                 {outcome.reasons.length > 0 && <ul className="pills reasons">{outcome.reasons.map((r) => <li key={r}>{reasonText(r, lang)}</li>)}</ul>}
                 <p className="pretty">{tx(outcome.why)}</p>
                 <p className="muted mini mono">session {outcome.session_id}</p>
@@ -278,15 +276,20 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
 
           {(
             <section className="box">
-              <div className="box-head"><h2>{tx({ en: 'Three cases to try', vi: 'Ba trường hợp để thử' })}</h2><span className="chip sim"><T k="simulated" /></span></div>
-              <p className="muted">{tx({ en: 'The wallet opens with a face scan. If it fails a few times the app asks for the PIN, and Innate scores that entry; it scores the PIN again when a transfer is confirmed. Static demo: the decisions are illustrative and no VNPT service is called. Real attacks run from attacker/ (adb) against the API.', vi: 'Ví mở bằng khuôn mặt. Quét vài lần không được thì app hỏi PIN, và Innate chấm lần nhập đó; khi xác nhận chuyển tiền, Innate chấm PIN thêm lần nữa. Bản demo tĩnh: quyết định là ví dụ minh hoạ, chưa gọi dịch vụ VNPT nào. Tấn công thật chạy bằng attacker/ (adb) vào API.' })}</p>
-              <p style={{ marginTop: 12 }}><b>{tx({ en: 'Case 1 · Android hijacked remotely', vi: 'Trường hợp 1 · Android bị chiếm từ xa' })}</b></p>
-              <p className="muted mini">{tx({ en: 'Accessibility malware fills the account and taps the PIN by itself. Expected: a machine, so hold and pass to staff.', vi: 'Mã độc Trợ năng tự điền số tài khoản và bấm PIN. Kỳ vọng: máy, tạm giữ và chuyển nhân viên.' })}</p>
+              <div className="box-head"><h2>{tx({ en: 'Who is holding the phone?', vi: 'Ai đang cầm máy?' })}</h2><span className="chip sim"><T k="simulated" /></span></div>
+              <p className="muted">{tx({ en: 'The wallet opens with a face scan. If it fails three times the app asks for the PIN, and Innate scores that one entry. The score then stays with the session: a transfer asks for no PIN, it adds the context the app sends. Static demo: the decisions are illustrative and no VNPT service is called.', vi: 'Ví mở bằng khuôn mặt. Quét ba lần không được thì app hỏi PIN, và Innate chấm đúng lần nhập đó. Điểm đi theo phiên: lúc chuyển tiền không hỏi PIN nữa mà cộng thêm bối cảnh do app gửi. Bản demo tĩnh: quyết định là ví dụ minh hoạ, chưa gọi dịch vụ VNPT nào.' })}</p>
+              <p style={{ marginTop: 12 }}><b>{tx({ en: 'The owner', vi: 'Chủ ví' })}</b></p>
+              <p className="muted mini">{tx({ en: 'Hà’s face scan fails, she types her PIN as always, then pays her mum. Expected: in, one OTP, sent.', vi: 'Hà quét mặt không được, gõ PIN như mọi ngày rồi chuyển cho mẹ. Kỳ vọng: vào ví, một mã OTP, tiền đi.' })}</p>
               <div className="row" style={{ marginTop: 8 }}>
-                <button className="btn small" onClick={botAttack} disabled={busy || !!ghost}>{tx({ en: 'Malware taps the PIN', vi: 'Mã độc bấm PIN' })}</button>
+                <button className="btn ghost small" onClick={ownerTry} disabled={busy || !!ghost || !status.template_ready}>{tx({ en: 'Hà signs in and pays', vi: 'Hà đăng nhập và chuyển tiền' })}</button>
+              </div>
+              <p style={{ marginTop: 16 }}><b>{tx({ en: 'Case 1 · Android hijacked remotely', vi: 'Trường hợp 1 · Android bị chiếm từ xa' })}</b></p>
+              <p className="muted mini">{tx({ en: 'Hà signs in with her face, then malware fills in a transfer by itself. Expected: the app reports remote control, so hold and pass to staff.', vi: 'Hà vào ví bằng khuôn mặt, rồi mã độc tự điền lệnh chuyển. Kỳ vọng: app báo máy bị điều khiển, tạm giữ và chuyển nhân viên.' })}</p>
+              <div className="row" style={{ marginTop: 8 }}>
+                <button className="btn small" onClick={botAttack} disabled={busy || !!ghost}>{tx({ en: 'Malware sends money', vi: 'Mã độc chuyển tiền' })}</button>
               </div>
               <p style={{ marginTop: 16 }}><b>{tx({ en: 'Case 2 · Phone stolen', vi: 'Trường hợp 2 · Bị trộm điện thoại' })}</b></p>
-              <p className="muted mini">{tx({ en: 'The thief’s face fails, so he logs in with the PIN he saw, then tries to transfer. Expected: a human but not the owner, so view only, and a face check before any money moves.', vi: 'Kẻ trộm quét mặt không được nên đăng nhập bằng PIN đã nhìn lén, rồi thử chuyển tiền. Kỳ vọng: người thật nhưng không phải chủ, chỉ cho xem ví, muốn chuyển tiền phải quét khuôn mặt.' })}</p>
+              <p className="muted mini">{tx({ en: 'The thief’s face fails, so he signs in with the PIN he saw. Expected: not the owner’s rhythm, a sentence to copy, no match, staff. The guided case also shows what happens if he had got in.', vi: 'Kẻ trộm quét mặt không được nên nhập PIN đã nhìn lén. Kỳ vọng: không đúng nhịp chủ ví, phải chép một câu, không khớp, gặp nhân viên. Câu chuyện có hướng dẫn cho xem thêm: giả sử hắn vào được thì sao.' })}</p>
               <div className="row" style={{ marginTop: 8 }}>
                 <button className="btn ghost small" onClick={friendTry} disabled={busy || !!ghost || !status.template_ready}>{tx({ en: 'Thief who knows the PIN', vi: 'Kẻ trộm biết PIN thử' })}</button>
               </div>
@@ -350,6 +353,20 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
   )
 }
 
+/** The score from the door and the risk at this moment. Signing in by face leaves no PIN score, and the demo says so instead of showing a number. */
+function Scores({ o }: { o: DemoScore }) {
+  const { t, lang, pct } = useT()
+  return (
+    <div className="meters">
+      {o.pin ? <>
+        <Meter label={t('humanScore')} v={o.human_score} text={pct(o.human_score)} />
+        <Meter label={t('ownerMatch')} v={o.owner_match ?? 0} text={pct(o.owner_match)} />
+      </> : <p className="muted mini">{lang === 'en' ? 'Signed in by face: no PIN score, only the context.' : 'Vào bằng khuôn mặt: không có điểm PIN, chỉ có bối cảnh.'}</p>}
+      <Meter label={t('riskScore')} v={o.risk_score} text={pct(o.risk_score)} danger />
+    </div>
+  )
+}
+
 function Meter({ label, v, text, danger }: { label: string; v: number; text: string; danger?: boolean }) {
   return (
     <div className={`meter ${danger ? 'danger' : ''}`}>
@@ -361,8 +378,9 @@ function Meter({ label, v, text, danger }: { label: string; v: number; text: str
 }
 
 const NEXT: Record<CheckKind, L> = {
-  none: { en: 'The money goes at once.', vi: 'Tiền đi ngay.' },
-  viewOnly: { en: 'He can look at the wallet but not pay. The owner would get in as usual; a machine would be stopped at login.', vi: 'Xem được ví nhưng chưa chuyển được tiền. Nếu là chủ ví thì vào như thường; nếu là máy thì dừng ngay ở bước đăng nhập.' },
+  enter: { en: 'She is in. The score travels with the session to the transfer.', vi: 'Vào ví. Điểm đi theo phiên tới lúc chuyển tiền.' },
+  copy: { en: 'Copy a given sentence (VNPT SmartBot, simulated); Innate reads the rhythm. No match: staff. A match lets him in, marked “once suspected”.', vi: 'Chép một câu cho sẵn (VNPT SmartBot, mô phỏng), Innate chấm nhịp gõ. Không khớp thì gặp nhân viên. Khớp thì vào, nhưng mang dấu “từng bị nghi”.' },
+  otp: { en: 'The wallet’s own OTP, then the money goes. No PIN is asked again.', vi: 'Mã OTP sẵn có của ví, rồi tiền đi. Không hỏi lại PIN.' },
   face: { en: 'Face check (VNPT eKYC, simulated): a live person, face not covered, compared with the owner’s registered photo. No match: held for staff.', vi: 'Quét khuôn mặt (VNPT eKYC, mô phỏng): người thật, không che mặt, rồi so với ảnh chủ ví đã đăng ký. Không khớp thì giữ lại cho nhân viên.' },
   dialogue: { en: 'The assistant asks (VNPT SmartBot, read aloud by SmartVoice, simulated). Fixed rules read the answers: two warning signs hold the money. The AI never decides.', vi: 'Trợ lý hỏi (VNPT SmartBot, SmartVoice đọc câu hỏi, mô phỏng). Luật cố định xét câu trả lời: hai dấu hiệu đáng ngờ thì giữ tiền. AI không tự quyết định.' },
   staff: { en: 'The transfer is held and a case opens for bank staff, who contact Hà another way.', vi: 'Lệnh được giữ lại và mở hồ sơ cho nhân viên ngân hàng, họ liên hệ Hà qua kênh khác.' },
@@ -370,8 +388,8 @@ const NEXT: Record<CheckKind, L> = {
 const STATUS: Record<Score['action'], string> = { allow: 'matched', step_up: 'sent', hold: 'discrepancy' }
 
 /** What Innate sees or does on this story step, in one frame of the same height on every step. */
-function StoryDetail({ act, outcome, enrolled, sample, busy, onNext }: { act: Act; outcome: DemoScore | null; enrolled: number; sample: SessionIn; busy: boolean; onNext: () => void }) {
-  const { t, lang, pct } = useT()
+function StoryDetail({ act, outcome, enrolled, sample, busy, paying, onNext }: { act: Act; paying: boolean; outcome: DemoScore | null; enrolled: number; sample: SessionIn; busy: boolean; onNext: () => void }) {
+  const { t, lang } = useT()
   const [denied, setDenied] = useState(false) // malware step: Hà tapped Deny (this block is remounted on every step)
   const tx = (x: L) => x[lang]
   const head = (h: L, tag?: ReactNode) => <div className="sp-dhead"><h3>{tx(h)}</h3>{tag}</div>
@@ -410,15 +428,11 @@ function StoryDetail({ act, outcome, enrolled, sample, busy, onNext }: { act: Ac
   if (act === 'owner' || act === 'login' || act === 'bot' || act === 'friend' || act === 'coached') {
     if (!outcome) return <>
       {head({ en: 'Innate decision', vi: 'Quyết định của Innate' })}
-      <p className="sp-wait">{busy ? act === 'login' ? tx({ en: 'The face scan fails, so the app asks for the PIN. Innate scores that entry.', vi: 'Quét mặt không được nên app hỏi PIN. Innate chấm lần nhập đó.' }) : tx({ en: 'Typing the PIN… Innate scores at the transfer confirmation.', vi: 'Đang gõ PIN… Innate chấm điểm ở bước xác nhận chuyển tiền.' }) : ''}</p>
+      <p className="sp-wait">{busy ? act === 'login' || (act === 'owner' && !paying) ? tx({ en: 'The face scan fails, so the app asks for the PIN. Innate scores that entry.', vi: 'Quét mặt không được nên app hỏi PIN. Innate chấm lần nhập đó.' }) : tx({ en: 'The transfer is being filled in. No PIN here: the score of the session meets the context.', vi: 'Đang nhập lệnh chuyển. Không hỏi PIN: điểm của phiên được cộng với bối cảnh.' }) : ''}</p>
     </>
     return <>
       {head({ en: 'Innate decision', vi: 'Quyết định của Innate' }, <span className={`status ${STATUS[outcome.action]}`}>{t(`act_${outcome.action}`)}</span>)}
-      <div className="meters">
-        <Meter label={t('humanScore')} v={outcome.human_score} text={pct(outcome.human_score)} />
-        <Meter label={t('ownerMatch')} v={outcome.owner_match ?? 0} text={pct(outcome.owner_match)} />
-        <Meter label={t('riskScore')} v={outcome.risk_score} text={pct(outcome.risk_score)} danger />
-      </div>
+      <Scores o={outcome} />
       {outcome.reasons.length > 0 && <ul className="pills reasons">{outcome.reasons.map((r) => <li key={r}>{reasonText(r, lang)}</li>)}</ul>}
       <p className="sp-next"><b>{tx({ en: 'Then: ', vi: 'Tiếp theo: ' })}</b>{tx(NEXT[outcome.check])}</p>
     </>
@@ -450,7 +464,7 @@ function StoryDetail({ act, outcome, enrolled, sample, busy, onNext }: { act: Ac
         <li><span className="status discrepancy">{tx({ en: 'Lacks', vi: 'Không có' })}</span>{tx({ en: 'her touch rhythm: hold times, key gaps, where her finger lands', vi: 'nhịp chạm của Hà: thời gian giữ phím, khoảng nghỉ, chỗ ngón tay chạm' })}</li>
         <li><span className="status discrepancy">{tx({ en: 'Lacks', vi: 'Không có' })}</span>{tx({ en: 'Hà’s face', vi: 'khuôn mặt của Hà' })}</li>
       </ul>
-      {note({ en: 'Innate scores the PIN twice: at login and when a transfer is confirmed.', vi: 'Innate chấm PIN hai lần: lúc đăng nhập và lúc xác nhận chuyển tiền.' })}
+      {note({ en: 'Innate scores the PIN once, at sign-in. The transfer asks for no PIN; it uses that score.', vi: 'Innate chấm PIN một lần, lúc đăng nhập. Lúc chuyển tiền không hỏi PIN nữa mà dùng lại điểm đó.' })}
     </>
   }
   if (act === 'call') {
@@ -468,10 +482,10 @@ function StoryDetail({ act, outcome, enrolled, sample, busy, onNext }: { act: Ac
     return <>
       {head({ en: 'One check per cause', vi: 'Mỗi nguyên nhân một cách kiểm tra' }, <span className="chip">{persona('lananh').name}</span>)}
       <ul className="sp-rows">
-        <li><span className="status matched">{t('act_allow')}</span>{tx({ en: 'matches the owner: the money goes at once', vi: 'khớp chủ ví: tiền đi ngay' })}</li>
-        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe someone else: face check', vi: 'nghi người khác: quét khuôn mặt' })}</li>
+        <li><span className="status matched">{t('act_allow')}</span>{tx({ en: 'clean sign-in, usual transfer: the wallet’s OTP', vi: 'vào đúng nhịp, giao dịch quen: chỉ mã OTP của ví' })}</li>
+        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe someone else: a sentence to copy at sign-in, a face check at the transfer', vi: 'nghi người khác: chép câu lúc đăng nhập, quét mặt lúc chuyển' })}</li>
         <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe under pressure: the assistant asks', vi: 'nghi bị dẫn dắt: trợ lý hỏi vài câu' })}</li>
-        <li><span className="status discrepancy">{t('act_hold')}</span>{tx({ en: 'maybe a machine: held, staff contact the owner', vi: 'nghi là máy: tạm giữ, nhân viên liên hệ chủ ví' })}</li>
+        <li><span className="status discrepancy">{t('act_hold')}</span>{tx({ en: 'maybe a machine: stopped, staff contact the owner', vi: 'nghi là máy: dừng lại, nhân viên liên hệ chủ ví' })}</li>
       </ul>
       {note({ en: 'Innate recommends, the wallet decides. Thresholds can be set per wallet.', vi: 'Innate đề xuất, ví quyết định. Ngưỡng chỉnh được theo từng ví.' })}
     </>

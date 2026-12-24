@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import type { CheckKind } from './demoSim'
 import { useT } from './i18n'
 
-// The extra check after a suspicious transfer in the static demo, chosen by cause (same routing as vnpt-ai-hackathon/mvp):
-// another person → face check, the owner under pressure → an assistant asks. A scripted animation: no camera, no VNPT call.
+// The check that follows a score in the static demo, chosen by cause (same routing as vnpt-ai-hackathon/mvp). At the door: someone else → copy a
+// sentence. At the vault: low risk → OTP, someone else → face, the owner under pressure → an assistant asks. Scripted: no camera, no VNPT call.
 type L = { en: string; vi: string }
 
 // Same order as the MVP's face_check(): a live person, nothing covering the face, then compared with the registered photo
@@ -21,8 +21,14 @@ const TALK: { me?: boolean; text: L }[] = [
   { text: { en: 'Have you called that person back today, on the number you saved before?', vi: 'Hôm nay bạn đã gọi lại cho người đó bằng số bạn lưu từ trước chưa?' } },
   { me: true, text: { en: 'No', vi: 'Chưa' } },
 ]
-const STEP_MS: Record<CheckKind, number> = { none: 0, viewOnly: 0, staff: 0, face: 1100, dialogue: 1300 }
-const STEPS: Record<CheckKind, number> = { none: 0, viewOnly: 0, staff: 0, face: FACE.length, dialogue: TALK.length }
+// The sentence is made up; the typing rhythm, not the text, is what does not fit. Shown growing word by word.
+const SENTENCE: L = { en: 'see you at the coffee shop at noon', vi: 'trưa nay gặp nhau ở quán cà phê nhé' }
+const WORDS = (l: 'en' | 'vi') => SENTENCE[l].split(' ')
+const OTP = '482913'
+type Played = Exclude<CheckKind, 'enter' | 'staff'>
+const STEP_MS: Record<CheckKind, number> = { enter: 0, staff: 0, copy: 480, otp: 260, face: 1100, dialogue: 1300 }
+const STEPS: Record<CheckKind, number> = { enter: 0, staff: 0, copy: 11, // 9 words at most, then two verdict lines
+  otp: OTP.length + 2, face: FACE.length, dialogue: TALK.length }
 /** how long the check plays before its result shows (the story waits for it) */
 export const checkMs = (k: CheckKind) => (STEPS[k] + 1) * STEP_MS[k]
 
@@ -56,8 +62,19 @@ export function LoginFace() {
   )
 }
 
-/** Plays the check once, then calls onDone. Remount it (key) for a new transfer. */
-export default function Check({ kind, onDone }: { kind: 'face' | 'dialogue'; onDone: () => void }) {
+const TITLE: Record<Played, L> = {
+  copy: { en: 'Copy this sentence', vi: 'Chép lại câu này' }, otp: { en: 'Enter the OTP', vi: 'Nhập mã OTP' },
+  face: { en: 'Look at the camera', vi: 'Nhìn thẳng vào camera' }, dialogue: { en: 'A few quick questions', vi: 'Hỏi nhanh vài câu' },
+}
+const SOURCE: Record<Played, L> = {
+  copy: { en: 'VNPT SmartBot asks, Innate reads the rhythm · simulated', vi: 'VNPT SmartBot đưa câu, Innate chấm nhịp · mô phỏng' },
+  otp: { en: 'The wallet’s own OTP · simulated', vi: 'OTP sẵn có của ví · mô phỏng' },
+  face: { en: 'VNPT eKYC · simulated', vi: 'VNPT eKYC · mô phỏng' },
+  dialogue: { en: 'VNPT SmartBot, SmartVoice · simulated', vi: 'VNPT SmartBot, SmartVoice · mô phỏng' },
+}
+
+/** Plays the check once, then calls onDone. Remount it (key) for a new one. */
+export default function Check({ kind, onDone }: { kind: Played; onDone: () => void }) {
   const { lang } = useT()
   const tx = (x: L) => x[lang]
   const [n, setN] = useState(0)
@@ -65,16 +82,25 @@ export default function Check({ kind, onDone }: { kind: 'face' | 'dialogue'; onD
     const id = window.setTimeout(() => (n < STEPS[kind] ? setN(n + 1) : onDone()), STEP_MS[kind])
     return () => window.clearTimeout(id)
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
+  const words = WORDS(lang)
   return (
     <div className="w-check" role="status">
-      <h3>{kind === 'face' ? tx({ en: 'Look at the camera', vi: 'Nhìn thẳng vào camera' }) : tx({ en: 'A few quick questions', vi: 'Hỏi nhanh vài câu' })}</h3>
-      {kind === 'face' ? <>
+      <h3>{tx(TITLE[kind])}</h3>
+      {kind === 'face' && <>
         <Face failed={n >= STEPS.face} scanning={n < STEPS.face} />
         <ul className="w-ticks">{FACE.slice(0, n).map((f) => <li key={f.text.en} className={f.ok ? '' : 'no'}><b aria-hidden="true">{f.ok ? '✓' : '✕'}</b>{tx(f.text)}</li>)}</ul>
-      </> : (
-        <ol className="w-talk">{TALK.slice(0, n).map((m) => <li key={m.text.en} className={m.me ? 'me' : ''}>{tx(m.text)}</li>)}</ol>
-      )}
-      <p className="w-sim">{kind === 'face' ? tx({ en: 'VNPT eKYC · simulated', vi: 'VNPT eKYC · mô phỏng' }) : tx({ en: 'VNPT SmartBot, SmartVoice · simulated', vi: 'VNPT SmartBot, SmartVoice · mô phỏng' })}</p>
+      </>}
+      {kind === 'dialogue' && <ol className="w-talk">{TALK.slice(0, n).map((m) => <li key={m.text.en} className={m.me ? 'me' : ''}>{tx(m.text)}</li>)}</ol>}
+      {kind === 'copy' && <>
+        <p className="w-quote">{SENTENCE[lang]}</p>
+        <p className="w-copybox">{words.slice(0, n).join(' ')}<i aria-hidden="true" /></p>
+        <ul className="w-ticks">
+          {n > words.length && <li><b aria-hidden="true">✓</b>{tx({ en: 'The words are right', vi: 'Đúng câu' })}</li>}
+          {n > words.length + 1 && <li className="no"><b aria-hidden="true">✕</b>{tx({ en: 'Not the owner’s rhythm', vi: 'Nhịp gõ không giống chủ ví' })}</li>}
+        </ul>
+      </>}
+      {kind === 'otp' && <p className="w-otp mono" aria-label="OTP">{[...OTP].map((d, i) => <span key={i}>{i < n ? d : ''}</span>)}</p>}
+      <p className="w-sim">{tx(SOURCE[kind])}</p>
     </div>
   )
 }

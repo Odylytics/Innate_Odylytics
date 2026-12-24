@@ -22,12 +22,12 @@ export const PERSONAS: Persona[] = [
   {
     id: 'an', name: 'Đỗ Gia An', initials: 'GA', tone: 'ice',
     role: { en: 'Scammer', vi: 'Kẻ gian' }, org: { en: 'Fake “police officer” on the phone', vi: '“Cán bộ công an” giả qua điện thoại' },
-    does: { en: 'Talks Hà into installing a fake app that asks for Accessibility, then taps her PIN remotely once she has opened her wallet.', vi: 'Dụ Hà cài ứng dụng giả xin quyền Trợ năng, rồi chờ Hà mở ví và bấm PIN của Hà từ xa.' },
+    does: { en: 'Talks Hà into installing a fake app that asks for Accessibility, then sends money remotely once she has opened her wallet.', vi: 'Dụ Hà cài ứng dụng giả xin quyền Trợ năng, rồi chờ Hà mở ví và chuyển tiền từ xa.' },
   },
   {
     id: 'vy', name: 'Hoàng Bảo Vy', initials: 'BV', tone: 'ice',
     role: { en: 'Mobile engineer', vi: 'Kỹ sư mobile' }, org: WALLET,
-    does: { en: 'Adds the Innate SDK to the wallet’s PIN pad and calls the score API at the confirm step.', vi: 'Gắn SDK Innate vào bàn phím PIN của ví và gọi API chấm điểm ở bước xác nhận.' },
+    does: { en: 'Adds the Innate SDK to the wallet’s PIN pad and calls the score API at sign-in.', vi: 'Gắn SDK Innate vào bàn phím PIN của ví và gọi API chấm điểm lúc đăng nhập.' },
   },
   {
     id: 'lananh', name: 'Nguyễn Lan Anh', initials: 'LA', tone: 'navy',
@@ -47,16 +47,16 @@ export type StoryCase = 'remote' | 'stolen' | 'coached'
 /** who speaks; also lists the cast members the step mentions, so they light up too; id names the step */
 export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; short: L; title: L; body: L; cue: Cue; act: Act; seconds: number }
 
-// Step texts follow the planned VNPT flow (vnpt-ai-hackathon/mvp): one check per suspected cause. Another person: face check (eKYC);
-// the owner under pressure: the assistant asks (SmartBot, SmartVoice); a machine: held for staff. All simulated here.
-// The live phone app (#/try) still uses the older checks (copy a sentence, emailed code).
+// Step texts follow vnpt-ai-hackathon/flow.md: Innate scores the PIN once, at sign-in after three failed face scans (the door), and the score stays
+// with the session until a transfer (the vault), where the app's context joins it. One check per suspected cause. All simulated here.
+// The live phone app (#/try) still scores every transfer (copy a sentence, emailed code).
 const SDK: StoryStep = {
   id: 'sdk', who: 'vy', also: [], cue: 'channels', act: 'sdk', seconds: 8,
   short: { en: 'Add the SDK', vi: 'Gắn SDK' },
   title: { en: 'The wallet adds Innate to its PIN pad', vi: 'Ví gắn Innate vào bàn phím PIN' },
   body: {
-    en: 'The wallet looks the same. The SDK only notes when each key is pressed and released and where the finger lands on it, never what is typed. When a transfer is confirmed, the wallet sends these taps to the Innate API.',
-    vi: 'Giao diện ví không đổi. SDK chỉ ghi lúc mỗi phím được nhấn, nhả và chỗ ngón tay chạm trên phím, không ghi nội dung gõ. Khi xác nhận chuyển tiền, ví gửi các cú chạm này lên API Innate.',
+    en: 'The wallet looks the same. The SDK only notes when each key is pressed and released and where the finger lands on it, never what is typed. At sign-in the wallet sends these taps to the Innate API.',
+    vi: 'Giao diện ví không đổi. SDK chỉ ghi lúc mỗi phím được nhấn, nhả và chỗ ngón tay chạm trên phím, không ghi nội dung gõ. Lúc đăng nhập, ví gửi các cú chạm này lên API Innate.',
   },
 }
 const ENROLL: StoryStep = {
@@ -64,17 +64,17 @@ const ENROLL: StoryStep = {
   short: { en: 'Set the rhythm', vi: 'Đặt nhịp' },
   title: { en: 'Hà types her PIN 5 times', vi: 'Hà gõ PIN 5 lần để Innate học nhịp' },
   body: {
-    en: 'Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked. Hà also agrees to register a face photo, for when Innate is unsure.',
-    vi: 'Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá. Hà cũng đồng ý đăng ký một ảnh khuôn mặt, dùng khi Innate chưa chắc.',
+    en: 'Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked. She also copies three short sentences and agrees to register a face photo, for when Innate is unsure.',
+    vi: 'Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá. Hà cũng chép ba câu ngắn và đồng ý đăng ký một ảnh khuôn mặt, dùng khi Innate chưa chắc.',
   },
 }
 const OWNER: StoryStep = {
-  id: 'owner', who: 'ha', also: [], cue: 'reconcile', act: 'owner', seconds: 8,
-  short: { en: 'Owner pays', vi: 'Chủ ví chuyển' },
-  title: { en: 'Hà sends 500,000 ₫ to her mum', vi: 'Hà chuyển 500.000 ₫ cho mẹ' },
+  id: 'owner', who: 'ha', also: [], cue: 'reconcile', act: 'owner', seconds: 10,
+  short: { en: 'Owner', vi: 'Chủ ví' },
+  title: { en: 'Hà signs in and sends her mum 500,000 ₫', vi: 'Hà đăng nhập rồi chuyển 500.000 ₫ cho mẹ' },
   body: {
-    en: 'Hà opens the wallet with her face, enters the transfer and types her PIN as always. The wallet checks the PIN, Innate scores the rhythm: it matches the owner, to a known recipient, a usual amount. Result: allow. The money goes at once, with no extra step.',
-    vi: 'Hà mở ví bằng khuôn mặt, nhập lệnh chuyển rồi gõ PIN như mọi ngày. Ví kiểm tra PIN, Innate chấm nhịp: khớp chủ ví, người nhận quen, số tiền bình thường. Kết quả: cho phép. Tiền đi ngay, không thêm bước nào.',
+    en: 'Hà is wearing a mask, so the face scan fails three times and the app asks for her PIN. Innate scores that entry: her rhythm. She is in, and the score stays with the session. Sending money asks for no PIN: a known recipient, a usual amount, so the wallet’s own OTP is enough.',
+    vi: 'Hà đeo khẩu trang nên quét mặt ba lần không được, app hỏi PIN. Innate chấm lần nhập này: đúng nhịp của Hà. Hà vào ví, điểm đi theo phiên. Lúc chuyển tiền không hỏi PIN nữa: người nhận quen, số tiền thường ngày, chỉ cần mã OTP sẵn có của ví.',
   },
 }
 export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
@@ -87,8 +87,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Fake call', vi: 'Cuộc gọi giả' },
         title: { en: 'A scammer talks Hà into a fake app', vi: 'Kẻ gian dụ Hà cài ứng dụng giả' },
         body: {
-          en: 'An poses as a police officer and sends a link to a fake public-services app. It asks for Accessibility, which lets it read the screen and tap for Hà. From now on the scammer knows her PIN and can type it.',
-          vi: 'An giả làm cán bộ công an, gửi link ứng dụng dịch vụ công giả. Ứng dụng xin quyền Trợ năng: đọc màn hình và bấm thay Hà. Từ đây kẻ gian biết PIN và tự bấm được.',
+          en: 'An poses as a police officer and sends a link to a fake public-services app. It asks for Accessibility, which lets it read the screen and tap for Hà. From now on the scammer can use her wallet as soon as she opens it.',
+          vi: 'An giả làm cán bộ công an, gửi link ứng dụng dịch vụ công giả. Ứng dụng xin quyền Trợ năng: đọc màn hình và bấm thay Hà. Từ đây, hễ Hà mở ví là kẻ gian thao tác được.',
         },
       },
       {
@@ -96,8 +96,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Malware pays', vi: 'Mã độc chuyển' },
         title: { en: 'Hà opens her wallet; the malware sends 9,000,000 ₫', vi: 'Hà vừa mở ví, mã độc chuyển 9.000.000 ₫' },
         body: {
-          en: 'It waits until Hà has logged in with her face, then pastes a stranger’s account and taps the right PIN. The amount stays under 10 million, the level that needs a face scan. But every tap hits the exact centre of the key at a machine-steady beat. Result: hold. A case opens for bank staff, who contact Hà another way, because her phone can no longer be trusted.',
-          vi: 'Mã độc chờ Hà quét mặt vào ví, rồi dán số tài khoản lạ và bấm đúng PIN. Số tiền dưới 10 triệu nên không bị đòi quét mặt. Nhưng cú nào cũng rơi đúng tâm phím, nhịp đều như máy. Kết quả: giữ lại. Hồ sơ chuyển tới nhân viên ngân hàng; họ liên hệ Hà qua kênh khác, vì điện thoại này không còn đáng tin.',
+          en: 'It waits until Hà has signed in with her face, then fills in a stranger’s account. The amount stays under 10 million, the level that needs a face scan. There is no PIN to score here, so touch says nothing. The wallet app does: it reports remote control. Result: hold. Staff contact Hà another way, because her phone can no longer be trusted.',
+          vi: 'Mã độc chờ Hà quét mặt vào ví rồi tự điền số tài khoản lạ. Số tiền dưới 10 triệu nên không bị đòi quét mặt. Ở đây không có lần nhập PIN nào để chấm, nên cách chạm không nói lên điều gì. Ứng dụng ví thì có: nó báo máy đang bị điều khiển từ xa. Kết quả: giữ lại. Nhân viên liên hệ Hà qua kênh khác, vì điện thoại này không còn đáng tin.',
         },
       },
       {
@@ -120,26 +120,26 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Phone taken', vi: 'Lấy máy' },
         title: { en: 'Bảo picks up Hà’s phone', vi: 'Bảo cầm điện thoại của Hà' },
         body: {
-          en: 'Bảo watched Hà type her PIN at lunch. While she is away from her desk he takes her phone. He knows the PIN, so the PIN alone cannot stop him.',
+          en: 'Bảo watched Hà type her PIN at lunch. While she is away from her desk he takes her phone. He knows the PIN, so checking the PIN alone cannot stop him.',
           vi: 'Bảo đã nhìn Hà gõ PIN lúc ăn trưa. Khi Hà rời bàn, Bảo cầm máy. Bảo biết PIN, nên chỉ riêng PIN không chặn được Bảo.',
         },
       },
       {
         id: 'login', who: 'bao', also: ['ha'], cue: 'focus', act: 'login', seconds: 9,
-        short: { en: 'Bảo logs in', vi: 'Bảo đăng nhập' },
+        short: { en: 'Bảo signs in', vi: 'Bảo đăng nhập' },
         title: { en: 'The face scan fails, so Bảo uses the PIN', vi: 'Quét mặt không được, Bảo nhập PIN' },
         body: {
-          en: 'The wallet asks for a face and Bảo’s does not match. After three tries the app falls back to the PIN, and Bảo knows it. Innate scores this entry: a real person, but not Hà’s rhythm. Bảo gets in to look, but cannot send money.',
-          vi: 'Ví yêu cầu quét mặt, mặt Bảo không khớp. Sau ba lần, app chuyển sang hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Bảo vào xem được ví nhưng chưa chuyển được tiền.',
+          en: 'Bảo’s face does not match. After three tries the app asks for the PIN, and Bảo knows it. Innate scores the entry: a real person, but not Hà’s rhythm. So the assistant shows a sentence to copy. Bảo gets the words right, not the rhythm, and meets a member of staff.',
+          vi: 'Mặt Bảo không khớp. Sau ba lần, app hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Trợ lý đưa một câu để chép lại. Bảo chép đúng câu nhưng không giống nhịp, nên phải gặp nhân viên.',
         },
       },
       {
         id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 9,
-        short: { en: 'Bảo pays', vi: 'Bảo chuyển' },
-        title: { en: 'Bảo sends 2,000,000 ₫ to his own account', vi: 'Bảo chuyển 2.000.000 ₫ vào tài khoản của mình' },
+        short: { en: 'If he got in', vi: 'Nếu vào được' },
+        title: { en: 'Suppose Bảo had copied the sentence well enough', vi: 'Giả sử Bảo chép câu đủ giống và vào được ví' },
         body: {
-          en: 'The PIN is right and Bảo is a real person, but the rhythm is not Hà’s: slower keys, taps off to the side. Result: extra check. This scan compares with the photo Hà registered, kept on the server, not with a face saved on the phone. Bảo does not match, so the money stays and staff review it.',
-          vi: 'PIN đúng, Bảo cũng là người thật, nhưng nhịp không phải của Hà: bấm chậm hơn, chạm lệch. Kết quả: xác minh thêm. Lần quét này so với ảnh Hà đã đăng ký trên máy chủ, không phải khuôn mặt lưu trong máy. Bảo không khớp nên tiền được giữ lại cho nhân viên xem.',
+          en: 'No check is perfect, so this can happen. The session then carries a mark: once suspected. Sending 2,000,000 ₫ to his own new account asks for a face, compared with the photo Hà registered on the server, not with a face saved on the phone. Bảo does not match, so the money stays.',
+          vi: 'Không bước kiểm tra nào hoàn hảo, nên chuyện này có thể xảy ra. Khi đó phiên mang dấu “từng bị nghi”. Bảo chuyển 2.000.000 ₫ vào tài khoản mới của mình thì phải quét mặt, so với ảnh Hà đã đăng ký trên máy chủ, không phải khuôn mặt lưu trong máy. Bảo không khớp nên tiền được giữ lại.',
         },
       },
       {
@@ -147,8 +147,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Policy', vi: 'Chính sách' },
         title: { en: 'Ask before blocking', vi: 'Hỏi thêm trước khi chặn' },
         body: {
-          en: 'When the rhythm looks wrong, the wallet asks for a face, it does not block straight away: the rhythm is a risk signal, not a gate. If it really is Hà, one look at the camera lets the money go. The risk team sets the thresholds.',
-          vi: 'Khi nhịp có vẻ lạ, ví yêu cầu quét mặt chứ không chặn ngay: nhịp là tín hiệu rủi ro, không phải cổng. Nếu đúng là Hà, chỉ cần nhìn camera là tiền đi. Ngưỡng do bộ phận rủi ro đặt.',
+          en: 'The rhythm is a risk signal, not a gate. If it really is Hà with a sore hand, copying one sentence lets her in, and one look at the camera lets the money go. A person is always there for the rest. The risk team sets the thresholds.',
+          vi: 'Nhịp là tín hiệu rủi ro, không phải cổng. Nếu đúng là Hà nhưng đang đau tay, chép một câu là vào được, nhìn camera một lần là tiền đi. Còn lại luôn có nhân viên. Ngưỡng do bộ phận rủi ro đặt.',
         },
       },
     ],
@@ -171,8 +171,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Hà pays', vi: 'Hà chuyển' },
         title: { en: 'Hà herself sends 9,000,000 ₫', vi: 'Chính Hà chuyển 9.000.000 ₫' },
         body: {
-          en: 'Right phone, right PIN, right rhythm: the touch alone sees nothing wrong. But there is a call in progress, a new recipient and a large amount. The assistant asks, and does not stop at “someone I know”.',
-          vi: 'Đúng máy, đúng PIN, đúng nhịp: chỉ nhìn cách chạm thì không thấy gì lạ. Nhưng đang có cuộc gọi, người nhận mới, số tiền lớn. Trợ lý hỏi, và không dừng ở câu “gửi cho người quen”.',
+          en: 'Right phone, right face: it really is Hà, and touch would see nothing wrong. But there is a call in progress, a new recipient and a large amount. The assistant asks, and does not stop at “someone I know”.',
+          vi: 'Đúng máy, đúng mặt: đúng là Hà, và cách chạm cũng không cho thấy gì lạ. Nhưng đang có cuộc gọi, người nhận mới, số tiền lớn. Trợ lý hỏi, và không dừng ở câu “gửi cho người quen”.',
         },
       },
       {

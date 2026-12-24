@@ -9,7 +9,8 @@
 | [`criteria.md`](criteria.md) | Round 1 scoring, all 100 points |
 | [`api-resources.md`](api-resources.md) | The 10 resources the organizers provide |
 | [`api-research.md`](api-research.md) | How the eKYC, SmartBot and SmartVoice APIs work, traps, what they mean for Innate, and what we verified about VNPT Money / VNPT Pay |
-| [`submission/`](submission/) | The proposal to hand in, vi + en (PDF, 14 pages each, built from LaTeX) |
+| [`flow.md`](flow.md) | **The product flow** (one score at the door, carried to the vault), what each number means, what is only design |
+| [`submission/`](submission/) | The proposal to hand in, vi + en (PDF, 15 pages each, built from LaTeX) |
 | [`judge-qa.md`](judge-qa.md) | Likely judge questions with honest answers (Vietnamese) |
 | [`round-2-plan.md`](round-2-plan.md), [`field-kit.md`](field-kit.md), [`mvp/`](mvp/README.md) | Round 2: plan, interview and role-play kit, prototype |
 | [`latex/`](latex/) | LaTeX source: edit `proposal-vi.tex` and `proposal-en.tex` together, the layout in `innate.sty`, then run `tools/vnpt/build.sh` |

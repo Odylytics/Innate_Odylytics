@@ -134,5 +134,10 @@
 .w-talk { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.4; }
 .w-talk li { justify-self: start; max-width: 85%; padding: 9px 12px; background: #fff; border-radius: 14px 14px 14px 4px; }
 .w-talk .me { justify-self: end; background: var(--navy); color: #fff; border-radius: 14px 14px 4px 14px; }
+.w-quote { width: 100%; padding: 10px 14px; border-left: 3px solid #2fbf9b; background: #fff; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.w-copybox { width: 100%; min-height: 66px; padding: 10px 14px; border: 1.5px solid var(--navy); border-radius: 12px; background: #fff; font-size: 16px; line-height: 1.4; }
+.w-copybox i { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--navy); }
+.w-otp { display: flex; gap: 8px; margin-block: auto; }
+.w-otp span { width: 38px; height: 48px; display: grid; place-items: center; border: 1.5px solid var(--navy); border-radius: 10px; background: #fff; font-size: 20px; font-weight: 700; }
 .w-sim { margin-top: auto; font-size: 11.5px; opacity: 0.7; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .w-face line { animation: none; } }

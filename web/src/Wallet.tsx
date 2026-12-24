@@ -6,11 +6,10 @@ import { DEMO_ENROLL, type CheckKind, type DemoScore } from './demoSim'
 import { useT } from './i18n'
 import type { Layout } from './synth'
 
-// The demo wallet: a fictional e-wallet with the Innate SDK inside. Flow (docs/plan/bon-cong-pipeline.md §7.4):
-// the owner is logged in by face, so a replayed transfer goes account → PIN → Innate scores → result. A replayed login (ghost.login)
-// plays failed face scans → PIN → Innate scores. Typing it yourself (viewOnly off) still unlocks with the PIN first.
+// The demo wallet: a fictional e-wallet with the Innate SDK inside. Flow as in vnpt-ai-hackathon/flow.md: at the door (ghost.login) the face scan
+// fails, the PIN is typed and Innate scores it once; at the vault (ghost.pay) no PIN is asked, the score of the session meets the transfer's context.
 // In enroll mode it only shows the PIN pad. A "ghost" script replays synthetic taps on the real keys (story, attacker cases).
-// viewOnly (the guided story): the wallet only plays the story; the visitor's taps are ignored, so they never mix with Hà's.
+// viewOnly (what #/demo uses): the wallet only plays; the visitor's taps are ignored, so they never mix with Hà's.
 export const DEMO_PIN = '159357'
 const CLEAR = 'C' // clears every digit typed so far (shown as Xoá / Delete), like the Try it (#/try) keypad
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', CLEAR, '0', '⌫']
@@ -35,13 +34,26 @@ export interface PayCtx { recipient: string; recipient_is_new: boolean; amount: 
 export type Ghost = { id: number; taps: Tap[]; label: L; login?: boolean; pay?: { recipient: string; amount: number; account?: Account } }
 
 // The end of each path. The money never leaves while a check is open.
-const RESULT: Record<CheckKind, { title: L; text: L }> = {
-  none: { title: { en: 'Sent', vi: 'Đã chuyển' }, text: { en: '', vi: '' } },
-  viewOnly: { title: { en: 'Logged in, view only', vi: 'Đã vào ví, chỉ xem' }, text: { en: 'The PIN is right, but this does not look like the owner. A transfer needs a face check first.', vi: 'PIN đúng, nhưng có vẻ không phải chủ ví. Muốn chuyển tiền phải kiểm tra khuôn mặt trước.' } },
-  face: { title: { en: 'Face does not match', vi: 'Khuôn mặt không khớp' }, text: { en: 'The transfer is held and bank staff review it. The money is still in the owner’s account.', vi: 'Lệnh được giữ lại để nhân viên xem. Tiền vẫn ở trong tài khoản của chủ ví.' } },
-  dialogue: { title: { en: 'Held to give you time', vi: 'Tạm giữ để bạn có thêm thời gian' }, text: { en: 'If you are on a call, hang up. The bank will call you from its official number. Your money is still in your account.', vi: 'Nếu đang nghe điện thoại, bạn hãy cúp máy. Ngân hàng sẽ gọi cho bạn từ số tổng đài chính thức. Tiền vẫn ở trong tài khoản của bạn.' } },
-  staff: { title: { en: 'Transfer on hold', vi: 'Lệnh đang được tạm giữ' }, text: { en: 'Bank staff will contact the owner another way. The money is still in the account.', vi: 'Nhân viên sẽ liên hệ chủ ví qua kênh khác. Tiền vẫn ở trong tài khoản.' } },
+const RESULT: Record<CheckKind, { ok?: boolean; title: L; text: L }> = {
+  enter: { ok: true, title: { en: 'Welcome back, Hà', vi: 'Chào Hà' }, text: { en: 'The rhythm matches. The score stays with this session.', vi: 'Đúng nhịp. Điểm đi theo phiên này tới lúc chuyển tiền.' } },
+  otp: { ok: true, title: { en: 'Sent', vi: 'Đã chuyển' }, text: { en: '', vi: '' } },
+  copy: { title: { en: 'Staff will call the owner', vi: 'Cần gặp nhân viên' }, text: { en: 'The right words, but not her rhythm. The wallet stays closed.', vi: 'Đúng câu nhưng không giống nhịp chủ ví. Ví chưa mở, nhân viên sẽ gọi vào số đã đăng ký.' } },
+  face: { title: { en: 'Face does not match', vi: 'Khuôn mặt không khớp' }, text: { en: 'The transfer is held and staff review it. The money is still in the owner’s account.', vi: 'Lệnh được giữ lại để nhân viên xem. Tiền vẫn ở trong tài khoản của chủ ví.' } },
+  dialogue: { title: { en: 'Held to give you time', vi: 'Tạm giữ để bạn có thêm thời gian' }, text: { en: 'If you are on a call, hang up. We will call you from the official number. Your money is still in your account.', vi: 'Nếu đang nghe điện thoại, bạn hãy cúp máy. Tổng đài chính thức sẽ gọi cho bạn. Tiền vẫn ở trong tài khoản của bạn.' } },
+  staff: { title: { en: 'Transfer on hold', vi: 'Lệnh đang được tạm giữ' }, text: { en: 'Staff will contact the owner another way. The money is still in the account.', vi: 'Nhân viên sẽ liên hệ chủ ví qua kênh khác. Tiền vẫn ở trong tài khoản.' } },
 }
+
+const REVIEW_MS = 1700 // the transfer screen before it is confirmed
+/** When a ghost's PIN taps start, or its transfer is confirmed. The wallet's playback and the page that waits for it both use this. */
+export function ghostLead(g: Pick<Ghost, 'login' | 'pay'>) {
+  if (g.login) return LOGIN_FACE_MS
+  if (!g.pay) return 0
+  const a = g.pay.account
+  return REVIEW_MS + (!a ? 400 : a.typing ? a.typing.reduce((x, y) => x + y, 500) + 900 : 1900)
+}
+/** The whole playback, up to the moment Innate is asked */
+export const ghostMs = (g: Pick<Ghost, 'login' | 'pay' | 'taps'>) =>
+  ghostLead(g) + (g.taps.length ? g.taps[g.taps.length - 1].t_up - g.taps[0].t_down + 250 : 0)
 
 type Screen = 'home' | 'face' | 'transfer' | 'account' | 'pin' | 'wait' | 'result'
 
@@ -134,33 +146,28 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
     return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure) }
   }, [screen, onLayout])
 
-  // ghost playback: play the failed face scans (login) or fill the account (transfer), light the PIN keys at the synthetic times, then wait for the score
+  // ghost playback. Sign-in: failed face scans, then the PIN keys light up at the synthetic times. Transfer: the account, then the review screen; no PIN.
   useEffect(() => {
     if (!ghost) return
-    if (ghost.pay) { setRecipient(ghost.pay.recipient); setAmount(ghost.pay.amount) }
-    setDigits(''); setNote(null); setScreen(ghost.login ? 'face' : ghost.pay?.account ? 'account' : 'pin')
     const timers: number[] = []
+    const at = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)) }
     const a = ghost.pay?.account
-    const t0 = ghost.taps[0]?.t_down ?? 0
-    let lead = 0 // the same lead time Demo.replay waits for
-    if (ghost.login) lead = LOGIN_FACE_MS
+    const lead = ghostLead(ghost)
+    if (ghost.pay) { setRecipient(ghost.pay.recipient); setAmount(ghost.pay.amount) }
+    setDigits(''); setNote(null); setScreen(ghost.login ? 'face' : a ? 'account' : ghost.pay ? 'transfer' : 'pin')
     if (a) {
       setBank(a.bank); setAcct('')
-      if (!a.typing) { timers.push(window.setTimeout(() => setAcct(a.acct), 700)); lead = 1900 }
-      else {
-        let t = 500
-        a.typing.forEach((dt, i) => { t += dt; timers.push(window.setTimeout(() => setAcct(a.acct.slice(0, i + 1)), t)) })
-        lead = t + 900
-      }
+      if (!a.typing) at(700, () => setAcct(a.acct))
+      else { let t = 500; a.typing.forEach((dt, i) => { t += dt; at(t, () => setAcct(a.acct.slice(0, i + 1))) }) }
+      at(lead - REVIEW_MS, () => setScreen('transfer'))
     }
-    if (lead) timers.push(window.setTimeout(() => setScreen('pin'), lead))
-    let end = lead
+    if (ghost.login) at(lead, () => setScreen('pin'))
+    const t0 = ghost.taps[0]?.t_down ?? 0
     ghost.taps.forEach((tp) => {
-      timers.push(window.setTimeout(() => setPressed(tp.key), lead + tp.t_down - t0 + 250))
-      end = lead + tp.t_up - t0 + 250
-      timers.push(window.setTimeout(() => { setPressed(null); setDigits((d) => (d + tp.key).slice(0, DEMO_PIN.length)) }, end))
+      at(lead + tp.t_down - t0 + 250, () => setPressed(tp.key))
+      at(lead + tp.t_up - t0 + 250, () => { setPressed(null); setDigits((d) => (d + tp.key).slice(0, DEMO_PIN.length)) })
     })
-    timers.push(window.setTimeout(() => setScreen('wait'), end))
+    at(ghostMs(ghost), () => setScreen('wait'))
     return () => timers.forEach((id) => window.clearTimeout(id))
   }, [ghost])
 
@@ -231,8 +238,9 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
   const c = CONTACTS.find((x) => x.id === recipient)!
   const toName = c.known ? tx(c.name) : acctReady ? lookup(acct) : tx(c.name)
   const check = outcome?.check
-  // a check that ends in a hold: the demo's impostor and the pressured owner both stop here
-  const act = check === 'none' ? 'allow' : check === 'viewOnly' ? 'step_up' : 'hold'
+  const played = check && check !== 'enter' && check !== 'staff' ? check : null // this one plays a screen before its result
+  const good = !!check && !!RESULT[check].ok // every other path of the demo ends with a person
+  const act = good ? 'allow' : 'hold'
 
   return (
     <div className={`wallet ${viewOnly ? 'is-view' : ''}`} aria-label={lang === 'en' ? 'Demo wallet' : 'Ví demo'}>
@@ -273,13 +281,14 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
             )}
             <fieldset><legend>{lang === 'en' ? 'Amount' : 'Số tiền'}</legend>
               <div className="w-amounts">
-                {AMOUNTS.map((a) => (
+                {(AMOUNTS.includes(amount) ? AMOUNTS : [...AMOUNTS.slice(0, -1), amount]).map((a) => (
                   <label key={a} className={`w-chip ${amount === a ? 'on' : ''}`}>
                     <input type="radio" name="amt" checked={amount === a} onChange={() => setAmount(a)} />{money(a)}
                   </label>
                 ))}
               </div>
             </fieldset>
+            {ghost?.pay && <p className="w-hint">{tx(ghost.label)}</p>}
             <div className="w-swipe" {...swipe} role="button" tabIndex={0} aria-label={lang === 'en' ? 'Swipe up or tap to continue' : 'Vuốt lên hoặc chạm để tiếp tục'}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') confirm() }}>
               <span className="w-swipe-arrow" aria-hidden="true">↑</span>
@@ -318,12 +327,15 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
           </div>
         )}
 
-        {(screen === 'pin' || screen === 'wait') && (
+        {screen === 'wait' && ghost?.pay && (
+          <div className="w-pin"><div className="w-wait" role="status"><span className="w-spin" aria-hidden="true" />{lang === 'en' ? 'Checking the session and the transfer…' : 'Đang xem điểm của phiên và giao dịch…'}</div></div>
+        )}
+
+        {(screen === 'pin' || (screen === 'wait' && !ghost?.pay)) && (
           <div className="w-pin">
             <h3>{mode === 'enroll'
               ? (lang === 'en' ? `Set your rhythm · ${enrollStep}/${DEMO_ENROLL}` : `Đặt nhịp · lần ${enrollStep}/${DEMO_ENROLL}`)
               : ghost?.login ? (lang === 'en' ? 'Enter the PIN to log in' : 'Nhập PIN để đăng nhập')
-              : ghost ? (lang === 'en' ? 'Enter the PIN to send' : 'Nhập PIN để chuyển tiền')
               : (lang === 'en' ? 'Unlock your wallet' : 'Mở ví bằng PIN')}</h3>
             <p className="w-hint">{ghost ? tx(ghost.label) : viewOnly ? (lang === 'en' ? 'The story plays here. To type yourself: Try it myself.' : 'Câu chuyện đang phát. Muốn tự gõ: bấm Tự thử.') : mode === 'enroll' ? (lang === 'en' ? `Demo PIN ${DEMO_PIN}` : `PIN demo ${DEMO_PIN}`)
               : (lang === 'en' ? `Demo PIN ${DEMO_PIN} · recorded, not scored yet` : `PIN demo ${DEMO_PIN} · chỉ ghi, chưa chấm điểm`)}</p>
@@ -345,16 +357,16 @@ export default function Wallet({ mode, enrollStep, busy, outcome, ghost, onLayou
           </div>
         )}
 
-        {screen === 'result' && outcome && (check === 'face' || check === 'dialogue') && checked !== outcome.session_id && (
-          <Check key={outcome.session_id} kind={check} onDone={() => setChecked(outcome.session_id)} />
+        {screen === 'result' && outcome && played && checked !== outcome.session_id && (
+          <Check key={outcome.session_id} kind={played} onDone={() => setChecked(outcome.session_id)} />
         )}
 
-        {screen === 'result' && outcome && (check === 'none' || check === 'viewOnly' || check === 'staff' || checked === outcome.session_id) && (
+        {screen === 'result' && outcome && (!played || checked === outcome.session_id) && (
           <div className={`w-result ${act}`}>
-            <span className="w-res-ico" aria-hidden="true">{act === 'allow' ? '✓' : act === 'step_up' ? '!' : '■'}</span>
+            <span className="w-res-ico" aria-hidden="true">{good ? '✓' : '■'}</span>
             <h3>{tx(RESULT[outcome.check].title)}</h3>
-            <p>{act === 'allow' ? `${money(amount)} → ${toName}` : tx(RESULT[outcome.check].text)}</p>
-            <span className={`status ${act === 'allow' ? 'matched' : 'discrepancy'}`}>{t(`act_${act}`)}</span>
+            <p>{check === 'otp' ? `${money(amount)} → ${toName}` : tx(RESULT[outcome.check].text)}</p>
+            <span className={`status ${good ? 'matched' : 'discrepancy'}`}>{check === 'enter' ? tx({ en: 'Signed in', vi: 'Đã đăng nhập' }) : good ? t('act_allow') : tx({ en: 'With a person', vi: 'Chờ nhân viên' })}</span>
             {!viewOnly && <button className="w-act primary" onClick={onDone}>{lang === 'en' ? 'Back to home' : 'Về trang chủ'}</button>}
           </div>
         )}

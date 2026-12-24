@@ -12,16 +12,18 @@ cd vnpt-ai-hackathon/mvp && uv run pytest -q
 ```bash
 cd vnpt-ai-hackathon/mvp && uv run python eval/run_assistant.py
 ```
-Open http://localhost:8100: customer on the left, staff on the right. Phone cameras need HTTPS when not on localhost.
+The flow (door, vault) is in [`../flow.md`](../flow.md). Open http://localhost:8100: customer on the left, staff on the right. Phone cameras need HTTPS when not on localhost.
 
 ## What is real, what is not
 | Part | State |
 |---|---|
 | Rhythm scoring (human/machine, owner/other, replay) | Real: imports `backend/app/scoring`, unchanged |
 | Friction budget | Real method. `budget_table.json` is calibrated on StrokePIN owners and derives from CC BY-NC-SA 4.0 data, temporary. Phone-browser rhythm differs from that data, so expect the interrupted share to be off until recalibrated |
-| Sign-in after three failed face scans | Real scoring of the PIN entry (`POST /api/customers/{id}/signin`): full access, view only, or stopped. A view-only customer needs a live face or staff before any transfer; a new sign-in does not lift it. The three scans are simulated on the page, and the server takes the app's word for them |
+| The door: sign-in after three failed face scans | Real scoring of the PIN entry: in, copy a sentence, or stopped. The face scans are simulated on the page, and the server takes the app's word for them, a match included |
+| The copied sentence | Real scoring (`typing_rhythm`, the E34 method) against three sentences copied at set-up. The cut comes from English sentences (Aalto) and is NOT calibrated for Vietnamese. The server picks the sentence; SmartBot only presents it |
+| The vault: transfer | No PIN. The score of the session (30 minutes) plus the context picks OTP, eKYC, questions or a hold. The OTP is simulated and shown on the page |
 | Cause routing, case file, verdicts, audit log | Real code. The coaching rule (flagged recipient, or new + high value + call or long pause) is a guess, never measured |
-| Signals: call, screen sharing, flagged recipient | Switches on the demo page. A bank app or SIMO would send them |
+| Signals: call, remote control, flagged recipient | Switches on the demo page. A bank app or SIMO would send them |
 | eKYC | Client written from copied documents, tested against fake answers only. Mock: the result is picked by hand |
 | SmartBot | Same. Mock: free text is mapped by keywords, the officer assistant shows the document itself |
 | SmartVoice | Request body UNVERIFIED. Mock: the browser's voice |
@@ -32,7 +34,8 @@ Open http://localhost:8100: customer on the left, staff on the right. Phone came
 - `eval/` assistant questions and scorer, role-play plan and scorer · `make_budget_table.py` recalibrates from a score dump
 
 ## Rules kept in code (each has a test)
-- An outage or a missing field is never a pass. High value then waits for staff; ordinary goes back to the bank's own check.
+- An outage or a missing field is never a pass: a suspected transfer waits for staff.
+- "Once suspected" stays until a live face or staff clears it; a new PIN sign-in does not. A wrong rhythm on the copied sentence goes to staff at once; an unreadable copy earns one new sentence.
 - Failed face scans at sign-in are not evidence against the customer; only the PIN entry is scored.
 - The right face does not end the check when there are signs of coaching.
 - SmartBot can only pick from the listed answers. Two unreadable answers go to staff. An answer that cites an unknown source is dropped.
@@ -50,6 +53,7 @@ Test set: 40 questions with an answer, 10 without. Right source **34/40 (85%)**,
 
 ## Known limits
 - One process, one lock: requests run one at a time, eKYC calls included. Fine for a demo, not for a load test.
+- Rhythm cannot see someone who takes the phone after the owner has signed in, nor malware that acts after sign-in.
 - No login for customers: a random id is the only key. No rate limits. Do not put it on the open internet as is.
 - Enrolment photos sit unencrypted in the SQLite file. Delete the file after each session with volunteers.
 - The audit chain shows edited rows, but not rows cut off the end.
