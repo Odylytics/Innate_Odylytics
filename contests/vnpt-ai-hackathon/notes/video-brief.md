@@ -140,7 +140,7 @@ cd web && npm install && npm run dev
 **MVP: để chứng minh lõi chấm nhịp chạy thật**, có cả màn hình nhân viên. Nên quay ít nhất một đoạn: chủ nhập PIN, rồi người khác nhập cùng PIN trên cùng máy.
 
 ```bash
-cd contests/vnpt-ai-hackathon/mvp && TELLER_STAFF_KEY=choose-one PYTHONPATH=../../backend uv run uvicorn teller.app:app --port 8100
+cd contests/vnpt-ai-hackathon/mvp && TELLER_STAFF_KEY=choose-one PYTHONPATH=../../../backend uv run uvicorn teller.app:app --port 8100
 ```
 
 Mở http://localhost:8100. Quay camera bằng điện thoại thì cần HTTPS.

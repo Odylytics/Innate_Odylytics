@@ -32,11 +32,11 @@ p{margin:0} code{font-size:13px;background:var(--soft);padding:1px 5px;border-ra
 section{display:flex;flex-direction:column;gap:14px}
 figure{margin:0;display:flex;flex-direction:column;gap:10px}
 .fig{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
-.fig svg{display:block;min-width:720px;width:100%;height:auto;color:var(--fg)}
+.fig svg{display:block;min-width:760px;overflow:visible;width:100%;height:auto;color:var(--fg)}
 figcaption{font-size:14px;color:var(--muted);max-width:72ch}
-svg text{fill:currentColor;font-family:var(--body);font-size:12px}
-svg .s{font-size:11px;fill:var(--muted)}
-svg .h{font-weight:600;font-size:13px}
+svg text{fill:currentColor;font-family:var(--body);font-size:13px}
+svg .h{font-weight:600;font-size:14px}
+svg .s{font-size:12px;font-weight:400;fill:var(--muted)}
 svg .box{fill:var(--surface);stroke:currentColor;stroke-width:1.2}
 svg .soft{fill:var(--soft);stroke:var(--line);stroke-width:1}
 svg .ln{stroke:currentColor;stroke-width:1.4;fill:none}
@@ -80,17 +80,17 @@ svg .acc{fill:var(--acc-bg);stroke:var(--accent);stroke-width:1.5}
       <div class="fig"><svg viewBox="0 0 760 190" role="img" aria-label="Life cycle: enrollment with three entries builds the template, each transaction is scored and decided, and confident allow sessions lightly update the template.">
         <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
         <g class="h">
-          <rect class="box" x="0" y="30" width="130" height="70" rx="6"/><text x="65" y="58" text-anchor="middle">Enrollment</text><text class="s" x="65" y="76" text-anchor="middle">enter PIN 3 times</text>
-          <rect class="box" x="158" y="30" width="130" height="70" rx="6"/><text x="223" y="58" text-anchor="middle">Template</text><text class="s" x="223" y="76" text-anchor="middle">mean + spread</text>
-          <rect class="box" x="316" y="30" width="130" height="70" rx="6"/><text x="381" y="58" text-anchor="middle">Transaction</text><text class="s" x="381" y="76" text-anchor="middle">PIN, then transfer</text>
-          <rect class="acc" x="474" y="30" width="130" height="70" rx="6"/><text x="539" y="58" text-anchor="middle">Scoring</text><text class="s" x="539" y="76" text-anchor="middle">/score, ~4 ms</text>
-          <rect class="box" x="632" y="30" width="128" height="70" rx="6"/><text x="696" y="58" text-anchor="middle">Decision</text><text class="s" x="696" y="76" text-anchor="middle">allow · step_up · hold</text>
+          <rect class="box" x="0" y="30" width="136" height="70" rx="6"/><text x="68" y="59" text-anchor="middle">Enrollment</text><text class="s" x="68" y="78" text-anchor="middle">enter PIN 3 times</text>
+          <rect class="box" x="156" y="30" width="136" height="70" rx="6"/><text x="224" y="59" text-anchor="middle">Template</text><text class="s" x="224" y="78" text-anchor="middle">mean + spread</text>
+          <rect class="box" x="312" y="30" width="136" height="70" rx="6"/><text x="380" y="59" text-anchor="middle">Transaction</text><text class="s" x="380" y="78" text-anchor="middle">PIN, then transfer</text>
+          <rect class="acc" x="468" y="30" width="136" height="70" rx="6"/><text x="536" y="59" text-anchor="middle">Scoring</text><text class="s" x="536" y="78" text-anchor="middle">/score, ~4 ms</text>
+          <rect class="box" x="624" y="30" width="136" height="70" rx="6"/><text x="692" y="59" text-anchor="middle">Decision</text><text class="s" x="692" y="78" text-anchor="middle">allow · step_up · hold</text>
         </g>
-        <g class="ln"><line x1="130" y1="65" x2="156" y2="65" marker-end="url(#a1)"/><line x1="288" y1="65" x2="314" y2="65" marker-end="url(#a1)"/><line x1="446" y1="65" x2="472" y2="65" marker-end="url(#a1)"/><line x1="604" y1="65" x2="630" y2="65" marker-end="url(#a1)"/>
-          <path d="M696 100 V150 H223 V102" marker-end="url(#a1)" class="dash"/></g>
-        <text class="s" x="460" y="144" text-anchor="middle">confident allow: light template update</text>
-        <text class="s" x="460" y="168" text-anchor="middle">gate: not an enrollment session, owner ≥ 0.8, human ≥ 0.8, drift ≤ 1 sd</text>
-        <text class="s" x="144" y="22" text-anchor="middle">after that /enroll returns 409</text>
+        <g class="ln"><line x1="136" y1="65" x2="154" y2="65" marker-end="url(#a1)"/><line x1="292" y1="65" x2="310" y2="65" marker-end="url(#a1)"/><line x1="448" y1="65" x2="466" y2="65" marker-end="url(#a1)"/><line x1="604" y1="65" x2="622" y2="65" marker-end="url(#a1)"/>
+          <path d="M692 100 V150 H224 V102" marker-end="url(#a1)" class="dash"/></g>
+        <text class="s" x="458" y="143" text-anchor="middle">confident allow: light template update</text>
+        <text class="s" x="458" y="170" text-anchor="middle">gate: not an enrollment session, owner ≥ 0.8, human ≥ 0.8, drift ≤ 1 sd</text>
+        <text class="s" x="146" y="21" text-anchor="middle">after that /enroll returns 409</text>
       </svg></div>
       <figcaption>The demo wallet records the PIN rhythm when the wallet opens but does not score it yet, and scores once at transfer confirmation, where the session carries both. Enrollment stores only the mean and spread of each feature. No per-person model is trained, because there are only 3 to 5 samples.</figcaption>
     </figure>
@@ -99,61 +99,71 @@ svg .acc{fill:var(--acc-bg);stroke:var(--accent);stroke-width:1.5}
   <section>
     <h2>2. What one scoring pass goes through</h2>
     <figure>
-      <div class="fig"><svg viewBox="0 0 760 520" role="img" aria-label="The session is split into three branches: human or bot, replay, is it the owner. The three scores plus the transaction context are fused into a risk, then compared with thresholds 0.25 and 0.55 to give allow, step_up or hold.">
+      <div class="fig"><svg viewBox="0 0 760 588" role="img" aria-label="The session is split into three branches: human or bot, replay, is it the owner. The three scores plus the transaction context are fused into a risk, then compared with thresholds 0.25 and 0.55 to give allow, step_up or hold.">
         <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-        <rect class="soft" x="110" y="0" width="540" height="50" rx="6"/>
-        <text class="h" x="380" y="21" text-anchor="middle">Session → features (features.extract)</text>
-        <text class="s" x="380" y="39" text-anchor="middle">key hold, key gap, center offset, touch size · swipe · phrase typing rhythm · paste / set text</text>
-        <g class="ln"><path d="M200 50 V76 H118 V92" marker-end="url(#a2)"/><line x1="380" y1="50" x2="380" y2="92" marker-end="url(#a2)"/><path d="M560 50 V76 H642 V92" marker-end="url(#a2)"/></g>
+        <rect class="soft" x="80" y="0" width="600" height="52" rx="6"/>
+        <text class="h" x="380" y="22" text-anchor="middle">Session → features (features.extract)</text>
+        <text class="s" x="380" y="41" text-anchor="middle">key hold, key gap, center offset, touch size · swipe · phrase typing rhythm · paste / set text</text>
+        <g class="ln"><path d="M200 52 V78 H120 V94" marker-end="url(#a2)"/><line x1="380" y1="52" x2="380" y2="94" marker-end="url(#a2)"/><path d="M560 52 V78 H640 V94" marker-end="url(#a2)"/></g>
 
-        <rect class="box" x="0" y="94" width="236" height="168" rx="6"/>
-        <text class="h" x="12" y="116">Human or bot?</text><text class="s" x="12" y="132">no enrollment needed</text>
-        <text x="12" y="154">Rules catching bot signs:</text>
-        <text class="s" x="12" y="170">rhythm too even · taps exactly on key center</text>
-        <text class="s" x="12" y="184">swipes at constant speed · set / paste text</text>
-        <text x="12" y="206">LightGBM on ~30 features</text>
-        <text class="s" x="12" y="222">learned from real people + team-generated bots</text>
-        <text class="h" x="12" y="248">human = min(rules, model)</text>
+        <rect class="box" x="0" y="96" width="240" height="230" rx="6"/>
+        <text class="h" x="12" y="119">Human or bot?</text>
+        <text class="s" x="12" y="136">no enrollment needed</text>
+        <text x="12" y="161">Rules catching bot signs:</text>
+        <text class="s" x="12" y="178">rhythm too even</text>
+        <text class="s" x="12" y="194">taps exactly on key center</text>
+        <text class="s" x="12" y="210">swipes at constant speed</text>
+        <text class="s" x="12" y="226">set / paste text</text>
+        <text x="12" y="251">LightGBM on ~30 features</text>
+        <text class="s" x="12" y="268">learned from real people</text>
+        <text class="s" x="12" y="284">+ team-generated bots</text>
+        <text class="h" x="12" y="312">human = min(rules, model)</text>
 
-        <rect class="box" x="262" y="94" width="236" height="168" rx="6"/>
-        <text class="h" x="274" y="116">Replay?</text><text class="s" x="274" y="132">compared with the account's own past sessions</text>
-        <text x="274" y="154">Relative distance of</text>
-        <text class="s" x="274" y="170">key hold, key gap, center offset</text>
-        <text x="274" y="192">to the nearest past session</text>
-        <text x="274" y="214">≤ 0.07 → treated as replay</text>
-        <text class="s" x="274" y="230">a real person does not repeat to the ms</text>
-        <text class="h" x="274" y="248">hit → human ≤ 0.1, hold</text>
+        <rect class="box" x="260" y="96" width="240" height="230" rx="6"/>
+        <text class="h" x="272" y="119">Replay?</text>
+        <text class="s" x="272" y="136">compared with the account's</text>
+        <text class="s" x="272" y="152">own past sessions</text>
+        <text x="272" y="177">Relative distance of</text>
+        <text class="s" x="272" y="194">key hold, key gap, center offset</text>
+        <text x="272" y="219">to the nearest past session</text>
+        <text x="272" y="244">≤ 0.07 → treated as replay</text>
+        <text class="s" x="272" y="261">a real person does not</text>
+        <text class="s" x="272" y="277">repeat to the ms</text>
+        <text class="h" x="272" y="312">hit → human ≤ 0.1, hold</text>
 
-        <rect class="box" x="524" y="94" width="236" height="168" rx="6"/>
-        <text class="h" x="536" y="116">Is it the owner?</text><text class="s" x="536" y="132">needs a template</text>
-        <text x="536" y="154">z = (x − mu) / sd</text>
-        <text class="s" x="536" y="170">sd shrunk toward population variance</text>
-        <text x="536" y="192">d = mean |z| → distance score</text>
-        <text x="536" y="214">full 6-key PIN: LightGBM on |z|</text>
-        <text class="s" x="536" y="230">replaces the distance score</text>
-        <text class="h" x="536" y="248">owner (0–1)</text>
+        <rect class="box" x="520" y="96" width="240" height="230" rx="6"/>
+        <text class="h" x="532" y="119">Is it the owner?</text>
+        <text class="s" x="532" y="136">needs a template</text>
+        <text x="532" y="161">z = (x − mu) / sd</text>
+        <text class="s" x="532" y="178">sd shrunk toward</text>
+        <text class="s" x="532" y="194">population variance</text>
+        <text x="532" y="219">d = mean |z| → distance score</text>
+        <text x="532" y="244">full 6-key PIN: LightGBM on |z|</text>
+        <text class="s" x="532" y="261">replaces the distance score</text>
+        <text class="h" x="532" y="312">owner (0–1)</text>
 
-        <g class="ln"><path d="M118 262 V276 H260 V288" marker-end="url(#a2)"/><line x1="380" y1="262" x2="380" y2="288" marker-end="url(#a2)"/><path d="M642 262 V276 H500 V288" marker-end="url(#a2)"/></g>
+        <g class="ln"><path d="M120 326 V340 H260 V352" marker-end="url(#a2)"/><line x1="380" y1="326" x2="380" y2="352" marker-end="url(#a2)"/><path d="M640 326 V340 H500 V352" marker-end="url(#a2)"/></g>
 
-        <rect class="soft" x="0" y="300" width="150" height="66" rx="6"/>
-        <text class="h" x="75" y="322" text-anchor="middle">Context</text>
-        <text class="s" x="75" y="340" text-anchor="middle">new recipient</text><text class="s" x="75" y="354" text-anchor="middle">amount off history</text>
-        <rect class="acc" x="190" y="290" width="380" height="86" rx="6"/>
-        <text class="h" x="380" y="314" text-anchor="middle">Risk fusion</text>
-        <text x="380" y="336" text-anchor="middle">0.40·(1−human) + 0.35·(1−owner)</text>
-        <text x="380" y="354" text-anchor="middle">+ 0.15·new recipient + 0.10·amount</text>
-        <line class="ln" x1="150" y1="333" x2="188" y2="333" marker-end="url(#a2)"/>
-        <rect class="bad" x="610" y="300" width="150" height="66" rx="6"/>
-        <text class="h" x="685" y="322" text-anchor="middle">hold at once</text>
-        <text class="s" x="685" y="340" text-anchor="middle">human &lt; 0.3 or</text><text class="s" x="685" y="354" text-anchor="middle">replay</text>
-        <line class="ln dash" x1="610" y1="333" x2="572" y2="333" marker-end="url(#a2)"/>
+        <rect class="soft" x="0" y="365" width="150" height="68" rx="6"/>
+        <text class="h" x="75" y="387" text-anchor="middle">Context</text>
+        <text class="s" x="75" y="406" text-anchor="middle">new recipient</text><text class="s" x="75" y="422" text-anchor="middle">amount off history</text>
+        <rect class="acc" x="190" y="354" width="380" height="90" rx="6"/>
+        <text class="h" x="380" y="379" text-anchor="middle">Risk fusion</text>
+        <text x="380" y="402" text-anchor="middle">0.40·(1−human) + 0.35·(1−owner)</text>
+        <text x="380" y="422" text-anchor="middle">+ 0.15·new recipient + 0.10·amount</text>
+        <line class="ln" x1="150" y1="399" x2="188" y2="399" marker-end="url(#a2)"/>
+        <rect class="bad" x="610" y="365" width="150" height="68" rx="6"/>
+        <text class="h" x="685" y="387" text-anchor="middle">hold at once</text>
+        <text class="s" x="685" y="406" text-anchor="middle">human &lt; 0.3 or</text><text class="s" x="685" y="422" text-anchor="middle">replay</text>
+        <line class="ln dash" x1="610" y1="399" x2="572" y2="399" marker-end="url(#a2)"/>
 
-        <g class="ln"><path d="M380 376 V396 H118 V412" marker-end="url(#a2)"/><line x1="380" y1="376" x2="380" y2="412" marker-end="url(#a2)"/><path d="M380 376 V396 H642 V412" marker-end="url(#a2)"/></g>
-        <text class="s" x="118" y="392" text-anchor="middle">risk &lt; 0.25</text><text class="s" x="642" y="392" text-anchor="middle">risk &gt; 0.55</text>
-        <rect class="ok" x="0" y="414" width="236" height="56" rx="6"/><text class="h" x="118" y="438" text-anchor="middle">allow</text><text class="s" x="118" y="456" text-anchor="middle">let it through</text>
-        <rect class="warn" x="262" y="414" width="236" height="56" rx="6"/><text class="h" x="380" y="438" text-anchor="middle">step_up</text><text class="s" x="380" y="456" text-anchor="middle">0.25 ≤ risk ≤ 0.55: type a short phrase</text>
-        <rect class="bad" x="524" y="414" width="236" height="56" rx="6"/><text class="h" x="642" y="438" text-anchor="middle">hold</text><text class="s" x="642" y="456" text-anchor="middle">hold the order, wait for a reviewer</text>
-        <text class="s" x="380" y="496" text-anchor="middle">explain.py: reasons in Vietnamese from the rules that fired and each feature's deviation. Explains only, takes no part in the decision.</text>
+        <g class="ln"><path d="M380 444 V466 H120 V482" marker-end="url(#a2)"/><line x1="380" y1="444" x2="380" y2="482" marker-end="url(#a2)"/><path d="M380 444 V466 H640 V482" marker-end="url(#a2)"/></g>
+        <text class="s" x="120" y="459" text-anchor="middle">risk &lt; 0.25</text><text class="s" x="640" y="459" text-anchor="middle">risk &gt; 0.55</text>
+        <rect class="ok" x="0" y="484" width="240" height="56" rx="6"/><text class="h" x="120" y="508" text-anchor="middle">allow</text><text class="s" x="120" y="527" text-anchor="middle">let it through</text>
+        <rect class="warn" x="260" y="484" width="240" height="56" rx="6"/><text class="h" x="380" y="508" text-anchor="middle">step_up</text><text class="s" x="380" y="527" text-anchor="middle">0.25 ≤ risk ≤ 0.55: type a short phrase</text>
+        <rect class="bad" x="520" y="484" width="240" height="56" rx="6"/><text class="h" x="640" y="508" text-anchor="middle">hold</text><text class="s" x="640" y="527" text-anchor="middle">hold the order, wait for a reviewer</text>
+        <text class="s" x="380" y="564" text-anchor="middle">explain.py: reasons in Vietnamese from the rules that fired and each feature's deviation.</text>
+        <text class="s" x="380" y="580" text-anchor="middle">Explains only, takes no part in the decision.</text>
       </svg></div>
       <figcaption>The three branches run independently on the same session. Human-or-bot and replay are the parts with strong numbers. The owner branch is only one signal added into the risk, not a blocking gate.</figcaption>
     </figure>
@@ -162,21 +172,21 @@ svg .acc{fill:var(--acc-bg);stroke:var(--accent);stroke-width:1.5}
   <section>
     <h2>3. State of the template</h2>
     <figure>
-      <div class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="The template goes from none, to a template after three enrollment entries, to lightly updating, then frozen when drift exceeds 0.5 standard deviations; controlled re-enrollment is the unfreeze path and is not implemented yet.">
+      <div class="fig"><svg viewBox="0 44 760 196" role="img" aria-label="The template goes from none, to a template after three enrollment entries, to lightly updating, then frozen when drift exceeds 0.5 standard deviations; controlled re-enrollment is the unfreeze path and is not implemented yet.">
         <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
         <g class="h">
-          <rect class="box" x="0" y="50" width="130" height="64" rx="6"/><text x="65" y="78" text-anchor="middle">No template</text><text class="s" x="65" y="96" text-anchor="middle">owner = None</text>
-          <rect class="box" x="210" y="50" width="130" height="64" rx="6"/><text x="275" y="78" text-anchor="middle">Template</text><text class="s" x="275" y="96" text-anchor="middle">enrollment locked</text>
-          <rect class="acc" x="420" y="50" width="130" height="64" rx="6"/><text x="485" y="78" text-anchor="middle">Light update</text><text class="s" x="485" y="96" text-anchor="middle">α = 0.1, cap 1 sd</text>
-          <rect class="bad" x="630" y="50" width="130" height="64" rx="6"/><text x="695" y="78" text-anchor="middle">Frozen</text><text class="s" x="695" y="96" text-anchor="middle">frozen flag</text>
-          <rect class="soft dash" x="630" y="160" width="130" height="64" rx="6"/><text x="695" y="188" text-anchor="middle">Re-enroll</text><text class="s" x="695" y="206" text-anchor="middle">authenticated, not built</text>
+          <rect class="box" x="0" y="50" width="118" height="64" rx="6"/><text x="59" y="78" text-anchor="middle">No template</text><text class="s" x="59" y="97" text-anchor="middle">owner = None</text>
+          <rect class="box" x="214" y="50" width="118" height="64" rx="6"/><text x="273" y="78" text-anchor="middle">Template</text><text class="s" x="273" y="97" text-anchor="middle">enrollment locked</text>
+          <rect class="acc" x="428" y="50" width="118" height="64" rx="6"/><text x="487" y="78" text-anchor="middle">Light update</text><text class="s" x="487" y="97" text-anchor="middle">α = 0.1, cap 1 sd</text>
+          <rect class="bad" x="642" y="50" width="118" height="64" rx="6"/><text x="701" y="78" text-anchor="middle">Frozen</text><text class="s" x="701" y="97" text-anchor="middle">frozen flag</text>
+          <rect class="soft dash" x="642" y="160" width="118" height="76" rx="6"/><text x="701" y="184" text-anchor="middle">Re-enroll</text><text class="s" x="701" y="203" text-anchor="middle">authenticated,</text><text class="s" x="701" y="219" text-anchor="middle">not built</text>
         </g>
-        <g class="ln"><line x1="130" y1="82" x2="208" y2="82" marker-end="url(#a3)"/><line x1="340" y1="82" x2="418" y2="82" marker-end="url(#a3)"/><line x1="550" y1="82" x2="628" y2="82" marker-end="url(#a3)"/><line class="dash" x1="695" y1="114" x2="695" y2="158" marker-end="url(#a3)"/>
-          <path class="dash" d="M630 192 H275 V116" marker-end="url(#a3)"/></g>
-        <text class="s" x="169" y="72" text-anchor="middle">3 entries</text>
-        <text class="s" x="379" y="64" text-anchor="middle">confident allow</text><text class="s" x="379" y="76" text-anchor="middle">+ 0.8 gate</text>
-        <text class="s" x="589" y="64" text-anchor="middle">mean drift</text><text class="s" x="589" y="76" text-anchor="middle">&gt; 0.5 sd</text>
-        <text class="s" x="460" y="186" text-anchor="middle">rebuild template from all entries, clear flag</text>
+        <g class="ln"><line x1="118" y1="82" x2="212" y2="82" marker-end="url(#a3)"/><line x1="332" y1="82" x2="426" y2="82" marker-end="url(#a3)"/><line x1="546" y1="82" x2="640" y2="82" marker-end="url(#a3)"/><line class="dash" x1="701" y1="114" x2="701" y2="158" marker-end="url(#a3)"/>
+          <path class="dash" d="M642 198 H273 V116" marker-end="url(#a3)"/></g>
+        <text class="s" x="166" y="74" text-anchor="middle">3 entries</text>
+        <text class="s" x="380" y="59" text-anchor="middle">confident allow</text><text class="s" x="380" y="74" text-anchor="middle">+ 0.8 gate</text>
+        <text class="s" x="594" y="59" text-anchor="middle">mean drift</text><text class="s" x="594" y="74" text-anchor="middle">&gt; 0.5 sd</text>
+        <text class="s" x="457" y="191" text-anchor="middle">rebuild template from all entries, clear flag</text>
       </svg></div>
       <figcaption>When the template drifts in one direction, we suspect it is being "taught" gradually and stop updating (E7). Dashed lines are newly designed (<code>docs/design/re-enrolment.md</code>), not yet in code.</figcaption>
     </figure>
@@ -228,17 +238,18 @@ svg .acc{fill:var(--acc-bg);stroke:var(--accent);stroke-width:1.5}
   <section>
     <h2>5. The team's data collection flow</h2>
     <figure>
-      <div class="fig"><svg viewBox="0 0 760 130" role="img" aria-label="A volunteer consents, creates a six-digit PIN, repeats five times entering the PIN then typing a Vietnamese phrase, submits five sessions, then analysis and training follow.">
+      <div class="fig"><svg viewBox="0 0 760 142" role="img" aria-label="A volunteer consents, creates a six-digit PIN, repeats five times entering the PIN then typing a Vietnamese phrase, submits five sessions, then analysis and training follow.">
         <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
         <g class="h">
-          <rect class="box" x="0" y="20" width="130" height="70" rx="6"/><text x="65" y="48" text-anchor="middle">Consent</text><text class="s" x="65" y="66" text-anchor="middle">name, email, form</text>
-          <rect class="box" x="158" y="20" width="130" height="70" rx="6"/><text x="223" y="48" text-anchor="middle">Create 6-digit PIN</text><text class="s" x="223" y="66" text-anchor="middle">enter it twice</text>
-          <rect class="acc" x="316" y="20" width="130" height="70" rx="6"/><text x="381" y="48" text-anchor="middle">5 repetitions</text><text class="s" x="381" y="66" text-anchor="middle">enter PIN → type phrase</text>
-          <rect class="box" x="474" y="20" width="130" height="70" rx="6"/><text x="539" y="48" text-anchor="middle">Submit 5 sessions</text><text class="s" x="539" y="66" text-anchor="middle">with metadata</text>
-          <rect class="box" x="632" y="20" width="128" height="70" rx="6"/><text x="696" y="48" text-anchor="middle">Analysis</text><text class="s" x="696" y="66" text-anchor="middle">T1–T5, training</text>
+          <rect class="box" x="0" y="20" width="136" height="70" rx="6"/><text x="68" y="49" text-anchor="middle">Consent</text><text class="s" x="68" y="68" text-anchor="middle">name, email, form</text>
+          <rect class="box" x="156" y="20" width="136" height="70" rx="6"/><text x="224" y="49" text-anchor="middle">Create 6-digit PIN</text><text class="s" x="224" y="68" text-anchor="middle">enter it twice</text>
+          <rect class="acc" x="312" y="20" width="136" height="70" rx="6"/><text x="380" y="46" text-anchor="middle">5 repetitions</text><text class="s" x="380" y="65" text-anchor="middle">enter PIN →</text><text class="s" x="380" y="80" text-anchor="middle">type phrase</text>
+          <rect class="box" x="468" y="20" width="136" height="70" rx="6"/><text x="536" y="49" text-anchor="middle">Submit 5 sessions</text><text class="s" x="536" y="68" text-anchor="middle">with metadata</text>
+          <rect class="box" x="624" y="20" width="136" height="70" rx="6"/><text x="692" y="49" text-anchor="middle">Analysis</text><text class="s" x="692" y="68" text-anchor="middle">T1–T5, training</text>
         </g>
-        <g class="ln"><line x1="130" y1="55" x2="156" y2="55" marker-end="url(#a4)"/><line x1="288" y1="55" x2="314" y2="55" marker-end="url(#a4)"/><line x1="446" y1="55" x2="472" y2="55" marker-end="url(#a4)"/><line x1="604" y1="55" x2="630" y2="55" marker-end="url(#a4)"/></g>
-        <text class="s" x="380" y="116" text-anchor="middle">stores only timestamps, coordinates, key kind, length; not the phrase content. It does store the throwaway PIN and full name + email (consented).</text>
+        <g class="ln"><line x1="136" y1="55" x2="154" y2="55" marker-end="url(#a4)"/><line x1="292" y1="55" x2="310" y2="55" marker-end="url(#a4)"/><line x1="448" y1="55" x2="466" y2="55" marker-end="url(#a4)"/><line x1="604" y1="55" x2="622" y2="55" marker-end="url(#a4)"/></g>
+        <text class="s" x="380" y="117" text-anchor="middle">stores only timestamps, coordinates, key kind, length; not the phrase content.</text>
+        <text class="s" x="380" y="133" text-anchor="middle">It does store the throwaway PIN and full name + email (consented).</text>
       </svg></div>
       <figcaption>The pipeline was tried on synthetic data. No real person has gone through it yet, so every number above still comes from public datasets.</figcaption>
     </figure>

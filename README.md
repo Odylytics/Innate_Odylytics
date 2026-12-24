@@ -86,6 +86,7 @@ A step starts only when the one before it has met its target. Before the first s
 |---|---|
 | [`backend/`](backend/README.md) | FastAPI service and the scoring core, `app/scoring/` |
 | [`web/`](web/README.md) | Website, demo wallet and the *Try it* phone app |
+| [`ios-app/`](ios-app/README.md) | iPhone app that plays the door and the vault against the prototype. A simulation of VNPT Money, not a VNPT app |
 | [`sdk/`](sdk/README.md) | Recorder of typing on phone keyboards, and a page to test it |
 | [`attacker/`](attacker/README.md) | Bot simulator with four tactics, and a real attack over `adb` |
 | [`research/`](research/README.md) | Experiments E1 to E39: code, result tables, model training |
@@ -114,6 +115,7 @@ Tests, each from the repository root:
 | `cd web && npm test` | 14 |
 | `node --test sdk/innate-compose.test.js` | 4 |
 | `cd contests/vnpt-ai-hackathon/mvp && uv run pytest -q` | 31 |
+| iPhone app: needs a Mac with Xcode, see [`ios-app/`](ios-app/README.md#tests) | 31 |
 
 The experiments need public datasets that are downloaded separately ([`docs/research/datasets.md`](docs/research/datasets.md)). Names that still say `nhip`, such as the `NHIP_*` variables and the API address, come from an earlier project name and are kept so the live service does not break.
 

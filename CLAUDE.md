@@ -9,6 +9,7 @@ Folder rules load on their own when you work there: [`backend/CLAUDE.md`](backen
 |---|---|
 | `backend/` | FastAPI service, scoring core in `app/scoring/`. Vercel project `nhip-api`: **do not move or rename this folder** |
 | `web/` | Website, static demo, *Try it* phone app. A second Vercel project: **do not move or rename** |
+| `ios-app/` | SwiftUI simulation of VNPT Money with the door and vault, plays against `contests/vnpt-ai-hackathon/mvp` |
 | `sdk/` | Recorder for phone keyboards |
 | `attacker/` | Bot simulator (four tactics), `adb` attack |
 | `research/` | Experiments E1-E39: `EXPERIMENTS.md` is the index, `results/` the tables; `finetune/` (E32) and `deep-model/` are research only |
@@ -88,6 +89,7 @@ Code and documents MIT. `backend/app/models/` and `population_prior.json` derive
 | Website tests (14) and build | `cd web && npm test && npm run build` |
 | SDK tests (4) | `node --test sdk/innate-compose.test.js` |
 | Prototype tests (31) | `cd contests/vnpt-ai-hackathon/mvp && uv run pytest -q` |
+| iOS app tests (31, needs Xcode) | `cd ios-app && xcodebuild test -project Innate.xcodeproj -scheme Innate -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` |
 | Deep-model tests (10, needs PyTorch) | `cd research/deep-model && uv sync && uv run python -m pytest -q` |
 | Links and paths in the documents | `python3 tools/check_links.py` |
 | Proposal | `bash tools/vnpt/build.sh` |

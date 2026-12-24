@@ -47,7 +47,8 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 | Diagram icons (`tools/vnpt/icons/*.svg`, in the VNPT proposal figures and the README pictures) | Phosphor Icons 2.1.1 (duotone), https://phosphoricons.com/ | **MIT** (`tools/vnpt/icons/LICENSE`) | Keep the licence file with the icons |
 | VNPT AI logo (`tools/vnpt/vnpt-ai-white.svg`, title panel of the VNPT proposal) | Traced from the logo on the contest website | Trademark of VNPT | Shown only to name the contest; no endorsement implied |
 | Figures 1, 5 and 6 of the VNPT proposal, `research/results/e39_touch_signature.json` | Touches of two people, score histograms and the trade-off curve from StrokePIN (Yao, Wang) | CC BY-NC-SA 4.0 | Credited in the document; the figures keep the same licence |
-| Fonts Sora, Manrope, Be Vietnam Pro, JetBrains Mono | Google Fonts, loaded from fonts.googleapis.com | SIL Open Font License 1.1 (per Google Fonts) | Sora has no Vietnamese glyphs; all Vietnamese text uses Be Vietnam Pro |
+| Fonts Sora, Manrope, Be Vietnam Pro, JetBrains Mono | Google Fonts: loaded from fonts.googleapis.com on the website; font files in `tools/fonts/` (Sora, Manrope) and `ios-app/Innate/Fonts/` (Manrope) | SIL Open Font License 1.1 (per Google Fonts; the files name it themselves) | Sora has no Vietnamese glyphs; Vietnamese text uses Be Vietnam Pro, in the iPhone app Manrope |
+| Icons and the "Merry Christmas" font of the iPhone app | SF Symbols and Noteworthy, both part of iOS | Apple, for apps on its platforms | Used through the system, no copy in this repository |
 | Design system and frontend shell | **Movago web demo by team Odylytics** (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, ... | Own work, earlier project | **Declared as a pre-existing asset** (see `web/README.md`). All Innate content, wallet, SDK, API client, pages and line art are new |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Third-party commercial template | Grid, spacing, shapes only; no Movora images, logos or text |
 | Sound | Generated in the browser with the Web Audio API (`web/src/sound.ts`), no audio files | n/a | |
@@ -59,7 +60,7 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 
 | Tool | Use |
 |---|---|
-| Claude Code (Anthropic), model Claude Sonnet 5.5 | Code, experiments, documents, paper review. Every reported number is produced by code in `research/` and can be re-run |
+| Claude Code (Anthropic), models Claude Sonnet 5.5 and, for the iPhone app, Claude Opus 5.6 | Code, experiments, documents, paper review. Every reported number is produced by code in `research/` and can be re-run |
 | Claude (Anthropic) web search and the claude.ai Artifact feature | Related-work search; private helper pages (progress report, result charts, flow diagram, statistics chart, phone keyboard probe) |
 
 ## 5. Papers
