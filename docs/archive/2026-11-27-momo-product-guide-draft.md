@@ -1,6 +1,6 @@
-> **SUPERSEDED (27/11):** the official version is `contests/momo-tech-contest/submission/round-1/Product/Innate-product-guide.pdf`, generated from `tools/momo/product-guide.html` by `tools/momo/build_submission.sh`. This file is kept only as a draft.
-
 # Innate — Trial guide (≤ 1 A4 page, DRAFT)
+
+> **Archived.** Draft of the first-round MoMo guide, superseded on 27/11/2026. What was handed in is [`Innate-product-guide.pdf`](../../contests/momo-tech-contest/submission/round-1/Product/Innate-product-guide.pdf), built from `tools/momo/product-guide.html`.
 
 > **Not usable for submission yet:** the web demo URL and key (if needed) must be filled in. When done, export a 1-page A4 PDF (contest rules: it contains the **product link** and a **trial account**). Do not put secret keys in this file: the SDK key is already in the web build, and judges do not need to enter it.
 

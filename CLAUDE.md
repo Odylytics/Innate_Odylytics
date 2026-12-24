@@ -72,7 +72,7 @@ Older sets are still in old files: 77% and 17% are E29 at A 0.25 without gates (
 - Documents, code and comments in English. Text for wallet users, test data and the notes for the video and pitch teams stay in Vietnamese.
 - The product is **Innate** (earlier names: Nhịp, TIBOM). The Vietnamese word "nhịp" (rhythm) is ordinary language, not a brand. Do not use the phrase "HUMAN Security", a company name.
 - Identifiers that say `nhip` stay (`NHIP_*`, `nhip_attacker`, `nhip-api`, `nhip-db`, `nhip_*` in localStorage): renaming them breaks the live service. Rename only together with a redeploy, when asked.
-- The logo is the word "innate" alone, mint dot (`docs/brand/asset-pack/01 Logo/`, `tools/assets/lockup-*`, `Wordmark` in `web/src/landing/ui.tsx`). Never put the symbol beside it; the symbol alone is only for the app icon and favicon. `Brand-identity-kit.pdf` still shows the old logo.
+- The logo is the word "innate" alone, mint dot (`docs/brand/asset-pack/logo/`, `tools/assets/lockup-*`, `Wordmark` in `web/src/landing/ui.tsx`). Never put the symbol beside it; the symbol alone is only for the app icon and favicon. `docs/brand/identity-kit.pdf` still shows the old logo.
 - Slogan: "Your behaviour is your signature" / "Cách bạn chạm là chữ ký của bạn".
 
 ## Licences

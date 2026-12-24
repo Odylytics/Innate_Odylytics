@@ -22,7 +22,7 @@ contests/momo-tech-contest/submission/round-1/Document/Innate-source-code.zip
 contests/momo-tech-contest/submission/round-1/Slide/
 contests/momo-tech-contest/submission/final/old/
 contests/momo-tech-contest/notes/final-pitch-draft.md
-research/finetune/*.log
+research/finetune/**/*.log
 
 # desktop clutter
 .DS_Store

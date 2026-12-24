@@ -38,7 +38,7 @@
 | Place | Content |
 |---|---|
 | [`../contests/`](../contests/README.md) | Rules, submissions and notes of each contest |
-| [`brand/`](brand/) | Brand kit; use the files in `brand/asset-pack/`. `Brand-identity-kit.pdf` still shows the old logo |
+| [`brand/`](brand/) | Brand kit; use the files in `brand/asset-pack/`. `brand/identity-kit.pdf` still shows the old logo |
 | [`images/`](images/) | Pictures of the root README, made by `tools/readme/images.js` |
 | [`archive/`](archive/) | Superseded plans of November 2026, kept for the record. Do not quote them |
 | [`../CLAUDE.md`](../CLAUDE.md) | Working rules for contributors and AI assistants |

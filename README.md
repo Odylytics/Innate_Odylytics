@@ -86,7 +86,7 @@ A step starts only when the one before it has met its target. Before the first s
 |---|---|
 | [`backend/`](backend/README.md) | FastAPI service and the scoring core, `app/scoring/` |
 | [`web/`](web/README.md) | Website, demo wallet and the *Try it* phone app |
-| [`sdk/`](sdk/) | Recorder of typing on phone keyboards, and a page to test it |
+| [`sdk/`](sdk/README.md) | Recorder of typing on phone keyboards, and a page to test it |
 | [`attacker/`](attacker/README.md) | Bot simulator with four tactics, and a real attack over `adb` |
 | [`research/`](research/README.md) | Experiments E1 to E39: code, result tables, model training |
 | [`docs/`](docs/README.md) | Product, design and research notes, brand kit |

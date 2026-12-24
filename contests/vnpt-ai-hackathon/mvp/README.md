@@ -14,6 +14,10 @@ cd contests/vnpt-ai-hackathon/mvp && uv run python eval/run_assistant.py
 ```
 The flow (door, vault) is in [`../../../docs/product/flow.md`](../../../docs/product/flow.md). Open http://localhost:8100: customer on the left, staff on the right. Phone cameras need HTTPS when not on localhost.
 
+<img src="../../../docs/images/architecture.png" alt="The wallet app sends touch timing and context to the Innate core, which scores, applies the friction budget, picks one check and calls the VNPT AI services. The bank decides, fraud officers work through the cases, and their labels recalibrate the models" width="100%">
+
+The VNPT services on the right are simulated for now, and vnSocial is not built.
+
 ## What is real, what is not
 | Part | State |
 |---|---|

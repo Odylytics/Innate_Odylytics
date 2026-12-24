@@ -107,7 +107,7 @@ Cảnh 3 là máy bị điều khiển **ở két**. Hồ sơ có cảnh bot nh�
 - **Innate khóa tài khoản, hay AI tự giữ tiền.** Innate chỉ khuyến nghị.
 - Tên hay logo MoMo, giải thưởng cuộc thi khác, giao diện giống hệt ứng dụng của ai.
 - PIN thật, khuôn mặt hay số tài khoản thật của bất kỳ ai. Chỉ dùng PIN thử `159357`.
-- Logo: chỉ dùng chữ **innate** (`docs/brand/asset-pack/01 Logo/`), không ghép thêm biểu tượng.
+- Logo: chỉ dùng chữ **innate** (`docs/brand/asset-pack/logo/`), không ghép thêm biểu tượng.
 
 ## 7. Cái gì chạy thật, cái gì mô phỏng
 Để dòng chữ nhỏ **"Bản mẫu, dịch vụ VNPT được mô phỏng"** ở mọi cảnh có eKYC, SmartBot, SmartVoice hoặc OTP.

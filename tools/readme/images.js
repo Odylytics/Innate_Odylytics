@@ -7,7 +7,7 @@ const b64 = f => fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const FIGURES = { door: 'login-en', vault: 'flow-en', architecture: 'arch-en', roadmap: 'roadmap-en' };
 const W = 1200, H = 360;
 const font = (w, f) => `@font-face{font-family:M;src:url(data:font/ttf;base64,${b64('tools/fonts/' + f)});font-weight:${w}}`;
-// Background: the "in" gesture of the brand kit (docs/brand/asset-pack/08 Backgrounds), scaled up and cropped by the frame
+// Background: the "in" gesture of the brand kit (docs/brand/asset-pack/backgrounds), scaled up and cropped by the frame
 const GESTURE = 'M24 42V63C24 72 28.5 78 34 78C39.5 78 44 72 44 63V53C44 41 50.525 34 58.5 34C66.475 34 73 41 73 53V67C73 73.5 75.6 78 79.5 78';
 const banner = `<style>${font(400, 'Manrope-Regular.ttf')}${font(700, 'Manrope-Bold.ttf')}*{margin:0;box-sizing:border-box}body{width:${W}px;height:${H}px;font-family:M;background:transparent}
 .p{position:relative;width:${W}px;height:${H}px;border-radius:24px;overflow:hidden;background:#071A1C;color:#fff;padding:0 72px;display:flex;flex-direction:column;justify-content:center}
