@@ -8,7 +8,6 @@
 | [`submission/round-1/`](submission/round-1/) | First round: one-page product guide and the README handed in with the source code |
 | [`notes/`](notes/) | Original plan of 23/11, proposal text, pitch script, video script, notes for the slides |
 | [`rules/`](rules/) | Rules (summary and the original PDF), checklist, registration and questions |
-| [`assets/`](assets/) | Event logos and screenshots used in the slides |
 
 ## Which deck
 | File | Committed | Note |

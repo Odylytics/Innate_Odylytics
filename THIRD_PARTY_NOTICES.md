@@ -53,7 +53,7 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 | Sound | Generated in the browser with the Web Audio API (`web/src/sound.ts`), no audio files | n/a | |
 | Team photos (`tools/assets/team/`, `tools/vnpt/team/`) | Photos of the team members | All rights reserved by the people pictured; **not** covered by MIT | Final MoMo deck and the title panel of the VNPT proposal |
 | HCMUT and UTS logos (`tools/assets/hcmut.png`, `uts.png`) | The universities | Their trademarks; not covered by MIT | Shows the members' universities |
-| Event logos (`contests/momo-tech-contest/assets/event-logos/`): MoMo, Tech Contest, TechDay, AWS, G-AsiaPac, Noventiq | The event's organisers and sponsors | Trademarks of their owners; **not** covered by MIT | Only in the final MoMo deck (`Innate-slides-final-v2`). The product and the website use no MoMo logo or interface |
+| Event logos inside the final MoMo deck: MoMo, Tech Contest, TechDay, AWS, G-AsiaPac, Noventiq | The event's organisers and sponsors | Trademarks of their owners; **not** covered by MIT | Only in the final MoMo deck (`Innate-slides-final-v2`). The product and the website use no MoMo logo or interface |
 
 ## 4. AI tools
 
