@@ -23,7 +23,7 @@
 ## Notes when building the `.zip`
 
 - **Exclude**: `backend/.env.deploy-key` and all `.env*`, `*.db`, `.venv`, `__pycache__`, `.vercel`.
-- `papers/` are other people's copyrighted PDFs: do not put them in the zip, only list them in the README (DOIs are in [`../research/paper-report.md`](../research/paper-report.md)).
+- `papers/` are other people's copyrighted PDFs: do not put them in the zip, only list them in the README (DOIs are in [`../research/paper-report.md`](../../docs/research/paper-report.md)).
 - Branding: do not use the MoMo logo or name in the product, slides, or video.
 - Personal data must state the source and basis for use (the consent forms of the data collection participants).
 
@@ -44,9 +44,9 @@ Submitting a pre-existing product · people outside the team take part · sharin
 
 | Component | Status |
 |---|---|
-| Slides ≤ 10 pages | **Full version done** (English, team Odylytics): `submission/Slide/` (editable PPTX + PDF exported from PowerPoint + fonts; deleted 08/12, in git history; the final-round deck is `submission/Final/`). Source `tools/build_pptx.js`, built with `tools/build_submission.sh`. **Cannot be edited after submission** |
-| Video ≤ 3 minutes | Script exists ([`video-script.md`](../submission/video-script.md)); **not filmed yet** (demo URL exists: https://innate.odylytics.com) |
-| 1-page guide PDF | **Done**: `submission/Product/Innate-product-guide.pdf` (QR, link, demo PIN, images of the steps) |
-| Submission README | **English version done**, product description synced 01/12 (Try it page, sentence step-up, PIN reset): `docs/submission/README.submission.md` = `submission/Document/README.md` |
-| Source code zip | Built with `tools/build_submission.sh` → `submission/Document/Innate-source-code.zip` (not put into git) |
-| Proposal, presentation script + Q&A | [`proposal.md`](../submission/proposal.md), [`pitch-script.md`](../submission/pitch-script.md) (first-round table; the script is now the final-round one, synced with the final deck on 27/11/2026) |
+| Slides ≤ 10 pages | **Full version done** (English, team Odylytics): `momo-tech-contest/submission/Slide/` (editable PPTX + PDF exported from PowerPoint + fonts; deleted 08/12, in git history; the final-round deck is `momo-tech-contest/submission/Final/`). Source `tools/build_pptx.js`, built with `tools/build_submission.sh`. **Cannot be edited after submission** |
+| Video ≤ 3 minutes | Script exists ([`video-script.md`](../drafts/video-script.md)); **not filmed yet** (demo URL exists: https://innate.odylytics.com) |
+| 1-page guide PDF | **Done**: `momo-tech-contest/submission/Product/Innate-product-guide.pdf` (QR, link, demo PIN, images of the steps) |
+| Submission README | **English version done**, product description synced 01/12 (Try it page, sentence step-up, PIN reset): `momo-tech-contest/drafts/README.submission.md` = `momo-tech-contest/submission/Document/README.md` |
+| Source code zip | Built with `tools/build_submission.sh` → `momo-tech-contest/submission/Document/Innate-source-code.zip` (not put into git) |
+| Proposal, presentation script + Q&A | [`proposal.md`](../drafts/proposal.md), [`pitch-script.md`](../drafts/pitch-script.md) (first-round table; the script is now the final-round one, synced with the final deck on 27/11/2026) |

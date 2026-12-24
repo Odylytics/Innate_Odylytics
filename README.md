@@ -70,7 +70,7 @@ The owner signal is weaker than papers suggest: use it to trigger step-up, never
 | `web/` | Landing page, demo wallet, guided story, Try it phone app (one Vite app) |
 | `sdk/` | Phone text-input recorder and keyboard probe |
 | `research/` | Experiments E1-E35 with code and result tables |
-| `submission/`, `tools/` | Final-round deck (`submission/Final/`), first-round hand-in pack and build scripts |
+| `momo-tech-contest/`, `tools/` | Final-round deck (`momo-tech-contest/submission/Final/`), first-round hand-in pack and build scripts |
 | `dl/` | Research-only deep model (not in the product) |
 | `docs/` | Plans, positioning, research notes, brand kit |
 
@@ -87,7 +87,7 @@ cd .. && node --test sdk/innate-compose.test.js    # phone input SDK, 4 tests
 cd web && npm install && npm test && npm run dev   # website + demo wallet, 13 tests
 ```
 
-Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The hand-in pack in `submission/` is rebuilt with `tools/build_submission.sh`. The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.
+Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The hand-in pack in `momo-tech-contest/submission/` is rebuilt with `tools/build_submission.sh`. The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.
 
 ## Privacy
 

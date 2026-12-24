@@ -1,6 +1,6 @@
 # Third-party components, datasets and licences
 
-> Checked on **2026-11-25** (by reading the pages, READMEs and package metadata named in each row). Not legal advice. The contest requires every existing asset, open-source library, AI tool and data source to be declared; keep this file and `docs/submission/README.submission.md` §5 in step.
+> Checked on **2026-11-25** (by reading the pages, READMEs and package metadata named in each row). Not legal advice. The contest requires every existing asset, open-source library, AI tool and data source to be declared; keep this file and `momo-tech-contest/drafts/README.submission.md` §5 in step.
 > Licence of this repository: code and documents **MIT** (`LICENSE`); the StrokePIN-derived models and prior **CC BY-NC-SA 4.0** (`LICENSE-CC-BY-NC-SA-4.0`). Third-party components keep their own licences.
 
 ## 1. Datasets (research data is NOT shipped in the submission; only models derived from StrokePIN are)

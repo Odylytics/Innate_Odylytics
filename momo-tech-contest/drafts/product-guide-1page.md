@@ -1,4 +1,4 @@
-> **SUPERSEDED (27/11):** the official version is `submission/Product/Innate-product-guide.pdf`, generated from `tools/product-guide.html` by `tools/build_submission.sh`. This file is kept only as a draft.
+> **SUPERSEDED (27/11):** the official version is `momo-tech-contest/submission/Product/Innate-product-guide.pdf`, generated from `tools/product-guide.html` by `tools/build_submission.sh`. This file is kept only as a draft.
 
 # Innate — Trial guide (≤ 1 A4 page, DRAFT)
 

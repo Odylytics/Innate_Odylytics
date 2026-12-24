@@ -2,7 +2,7 @@
 # Rebuild the VNPT proposal: figures (Chromium via playwright), vi + en .docx, PDF (LibreOffice). Usage: tools/vnpt/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-OUT=submission/VNPT
+OUT=vnpt-ai-hackathon/submission
 FIG=$(mktemp -d)
 export NODE_PATH="${NODE_PATH:-$(npm root -g)}"
 node tools/vnpt/figures.js "$FIG"

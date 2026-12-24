@@ -3,7 +3,7 @@
 > **Innate** (bẩm sinh, "innate") — pitch story: [`pitch-story.md`](pitch-story.md).
 
 > Updated 24/11/2026. This document summarizes the idea, the state of the source code, and the results of checking the figures in the plan against the original papers in [`papers/`](../../papers/).
-> Full plan: [`innate-momo-tech-contest.md`](innate-momo-tech-contest.md). Paper synthesis: [`../research/paper-report.md`](../research/paper-report.md).
+> Full plan: [`innate-momo-tech-contest.md`](../../momo-tech-contest/innate-momo-tech-contest.md). Paper synthesis: [`../research/paper-report.md`](../research/paper-report.md).
 
 ## 1. Idea
 

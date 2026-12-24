@@ -1,6 +1,6 @@
 .vite/
 node_modules/
-submission/Document/Innate-source-code.zip
+momo-tech-contest/submission/Document/Innate-source-code.zip
 
 # training logs
 research/finetune/*.log
@@ -8,8 +8,8 @@ research/finetune/*.log
 # local files, not part of the project
 .DS_Store
 ~$*
-submission/Final/old/
-docs/submission/final-pitch-draft.md
+momo-tech-contest/submission/Final/old/
+momo-tech-contest/drafts/final-pitch-draft.md
 Brochure v2 /
 Innate_Brochure.zip
 papers/

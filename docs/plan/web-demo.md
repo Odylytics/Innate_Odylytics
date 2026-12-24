@@ -39,7 +39,7 @@ Findings:
 | 2 | Decide whether to turn on AI on the online API | team | **Update 26/11:** from now on the online version has the learned model (fixed with `lgbm_text.py`; `/health` reports true; check with `backend/scripts/check_online.py`). The Bảo step of the story was written for pure rules, so it must be re-run and the lines fixed (Bảo may get `hold` instead of `step_up`; the owner sometimes gets `step_up`) |
 | 3 | ~~Keep the 4-digit PIN~~ **6-digit PIN `159357` decided** (26/11): the demo wallet, story and docs all use 6 digits | web | A 4-digit PIN loses the learned owner model and lets more PIN-knowing impostors through (E28) |
 | 4 | Test on a real iPhone and a real laptop | team | Safari iOS supports Pointer Events; touch `width/height` on iOS not yet checked. Quick test over the LAN: run Vite with `--host` and the API with `--host 0.0.0.0`, open `http://<Mac IP>:5173` on the iPhone |
-| 5 | Write a "How to try it" guide on the landing + a 1-page PDF | `web/` + `docs/submission/` | Link, PIN `159357`, 3 steps |
+| 5 | Write a "How to try it" guide on the landing + a 1-page PDF | `web/` + `momo-tech-contest/drafts/` | Link, PIN `159357`, 3 steps |
 
 ## 4. Bringing the new transfer flow into the web (account number → bank → PIN)
 
