@@ -53,12 +53,12 @@ function cover(t) {
   return page(H, s);
 }
 
-// Page foot: both logos in one grey, standing on the same base line. Printed at 170/800 mm per px like the figures
-const FOOT = { w: 182, h: 32 };
+// Page foot: both logos in one grey, equally large and centred on one line as on the cover. Printed at 170/800 mm per px like the figures
+const FOOT = { w: 228, h: 32 };
 function footer() {
-  const grey = '#84908F', oh = 31, ih = 13.5, ow = oh * 900 / 273, iw = ih * 283.5 / 68.3, base = oh * .653;
+  const grey = '#84908F', oh = 31, ih = 24.5, ow = oh * 900 / 273, iw = ih * 283.5 / 68.3;
   const lockup = fs.readFileSync(path.join(__dirname, '../assets/lockup-ink.svg'), 'utf8').replace(/#071A1C|#63E6BE/g, grey);
-  return `<img class="a" style="left:0;top:${base - ih * .993}px;height:${ih}px;width:${iw}px" src="data:image/svg+xml;base64,${Buffer.from(lockup).toString('base64')}"><div class="a" style="left:${iw + 11}px;top:${base - 13}px;width:1px;height:15px;background:#C4CFCD"></div><img class="a" style="left:${iw + 23}px;top:0;height:${oh}px;width:${ow}px" src="${img('odylytics-grey.png')}">`;
+  return `<img class="a" style="left:0;top:${(oh - ih) / 2}px;height:${ih}px;width:${iw}px" src="data:image/svg+xml;base64,${Buffer.from(lockup).toString('base64')}"><div class="a" style="left:${iw + 11}px;top:${(oh - 19) / 2}px;width:1px;height:19px;background:#C4CFCD"></div><img class="a" style="left:${iw + 23}px;top:0;height:${oh}px;width:${ow}px" src="${img('odylytics-grey.png')}">`;
 }
 
 // What Innate reads: touch offset and PIN rhythm of two real people, same PIN (E39, StrokePIN)
@@ -216,9 +216,9 @@ function story(t) {
     ['device-mobile', t('Mở được máy', 'Phone unlocked'), t('Người khác thử ngày sinh của chủ, và đúng', 'Someone else tries his birthday, and it works')],
     ['wallet', t('Mở được ví', 'Wallet opened'), t('Mật khẩu ví cũng là ngày sinh đó', 'The wallet password is the same birthday')],
     ['money-wavy', t('Mất 31,73 triệu', '31.73 million lost'), t('Mười lần chuyển tiền trong 58 phút', 'Ten transfers in 58 minutes')]];
-  const g = `<path d="M20 20H620" stroke="${teal}" stroke-width="2"/><path d="M420 20H620" stroke="${RED}" stroke-width="2"/><path d="M0 136H800" stroke="${hair}" stroke-width="1.3"/>`;
-  let s = c.map(([i, a, b], j) => node(X[j], 0, i, j === 3 ? RED : teal, j === 3) + abs(X[j], 52, 188, 80, 'text-wrap:balance', `<b style="font-size:18px;line-height:24px;white-space:nowrap${j === 3 ? `;color:${RED}` : ''}">${a}</b><div style="${body2};margin-top:2px">${b}</div>`)).join('');
-  const it = (x, i, k, z, b) => abs(x, 150, 200, 28, `display:flex;align-items:center;gap:8px;font-size:15.5px;white-space:nowrap;color:${b ? k : ink}`, `${i ? ic(i, 22, k) : ''}${b ? `<b>${z}</b>` : z}`);
+  const g = `<path d="M100 20H700" stroke="${teal}" stroke-width="2"/><path d="M500 20H700" stroke="${RED}" stroke-width="2"/><path d="M0 136H800" stroke="${hair}" stroke-width="1.3"/>`;
+  let s = c.map(([i, a, b], j) => node(X[j] + 80, 0, i, j === 3 ? RED : teal, j === 3) + abs(X[j] + 6, 52, 188, 80, 'text-align:center;text-wrap:balance', `<b style="font-size:18px;line-height:24px;white-space:nowrap${j === 3 ? `;color:${RED}` : ''}">${a}</b><div style="${body2};margin-top:2px">${b}</div>`)).join('');
+  const it = (x, i, k, z, b) => abs(x, 150, 200, 28, `display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;white-space:nowrap;color:${b ? k : ink}`, `${i ? ic(i, 22, k) : ''}${b ? `<b>${z}</b>` : z}`);
   s += it(0, '', ink, `<b>${t('Ứng dụng nhìn thấy', 'What the app sees')}</b>`) + it(200, 'check-circle', '#1F8A5B', t('Đúng điện thoại', 'Right phone')) + it(400, 'check-circle', '#1F8A5B', t('Đúng mật khẩu', 'Right password')) + it(600, 'user-switch', RED, t('Còn ai đang nhập?', 'But who is typing?'), 1);
   return page(H, svg(H, g) + s);
 }
@@ -284,18 +284,18 @@ function market(t) {
 // One line, four stops; what must be true before going on stands under each
 function roadmap(t) {
   const H = 190, w = 200, c = [['eye', t('Chạy ngầm', 'Silent run'), t('Chấm điểm tại một ví, không can thiệp', 'Score sign-ins at one wallet, change nothing'), t('Tỷ lệ nghi nhầm sát với ngân sách', 'False suspicion stays close to the budget')],
-    ['lock-key', t('Ở cửa', 'The door'), t('Chép câu khi lần nhập PIN bị nghi', 'Copied sentence when the PIN entry is suspected'), t('Nghi được từ 70% người lạ ở ngân sách 15%', '70% of strangers suspected at a 15% budget')],
+    ['lock-key', t('Ở cửa', 'The door'), t('Chép câu khi lần nhập PIN bị nghi', 'Copied sentence when the PIN entry is suspected'), t('Nghi được từ 70% người lạ ở ngân sách 15%', '70% of strangers suspected at a 15% budget')],
     ['chats-circle', t('Ở két', 'The vault'), t('eKYC và SmartBot trước khi trừ tiền', 'eKYC and SmartBot before the money leaves'), t('Thêm 20 điểm % số người bị dẫn dắt dừng lại', '20 points more coached people stop')],
-    ['bank', t('Mở rộng', 'Expansion'), t('Bán kèm VNPT eKYC cho đơn vị khác', 'Sold with VNPT eKYC to other institutions'), t('Khách hàng gia hạn sau năm đầu', 'Clients renew after the first year')]];
-  const s = c.map(([i, a, b, f], j) => node(j * w, 0, i) + abs(j * w, 52, w - 16, 62, '', `<b style="font-size:17px;line-height:23px">${j + 1}. ${a}</b><div style="${body2}">${b}</div>`) + abs(j * w, 128, w - 16, 62, '', `<b style="color:${INK.green};font-size:14px;line-height:19px">${j < 3 ? t('Đi tiếp khi', 'Go on when') : t('Thành công khi', 'Success when')}</b><div style="${body2}">${f}</div>`)).join('');
-  return page(H, svg(H, line('M20 20H794') + `<path d="M0 120H800" stroke="${hair}" stroke-width="1.3"/>`) + s);
+    ['bank', t('Mở rộng', 'Expansion'), t('Bán kèm VNPT eKYC cho đơn vị khác', 'Sold with VNPT eKYC to other institutions'), t('Khách hàng gia hạn sau năm đầu', 'Clients renew after the first year')]];
+  const s = c.map(([i, a, b, f], j) => node(j * w + 80, 0, i) + abs(j * w + 4, 52, w - 8, 62, 'text-align:center;text-wrap:balance', `<b style="font-size:17px;line-height:23px">${j + 1}. ${a}</b><div style="${body2}">${b}</div>`) + abs(j * w + 4, 128, w - 8, 62, 'text-align:center;text-wrap:balance', `<b style="color:${INK.green};font-size:14px;line-height:19px">${j < 3 ? t('Đi tiếp khi', 'Go on when') : t('Thành công khi', 'Success when')}</b><div style="${body2}">${f}</div>`)).join('');
+  return page(H, svg(H, line('M100 20H794') + `<path d="M0 120H800" stroke="${hair}" stroke-width="1.3"/>`) + s);
 }
 
 // Five days on a calendar strip; the two days with real people are shaded
 function plan(t) {
   const H = 134, w = 160, c = [['29/12', t('Nối eKYC', 'Connect eKYC'), t('Nhận khóa API, thử với ảnh thật của đội', 'Get the keys, test with our own photos')], ['30/12', t('Nối SmartBot', 'Add SmartBot'), t('Hội thoại, trợ lý; phỏng vấn đầu tiên', 'Dialogue, assistant; first interviews')], ['31/12', t('Thử buổi 1', 'Test day 1'), t('Nhập mẫu và đóng vai', 'Enrol and play the roles')], ['01/01', t('Thử buổi 2', 'Test day 2'), t('Nhập lại cùng máy, chỉnh lại ngưỡng', 'Same phone again, recalibrate')], ['02/01', t('Nộp bài', 'Hand in'), t('Mô tả Việt và Anh, kiểm tra bản demo', 'Two languages, final demo check')]];
-  const g = `<rect x="${2 * w}" y="0" width="${2 * w - 6}" height="${H}" rx="8" fill="#E4F3EC"/><path d="M0 44H800" stroke="${teal}" stroke-width="2"/>` + c.map((_, i) => `<circle cx="${i * w + 18}" cy="44" r="5.5" fill="#fff" stroke="${teal}" stroke-width="2.4"/>`).join('');
-  return page(H, svg(H, g) + c.map(([d, a, b], i) => abs(i * w + 12, 7, 140, 28, `font-size:19px;line-height:28px;color:${teal}`, `<b>${d}</b>`) + abs(i * w + 12, 58, 142, 90, '', `<b style="font-size:16px;line-height:22px;white-space:nowrap">${a}</b><div style="${body2}">${b}</div>`)).join(''));
+  const g = `<rect x="${2 * w + 2}" y="0" width="${2 * w - 4}" height="${H}" rx="8" fill="#E4F3EC"/><path d="M0 44H800" stroke="${teal}" stroke-width="2"/>` + c.map((_, i) => `<circle cx="${i * w + 80}" cy="44" r="5.5" fill="#fff" stroke="${teal}" stroke-width="2.4"/>`).join('');
+  return page(H, svg(H, g) + c.map(([d, a, b], i) => abs(i * w + 7, 7, 146, 28, `text-align:center;font-size:19px;line-height:28px;color:${teal}`, `<b>${d}</b>`) + abs(i * w + 7, 58, 146, 90, 'text-align:center;text-wrap:balance', `<b style="font-size:16px;line-height:22px;white-space:nowrap">${a}</b><div style="${body2}">${b}</div>`)).join(''));
 }
 
 // The four demonstration scenes: the password is right every time, the rest differs
