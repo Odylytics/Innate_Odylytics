@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react'
 import { LangContext } from './i18n'
-import { AppIcon, Wordmark } from './landing/ui'
+import { Wordmark } from './landing/ui'
 import './try.css'
 
 // Start (#/start): what a phone sees on the bare site address. Two ways in: the Overview (#/, the page a laptop gets) and its demo,
@@ -17,7 +17,7 @@ export default function Chooser() {
     <div className="try try-page try-choose">
       <header className="try-bar">
         {/* the logo is the home button: it opens the About Innate page (the landing) */}
-        <a className="try-brand" href="#/" aria-label={tx('Overview', 'Tổng quan')}><AppIcon size={30} /><Wordmark height={18} /></a>
+        <a className="try-brand" href="#/" aria-label={tx('Overview', 'Tổng quan')}><Wordmark height={26} /></a>
         <span className="try-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
           {(['vi', 'en'] as const).map((k) => (
             <button key={k} type="button" aria-pressed={lang === k} onClick={() => setLang(k)}>{k.toUpperCase()}</button>

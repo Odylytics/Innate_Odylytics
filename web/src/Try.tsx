@@ -767,7 +767,7 @@ function AppBar() {
   return (
     <header className="try-bar">
       {/* the logo is the home button: it opens the Overview page (the landing) */}
-      <a className="try-brand" href="#/" aria-label={tx('Overview', 'Tổng quan')}><AppIcon size={30} /><Wordmark height={18} /></a>
+      <a className="try-brand" href="#/" aria-label={tx('Overview', 'Tổng quan')}><Wordmark height={26} /></a>
       <span className="try-bar-right">
         <span className="try-lang" role="group" aria-label={tx('Language', 'Ngôn ngữ')}>
           {(['vi', 'en'] as const).map((k) => (

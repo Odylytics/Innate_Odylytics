@@ -13,6 +13,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).
 - Vietnamese word "nhịp" (rhythm: "nhịp PIN", "nhịp gõ", "đăng ký nhịp") is NOT a brand; keep it where it means rhythm.
+- Logo (user decision, 24/12/2026): only "innate" with the "in" gesture as its first two letters, mint dot (`docs/brand/asset-pack/01 Logo/`, `tools/assets/lockup-{ink,dark}`, `Wordmark` in `web/src/landing/ui.tsx`). Do not put the symbol next to it; the symbol alone is only for the app icon and favicon. `docs/brand/Brand-identity-kit.pdf` still shows the old logo.
 - Technical identifiers still say `nhip` on purpose, to avoid breaking the live deploy: env vars `NHIP_*`, Python package `nhip_attacker`, Vercel project `nhip-api` / URL `nhip-api-taupe.vercel.app`, Neon DB `nhip-db`, localStorage keys `nhip_*`. Rename them together with a redeploy (and a new URL for the submission PDF) if/when wanted.
 
 ## Status 27/11/2026 (hand-in pack, deck, fine-tune)
@@ -33,7 +34,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Touch contact size is a DEVICE cue (E37), never an owner claim.
 
 ## Status 30/11/2026
-- Team on the cover and READMEs: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran (two members share the name; confirmed by the user, do not change). Tests (08/12): backend 89 (incl. 8 two-gate tests), attacker 8, SDK 4, web 13 = 114 (the final deck says 114; the unit tests must be run from `backend/`, not from the repo root, or `test_sdk_key_has_no_public_default_outside_local` fails on its import path). `momo-tech-contest/drafts/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
+- Team Odylytics: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran, Son T. Nguyen (two members share the name; confirmed by the user, do not change). Son T. Nguyen joined on 24/12/2026: list them in VNPT material and the root README, not in the MoMo contest files (three members). Tests (08/12): backend 89 (incl. 8 two-gate tests), attacker 8, SDK 4, web 13 = 114 (the final deck says 114; the unit tests must be run from `backend/`, not from the repo root, or `test_sdk_key_has_no_public_default_outside_local` fails on its import path). `momo-tech-contest/drafts/pitch-script.md` is synced with the 30/11 deck order; `video-script.md` follows the phone app (`#/try`). Still open: video not recorded, phone-app screenshots for the Product slide, real consented data.
 
 ## Scope (24/11/2026)
 - Focus is the AI core (`backend/app/scoring/`, `attacker/`). This repo holds the API (`backend/`), the AI research, the bot simulator and the website `web/` (landing page + web demo wallet + guided story, one Vite app; see `web/README.md`); a mobile demo app is to come. The standalone `Innate_website` repo is superseded by `web/` (26/11/2026). Do NOT work on the `nhip-api` deploy unless asked. Code stays in the repo.

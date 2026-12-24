@@ -1,23 +1,15 @@
-"""Generates the brand SVG fragments (main lockup, symbol, gesture stroke) from web/public/brand/*.svg. Does not redraw the logo."""
+"""Generates the brand SVG fragments (symbol, gesture stroke) from web/public/brand/*.svg. Does not redraw the logo."""
 import re, sys
 from pathlib import Path
 B = Path(__file__).parents[2] / "web/public/brand"
-mark, word = (B / "mark.svg").read_text(), (B / "wordmark.svg").read_text()
+mark = (B / "mark.svg").read_text()
 stroke_m = re.search(r'<path id="Gesture stroke" d="([^"]+)"', mark).group(1)
 dot_m = re.search(r'<path id="Dot" d="([^"]+)"', mark).group(1)
-letters = re.search(r'<path id="innate letters" d="([^"]+)"', word).group(1)
-idot = re.search(r'<path id="i dot" d="([^"]+)"', word).group(1)
 
 def symbol(c, dot, h=None):
     s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40.56 40.5" fill="none" overflow="visible"{f" height=\"{h}\"" if h else ""}>'
          f'<path d="{stroke_m}" stroke="{c}" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/><path d="{dot_m}" fill="{dot}"/></svg>')
     return s
-
-def lockup(c, dot, h):
-    """Primary lockup: symbol + wordmark on one baseline."""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228.17 43.73" fill="none" height="{h}" overflow="visible">'
-            f'<g transform="translate(0 3.23)"><path d="{stroke_m}" stroke="{c}" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/><path d="{dot_m}" fill="{dot}"/></g>'
-            f'<g transform="translate(54.56 0)"><path d="{letters}" stroke="{c}" stroke-width="6.49324" stroke-linecap="round" stroke-linejoin="round"/><path d="{idot}" fill="{dot}"/></g></svg>')
 
 def gesture(c, op):
     """Supergraphic: the gesture stroke scaled up and cropped by the frame."""

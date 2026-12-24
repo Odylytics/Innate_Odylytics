@@ -20,7 +20,7 @@
 1. **Human or machine?** (accessibility-service malware, `adb`, scripts)
 2. **If human, the account owner?** (someone who watched the PIN)
 
-It is a **risk signal**: it recommends `allow | step_up | hold` with a plain reason and never replaces the PIN, OTP or face check. The wallet decides what to do. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+It is a **risk signal**: it recommends `allow | step_up | hold` with a plain reason and never replaces the PIN, OTP or face check. The wallet decides what to do. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran, Son T. Nguyen) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
 
 ## Try it
 
