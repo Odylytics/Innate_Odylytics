@@ -31,7 +31,7 @@ We did not find a field trial that measures questions to a coached bank customer
 | VietAntiScamCall, Vietnamese scam calls written by a language model | None stated | Looked at only. Nothing copied, trained on or shipped. Ask the author before any use |
 | [Data_voice_AI_human_scam](https://huggingface.co/datasets/vietkemmai/Data_voice_AI_human_scam), Vietnamese voice | Research only, per a search summary | Not downloaded |
 
-## New results (24/12, for questions, not yet in the proposal)
+## New results (24/12, E37 and E38 are in section 5 of the proposal; more detail here)
 - **E37:** contact size looks like a great owner signal when the stranger uses another phone (EER 0.12) and is worthless on the same phone (0.39). We had already removed it from the learned owner model. With the features we keep: 0.31 and 0.34.
 - **E37:** an owner model trained only on commercially usable data does not beat the untrained distance on real PINs (EER 0.162 against 0.159), and is worse than the StrokePIN model (0.135). So the licence problem is **not** solved by this data: ask the StrokePIN authors, or collect our own.
 - **E38:** comparing an entry with the enrolment entries lifts detection of simulated template-aware bots from 17% to 72%, and on attack types not seen in training from 12-17% to 51-100%. Price: owners wrongly flagged 7% against 5%. Simulated attackers only, not in the product.
