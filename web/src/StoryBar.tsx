@@ -5,6 +5,7 @@ import { useT } from './i18n'
 import { play } from './sound'
 import { STORIES, castOf, persona, stepsOf, type PersonaId, type StoryCase, type StoryStep } from './story'
 
+const START_SUB = { remote: 'startRemoteSub', stolen: 'startStolenSub', coached: 'startCoachedSub' } as const
 const READ = 3.5 // seconds a decision stays on screen after the wallet's action ends
 
 const firstStepOf = (steps: StoryStep[], id: PersonaId) => {
@@ -192,7 +193,7 @@ export function StoryStart({ storyCase, onStart, onClose }: { storyCase: StoryCa
         </button>
         <span className="chip sim"><T k="fictional" /></span>
         <h2 id="start-title">{STORIES[storyCase].title[lang]}</h2>
-        <p className="muted"><T k={storyCase === 'remote' ? 'startRemoteSub' : 'startStolenSub'} /></p>
+        <p className="muted"><T k={START_SUB[storyCase]} /></p>
         <ul className="start-cast">
           {castOf(storyCase).map((p) => (
             <li key={p.id}><Avatar p={p} size={44} /><span><b>{p.name}</b><span>{p.role[lang]}</span></span></li>

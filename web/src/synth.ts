@@ -60,13 +60,12 @@ export function botSession(userId: string, pin: string, layout: Layout, t0 = 300
 }
 
 /**
- * Adds a bank-account step after the PIN (the transfer step). 'set_text': malware writes the whole number into the field at once
+ * Adds a bank-account step before the PIN (the PIN confirms the transfer). 'set_text': malware writes the whole number into the field at once
  * (Accessibility ACTION_SET_TEXT, plus the amount), no key events. 'typed': a person presses each digit.
  * Only times, kinds and counts are sent, never the digits. Returns the per-digit gaps so the wallet can replay them.
  */
 export function withAccount(s: SessionIn, mode: 'set_text' | 'typed', digits: number, g?: Rng): { session: SessionIn; typing?: number[] } {
-  // PIN first (unlock, as in the wallet), then the transfer step: the account is typed or filled after the last PIN tap
-  const start = Math.max(...s.pin_taps.map((tp) => tp.t_up)) + 800
+  const start = 800
   let typing: number[] | undefined
   const events: FieldEvent[] = []
   if (mode === 'set_text') {
@@ -78,5 +77,9 @@ export function withAccount(s: SessionIn, mode: 'set_text' | 'typed', digits: nu
   }
   const fields: TextField[] = [{ name: 'recipient', events }]
   if (mode === 'set_text') fields.push({ name: 'amount', events: [{ t: start + 40, kind: 'set_text', n: 8 }] })
-  return { session: { ...s, fields }, typing }
+  // the account first, then the PIN: every PIN time moves later by the same amount, so the rhythm does not change
+  const shift = r1(Math.max(...events.map((e) => e.t)) + 900)
+  const pin_taps = s.pin_taps.map((tp) => ({ ...tp, t_down: r1(tp.t_down + shift), t_up: r1(tp.t_up + shift) }))
+  const screens = s.screens?.map((x) => (x.name === 'pin' ? { ...x, t_enter: x.t_enter + shift, t_first_touch: x.t_first_touch == null ? x.t_first_touch : x.t_first_touch + shift } : x))
+  return { session: { ...s, pin_taps, screens, fields }, typing }
 }

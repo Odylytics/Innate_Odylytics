@@ -35,9 +35,11 @@ describe('reason texts', () => {
     expect(reasonText('tap_exact_center', 'en')).toBe('Taps hit the exact key centre')
     expect(reasonText('something_new', 'vi')).toBe('something_new')
   })
-  it('the account step comes after the PIN (unlock first, transfer second)', () => {
-    const { session } = withAccount(humanSession('u', '159357', layout, OWNER, rng(7)), 'typed', 14, rng(8))
-    const pinEnd = Math.max(...session.pin_taps.map((t) => t.t_up))
-    expect(Math.min(...session.fields![0].events.map((e) => e.t))).toBeGreaterThan(pinEnd)
+  it('the account step comes before the PIN and leaves the PIN rhythm unchanged', () => {
+    const plain = humanSession('u', '159357', layout, OWNER, rng(7))
+    const { session } = withAccount(plain, 'typed', 14, rng(8))
+    expect(Math.max(...session.fields![0].events.map((e) => e.t))).toBeLessThan(session.pin_taps[0].t_down)
+    const holds = (s: typeof plain) => s.pin_taps.map((t) => Math.round(t.t_up - t.t_down))
+    expect(holds(session)).toEqual(holds(plain))
   })
 })

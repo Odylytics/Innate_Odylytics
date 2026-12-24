@@ -69,8 +69,8 @@ function Site() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1522' : '#EEF4FA')
   }, [theme])
-  const sv = new URLSearchParams(query ?? '').get('story') // 1 = remote (old links), remote, stolen
-  const storyCase: StoryCase | null = sv === 'stolen' ? 'stolen' : sv === '1' || sv === 'remote' ? 'remote' : null
+  const sv = new URLSearchParams(query ?? '').get('story') // 1 = remote (old links), remote, stolen, coached
+  const storyCase: StoryCase | null = sv === 'stolen' || sv === 'coached' ? sv : sv === '1' || sv === 'remote' ? 'remote' : null
   const choose = new URLSearchParams(query ?? '').get('choose') === '1'
 
   useEffect(() => {

@@ -969,7 +969,7 @@ select:disabled { cursor: not-allowed; opacity: 0.6; }
 [data-theme='light'] .choose-title { color: var(--navy); }
 [data-theme='light'] .choose { background: rgba(226, 236, 246, 0.93); }
 /* one column per case (two cases since the remote/stolen split): an empty third column pushed the pair off centre */
-.choose-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: var(--gap); justify-content: center; }
+.choose-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: var(--gap); justify-content: center; }
 .choose-tile {
   position: relative; display: flex; flex-direction: column; gap: 8px; padding: 28px; min-height: 200px; justify-content: flex-start;
   text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong);

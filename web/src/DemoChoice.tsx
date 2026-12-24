@@ -1,8 +1,8 @@
 import { T } from './ui'
 import { unlock } from './sound'
 
-// Start of the demo (#/demo?choose=1): the sample-case workspace sits dimmed behind two options.
-// Two cases (remote hijack, stolen phone); the case's start card then asks: play automatically or step through it yourself.
+// Start of the demo (#/demo?choose=1): the sample-case workspace sits dimmed behind the options.
+// Three cases (remote hijack, stolen phone, owner on a scam call); the case's start card then asks: play automatically or step through it yourself.
 export default function DemoChoice() {
   return (
     <section className="choose" role="dialog" aria-modal="true" aria-labelledby="choose-title">
@@ -16,6 +16,11 @@ export default function DemoChoice() {
       <a className="choose-tile" href="#/demo?story=stolen" onClick={unlock}>
         <b><T k="choiceStolen" /></b>
         <span className="choose-sub"><T k="choiceStolenSub" /></span>
+        <span className="choose-go" aria-hidden="true">▶</span>
+      </a>
+      <a className="choose-tile" href="#/demo?story=coached" onClick={unlock}>
+        <b><T k="choiceCoached" /></b>
+        <span className="choose-sub"><T k="choiceCoachedSub" /></span>
         <span className="choose-go" aria-hidden="true">▶</span>
       </a>
       </div>
