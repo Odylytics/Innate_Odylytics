@@ -34,7 +34,7 @@ const img = f => `data:image/${f.endsWith('svg') ? 'svg+xml' : 'png'};base64,${f
 // Title panel. Members: [photo in tools/vnpt/team or null for initials, name, role vi, role en]; the first three roles are those of the MoMo final deck
 const TEAM = [['quan-a', 'Quan M. Nguyen (1)', 'Kỹ sư AI', 'AI Engineer'], ['quan-b', 'Quan M. Nguyen (2)', 'Digital Marketing', 'Digital Marketing'], ['nghia', 'Nghia T. Tran', 'Kỹ sư Fullstack', 'Fullstack Engineer'], [null, 'Son T. Nguyen', 'Thành viên', 'Team member']];
 function cover(t) {
-  const H = 330, pale = '#B9CFCB', rule = '#2C5452', m = 16, x0 = m + 30, wd = W - 2 * x0; const at = (y, h, o, x) => `<div class="a" style="left:${x0}px;top:${y}px;width:${wd}px;height:${h}px;${o}">${x}</div>`;
+  const H = 330, pale = '#B9CFCB', rule = '#2C5452', m = 0, x0 = 34, wd = W - 2 * x0; const at = (y, h, o, x) => `<div class="a" style="left:${x0}px;top:${y}px;width:${wd}px;height:${h}px;${o}">${x}</div>`;
   const sep = `<div style="width:1px;height:26px;background:${rule}"></div>`, logo = (f, h) => `<img src="${img(f)}" style="height:${h}px;display:block">`;
   let s = `<div class="a" style="inset:0 ${m}px;background:${ink};border-radius:16px"></div>`;
   s += at(28, 34, 'display:flex;align-items:center;gap:22px', logo('../assets/lockup-dark.svg', 29) + sep + logo('odylytics-dark.png', 34) + sep + logo('vnpt-ai-white.svg', 31));
