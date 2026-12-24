@@ -55,7 +55,6 @@ VNPT Money gộp ví VNPT Pay và tài khoản Mobile Money trong một ứng d�
 \textbf{Điều kiện tích hợp.} VNPT-Media nhúng SDK vào bàn phím số của ứng dụng và gọi API trước bước trừ tiền. Mô hình chỉ cần khoảng thời gian và độ lệch so với tâm phím, không cần biết phím nào được nhấn, nên \textbf{mật khẩu không phải rời khỏi ứng dụng}. Khuyến nghị tạm giữ cũng có sẵn chỗ đứng: điều khoản ví cho phép VNPT-Media tạm dừng giao dịch đáng ngờ \cite{vnptterms}. Phần thu dữ liệu chạm đã chạy trên web; SDK cho Android và iOS là việc đầu tiên khi thí điểm. Với khách xác nhận bằng vân tay, Innate dựa vào bối cảnh giao dịch và chỉ cần nhập PIN khi gửi tới người nhận mới.
 
 \begin{table}[tb]
-\caption{Hành trình của khách VNPT Money, trước và sau khi có Innate.}\label{t:vnptmoney}
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Bước của khách} & \headcell{Khi chưa có Innate} & \headcell{Khi có Innate} \\
 \textbf{Dùng ví hằng ngày} & PIN chỉ cho kết quả đúng hoặc sai & Khi khách đồng ý, 3–5 lần nhập PIN đầu tiên tạo thành mẫu hành vi \\ \hline
@@ -63,6 +62,7 @@ VNPT Money gộp ví VNPT Pay và tài khoản Mobile Money trong một ứng d�
 \textbf{Có dấu hiệu lạ} & Khuôn mặt nếu vượt ngưỡng tiền & eKYC khi nghi người khác, SmartBot khi nghi bị dẫn dắt, tạm giữ khi là máy; áp dụng ở mọi mức tiền \\ \hline
 \textbf{Sau giao dịch} & Khách tự phát hiện và trình báo & Hồ sơ có nguyên nhân và bằng chứng cho nhân viên; kết luận giúp hiệu chỉnh mô hình \\
 \end{ktable}
+\caption{Hành trình của khách VNPT Money, trước và sau khi có Innate.}\label{t:vnptmoney}
 \end{table}
 
 \subsection{Mỗi nguyên nhân, một cách kiểm tra}
@@ -100,13 +100,13 @@ Hiện nay, khối rủi ro chọn một ngưỡng điểm rồi mới biết ba
 Lấy ví dụ một ví có 10 triệu giao dịch mỗi tháng, trong đó 20\% gửi tới người nhận mới và một phần năm số này có giá trị lớn. Với ngân sách 5\% cho giao dịch thường và 15\% cho giao dịch lớn, số lượt làm phiền khách thật giảm 84\% (Bảng~\ref{t:impact}). Đổi lại, số người lạ bị chặn ít đi, và ngân hàng là bên chọn điểm cân bằng. Các tỷ lệ lấy từ thử nghiệm ở Mục~\ref{s:results}; cơ cấu giao dịch là giả định, và chưa tính lượt hỏi vì nghi khách bị dẫn dắt.
 
 \begin{table}[tb]
-\caption{Tác động dự kiến với một ví có 10 triệu giao dịch mỗi tháng (cơ cấu giao dịch giả định).}\label{t:impact}
 \begin{ktable}{L{0.4600}L{0.2700}L{0.2700}}
 \rowcolor{teal}\headcell{Chỉ số} & \headcell{Một ngưỡng chung} & \headcell{Innate theo ngân sách} \\
 Giao dịch hợp lệ bị hỏi mỗi tháng & 900.000 & \textbf{140.000} \\ \hline
 Người lạ biết PIN bị chặn lại, giao dịch thường & 96\% & 48\% \\ \hline
 Người lạ biết PIN bị chặn lại, giao dịch lớn & 96\% & 73\% \\
 \end{ktable}
+\caption{Tác động dự kiến với một ví có 10 triệu giao dịch mỗi tháng (cơ cấu giao dịch giả định).}\label{t:impact}
 \end{table}
 
 \subsection{Quy mô thị trường và cách tiếp cận}
@@ -124,9 +124,8 @@ Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng
 Dự án mã nguồn công khai gần nhất là FIDES \cite{fides}, cũng kết hợp VNPT eKYC và SmartBot. Theo tài liệu của dự án, mọi trường hợp đáng ngờ đều đi qua cùng một bước camera và giọng nói; dự án không nhận diện chủ qua nhịp gõ và không giới hạn số lần làm phiền.
 
 \begin{table}[tb]
-\caption{Tính năng cốt lõi theo tài liệu công khai, tháng 12/2026 \cite{visa}–\cite{fides}. Cột Innate là phạm vi thiết kế của MVP; phần đã chạy ở Bảng~\ref{t:mvp}.}\label{t:compare}
 \begin{compare}
-\rowcolor{teal}\cellcolor{teal}\headcell{Tính năng cốt lõi} & \cellcolor{ink}\headcell{Innate} & \headcell{BioCatch} & \headcell{Feedzai} & \headcell{Threat Fabric} & \headcell{FIDES} & \headcell{Chỉ eKYC} \\ \hline
+\rowcolor{rivalhead}\multicolumn{1}{c|}{\cellcolor{rivalhead}\headcell{Tính năng cốt lõi}} & \cellcolor{ok}\headcell{Innate} & \headcell{BioCatch} & \headcell{Feedzai} & \headcell{Threat Fabric} & \headcell{FIDES} & \headcell{Chỉ eKYC} \\ \hline
 1. Nhận ra chủ qua hành vi & \Yes{Có} & \Yes{Có} & \Yes{Có} & \Yes{Có} & \No{Chưa thấy} & \No{Chưa thấy} \\ \hline
 2. Bot, điều khiển từ xa & \Yes{Có} & \Yes{Có} & \Yes{Có} & \Yes{Có} & \Part{Một phần} & \No{Chưa thấy} \\ \hline
 3. Dấu hiệu bị dẫn dắt & \Part{Một phần} & \Yes{Có} & \Yes{Có} & \Yes{Có} & \Yes{Có} & \No{Chưa thấy} \\ \hline
@@ -138,6 +137,7 @@ Dự án mã nguồn công khai gần nhất là FIDES \cite{fides}, cũng kết
 \textbf{9. Ngân sách làm phiền} & \Yes{Có} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} \\ \hline
 \textbf{10. Cách gõ dấu tiếng Việt} & \Part{Một phần} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} & \No{Chưa thấy} \\
 \end{compare}
+\caption{Tính năng cốt lõi theo tài liệu công khai, tháng 12/2026 \cite{visa}–\cite{fides}. Cột Innate là phạm vi thiết kế của MVP; phần đã chạy ở Bảng~\ref{t:mvp}.}\label{t:compare}
 \end{table}
 
 Innate phối hợp với các hệ thống này thay vì thay thế chúng. Innate có thể nhận điểm của BioCatch như một tín hiệu bổ sung, rồi đảm nhận phần xác minh, hội thoại tiếng Việt và hồ sơ. Chúng tôi cũng học từ BioCatch cách xem sự do dự hay cuộc gọi đang diễn ra là dấu hiệu bị dẫn dắt \cite{biocatch}.
@@ -154,7 +154,6 @@ Một luật cố định như “trên 10 triệu thì hỏi khuôn mặt” kh
 Innate xử lý theo ba bước (Hình~\ref{f:method}). Trước hết, hai mô hình cây tăng cường gradient trả lời hai câu hỏi: đây là người hay máy, và người đó có phải chủ tài khoản không; mô hình thứ hai so phiên hiện tại với ba đến năm lần nhập mẫu. Điểm của hai mô hình được kết hợp với kết quả phát hiện phát lại và bối cảnh giao dịch thành một giá trị rủi ro. Sau đó, phương pháp hiệu chỉnh split conformal \cite{crc} đặt ngưỡng tại một phân vị rủi ro của khách thật, riêng cho từng nhóm giao dịch; đây là cách một ngân sách làm phiền trở thành con số cụ thể. Bước cuối, nơi xác định nguyên nhân và có thể giữ tiền, dùng luật tường minh vì quyết định như vậy phải giải thích được. AI tạo sinh chỉ trò chuyện, tóm tắt và tra cứu quy trình. Bảng~\ref{t:tech} nêu lý do chọn và giới hạn của từng công nghệ.
 
 \begin{table}[tb]
-\caption{Công nghệ sử dụng, lý do chọn và cách xử lý giới hạn.}\label{t:tech}
 \begin{ktable}{L{0.1900}L{0.4500}L{0.3600}}
 \rowcolor{teal}\headcell{Công nghệ} & \headcell{Vai trò và lý do chọn} & \headcell{Giới hạn và cách xử lý} \\
 \textbf{Người hay máy} (LightGBM) & Học độ đều của nhịp và vị trí chạm; nhẹ, nhanh, nêu được lý do & Bỏ sót nhiều bot biết mẫu của nạn nhân; bù bằng bối cảnh và eKYC \\ \hline
@@ -166,6 +165,7 @@ Innate xử lý theo ba bước (Hình~\ref{f:method}). Trước hết, hai mô 
 \textbf{VNPT SmartVoice} & Đọc câu hỏi thành tiếng cho người khó đọc chữ nhỏ & Kẻ lừa đảo có thể nghe thấy; chỉ đọc khi khách yêu cầu \\ \hline
 \textbf{VNPT vnSocial} (mở rộng) & Theo dõi chủ đề nổi để cập nhật kịch bản lừa đảo & Nhân viên duyệt từng kịch bản trước khi dùng \\
 \end{ktable}
+\caption{Công nghệ sử dụng, lý do chọn và cách xử lý giới hạn.}\label{t:tech}
 \end{table}
 
 Các dịch vụ khác của ban tổ chức không nằm trong MVP vì không trực tiếp giải quyết ba nguyên nhân trên.
@@ -194,7 +194,6 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 Chúng tôi chưa tìm thấy nghiên cứu bình duyệt nào nhận diện nạn nhân bị dẫn dắt qua thao tác chạm khi chuyển tiền, cũng như nghiên cứu nào xem nhịp gõ Telex hoặc VNI là một đặc trưng sinh trắc. Đó là cơ hội của đội. Với hội thoại, một nghiên cứu cho thấy mô hình ngôn ngữ dùng đơn lẻ bỏ sót 5,5\% và báo nhầm 6,7\% \cite{adnan}, nên Innate xem câu trả lời cùng với bằng chứng từ giao dịch. Ở Vòng 2, đội sẽ thu một bộ dữ liệu đóng vai nhỏ, có sự đồng thuận, và trả lời năm câu hỏi ở Bảng~\ref{t:targets}.
 
 \begin{table}[tb]
-\caption{Kế hoạch đánh giá và mục tiêu Vòng 2.}\label{t:targets}
 \begin{ktable}{L{0.2700}L{0.4100}L{0.3200}}
 \rowcolor{teal}\headcell{Câu hỏi} & \headcell{Cách đo} & \headcell{Mục tiêu} \\
 Có giữ đúng ngân sách không? & 10–15 người Việt, nhập mẫu và kiểm tra ở các ngày khác nhau & Tỷ lệ bị hỏi gần với ngân sách, kèm khoảng tin cậy \\ \hline
@@ -203,6 +202,7 @@ Hội thoại có giúp không? & Đóng vai cuộc gọi giả công an, một 
 Trợ lý có đáng tin không? & 50 câu hỏi về quy trình mẫu, hai người chấm độc lập & Ít nhất 90\% đúng, có dẫn nguồn \\ \hline
 Có đủ nhanh không? & Đo qua mạng, không tính lúc khách trả lời & 95\% lượt chấm dưới 300 mili giây \\
 \end{ktable}
+\caption{Kế hoạch đánh giá và mục tiêu Vòng 2.}\label{t:targets}
 \end{table}
 
 \section{Kiến trúc và phạm vi MVP}\label{s:arch}
@@ -220,7 +220,6 @@ Giao dịch bị giữ được chuyển tới nhân viên để xem hồ sơ, l
 API chấm điểm đã hoạt động trực tuyến, và bản mẫu nội bộ đã chạy trọn luồng với các dịch vụ VNPT được mô phỏng, do đội chưa có khóa truy cập. Bảng~\ref{t:mvp} liệt kê phần sẽ hoàn thành ở Vòng 2. Buổi trình diễn gồm bốn cảnh trên một ví mô phỏng: chủ tài khoản chuyển tiền mà không bị hỏi; một người khác biết PIN bị yêu cầu kiểm tra khuôn mặt và không vượt qua; một bot bị tạm giữ; và một tình nguyện viên đóng vai nạn nhân trả lời theo lời dặn, được hỏi thêm một câu rồi chuyển cho nhân viên.
 
 \begin{table}[tb]
-\caption{Hiện trạng từng thành phần và kết quả ở Vòng 2.}\label{t:mvp}
 \begin{ktable}{L{0.2600}L{0.1450}L{0.2150}L{0.3800}}
 \rowcolor{teal}\headcell{Thành phần} & \headcell{Hiện trạng} & \headcell{Ghi chú} & \headcell{Kết quả ở Vòng 2} \\
 API chấm điểm, trang thử & \pill{okbg}{Đã chạy} & innate.odylytics.com & Hiệu chỉnh bằng dữ liệu của đội \\ \hline
@@ -232,36 +231,43 @@ Hồ sơ, trợ lý nhân viên & \pill{midbg}{Bản mẫu} & Dịch vụ mô ph
 SmartVoice & \pill{midbg}{Bản mẫu} & Giọng trình duyệt & Đọc câu hỏi khi khách yêu cầu \\ \hline
 vnSocial, gọi xác nhận & \pill{hair}{Chưa làm} & Phần mở rộng & Chỉ làm khi các phần trên đã xong \\
 \end{ktable}
+\caption{Hiện trạng từng thành phần và kết quả ở Vòng 2.}\label{t:mvp}
 \end{table}
 
 \section{Tính khả thi và quản trị rủi ro}\label{s:risk}
 \subsection{Dữ liệu và quyền sử dụng}
-StrokePIN có giấy phép phi thương mại (CC BY-NC-SA 4.0), nên mô hình huấn luyện từ bộ dữ liệu này chỉ dùng cho nghiên cứu và cuộc thi; trước khi thương mại hóa, mô hình phải được huấn luyện lại bằng dữ liệu của đội hoặc được tác giả cho phép. Ở Vòng 2, đội sẽ thu dữ liệu nhập PIN và hội thoại đóng vai từ tình nguyện viên có đồng thuận; họ dùng PIN thử và có quyền rút lại dữ liệu. Khuôn mặt được xử lý qua VNPT eKYC, chỉ của thành viên và tình nguyện viên; ảnh đăng ký nằm ở phía ngân hàng, Innate chỉ giữ kết quả so khớp. Kịch bản lừa đảo lấy từ cảnh báo công khai của công an và ngân hàng, có ghi nguồn và người duyệt.
+\textbf{Mô hình hiện tại} được huấn luyện từ StrokePIN, bộ dữ liệu có giấy phép phi thương mại (CC BY-NC-SA 4.0), nên chỉ dùng cho nghiên cứu và cuộc thi. Trước khi thương mại hóa, đội sẽ huấn luyện lại hoặc xin phép.
+
+\textbf{Dữ liệu Vòng 2} đến từ tình nguyện viên đã đồng thuận. Họ nhập PIN thử, đóng vai hội thoại và có quyền rút lại dữ liệu. Kịch bản lừa đảo lấy từ cảnh báo công khai của công an và ngân hàng, có ghi nguồn và người duyệt.
+
+\textbf{Ảnh khuôn mặt} được xử lý qua VNPT eKYC. Ảnh đăng ký nằm ở phía ngân hàng; Innate chỉ giữ kết quả.
 
 \subsection{Rủi ro trọng yếu}
-Hai nguyên tắc chung cho Bảng~\ref{t:risk}: AI không được tự chuyển hay giữ tiền, và khách luôn gặp được người thật.
+Sai lầm gây hại nhất là sai với chính khách thật: hỏi nhầm, giữ tiền nhầm, hoặc bỏ sót người đang bị lừa. Vì vậy, các biện pháp ở Bảng~\ref{t:risk} đi theo hai nguyên tắc. AI chỉ khuyến nghị, không tự chuyển hay giữ tiền. Và ở bước nào khách cũng gặp được người thật.
 
 \begin{table}[tb]
-\caption{Rủi ro trọng yếu và biện pháp.}\label{t:risk}
 \begin{ktable}{L{0.2700}L{0.7300}}
 \rowcolor{teal}\headcell{Rủi ro} & \headcell{Biện pháp} \\
 Chủ thật bị nghi nhầm & Ngân sách làm phiền có trần; theo dõi riêng người lớn tuổi và người khó thao tác tay \\ \hline
-Nạn nhân nói dối trợ lý & Xem câu trả lời cùng người nhận, số tiền và hành vi; giao dịch lớn đáng ngờ phải chờ cuộc gọi lại \\ \hline
+Nạn nhân nói dối trợ lý & Xem câu trả lời cùng bằng chứng giao dịch; giao dịch lớn đáng ngờ phải chờ gọi lại \\ \hline
 SmartBot bị tấn công, trả lời sai & Chỉ trả về lựa chọn định sẵn, có dẫn nguồn, không có quyền chuyển hay giữ tiền \\ \hline
 Kẻ tấn công bắt chước hành vi & Phát hiện phát lại, giới hạn cập nhật mẫu, eKYC cho giao dịch lớn \\ \hline
 Chiếm tài khoản khi khôi phục & Khuôn mặt sống phải khớp ảnh đăng ký, nếu không thì gặp nhân viên \\ \hline
 Quyền riêng tư & Đồng thuận, thu tối thiểu, mã hóa và thời hạn xóa theo Luật Bảo vệ dữ liệu cá nhân 2025 \\ \hline
-Thông tư 53/2026 về rủi ro AI \cite{tt53} & Khách được báo đang nói chuyện với AI; con người giám sát và rà soát; đối chiếu văn bản gốc với bộ phận pháp chế của đơn vị thí điểm \\
+Thông tư 53/2026 về AI \cite{tt53} & Khách biết đang nói chuyện với AI; con người giám sát; pháp chế cùng rà soát \\
 \end{ktable}
+\caption{Rủi ro trọng yếu và biện pháp.}\label{t:risk}
 \end{table}
 
 \subsection{Đội thi và phần đã có}
-API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, bộ giả lập bot và trang thử tại innate.odylytics.com do đội tự xây dựng trước cuộc thi này. Phần làm mới gồm định tuyến theo nguyên nhân, ngân sách làm phiền, tích hợp VNPT eKYC, SmartBot và SmartVoice, khôi phục tài khoản bằng khuôn mặt, hội thoại và hồ sơ cho nhân viên. Đội có dùng công cụ AI để hỗ trợ nghiên cứu, lập trình và soạn tài liệu.
+\textbf{Đã có trước cuộc thi:} API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, bộ giả lập bot và trang thử tại innate.odylytics.com, đều do đội tự xây dựng.
+
+\textbf{Làm mới cho cuộc thi:} bộ chọn nguyên nhân, ngân sách làm phiền, tích hợp VNPT eKYC, SmartBot và SmartVoice, khôi phục tài khoản bằng khuôn mặt, hội thoại và hồ sơ cho nhân viên. Đội có dùng công cụ AI để hỗ trợ nghiên cứu, lập trình và soạn tài liệu.
 
 \subsection{Hướng phát triển}
-Tài sản lớn nhất sau thí điểm là dữ liệu: mỗi kết luận của nhân viên là một nhãn thật về giao dịch của khách Việt Nam, thứ mà các bộ dữ liệu công khai không có. Từ lần nhập PIN, cùng phương pháp có thể mở rộng sang đăng nhập, Smart OTP và nhịp gõ Telex, VNI, một nét riêng của người Việt. Khi có nhiều đơn vị tham gia, tín hiệu về người gửi có thể bổ sung cho dữ liệu của SIMO về tài khoản nhận.
+\textbf{Chính xác hơn nhờ dữ liệu thật.} Mỗi kết luận của nhân viên là một nhãn về giao dịch của khách Việt Nam, thứ mà các bộ dữ liệu công khai không có. \textbf{Nhiều điểm chạm hơn.} Cùng phương pháp này có thể dùng cho đăng nhập, Smart OTP và nhịp gõ dấu Telex, VNI. \textbf{Nhiều đơn vị hơn.} SIMO biết tài khoản nhận nào đáng ngờ; Innate bổ sung tín hiệu về người gửi.
 
-Đích đến là một ứng dụng biết để ý như giao dịch viên ở Hà Tĩnh: im lặng với những giao dịch bình thường, và lên tiếng đúng lúc với giao dịch không bình thường.
+Đích đến là một ứng dụng biết để ý như giao dịch viên ở Hà Tĩnh: im lặng khi mọi thứ bình thường, và lên tiếng đúng lúc khi có chuyện.
 
 \Needspace{10\baselineskip}
 \section*{Tài liệu tham khảo}
