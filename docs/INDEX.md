@@ -12,7 +12,7 @@
 | Consolidated report: system flow, data collection flow, all experimental figures, limitations | [`research/bao-cao-tong-hop.md`](research/bao-cao-tong-hop.md) |
 | Flow diagram and how each model runs (open in a browser) | [`research/so-do-luong.html`](research/so-do-luong.html) |
 | What the submission still lacks, deadlines, contest rules | [`contest/submission-checklist.md`](contest/submission-checklist.md), [`contest/the-le-cuoc-thi.md`](contest/the-le-cuoc-thi.md), [`contest/dang-ky-va-cau-hoi-btc.md`](contest/dang-ky-va-cau-hoi-btc.md) |
-| VNPT AI Hackathon (separate contest): deadlines, rules, scoring, provided APIs | [`contest/vnpt-ai-hackathon/README.md`](contest/vnpt-ai-hackathon/README.md) |
+| VNPT AI Hackathon (separate contest): deadlines, rules, scoring, provided APIs | [`../vnpt-ai-hackathon/README.md`](../vnpt-ai-hackathon/README.md) |
 | License, pre-existing assets, data | [`../LICENSE`](../LICENSE), [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), [`research/datasets.md`](research/datasets.md) |
 | How the team's data is collected | [`plan/thu-du-lieu-doi.md`](plan/thu-du-lieu-doi.md) (plan + consent form + analysis commands) |
 | Challenge sentences (Innate Challenge) | [`plan/innate-challenge.md`](plan/innate-challenge.md), Vietnamese Telex/VNI: [`plan/innate-challenge-vi.md`](plan/innate-challenge-vi.md) |
@@ -46,6 +46,7 @@ research/                         experiments
   data/, external/                third-party data and code: GIT-IGNORED, not submitted
 tools/                            builds the submission package: build_submission.sh, build_pptx.js (editable slides), product-guide.html, assets, fonts
 submission/                       GENERATED submission package (Product, Slide, Document); the source code zip is not put into git
+vnpt-ai-hackathon/                VNPT AI Hackathon (separate contest): deadlines, rules, scoring, provided APIs
 docs/                             documentation (see the table above)
   contest/  plan/  research/  submission/  brand/  (research/notes/ = paper reading notes by group; brand/ = Innate brand kit + asset pack)
 papers/                           52 paper PDFs, local only, git-ignored (publisher copyright; list in docs/research/paper-report.md)
