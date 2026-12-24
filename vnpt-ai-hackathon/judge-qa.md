@@ -27,3 +27,11 @@
 **12. Đã có khách hàng chưa?** Chưa. Cập nhật câu này theo số phỏng vấn THẬT trước khi thuyết trình.
 
 **13. Quyền riêng tư?** Không lưu PIN hay tọa độ chạm thô trong MVP, chỉ lưu đặc trưng. SmartBot không nhận tên hay số tài khoản. Ảnh khuôn mặt có tới VNPT eKYC, phiếu đồng ý nói rõ. Thời hạn lưu phía VNPT đang phải hỏi.
+
+**14. Gắn vào VNPT Money bằng cách nào?** VNPT-Media nhúng SDK vào bàn phím số của ứng dụng và gọi API trước bước trừ tiền. Ví VNPT Pay và Mobile Money nằm chung một ứng dụng, chung một mật khẩu, nên một lần tích hợp dùng cho cả hai. Hôm nay phần thu dữ liệu chạm mới chạy trên web; SDK Android và iOS chưa làm. Chưa có thỏa thuận nào với VNPT.
+
+**15. Gửi vị trí chạm thì có lộ mật khẩu không?** Mô hình chỉ dùng khoảng thời gian và độ lệch so với tâm phím, không cần biết phím nào được nhấn (`backend/app/scoring/features.py`). SDK thí điểm sẽ tính độ lệch ngay trên máy và không gửi mật khẩu. Bản web hiện tại vẫn gửi nhãn phím và tọa độ, chỉ dùng với PIN thử; nói rõ điều này nếu được hỏi.
+
+**16. Khách bấm vân tay thì lấy đâu ra nhịp PIN?** Không có. Khi đó Innate chỉ dùng bối cảnh giao dịch, và đề xuất yêu cầu nhập PIN khi gửi tới người nhận mới. Chưa biết tỷ lệ khách VNPT Money dùng vân tay; đây là câu nên hỏi VNPT-Media.
+
+**17. Nếu VNPT Money dùng bàn phím của hệ điều hành?** Khi đó chỉ còn nhịp thời gian, mất vị trí chạm. Cần bàn phím số riêng trong ứng dụng. Nhóm chưa kiểm tra ứng dụng thật.

@@ -69,8 +69,9 @@ The owner signal is weaker than papers suggest: use it to trigger step-up, never
 | `attacker/` | Bot simulator (4 tactics) and real-phone `adb` attack |
 | `web/` | Landing page, demo wallet, guided story, Try it phone app (one Vite app) |
 | `sdk/` | Phone text-input recorder and keyboard probe |
-| `research/` | Experiments E1-E35 with code and result tables |
+| `research/` | Experiments E1-E39 with code and result tables |
 | `momo-tech-contest/`, `tools/` | Final-round deck (`momo-tech-contest/submission/Final/`), first-round hand-in pack and build scripts |
+| `vnpt-ai-hackathon/` | VNPT AI Hackathon 2026: proposal (Vietnamese and English PDF), API research, round-2 prototype |
 | `dl/` | Research-only deep model (not in the product) |
 | `docs/` | Plans, positioning, research notes, brand kit |
 

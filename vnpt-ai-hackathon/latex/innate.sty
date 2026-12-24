@@ -53,9 +53,9 @@
 % Comparison table: white gaps between coloured tiles
 \newenvironment{compare}{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\tablefont\setlength{\tabcolsep}{3.5pt}\setlength{\arrayrulewidth}{1.4pt}\arrayrulecolor{white}\renewcommand{\arraystretch}{1.3}%
   \begin{tabular}{>{\columncolor{soft}}L{0.2600}|T|T|T|T|T|T}}{\end{tabular}\end{minipage}\arrayrulecolor{hair}\par\vspace{3pt}}
-% Three headline figures between hairlines: \keynumber{figure}{what it means}
+% Three headline figures between hairlines: \keynumber{colour}{figure}{what it means}; colour: no = loss, ok = gain
 \newenvironment{keynumbers}{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{}}\hline}{\hline\end{tabular}\end{minipage}\par\vspace{6pt}}
-\newcommand{\keynumber}[2]{\raggedright\arraybackslash\parfillskip=0pt plus 1fil\rule{0pt}{21pt}{\color{teal}\bfseries\fontsize{17}{19}\selectfont #1}\par\vspace{2pt}{\fontsize{8.8}{11.6}\selectfont #2\rule[-7pt]{0pt}{7pt}}}
+\newcommand{\keynumber}[3]{\raggedright\arraybackslash\parfillskip=0pt plus 1fil\rule{0pt}{21pt}{\color{#1}\bfseries\fontsize{17}{19}\selectfont #2}\par\vspace{2pt}{\fontsize{8.8}{11.6}\selectfont #3\rule[-7pt]{0pt}{7pt}}}
 % Figures and tables float to the top of a page, so the text always fills the space around them
 \captionsetup{font={footnotesize},labelfont={bf},labelsep=period,justification=justified,singlelinecheck=false,skip=5pt}
 \DeclareCaptionFont{note}{\fontsize{8.6}{11}\selectfont}\captionsetup{font=note}\captionsetup[table]{position=top,skip=2pt}
@@ -67,4 +67,4 @@
 \newcommand{\source}[5]{\bibitem{#1}\textcolor{mute}{#2} #3. \textcolor{mute}{#4.} #5}
 \newcommand{\sourcegroup}[1]{\needspace{4\baselineskip}\addvspace{7pt}\item[]\hspace*{-\leftmargin}{\bfseries\color{teal}\fontsize{11}{13.5}\selectfont #1}\par\nopagebreak\vspace{1pt}}
 \renewcommand{\@biblabel}[1]{\makebox[13pt][r]{#1.}}
-\renewenvironment{thebibliography}[1]{\fontsize{9.5}{12}\selectfont\begin{list}{\@biblabel{\@arabic\c@enumiv}}{\usecounter{enumiv}\labelwidth 13pt\leftmargin 21pt\labelsep 8pt\itemsep 2.4pt\parsep 0pt\topsep 1pt}\raggedright}{\end{list}}
+\renewenvironment{thebibliography}[1]{\fontsize{9.2}{11.5}\selectfont\begin{list}{\@biblabel{\@arabic\c@enumiv}}{\usecounter{enumiv}\labelwidth 13pt\leftmargin 21pt\labelsep 8pt\itemsep 1.8pt\parsep 0pt\topsep 1pt}\raggedright}{\end{list}}

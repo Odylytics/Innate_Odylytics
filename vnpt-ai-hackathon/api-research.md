@@ -63,6 +63,25 @@ Traps:
 ## A similar public project
 [FIDES](https://github.com/NguyenVuAnNhan/FIDES) (June-July 2026) has a "Shield" module that interrupts a suspicious transfer and runs VNPT eKYC, speech to text, SmartBot scam detection and voice stress analysis. This overlaps with features 5 and 8 of our comparison table and possibly 7. Only its README and adapter document were read. Criterion 3.2 counts open-source solutions, so the proposal's comparison should address it. In what we read there is no touch or PIN behaviour, owner template or friction budget.
 
+## VNPT Money and VNPT Pay: what we could verify (24/12/2026)
+Read through search extracts of VNPT's own pages; the network policy of the work session blocked the pages themselves. **Open each link once before the pitch.**
+
+| Fact | Source |
+|---|---|
+| The VNPT Money app holds both the VNPT Pay wallet and the Mobile Money account, with one shared password | [FAQ](https://vnptpay.vn/web/mm_faq) |
+| Authentication: password, device biometrics, SMS OTP, Smart OTP (own PIN), Facepay | [Wallet terms](https://vnptpay.vn/web/trogiup), [Smart OTP](https://vnptmedia.vn/tin-tuc/202508/smartotp-bao-ve-giao-dich-vnpt-money-nhanh-chong-va-an-toan-tuyet-doi-b81099f/) |
+| Face check: above 10 million VND per transfer or 20 million per day, on a new device, for the first transaction | [6/2024](https://vnptmedia.vn/tin-tuc/202406/vnpt-money-ra-mat-tinh-nang-cap-nhat-du-lieu-sinh-trac-hoc-tu-the-cccd-gan-chip-1ae05aa/), [4/2026](https://vnptmedia.vn/tin-tuc/202604/vnpt-money-chinh-thuc-dieu-chinh-han-muc-va-nang-cap-tien-ich-tai-khoan-tien-di-dong-mobile-money-0161dae/) |
+| VNPT-Media may lock or pause suspicious transactions | [Wallet terms](https://vnptpay.vn/web/trogiup) |
+| VNPT Money warned of five scams in 11/2026, two of them ours (device takeover by fake officials, urgent transfers) | [Warning](https://vnptmedia.vn/tin-tuc/202611/vnpt-money-canh-bao-nhan-dien-5-thu-doan-lua-dao-chu-dong-bao-ve-tai-khoan-7ce06fd/) |
+| VNPT eKYC 2.0.0 passed iBeta PAD Level 2 (3/2026) | [iBeta list](https://www.ibeta.com/iso-30107-3-presentation-attack-detection-confirmation-letters/) |
+
+Not known, ask VNPT-Media:
+- Password length: the home page says 6 digits, a terms page says 8 to 15 characters. Our results are for 6-digit PINs only.
+- Whether the password is typed on an in-app number pad (needed for touch position) or the system keyboard (timing only).
+- How many customers confirm by fingerprint, where there is no PIN entry to read.
+- The number of VNPT Money users. No recent figure found.
+- Whether Innate suits the VNPT Pay payment gateway for merchants. Not checked; the proposal covers the wallet app only.
+
 ## To ask the organizers
 - [ ] Which keys do Top 20 teams get, when, and with what quota and rate limit?
 - [ ] Are `liveness-3d` and `compare-general` enabled for the contest?

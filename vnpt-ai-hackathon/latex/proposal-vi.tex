@@ -13,25 +13,27 @@
 Innate \textbf{không phải thêm một lớp xác thực}. Khách vẫn nhập đúng mã PIN đang dùng, không có thao tác mới, mật khẩu mới hay thiết bị mới. Innate đọc lần nhập đó và quyết định giao dịch nào đi thẳng, giao dịch nào cần kiểm tra, và kiểm tra bằng cách nào. Nhờ vậy, VNPT eKYC và SmartBot được gọi đúng lúc, đúng người, thay vì hỏi tất cả hoặc chỉ hỏi khi số tiền vượt ngưỡng.
 
 \begin{keynumbers}
-\keynumber{6.000 tỷ đồng}{thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam trong 11 tháng đầu năm 2025 \cite{losses}} &
-\keynumber{73\%}{phiên của người lạ \textbf{biết đúng PIN} bị chặn lại, khi 15\% phiên của chủ thật bị hỏi thêm (thử trên 96 người)} &
-\keynumber{giảm 84\%}{lượt làm phiền khách thật so với một ngưỡng chung (ước tính, Bảng~\ref{t:impact})} \\
+\keynumber{no}{6.000 tỷ đồng}{thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam trong 11 tháng đầu năm 2025 \cite{losses}} &
+\keynumber{ok}{chặn 73\%}{phiên của người lạ \textbf{biết đúng PIN}, khi 15\% phiên của chủ thật bị hỏi thêm (thử trên 96 người)} &
+\keynumber{ok}{giảm 84\%}{lượt làm phiền khách thật so với một ngưỡng chung (ước tính, Bảng~\ref{t:impact})} \\
 \end{keynumbers}
 
-Trong VNPT Money, Innate là một bộ SDK đặt sau màn hình nhập PIN và một API chấm điểm chạy trước bước trừ tiền. Khách quen thao tác như mọi ngày. Nếu người khác cầm máy, VNPT eKYC yêu cầu khuôn mặt sống. Nếu chủ ví có dấu hiệu bị kẻ lừa đảo dẫn dắt, trợ lý trên VNPT SmartBot hỏi thêm vài câu như một giao dịch viên. Nếu là máy, giao dịch được tạm giữ. Đơn vị vận hành ví luôn là bên quyết định cuối cùng.
+Trong VNPT Money, Innate là một bộ SDK nằm trong bàn phím nhập PIN và một API chấm điểm chạy trước bước trừ tiền. Khách quen thao tác như mọi ngày. Nếu người khác cầm máy, VNPT eKYC yêu cầu khuôn mặt sống. Nếu chủ ví có dấu hiệu bị kẻ lừa đảo dẫn dắt, trợ lý trên VNPT SmartBot hỏi thêm vài câu như một giao dịch viên. Nếu là máy, giao dịch được tạm giữ. Đơn vị vận hành ví luôn là bên quyết định cuối cùng.
 
-Lõi nhận diện hành vi đã chạy trực tuyến. Các dịch vụ VNPT hiện được mô phỏng, và khả năng nhận ra khách bị dẫn dắt chưa được kiểm chứng; đó là hai việc chính của Vòng 2.
+Lõi nhận diện hành vi đã chạy trực tuyến, và một bản mẫu đã đi trọn luồng với các dịch vụ VNPT được mô phỏng. Vòng 2 sẽ nối API thật và kiểm chứng phần khó nhất: nhận ra khách đang bị dẫn dắt.
 
 \begin{figure}[!hb]
 \includegraphics[width=\linewidth,alt={Hai người nhập cùng một mã PIN: vị trí chạm trên từng phím và nhịp nhập đều khác nhau}]{signature-vi}
-\caption{Dữ liệu Innate đọc, vẽ từ các lần chạm thật của hai người trong StrokePIN \cite{strokepin}. Trái: mỗi chấm là một lần chạm, dấu cộng là tâm phím (ước lượng từ chính các lần chạm). Phải: năm lần nhập mã 112233; mỗi khối là một lần giữ phím, khoảng trống là thời gian chuyển phím. Cặp này được chọn vì dễ thấy khác biệt; nhiều cặp giống nhau hơn, nên cần kết hợp nhiều đặc trưng.}\label{f:signature}
+\caption{Hai người thật trong StrokePIN \cite{strokepin}. Trái: vị trí chạm so với tâm phím (tâm phím được ước lượng). Phải: năm lần nhập mã 112233, mỗi khối là một lần giữ phím. Cặp này được chọn để dễ thấy khác biệt.}\label{f:signature}
 \end{figure}
 
 \section{Vấn đề: đúng PIN, đúng máy, nhưng tiền vẫn mất}\label{s:problem}
 \subsection{Giao dịch viên nhận ra, ứng dụng thì không}
 Ngày 2/11/2026, một phụ nữ 64 tuổi ở Hà Tĩnh đến ngân hàng rút 921 triệu đồng theo lời kẻ giả danh cán bộ. Bà đã được dặn trước: nếu có ai hỏi, hãy nói tiền dùng cho con làm nhà. Giao dịch viên thấy bất thường và báo công an, nhờ đó toàn bộ số tiền được giữ lại \cite{case}. Trên ứng dụng, không có ai để nhận ra điều đó. Ứng dụng chỉ kiểm tra mã PIN và chiếc điện thoại, và cả hai đều đúng.
 
-Quy mô của vấn đề rất lớn: \textbf{6.000 tỷ đồng} thiệt hại ước tính trong 11 tháng đầu năm 2025 \cite{losses}. Trong một khảo sát 60.300 người dùng, \textbf{chỉ 32\% nạn nhân trình báo}, và giả danh công an là kịch bản phổ biến nhất \cite{survey}. Cảnh báo có tác dụng, nhưng chưa đủ. Đến ngày 20/12/2026, hệ thống SIMO của Ngân hàng Nhà nước đã phát \textbf{8,9 triệu} lượt cảnh báo về tài khoản nhận đáng ngờ; \textbf{3,6 triệu} lượt trong số đó khiến khách dừng hoặc hủy giao dịch, với tổng giá trị trên 11,9 nghìn tỷ đồng \cite{simo}. Khoảng 60\% còn lại không dẫn tới việc dừng, dù một phần có thể là giao dịch hợp lệ. Các con số này gồm nhiều loại lừa đảo. Chúng tôi chưa tìm thấy thống kê công khai tách riêng phần do chiếm quyền thiết bị hay lộ PIN, nên không xem đây là số tiền Innate có thể bảo vệ.
+Quy mô của vấn đề rất lớn: \textbf{6.000 tỷ đồng} thiệt hại ước tính trong 11 tháng đầu năm 2025 \cite{losses}. Trong một khảo sát 60.300 người dùng, \textbf{chỉ 32\% nạn nhân trình báo}, và giả danh công an là kịch bản phổ biến nhất \cite{survey}. Tháng 11/2026, chính VNPT Money cảnh báo khách về hai thủ đoạn cùng loại: giả danh cán bộ để khách cài ứng dụng chiếm quyền điện thoại, và giả người thân hoặc cơ quan chức năng để hối thúc chuyển tiền \cite{vnptscam}.
+
+Cảnh báo có tác dụng, nhưng chưa đủ. Đến ngày 20/12/2026, hệ thống SIMO của Ngân hàng Nhà nước đã phát \textbf{8,9 triệu} lượt cảnh báo về tài khoản nhận đáng ngờ; \textbf{3,6 triệu} lượt trong số đó khiến khách dừng hoặc hủy giao dịch, với tổng giá trị trên 11,9 nghìn tỷ đồng \cite{simo}. Khoảng 60\% còn lại vẫn đi tiếp, trong đó có cả giao dịch hợp lệ. SIMO nhìn vào tài khoản nhận tiền; phần còn thiếu là nhìn vào người đang chuyển.
 
 \subsection{Ba nguyên nhân, một cách xử lý}
 Đằng sau một giao dịch vượt qua mọi bước kiểm tra có thể là ba tình huống khác nhau (Hình~\ref{f:cases}). Mã độc có thể đang điều khiển điện thoại, và vượt được cả OTP \cite{cloak}. Người khác có thể đang cầm máy và biết PIN. Hoặc chính chủ tài khoản tự nguyện chuyển tiền, vì đang bị kẻ lừa đảo dẫn dắt. Ngân hàng thường xử lý cả ba bằng cùng một bước bổ sung, phổ biến nhất là kiểm tra khuôn mặt, vốn đã bắt buộc với giao dịch trên 10 triệu đồng mỗi lần hoặc 20 triệu đồng mỗi ngày \cite{tt50}. Bước này chặn được tình huống thứ hai nhưng vô hiệu với tình huống thứ ba, khi khuôn mặt đúng là của chủ. Giao dịch dưới ngưỡng thì nằm ngoài quy định này.
@@ -42,41 +44,49 @@ Quy mô của vấn đề rất lớn: \textbf{6.000 tỷ đồng} thiệt hại
 \end{figure}
 
 \subsection{Người dùng và nhu cầu}
-Bên mua là khối quản trị rủi ro của ngân hàng hoặc ví, đơn vị phải đáp ứng quy định của Ngân hàng Nhà nước về cảnh báo gian lận và rủi ro AI mà vẫn kiểm soát được số khách bị làm phiền. Người dùng hằng ngày là nhân viên chống gian lận: họ phải quyết định nhanh từ dữ liệu rời rạc, nên cần một hồ sơ gọn, có lý do và quy trình cần làm. Người được bảo vệ là khách hàng cá nhân, nhất là người lớn tuổi, người dùng ví và Mobile Money dễ bị thúc ép qua điện thoại. Họ không muốn bị làm phiền trong ngày thường, nhưng cần được giúp thật sự khi có chuyện.
+Bên mua là khối quản trị rủi ro của ngân hàng hoặc ví; với VNPT Money, đó là VNPT-Media. Họ phải đáp ứng quy định của Ngân hàng Nhà nước về cảnh báo gian lận và rủi ro AI mà vẫn kiểm soát được số khách bị làm phiền. Người dùng hằng ngày là nhân viên chống gian lận: họ phải quyết định nhanh từ dữ liệu rời rạc, nên cần một hồ sơ gọn, có lý do và quy trình cần làm. Người được bảo vệ là khách hàng cá nhân, nhất là người lớn tuổi, người dùng ví và Mobile Money dễ bị thúc ép qua điện thoại.
 
 Nhận định này dựa trên số liệu đã công bố. Trước Vòng 2, đội sẽ phỏng vấn tối thiểu 5 nhân viên rủi ro hoặc giao dịch viên và 15 khách hàng, trong đó có người trên 55 tuổi, để kiểm tra ba giả định: tình huống nào tốn công nhất, mức làm phiền nào chấp nhận được, và khách có chịu trả lời một trợ lý AI hay không.
 
 \section{Giải pháp}\label{s:solution}
 \subsection{Innate trong VNPT Money}
-Bảng~\ref{t:vnptmoney} mô tả đề xuất tích hợp theo hành trình của một khách hàng. Điểm mấu chốt là lần nhập PIN, thao tác mà khách vốn phải làm, trở thành nguồn thông tin về người đang cầm máy. Hiện nay, khuôn mặt được kiểm tra khi mở ví và khi số tiền vượt ngưỡng quy định \cite{tt50}; khoảng giữa hai thời điểm đó chủ yếu dựa vào PIN và thiết bị. Innate lấp khoảng trống này ở mọi mức tiền, và mở thêm một vai trò hằng ngày cho eKYC và SmartBot.
+VNPT Money gộp ví VNPT Pay và tài khoản Mobile Money trong một ứng dụng, dùng chung một mật khẩu. Khách xác thực bằng mật khẩu, sinh trắc học trên máy, OTP qua SMS hoặc Smart OTP có mã PIN riêng \cite{vnptterms}. Khuôn mặt được yêu cầu khi chuyển trên 10 triệu đồng một lần hoặc 20 triệu đồng một ngày, khi đổi máy và ở giao dịch đầu tiên \cite{vnptface}. Ngoài những lúc đó, ví chỉ biết mật khẩu đúng hay sai. Innate lấp khoảng trống này: thao tác nhập mật khẩu hoặc PIN mà khách vốn phải làm sẽ cho biết ai đang cầm máy (Bảng~\ref{t:vnptmoney}).
+
+\textbf{Điều kiện tích hợp.} VNPT-Media nhúng SDK vào bàn phím số của ứng dụng và gọi API trước bước trừ tiền. Mô hình chỉ cần khoảng thời gian và độ lệch so với tâm phím, không cần biết phím nào được nhấn, nên \textbf{mật khẩu không phải rời khỏi ứng dụng}. Khuyến nghị tạm giữ cũng có sẵn chỗ đứng: điều khoản ví cho phép VNPT-Media tạm dừng giao dịch đáng ngờ \cite{vnptterms}. Phần thu dữ liệu chạm đã chạy trên web; SDK cho Android và iOS là việc đầu tiên khi thí điểm. Với khách xác nhận bằng vân tay, Innate dựa vào bối cảnh giao dịch và chỉ cần nhập PIN khi gửi tới người nhận mới.
 
 \begin{table}[tb]
-\caption{Đề xuất tích hợp vào VNPT Money. Chưa có thỏa thuận nào; cột giữa dựa trên quy định và tài liệu công khai.}\label{t:vnptmoney}
+\caption{Hành trình của khách VNPT Money, trước và sau khi có Innate.}\label{t:vnptmoney}
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Bước của khách} & \headcell{Khi chưa có Innate} & \headcell{Khi có Innate} \\
 \textbf{Dùng ví hằng ngày} & PIN chỉ cho kết quả đúng hoặc sai & Khi khách đồng ý, 3–5 lần nhập PIN đầu tiên tạo thành mẫu hành vi \\ \hline
-\textbf{Chuyển tiền} & Kiểm tra PIN và thiết bị & SDK gửi nhịp và vị trí chạm; API chấm điểm trước khi trừ tiền, khách không thấy bước mới \\ \hline
+\textbf{Chuyển tiền} & Kiểm tra PIN và thiết bị & SDK gửi nhịp và độ lệch chạm; API chấm điểm trước khi trừ tiền, khách không thấy bước mới \\ \hline
 \textbf{Có dấu hiệu lạ} & Khuôn mặt nếu vượt ngưỡng tiền & eKYC khi nghi người khác, SmartBot khi nghi bị dẫn dắt, tạm giữ khi là máy; áp dụng ở mọi mức tiền \\ \hline
 \textbf{Sau giao dịch} & Khách tự phát hiện và trình báo & Hồ sơ có nguyên nhân và bằng chứng cho nhân viên; kết luận giúp hiệu chỉnh mô hình \\
 \end{ktable}
 \end{table}
 
 \subsection{Mỗi nguyên nhân, một cách kiểm tra}
-Innate hoạt động giữa lúc khách xác nhận và lúc trừ tiền. Phần lớn khách không nhận thấy điều gì khác. Khi giao dịch có dấu hiệu bất thường, các luật tường minh xác định nguyên nhân có khả năng nhất, và từ đó chọn một bước kiểm tra (Hình~\ref{f:flow}).
+Innate hoạt động giữa lúc khách xác nhận và lúc trừ tiền. Khi giao dịch có dấu hiệu bất thường, các luật tường minh xác định nguyên nhân có khả năng nhất, và từ đó chọn một bước kiểm tra (Hình~\ref{f:flow}).
 
 \begin{figure}[tb]
 \includegraphics[width=\linewidth,alt={Bốn nhánh xử lý: bình thường, nghi người khác, nghi bị dẫn dắt, nghi máy điều khiển}]{flow-vi}
 \caption{Luồng nghiệp vụ. Nguyên nhân nghi ngờ quyết định bước kiểm tra, kết quả kiểm tra quyết định hướng xử lý.}\label{f:flow}
 \end{figure}
 
-Innate chỉ khuyến nghị tạm giữ khi dấu hiệu máy rất rõ: phiên nhập bị phát lại, có tín hiệu điều khiển từ xa, hoặc nhịp gõ mà con người không tạo ra được. Nghi ngờ yếu hơn dẫn tới kiểm tra khuôn mặt, để chủ thật không bị giữ tiền chỉ vì gõ hơi đều tay. Khách bị dẫn dắt khó nhận ra hơn, vì nhịp gõ vẫn là của chủ. Dấu hiệu khi đó đến từ bối cảnh do ứng dụng cung cấp: tài khoản nhận đang bị cảnh báo, hoặc một khoản tiền lớn được chuyển cho người nhận mới trong lúc đang có cuộc gọi hay sau một khoảng dừng dài bất thường. Các luật này đã chạy trong bản mẫu nhưng chưa được kiểm chứng.
+Innate chỉ khuyến nghị tạm giữ khi dấu hiệu máy rất rõ: phiên nhập bị phát lại, có tín hiệu điều khiển từ xa, hoặc nhịp gõ mà con người không tạo ra được. Nghi ngờ yếu hơn dẫn tới kiểm tra khuôn mặt, để chủ thật không bị giữ tiền chỉ vì gõ hơi đều tay.
 
-Bước kiểm tra khuôn mặt cũng bảo vệ việc khôi phục tài khoản. Ở phiên bản hiện tại, một mã gửi qua email là đủ để đặt lại PIN, nên ai chiếm được hộp thư sẽ chiếm được tài khoản. Trong MVP, khuôn mặt sống phải khớp với ảnh đăng ký; khách chưa có ảnh hoặc không khớp sẽ được chuyển cho nhân viên.
+Khách bị dẫn dắt khó nhận ra hơn, vì nhịp gõ vẫn là của chủ. Dấu hiệu khi đó đến từ bối cảnh do ứng dụng cung cấp: tài khoản nhận đang bị cảnh báo, hoặc một khoản tiền lớn được chuyển cho người nhận mới trong lúc đang có cuộc gọi hay sau một khoảng dừng dài bất thường. Các luật này đã chạy trong bản mẫu và sẽ được đo bằng đóng vai ở Vòng 2.
+
+Bước kiểm tra khuôn mặt cũng bảo vệ việc khôi phục tài khoản, nơi một mã gửi qua email là chưa đủ. Trong MVP, khuôn mặt sống phải khớp với ảnh đăng ký, nếu không khách sẽ gặp nhân viên. Khi vào VNPT Money, ảnh đối chiếu có thể là dữ liệu từ căn cước gắn chip mà ví đã thu \cite{vnptface}, nên khách không phải đăng ký lại khuôn mặt.
 
 \subsection{Trò chuyện với người đã được dặn cách trả lời}
 Câu hỏi “anh chị chuyển tiền để làm gì?” không đủ khi kẻ lừa đảo đã soạn sẵn câu trả lời. Vì vậy, đoạn hội thoại ở Hình~\ref{f:ui} dựa trên ba nguyên tắc.
 
-Thứ nhất, trợ lý hỏi thêm một câu ngoài dự tính nhưng dễ trả lời nếu nói thật, chẳng hạn ai gửi số tài khoản này và gửi qua đâu. Một phân tích tổng hợp về phỏng vấn cho thấy các kỹ thuật nhận thức, trong đó có câu hỏi ngoài dự tính, phân loại đúng 71\% lời khai, so với 56\% ở cách hỏi thông thường \cite{vrij}; một phân tích lại sau đó cho rằng lợi ích thật nhỏ hơn \cite{levine}. Đó là phỏng vấn giữa người với người, nên đội sẽ tự đo hiệu quả qua chat. Thứ hai, trợ lý thay đổi cả hành trình chứ không chỉ lời cảnh báo. Một thí nghiệm về gian lận thanh toán cho thấy thiết kế lại bước hành động hiệu quả hơn nhiều so với chữ cảnh báo \cite{akesson}; vì thế, khi câu trả lời đáng ngờ, khách được đề nghị gác máy, chờ và nhận cuộc gọi từ số chính thức của ngân hàng. Thứ ba, trợ lý không bao giờ kết tội khách. Trợ lý nói rõ mình là AI, giữ giọng trung tính và luôn có lựa chọn gặp nhân viên. VNPT SmartVoice có thể đọc câu hỏi thành tiếng, nhưng chỉ khi khách bấm nút loa, vì kẻ lừa đảo có thể vẫn đang nghe máy.
+\textbf{Hỏi một câu ngoài dự tính}, dễ trả lời nếu nói thật, chẳng hạn ai gửi số tài khoản này và gửi qua đâu. Một phân tích tổng hợp về phỏng vấn cho thấy các kỹ thuật như vậy phân loại đúng 71\% lời khai, so với 56\% ở cách hỏi thông thường \cite{vrij}; một phân tích lại cho rằng lợi ích thật nhỏ hơn \cite{levine}, nên đội sẽ tự đo hiệu quả qua chat.
+
+\textbf{Đổi cả hành trình, không chỉ đổi lời cảnh báo.} Một thí nghiệm về gian lận thanh toán cho thấy thiết kế lại bước hành động hiệu quả hơn nhiều so với chữ cảnh báo \cite{akesson}. Vì thế, khi câu trả lời đáng ngờ, khách được đề nghị gác máy, chờ và nhận cuộc gọi từ số chính thức.
+
+\textbf{Không bao giờ kết tội khách.} Trợ lý nói rõ mình là AI, giữ giọng trung tính và luôn có lựa chọn gặp nhân viên. VNPT SmartVoice có thể đọc câu hỏi thành tiếng khi khách bấm nút loa; mặc định là im lặng, vì kẻ lừa đảo có thể vẫn đang nghe máy.
 
 \begin{figure}[tb]
 \includegraphics[width=\linewidth,alt={Ba màn hình thiết kế: kiểm tra khuôn mặt, hội thoại với trợ lý, hồ sơ cho nhân viên}]{ui-vi}
@@ -85,9 +95,9 @@ Thứ nhất, trợ lý hỏi thêm một câu ngoài dự tính nhưng dễ tr�
 
 \section{Giá trị và tiềm năng thị trường}\label{s:value}
 \subsection{Mức làm phiền là một ngân sách}
-Hiện nay, khối rủi ro chọn một ngưỡng điểm rồi mới biết bao nhiêu khách bị làm phiền. Innate đảo lại thứ tự: ngân hàng nêu trước tỷ lệ khách thật mà mình chấp nhận hỏi thêm ở từng nhóm giao dịch, và ngưỡng được tính theo tỷ lệ đó. Nhờ vậy, số lượt gọi eKYC và SmartBot, cùng chi phí đi kèm, cũng dự toán được.
+Hiện nay, khối rủi ro chọn một ngưỡng điểm rồi mới biết bao nhiêu khách bị làm phiền. Innate đảo lại thứ tự: ngân hàng nêu trước tỷ lệ khách thật mà mình chấp nhận hỏi thêm ở từng nhóm giao dịch, và ngưỡng được tính theo tỷ lệ đó. Số lượt gọi eKYC và SmartBot nhờ vậy cũng dự toán được.
 
-Lấy ví dụ một ví có 10 triệu giao dịch mỗi tháng, trong đó 20\% gửi tới người nhận mới và một phần năm số này có giá trị lớn. Với ngân sách 5\% cho giao dịch thường và 15\% cho giao dịch lớn, số lượt làm phiền khách thật giảm 84\% (Bảng~\ref{t:impact}). Cái giá phải trả cũng rõ ràng: số người lạ bị chặn ít đi, và ngân hàng là bên chọn điểm cân bằng. Các tỷ lệ lấy từ thử nghiệm ở Mục~\ref{s:results}, còn cơ cấu giao dịch là giả định. Số lượt hỏi vì nghi khách bị dẫn dắt chưa được tính, do chưa có dữ liệu để ước lượng.
+Lấy ví dụ một ví có 10 triệu giao dịch mỗi tháng, trong đó 20\% gửi tới người nhận mới và một phần năm số này có giá trị lớn. Với ngân sách 5\% cho giao dịch thường và 15\% cho giao dịch lớn, số lượt làm phiền khách thật giảm 84\% (Bảng~\ref{t:impact}). Đổi lại, số người lạ bị chặn ít đi, và ngân hàng là bên chọn điểm cân bằng. Các tỷ lệ lấy từ thử nghiệm ở Mục~\ref{s:results}; cơ cấu giao dịch là giả định, và chưa tính lượt hỏi vì nghi khách bị dẫn dắt.
 
 \begin{table}[tb]
 \caption{Tác động dự kiến với một ví có 10 triệu giao dịch mỗi tháng (cơ cấu giao dịch giả định).}\label{t:impact}
@@ -100,19 +110,21 @@ Người lạ biết PIN bị chặn lại, giao dịch lớn & 96\% & 73\% \\
 \end{table}
 
 \subsection{Quy mô thị trường và cách tiếp cận}
-Đơn vị tính là tài khoản được bảo vệ, với mức giá giả định 2.000 đồng mỗi năm sẽ được kiểm tra qua phỏng vấn. Việt Nam có 267,4 triệu tài khoản thanh toán cá nhân \cite{accounts}, 30,35 triệu ví điện tử đang hoạt động \cite{wallets} và 10,89 triệu tài khoản Mobile Money \cite{mmoney}. Tổng cộng 308,6 triệu tài khoản, tương đương khoảng 617 tỷ đồng mỗi năm, là mức trần vì một người có thể có nhiều tài khoản. Thị trường phục vụ được trước là ví điện tử và Mobile Money, nơi PIN là thao tác chính: 41,2 triệu tài khoản, khoảng 82 tỷ đồng mỗi năm. Mục tiêu ba năm là ba đơn vị với tổng cộng 3 triệu tài khoản, khoảng 6 tỷ đồng mỗi năm.
+Đơn vị tính là tài khoản được bảo vệ, với mức giá giả định 2.000 đồng mỗi năm sẽ được kiểm tra qua phỏng vấn. Việt Nam có 267,4 triệu tài khoản thanh toán cá nhân \cite{accounts}, 30,35 triệu ví điện tử đang hoạt động \cite{wallets} và 10,89 triệu tài khoản Mobile Money \cite{mmoney}. \textbf{TAM} là tổng của ba nhóm, 308,6 triệu tài khoản hay khoảng 617 tỷ đồng mỗi năm; đây là mức trần vì một người có thể có nhiều tài khoản. \textbf{SAM} là ví điện tử và Mobile Money, nơi khách thường xuyên nhập mật khẩu hoặc PIN: 41,2 triệu tài khoản, khoảng 82 tỷ đồng mỗi năm. \textbf{SOM} trong ba năm là ba đơn vị với tổng cộng 3 triệu tài khoản, khoảng 6 tỷ đồng mỗi năm.
 
-Đội dự kiến bắt đầu bằng một thí điểm chạy ngầm tại một ví, ưu tiên VNPT Money, trong đó Innate chấm điểm nhưng không can thiệp. Tiếp theo là kiểm tra khuôn mặt cho giao dịch lớn, rồi đến hội thoại; mỗi bước chỉ được bật khi đạt mục tiêu ở Bảng~\ref{t:targets}. Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNPT đang được hơn 100 tổ chức tài chính sử dụng \cite{vnpt}: các tổ chức này có thêm lý do để dùng eKYC và SmartBot sau khi khách đã mở tài khoản. Doanh thu gồm phí hằng năm theo số tài khoản được bảo vệ và một khoản phí tích hợp ban đầu.
+Đội dự kiến bắt đầu bằng một thí điểm chạy ngầm tại một ví, ưu tiên VNPT Money, trong đó Innate chấm điểm nhưng không can thiệp; việc này cần sự đồng ý của VNPT, và hiện chưa có thỏa thuận nào. Tiếp theo là kiểm tra khuôn mặt cho giao dịch lớn, rồi đến hội thoại; mỗi bước chỉ được bật khi đạt mục tiêu ở Bảng~\ref{t:targets}. Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNPT đã phục vụ hơn 100 tổ chức tài chính \cite{vnpt}: họ có thêm lý do để dùng eKYC và SmartBot mỗi ngày, thay vì chỉ khi mở tài khoản. Doanh thu gồm phí hằng năm theo số tài khoản được bảo vệ và một khoản phí tích hợp ban đầu.
 
 \section{Tính đổi mới và vị thế cạnh tranh}\label{s:innovation}
-\textbf{Đi đầu ở Việt Nam.} Khi tìm kiếm vào tháng 12/2026, chúng tôi chưa thấy ngân hàng hay ví điện tử nào tại Việt Nam công bố việc nhận ra chủ tài khoản qua cách chạm khi nhập PIN; các công bố tìm được xoay quanh khuôn mặt, vân tay và căn cước gắn chip. Trên thế giới, hướng đi này đã được chứng minh: BioCatch phục vụ hơn 400 tổ chức tài chính và phân tích khoảng 20 tỷ phiên mỗi tháng, và ngày 1/12/2026 Visa hoàn tất việc mua lại công ty với giá 2,4 tỷ USD \cite{visa}. Vì vậy, VNPT Money có cơ hội đi trước với một công nghệ đã có thị trường.
+\textbf{Đi đầu ở Việt Nam.} Tính đến tháng 12/2026, chúng tôi chưa tìm thấy ngân hàng hay ví điện tử nào tại Việt Nam công bố việc nhận ra chủ tài khoản qua cách chạm khi nhập PIN; các công bố xoay quanh khuôn mặt, vân tay và căn cước gắn chip. Trên thế giới, hướng đi này đã được chứng minh: BioCatch phục vụ hơn 400 tổ chức tài chính và phân tích khoảng 20 tỷ phiên mỗi tháng, và ngày 1/12/2026 Visa hoàn tất việc mua lại công ty với giá 2,4 tỷ USD \cite{visa}. VNPT Money có cơ hội đi trước với một công nghệ đã có thị trường.
 
-\textbf{Điểm đột phá nằm sau điểm rủi ro.} Theo tài liệu công khai, các sản phẩm hành vi chủ yếu cung cấp điểm rủi ro, còn cách ứng phó do ngân hàng tự xây dựng. Innate đi tiếp hai bước: xác định vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho phép ngân hàng đặt trước mức làm phiền khách thật.
+\textbf{Điểm đột phá nằm sau điểm rủi ro.} Các sản phẩm hành vi hiện nay chủ yếu cung cấp điểm rủi ro, còn cách ứng phó do ngân hàng tự xây dựng. Innate đi tiếp hai bước: xác định vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho phép ngân hàng đặt trước mức làm phiền khách thật.
 
-Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng đầu là nền tảng chung của thị trường. Ở bốn tính năng còn lại, Innate khác biệt với mức độ khác nhau. Tính năng 7 và 8 đã có một phần ở nơi khác. Điểm khác là nguyên nhân nghi ngờ quyết định loại kiểm tra, và trợ lý chủ động lên tiếng ngay trong giao dịch đáng ngờ, trong khi trợ lý của Feedzai phân tích ảnh chụp do khách gửi đến \cite{feedzai}. Tính năng 9 và 10 chúng tôi chưa thấy ở sản phẩm nào, trong đó tính năng 10 vẫn là giả thuyết; không tính nó, ba trên mười tính năng, tức 30\%, tạo nên khác biệt của Innate. Dự án gần nhất có mã nguồn công khai là FIDES \cite{fides}, cũng kết hợp VNPT eKYC và SmartBot. Theo tài liệu của dự án, mọi trường hợp đáng ngờ đều đi qua cùng một bước kiểm tra bằng camera và giọng nói, không nhận diện chủ qua nhịp gõ và không giới hạn số lần làm phiền.
+Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng đầu là nền tảng chung của thị trường. Bốn tính năng còn lại là chỗ Innate khác biệt. Ở tính năng 7 và 8, nguyên nhân nghi ngờ quyết định loại kiểm tra, và trợ lý chủ động lên tiếng ngay trong giao dịch, trong khi trợ lý của Feedzai phân tích ảnh chụp do khách gửi đến \cite{feedzai}. Tính năng 9 và 10 chúng tôi chưa thấy ở sản phẩm nào. Tính năng 10 còn là giả thuyết; không tính nó, Innate vẫn khác biệt ở ba trên mười tính năng, tức 30\%.
+
+Dự án mã nguồn công khai gần nhất là FIDES \cite{fides}, cũng kết hợp VNPT eKYC và SmartBot. Theo tài liệu của dự án, mọi trường hợp đáng ngờ đều đi qua cùng một bước camera và giọng nói; dự án không nhận diện chủ qua nhịp gõ và không giới hạn số lần làm phiền.
 
 \begin{table}[tb]
-\caption{Tính năng cốt lõi của Innate và các sản phẩm tương đương. Cột Innate là phạm vi thiết kế của MVP; Bảng~\ref{t:mvp} cho biết phần đã chạy. “Chưa thấy” nghĩa là không tìm thấy trong tài liệu công khai vào tháng 12/2026, không khẳng định là không có. Nguồn đối chiếu: \cite{visa}–\cite{fides}.}\label{t:compare}
+\caption{Tính năng cốt lõi theo tài liệu công khai, tháng 12/2026 \cite{visa}–\cite{fides}. Cột Innate là phạm vi thiết kế của MVP; phần đã chạy ở Bảng~\ref{t:mvp}.}\label{t:compare}
 \begin{compare}
 \rowcolor{teal}\cellcolor{teal}\headcell{Tính năng cốt lõi} & \cellcolor{ink}\headcell{Innate} & \headcell{BioCatch} & \headcell{Feedzai} & \headcell{Threat Fabric} & \headcell{FIDES} & \headcell{Chỉ eKYC} \\ \hline
 1. Nhận ra chủ qua hành vi & \Yes{Có} & \Yes{Có} & \Yes{Có} & \Yes{Có} & \No{Chưa thấy} & \No{Chưa thấy} \\ \hline
@@ -128,11 +140,11 @@ Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng
 \end{compare}
 \end{table}
 
-Innate được thiết kế để phối hợp với các hệ thống này. Innate có thể nhận điểm của BioCatch như một tín hiệu bổ sung, rồi đảm nhận phần xác minh, hội thoại tiếng Việt và hồ sơ. Theo Visa, VNPT Money là ví đầu tiên tại Việt Nam hỗ trợ Visa Pay \cite{visapay}, một điểm khởi đầu thuận lợi để trao đổi, dù hiện chưa có thỏa thuận nào. SIMO đánh giá tài khoản nhận tiền, còn Innate đánh giá người gửi và câu trả lời của họ. Từ BioCatch, chúng tôi cũng học được hai điều: tách mô hình theo từng loại gian lận, và xem sự do dự hay cuộc gọi đang diễn ra là dấu hiệu bị dẫn dắt \cite{biocatch}.
+Innate phối hợp với các hệ thống này thay vì thay thế chúng. Innate có thể nhận điểm của BioCatch như một tín hiệu bổ sung, rồi đảm nhận phần xác minh, hội thoại tiếng Việt và hồ sơ. Chúng tôi cũng học từ BioCatch cách xem sự do dự hay cuộc gọi đang diễn ra là dấu hiệu bị dẫn dắt \cite{biocatch}.
 
 \section{Phương pháp AI}\label{s:ai}
 \subsection{Từ lần chạm đến quyết định}
-Một luật cố định như “trên 10 triệu thì hỏi khuôn mặt” không cho biết ai đang chạm vào màn hình. Nhịp gõ thì có thể, nhưng nhịp gõ khác nhau giữa mỗi người và thay đổi dần theo thời gian, nên phải học từ dữ liệu. Các nghiên cứu trước ủng hộ hướng này với việc nhập PIN trên điện thoại \cite{strokepin}, cho thấy vị trí chạm giúp giảm sai số đáng kể \cite{buschek}, và xếp khoảng cách chuẩn hóa đứng đầu trong 14 phương pháp trên một bộ dữ liệu chuẩn \cite{killourhy}.
+Một luật cố định như “trên 10 triệu thì hỏi khuôn mặt” không cho biết ai đang chạm vào màn hình. Nhịp gõ thì có thể, nhưng nhịp gõ khác nhau giữa mỗi người và thay đổi dần theo thời gian, nên phải học từ dữ liệu. Các nghiên cứu trước ủng hộ hướng này với việc nhập PIN trên điện thoại \cite{strokepin} và cho thấy vị trí chạm giúp giảm sai số đáng kể \cite{buschek}.
 
 \begin{figure}[tb]
 \includegraphics[width=\linewidth,alt={Từ nhịp chạm đến điểm rủi ro và ngưỡng}]{method-vi}
@@ -149,35 +161,37 @@ Innate xử lý theo ba bước (Hình~\ref{f:method}). Trước hết, hai mô 
 \textbf{Chủ hay người khác} (LightGBM) & Đo khoảng cách tới các lần nhập mẫu, dùng phương sai của số đông khi thiếu dữ liệu & PIN ngắn nên tín hiệu yếu; chỉ dùng để hỏi thêm \\ \hline
 \textbf{Dấu hiệu bị dẫn dắt} (luật) & Cuộc gọi đang diễn ra, người nhận mới hoặc bị cảnh báo, số tiền lớn, dừng lâu; chưa có dữ liệu để học & Chưa kiểm chứng; đo bằng đóng vai rồi chỉnh cùng ngân hàng \\ \hline
 \textbf{Ngân sách làm phiền} (conformal) & Mỗi nhóm giao dịch một ngưỡng, tính từ rủi ro của khách thật & Cần dữ liệu đại diện và hiệu chỉnh định kỳ \\ \hline
-\textbf{VNPT eKYC} & Liveness face, Mask face và Compare general, cho chuyển tiền và khôi phục tài khoản & Không nhận ra chủ đang bị lừa; hội thoại đảm nhận trường hợp này \\ \hline
+\textbf{VNPT eKYC} & Liveness face, Mask face và Compare general; đã qua kiểm thử chống giả mạo iBeta cấp độ 2 \cite{ibeta} & Không nhận ra chủ đang bị lừa; hội thoại đảm nhận trường hợp này \\ \hline
 \textbf{VNPT SmartBot} & Hỏi khách theo kịch bản; tra quy trình cho nhân viên từ tài liệu nạp vào & Có thể trả lời sai; phải dẫn nguồn và không có quyền quyết định \\ \hline
 \textbf{VNPT SmartVoice} & Đọc câu hỏi thành tiếng cho người khó đọc chữ nhỏ & Kẻ lừa đảo có thể nghe thấy; chỉ đọc khi khách yêu cầu \\ \hline
 \textbf{VNPT vnSocial} (mở rộng) & Theo dõi chủ đề nổi để cập nhật kịch bản lừa đảo & Nhân viên duyệt từng kịch bản trước khi dùng \\
 \end{ktable}
 \end{table}
 
-SmartReader, SmartVision, vnFace, SmartUX và GenAI Robot không nằm trong MVP vì không giúp giải quyết ba tình huống đã nêu ở Mục~\ref{s:problem}.
+Các dịch vụ khác của ban tổ chức không nằm trong MVP vì không trực tiếp giải quyết ba nguyên nhân trên.
 
 \subsection{Kết quả đã có}\label{s:results}
-Đội dùng hai bộ dữ liệu công khai và các bot tự xây dựng. StrokePIN \cite{strokepin} gồm 96 người nhập PIN 6 số, mỗi người trên điện thoại của mình (bộ gốc ghi 97, nhưng đội phát hiện một người bị chép trùng; bỏ bản trùng khi chấm không làm thay đổi các tỷ lệ chính). KDUA-Mobile \cite{kdua} gồm 70 người gõ cùng một câu trên 55 điện thoại, trong đó 14 máy được dùng chung. Các bot trải từ loại đơn giản, loại phát lại phiên cũ, đến loại biết mẫu của nạn nhân. Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần nếu giữ nguyên các lỗi thí nghiệm thường gặp, 4,9\% so với 13,8\% \cite{feta}; vì vậy, đội huấn luyện lại mô hình năm lần và luôn chấm trên những người mô hình chưa từng thấy. Ngưỡng ngân sách được đặt trên một nửa số người và kiểm tra trên nửa còn lại, qua 300 lần chia ngẫu nhiên.
+Đội dùng hai bộ dữ liệu công khai và các bot tự xây dựng. StrokePIN \cite{strokepin} gồm 96 người nhập PIN 6 số, mỗi người trên điện thoại của mình (sau khi bỏ một người bị chép trùng trong bộ gốc). KDUA-Mobile \cite{kdua} gồm 70 người gõ cùng một câu trên 55 điện thoại, trong đó 14 máy được dùng chung.
+
+Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần do lỗi thí nghiệm, 4,9\% so với 13,8\% \cite{feta}. Vì vậy, mô hình được huấn luyện lại năm lần và luôn chấm trên những người chưa từng thấy; ngưỡng được đặt trên một nửa số người và kiểm tra trên nửa còn lại, qua 300 lần chia ngẫu nhiên.
 
 \begin{figure}[tb]
 \includegraphics[width=\linewidth,alt={Trái: đường đánh đổi giữa tỷ lệ người lạ bị chặn và chủ thật bị hỏi. Phải: tỷ lệ bot mô phỏng bị chặn}]{results-vi}
-\caption{Trái: chuyển cho người nhận mới, trung bình 300 lần chia; ở ngân sách 15\%, khoảng 95\% là 10–20\% với chủ thật và 70–77\% với người lạ. Phải: bot do đội mô phỏng, luật hiện tại, người nhận quen.}\label{f:results}
+\caption{Trái: chuyển cho người nhận mới, trung bình 300 lần chia; ở ngân sách 15\%, khoảng 95\% của tỷ lệ chặn là 70–77\%. Phải: bot do đội mô phỏng, người nhận quen.}\label{f:results}
 \end{figure}
 
-\textbf{Người lạ.} Hình~\ref{f:results} cho thấy các mức đánh đổi mà ngân hàng có thể chọn. Ngưỡng cố định trước đây của đội chặn 96\% người lạ nhưng làm phiền 45\% chủ thật. Ngân sách 15\% giảm mức làm phiền xuống còn 15\% mà vẫn chặn 73\% người lạ. Bản thân đường cong không thay đổi; ngân sách giúp vị trí trên đường cong trở thành một lựa chọn có chủ đích.
+\textbf{Người lạ.} Ngưỡng cố định trước đây của đội chặn 96\% người lạ nhưng làm phiền 45\% chủ thật. Ngân sách 15\% giảm mức làm phiền xuống còn 15\% mà vẫn chặn 73\% người lạ. Hình~\ref{f:results} cho thấy các mức khác.
 
-\textbf{Bot.} Bot đơn giản và phiên phát lại với độ lệch tới 10\% luôn bị chặn. Khi độ lệch lên 15\%, tỷ lệ này còn 43\%, và bot biết mẫu của nạn nhân chỉ bị chặn 18\%. Trong một thử nghiệm ngoại tuyến, huấn luyện thêm và đối chiếu với các lần nhập mẫu giúp mô hình người/máy nhận ra loại bot cuối cùng này từ 17\% lên 72\%, trong khi báo nhầm trên chủ thật tăng từ 5\% lên 7\%. Kết quả này chưa được đưa vào sản phẩm. Một nghiên cứu độc lập cũng đưa ra cảnh báo tương tự: tác nhân AI cấp hệ thống vượt qua các bộ phát hiện ở trung bình 77,5\% số thao tác \cite{actreal}, nên không thể chỉ dựa vào một lớp bảo vệ.
+\textbf{Bot.} Bot đơn giản và phiên phát lại với độ lệch tới 10\% luôn bị chặn. Bot biết mẫu của nạn nhân khó hơn nhiều: luật hiện tại chỉ chặn 18\%. Đây là chỗ còn cải thiện được rõ rệt: trong thử nghiệm ngoại tuyến, đối chiếu với các lần nhập mẫu nâng tỷ lệ nhận ra loại bot này từ 17\% lên 72\%, còn báo nhầm trên chủ thật tăng từ 5\% lên 7\%.
 
-\textbf{Nguyên nhân.} Trong các phiên của người lạ bị chặn, 92\% được xác định đúng là do người khác. Kết quả với chủ thật kém hơn: 56\% số phiên bị chặn của họ bị gán nhầm là máy. Khi chỉ tạm giữ nếu dấu hiệu máy rất rõ, tỷ lệ phiên của chủ thật bị giữ giảm từ 6\% xuống 1\%, còn bot đơn giản vẫn luôn bị giữ. Đổi lại, phần lớn bot tinh vi bị phát hiện sẽ gặp bước kiểm tra khuôn mặt thay vì bị giữ ngay.
+\textbf{Nguyên nhân.} Trong các phiên của người lạ bị chặn, 92\% được xác định đúng là do người khác. Chủ thật bị chặn thì dễ bị nhầm là máy (56\% số phiên bị chặn), nên Innate chỉ tạm giữ khi dấu hiệu máy rất rõ. Nhờ vậy, tỷ lệ phiên của chủ thật bị giữ giảm từ 6\% xuống 1\%, còn bot đơn giản vẫn luôn bị giữ.
 
-\textbf{Cùng máy, khác người.} Trên KDUA-Mobile, sai số cân bằng (EER) của các đặc trưng nhịp gõ mà Innate sử dụng chỉ tăng từ 31\% lên 34\% khi người lạ dùng đúng máy của chủ. Với kích thước vùng chạm, sai số tăng vọt từ 12\% lên 39\%. Tín hiệu này nhận ra chiếc máy chứ không nhận ra con người, nên không được dùng để xác nhận chủ tài khoản.
+\textbf{Cùng máy, khác người.} Trên KDUA-Mobile, sai số cân bằng (EER) của nhịp gõ chỉ tăng từ 31\% lên 34\% khi người lạ dùng đúng máy của chủ. Kích thước vùng chạm thì tăng từ 12\% lên 39\%: nó nhận ra chiếc máy chứ không nhận ra con người, nên không được dùng để xác nhận chủ ví.
 
-Các con số trên có ba giới hạn cần lưu ý. Người lạ trong StrokePIN dùng máy khác với chủ, nên 73\% có thể lạc quan. KDUA-Mobile có máy dùng chung nhưng là gõ câu, không phải nhập PIN. Và hiện chưa có dữ liệu từ khách hàng Việt Nam, mã độc thật hay nạn nhân bị dẫn dắt. Phiên không gây nghi ngờ sẽ không bao giờ đến bước khuôn mặt, nên chấm điểm ban đầu là khâu quan trọng nhất cần cải thiện. Khâu này chạy đủ nhanh: trung vị 3,7 mili giây khi chạy nội bộ, chưa tính mạng.
+\textbf{Giới hạn.} Người lạ trong StrokePIN dùng máy khác với chủ, nên 73\% có thể lạc quan; KDUA-Mobile là gõ câu, không phải nhập PIN; và chưa có dữ liệu từ khách Việt Nam, mã độc thật hay nạn nhân bị dẫn dắt. Vòng 2 nhắm thẳng vào các khoảng trống này. Về tốc độ, một lượt chấm mất 3,7 mili giây (trung vị, chạy nội bộ).
 
 \subsection{Khoảng trống nghiên cứu và đánh giá ở Vòng 2}
-Chúng tôi chưa tìm thấy nghiên cứu bình duyệt nào nhận diện nạn nhân bị dẫn dắt qua thao tác chạm khi chuyển tiền, cũng như nghiên cứu nào xem nhịp gõ Telex hoặc VNI là một đặc trưng sinh trắc. Các nghiên cứu về nội dung hội thoại đáng khích lệ nhưng chưa đủ: trong một nghiên cứu, mô hình ngôn ngữ dùng đơn lẻ bỏ sót 5,5\% hội thoại lừa đảo, chủ yếu là loại diễn biến chậm, và báo nhầm 6,7\% hội thoại lành tính \cite{adnan}. Vì vậy, Innate xem xét câu trả lời cùng với bằng chứng từ giao dịch. Ở Vòng 2, đội sẽ thu một bộ dữ liệu đóng vai nhỏ, có sự đồng thuận, và trả lời năm câu hỏi ở Bảng~\ref{t:targets}.
+Chúng tôi chưa tìm thấy nghiên cứu bình duyệt nào nhận diện nạn nhân bị dẫn dắt qua thao tác chạm khi chuyển tiền, cũng như nghiên cứu nào xem nhịp gõ Telex hoặc VNI là một đặc trưng sinh trắc. Đó là cơ hội của đội. Với hội thoại, một nghiên cứu cho thấy mô hình ngôn ngữ dùng đơn lẻ bỏ sót 5,5\% và báo nhầm 6,7\% \cite{adnan}, nên Innate xem câu trả lời cùng với bằng chứng từ giao dịch. Ở Vòng 2, đội sẽ thu một bộ dữ liệu đóng vai nhỏ, có sự đồng thuận, và trả lời năm câu hỏi ở Bảng~\ref{t:targets}.
 
 \begin{table}[tb]
 \caption{Kế hoạch đánh giá và mục tiêu Vòng 2.}\label{t:targets}
@@ -193,7 +207,9 @@ Có đủ nhanh không? & Đo qua mạng, không tính lúc khách trả lời &
 
 \section{Kiến trúc và phạm vi MVP}\label{s:arch}
 \subsection{Luồng dữ liệu}
-Hình~\ref{f:arch} đi theo một giao dịch. Ứng dụng gửi thời điểm chạm, vị trí chạm và bối cảnh giao dịch (1); nội dung ghi chú không bao giờ được gửi và PIN thật không được lưu. Lõi Innate chấm điểm phiên, so với ngân sách của nhóm giao dịch và xác định nguyên nhân nghi ngờ (2). Nếu cần kiểm tra, máy chủ gọi eKYC hoặc SmartBot, và khóa API chỉ nằm ở máy chủ (3). Innate trả khuyến nghị kèm lý do trước bước trừ tiền, còn ngân hàng quyết định (4). Giao dịch bị giữ được chuyển tới nhân viên để xem hồ sơ, liên hệ khách và kết luận (5). Mọi bước đều được ghi nhật ký, và kết luận của nhân viên trở thành nhãn để hiệu chỉnh ngưỡng và mô hình (6). Khi một dịch vụ VNPT gián đoạn, giao dịch lớn chờ nhân viên, giao dịch thường dùng cách xác thực sẵn có.
+Hình~\ref{f:arch} đi theo một giao dịch. Ứng dụng gửi thời điểm chạm, độ lệch so với tâm phím và bối cảnh giao dịch (1); mật khẩu và nội dung ghi chú không nằm trong dữ liệu này. Lõi Innate chấm điểm phiên, so với ngân sách của nhóm giao dịch và xác định nguyên nhân nghi ngờ (2). Nếu cần kiểm tra, máy chủ gọi eKYC hoặc SmartBot, và khóa API chỉ nằm ở máy chủ (3). Innate trả khuyến nghị kèm lý do trước bước trừ tiền, còn ngân hàng quyết định (4).
+
+Giao dịch bị giữ được chuyển tới nhân viên để xem hồ sơ, liên hệ khách và kết luận (5). Mọi bước đều được ghi nhật ký, và kết luận của nhân viên trở thành nhãn để hiệu chỉnh ngưỡng và mô hình (6). Khi một dịch vụ VNPT gián đoạn, giao dịch lớn chờ nhân viên, giao dịch thường dùng cách xác thực sẵn có.
 
 \begin{figure}[tb]
 \includegraphics[width=\linewidth,alt={App gửi dữ liệu chạm tới lõi Innate; lõi chấm điểm, gọi VNPT AI, gửi khuyến nghị cho ngân hàng và hồ sơ cho nhân viên; nhãn quay lại hiệu chỉnh mô hình}]{arch-vi}
@@ -201,7 +217,7 @@ Hình~\ref{f:arch} đi theo một giao dịch. Ứng dụng gửi thời điểm
 \end{figure}
 
 \subsection{Hiện trạng và phần bổ sung ở Vòng 2}
-API chấm điểm đã hoạt động trực tuyến, và một bản mẫu nội bộ đã chạy trọn luồng. Trong bản mẫu, các dịch vụ VNPT được mô phỏng vì đội chưa có khóa truy cập; chưa có lượt gọi thật nào. Bảng~\ref{t:mvp} liệt kê phần sẽ hoàn thành ở Vòng 2. Buổi trình diễn gồm bốn cảnh: chủ tài khoản chuyển tiền mà không bị hỏi; một người khác biết PIN bị yêu cầu kiểm tra khuôn mặt và không vượt qua; một bot bị tạm giữ; và một tình nguyện viên đóng vai nạn nhân trả lời theo lời dặn, được hỏi thêm một câu rồi chuyển cho nhân viên. Nếu chưa có quyền truy cập VNPT Money, đội sẽ dùng ví mô phỏng và nói rõ điều đó.
+API chấm điểm đã hoạt động trực tuyến, và bản mẫu nội bộ đã chạy trọn luồng với các dịch vụ VNPT được mô phỏng, do đội chưa có khóa truy cập. Bảng~\ref{t:mvp} liệt kê phần sẽ hoàn thành ở Vòng 2. Buổi trình diễn gồm bốn cảnh trên một ví mô phỏng: chủ tài khoản chuyển tiền mà không bị hỏi; một người khác biết PIN bị yêu cầu kiểm tra khuôn mặt và không vượt qua; một bot bị tạm giữ; và một tình nguyện viên đóng vai nạn nhân trả lời theo lời dặn, được hỏi thêm một câu rồi chuyển cho nhân viên.
 
 \begin{table}[tb]
 \caption{Hiện trạng từng thành phần và kết quả ở Vòng 2.}\label{t:mvp}
@@ -223,7 +239,7 @@ vnSocial, gọi xác nhận & \pill{hair}{Chưa làm} & Phần mở rộng & Ch�
 StrokePIN có giấy phép phi thương mại (CC BY-NC-SA 4.0), nên mô hình huấn luyện từ bộ dữ liệu này chỉ dùng cho nghiên cứu và cuộc thi; trước khi thương mại hóa, mô hình phải được huấn luyện lại bằng dữ liệu của đội hoặc được tác giả cho phép. Ở Vòng 2, đội sẽ thu dữ liệu nhập PIN và hội thoại đóng vai từ tình nguyện viên có đồng thuận; họ dùng PIN thử và có quyền rút lại dữ liệu. Khuôn mặt được xử lý qua VNPT eKYC, chỉ của thành viên và tình nguyện viên; ảnh đăng ký nằm ở phía ngân hàng, Innate chỉ giữ kết quả so khớp. Kịch bản lừa đảo lấy từ cảnh báo công khai của công an và ngân hàng, có ghi nguồn và người duyệt.
 
 \subsection{Rủi ro trọng yếu}
-Bảng~\ref{t:risk} nêu những rủi ro có thể gây hại nhiều nhất. Nguyên tắc chung là không thành phần AI nào được tự chuyển hay giữ tiền, và khách luôn có thể gặp nhân viên.
+Hai nguyên tắc chung cho Bảng~\ref{t:risk}: AI không được tự chuyển hay giữ tiền, và khách luôn gặp được người thật.
 
 \begin{table}[tb]
 \caption{Rủi ro trọng yếu và biện pháp.}\label{t:risk}
@@ -240,13 +256,18 @@ Thông tư 53/2026 về rủi ro AI \cite{tt53} & Khách được báo đang nó
 \end{table}
 
 \subsection{Đội thi và phần đã có}
-API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, bộ giả lập bot và trang thử tại innate.odylytics.com do đội tự xây dựng trước cuộc thi này. Phần làm mới gồm định tuyến theo nguyên nhân, ngân sách làm phiền, tích hợp VNPT eKYC, SmartBot và SmartVoice, khôi phục tài khoản bằng khuôn mặt, hội thoại và hồ sơ cho nhân viên; các phần này hiện ở mức bản mẫu. Đội có dùng công cụ AI để hỗ trợ nghiên cứu, lập trình và soạn tài liệu.
+API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, bộ giả lập bot và trang thử tại innate.odylytics.com do đội tự xây dựng trước cuộc thi này. Phần làm mới gồm định tuyến theo nguyên nhân, ngân sách làm phiền, tích hợp VNPT eKYC, SmartBot và SmartVoice, khôi phục tài khoản bằng khuôn mặt, hội thoại và hồ sơ cho nhân viên. Đội có dùng công cụ AI để hỗ trợ nghiên cứu, lập trình và soạn tài liệu.
+
+\subsection{Hướng phát triển}
+Tài sản lớn nhất sau thí điểm là dữ liệu: mỗi kết luận của nhân viên là một nhãn thật về giao dịch của khách Việt Nam, thứ mà các bộ dữ liệu công khai không có. Từ lần nhập PIN, cùng phương pháp có thể mở rộng sang đăng nhập, Smart OTP và nhịp gõ Telex, VNI, một nét riêng của người Việt. Khi có nhiều đơn vị tham gia, tín hiệu về người gửi có thể bổ sung cho dữ liệu của SIMO về tài khoản nhận.
+
+Đích đến là một ứng dụng biết để ý như giao dịch viên ở Hà Tĩnh: im lặng với những giao dịch bình thường, và lên tiếng đúng lúc với giao dịch không bình thường.
 
 \Needspace{10\baselineskip}
 \section*{Tài liệu tham khảo}
-{\notefont Trang web được tra cứu tháng 12/2026. Văn bản pháp luật và số liệu nhà nước được dẫn qua báo chí hoặc trang tra cứu luật.\par}
+{\notefont Tra cứu tháng 12/2026. Văn bản pháp luật và số liệu nhà nước được dẫn qua báo chí hoặc trang tra cứu luật.\par}
 
-\begin{thebibliography}{28}
+\begin{thebibliography}{29}
 \sourcegroup{Pháp luật và số liệu tại Việt Nam}
 \source{case}{Bộ Công an; Đời sống \& Pháp luật.}{Ngăn chặn vụ lừa đảo 921 triệu đồng tại Hà Tĩnh}{11/2026}{\weblink{https://bocongan.gov.vn/bai-viet/ha-tinh-cong-an-xa-kip-thoi-ngan-chan-vu-lua-dao-bao-toan-921-trieu-dong-cho-nguoi-dan-1793759617}{bocongan.gov.vn} · \weblink{https://doisongphapluat.com.vn/khach-rut-921-trieu-dong-de-cho-con-lam-nha-nhan-vien-ngan-hang-kip-thoi-bao-cong-an-ngan-chan-lua-dao-a737410.html}{doisongphapluat.com.vn}}
 \source{tt53}{Thời báo Ngân hàng.}{Thông tư 53/2026/TT-NHNN về quản lý rủi ro AI trong ngân hàng}{2026}{\weblink{https://thoibaonganhang.vn/quy-dinh-ve-an-toan-quan-ly-rui-ro-doi-voi-viec-ung-dung-ai-trong-ngan-hang-188595.html}{thoibaonganhang.vn}}
@@ -263,8 +284,11 @@ API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, b�
 \source{biocatch}{BioCatch.}{Social Engineering Scam Detection; Mule Account Detection}{2026}{\weblink{https://www.biocatch.com/social-engineering-scam-detection}{biocatch.com} · \weblink{https://www.biocatch.com/mule-account-detection}{mule accounts}}
 \source{threatfabric}{ThreatFabric.}{Fraud Risk Suite}{2026}{\weblink{https://threatfabric.com/frs}{threatfabric.com}}
 \source{fides}{Nhóm tác giả FIDES.}{Mã nguồn và tài liệu công khai}{6–7/2026}{\weblink{https://github.com/NguyenVuAnNhan/FIDES}{github.com}}
-\source{visapay}{Visa Việt Nam.}{Ra mắt Visa Pay cùng VNPT Money}{12/2025}{\weblink{https://www.visa.com.vn/vi_VN/about-visa/newsroom/press-releases/nr-vn-251212.html}{visa.com.vn}}
+\source{vnptscam}{VNPT-Media.}{VNPT Money cảnh báo: Nhận diện 5 thủ đoạn lừa đảo, chủ động bảo vệ tài khoản}{11/2026}{\weblink{https://vnptmedia.vn/tin-tuc/202611/vnpt-money-canh-bao-nhan-dien-5-thu-doan-lua-dao-chu-dong-bao-ve-tai-khoan-7ce06fd/}{vnptmedia.vn}}
+\source{vnptface}{VNPT-Media.}{Cập nhật dữ liệu sinh trắc học từ thẻ CCCD gắn chip; Điều chỉnh hạn mức Mobile Money}{6/2024 và 4/2026}{\weblink{https://vnptmedia.vn/tin-tuc/202406/vnpt-money-ra-mat-tinh-nang-cap-nhat-du-lieu-sinh-trac-hoc-tu-the-cccd-gan-chip-1ae05aa/}{vnptmedia.vn (2024)} · \weblink{https://vnptmedia.vn/tin-tuc/202604/vnpt-money-chinh-thuc-dieu-chinh-han-muc-va-nang-cap-tien-ich-tai-khoan-tien-di-dong-mobile-money-0161dae/}{(2026)}}
+\source{vnptterms}{VNPT Pay.}{Điều khoản sử dụng ví; Hỏi đáp Mobile Money}{2026}{\weblink{https://vnptpay.vn/web/trogiup}{vnptpay.vn/web/trogiup} · \weblink{https://vnptpay.vn/web/mm_faq}{mm\_faq}}
 \source{vnpt}{VNPT Global.}{Banking \& Fintech}{2026}{\weblink{https://global.vnpt.vn/en/industries/banking-fintech}{global.vnpt.vn}}
+\source{ibeta}{iBeta.}{ISO 30107-3 Confirmation Letters: VNPT eKYC 2.0.0, Level 2}{3/2026}{\weblink{https://www.ibeta.com/iso-30107-3-presentation-attack-detection-confirmation-letters/}{ibeta.com}}
 \sourcegroup{Công trình nghiên cứu và bộ dữ liệu}
 \source{cloak}{Fratantonio Y. et al.}{Cloak and Dagger: From Two Permissions to Complete Control of the UI Feedback Loop}{IEEE S\&P, 2017}{\weblink{https://doi.org/10.1109/SP.2017.39}{10.1109/SP.2017.39}}
 \source{vrij}{Vrij A., Fisher R., Blank H.}{A cognitive approach to lie detection: a meta-analysis}{Legal and Criminological Psychology 22(1), 2017}{\weblink{https://doi.org/10.1111/lcrp.12088}{10.1111/lcrp.12088}}
@@ -272,9 +296,7 @@ API chấm điểm, hai mô hình hành vi, phần phát hiện phát lại, b�
 \source{akesson}{Akesson J., Gathergood J., Quispe-Torreblanca E.}{Preventing Payments Fraud in the FinTech Era: New Evidence from a Behavioural Experiment}{CeDEx Discussion Paper 2023-08}{\weblink{https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf}{nottingham.ac.uk}}
 \source{crc}{Angelopoulos A. et al.}{Conformal Risk Control}{ICLR, 2024}{\weblink{https://arxiv.org/abs/2208.02814}{arXiv:2208.02814}}
 \source{buschek}{Buschek D., De Luca A., Alt F.}{Improving Accuracy, Applicability and Usability of Keystroke Biometrics on Mobile Touchscreen Devices}{CHI, 2015}{\weblink{https://doi.org/10.1145/2702123.2702252}{10.1145/2702123.2702252}}
-\source{killourhy}{Killourhy K., Maxion R.}{Comparing Anomaly-Detection Algorithms for Keystroke Dynamics}{DSN, 2009}{\weblink{https://doi.org/10.1109/DSN.2009.5270346}{10.1109/DSN.2009.5270346}}
 \source{feta}{Georgiev M. et al.}{FETA: Fair Evaluation of Touch-based Authentication}{2022}{\weblink{https://arxiv.org/abs/2201.10606}{arXiv:2201.10606}}
-\source{actreal}{Wang M. et al.}{ActReal: System-Level Mobile Agents Challenge Mobile Automation Detection}{Bản thảo, 2026}{\weblink{https://arxiv.org/abs/2608.30038}{arXiv:2608.30038}}
 \source{adnan}{Adnan, Manjunath, Khare.}{An Explainable Agentic System for Detection of Conversational Scams with Summary-Based Memory}{Bản thảo, 2026}{\weblink{https://arxiv.org/abs/2607.11707}{arXiv:2607.11707}}
 \source{strokepin}{Yao, Wang.}{StrokePIN: Enhancing PIN Authentication With Keystroke Dynamics for Mobile Devices}{IEEE TDSC, 2026. Giấy phép CC BY-NC-SA 4.0}{\weblink{https://doi.org/10.1109/TDSC.2026.3667918}{10.1109/TDSC.2026.3667918}}
 \source{kdua}{Yevtushenko S.}{KDUA-Mobile: Ukrainian mobile keystroke dynamics with motion sensors}{Phiên bản 1.0, Zenodo, 2026. Giấy phép CC BY 4.0}{\weblink{https://doi.org/10.5281/zenodo.23691797}{10.5281/zenodo.23691797}}
