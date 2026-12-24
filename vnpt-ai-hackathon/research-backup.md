@@ -2,12 +2,12 @@
 
 > Checked 24/12/2026. **Read** = we read the abstract or text at the source (arXiv, OpenAlex). **Title only** = the record exists but the text was not reachable, so its findings come from search summaries. PDFs are local only (`papers/vnpt/`, git-ignored).
 
-## Act on this first: reference [8] of the proposal is disputed
-The proposal cites Vrij, Fisher & Blank (2017): cognitive interviewing 71% correct against 56%. Two later papers weaken this:
+## The unexpected-question evidence is disputed
+The proposal cites Vrij, Fisher & Blank (2017), 71% correct against 56%, and since 24/12 also the Levine re-analysis. For questions from the judges:
 - Levine, Blair & Carpenter (2017), *A critical look at meta-analytic evidence for the cognitive approach to lie detection*, Legal and Criminological Psychology, [10.1111/lcrp.12115](https://doi.org/10.1111/lcrp.12115). They re-analysed the same data: the advantage is "much smaller than previously claimed" and the evidence "has been overstated". **Read (abstract).**
 - Mac Giolla & Luke (2020), Applied Cognitive Psychology, [10.1002/acp.3777](https://doi.org/10.1002/acp.3777). Average accuracy 60%, 55% after bias correction; 52% for untrained observers, 76% when told which cues to look for. **Read (abstract).**
 
-Suggested wording: "Unexpected questions are a promising but disputed technique: a 2017 meta-analysis reported 71% against 56%, and a re-analysis found a much smaller effect. We therefore use them only as a signal and measure the effect ourselves." This also answers a likely judge question. The 76% for informed observers supports our design, where fixed rules say which answers matter.
+What to say: "Unexpected questions are a promising but disputed technique: a 2017 meta-analysis reported 71% against 56%, and a re-analysis found a much smaller effect. We therefore use them only as a signal and measure the effect ourselves." This also answers a likely judge question. The 76% for informed observers supports our design, where fixed rules say which answers matter.
 
 ## What backs each part
 | Claim | Source | Status | How far it goes |

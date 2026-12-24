@@ -9,6 +9,8 @@
 | [`criteria.md`](criteria.md) | Round 1 scoring, all 100 points |
 | [`api-resources.md`](api-resources.md) | The 10 resources the organizers provide |
 | [`api-research.md`](api-research.md) | How the eKYC, SmartBot and SmartVoice APIs work, traps, and what they mean for Innate |
+| [`submission/`](submission/) | The proposal to hand in, vi + en (PDF, built from LaTeX) |
+| [`latex/`](latex/) | LaTeX source: edit `proposal-vi.tex` and `proposal-en.tex` together, the layout in `innate.sty`, then run `tools/vnpt/build.sh` |
 
 ## Timeline
 
@@ -27,7 +29,7 @@ The text gives no closing hour for either deadline.
 ## To submit in round 1
 - [ ] Register the team: at most 5 members, one leader. Members cannot change once the organizers confirm.
 - [ ] Choose a track and one of the 6 problem areas.
-- [ ] Proposal (docx or slides) in **both Vietnamese and English**, covering the 6 groups in [`criteria.md`](criteria.md).
+- [ ] Proposal (the rules list docx or slides; we make a LaTeX PDF, so confirm with the organizers that PDF is accepted) in **both Vietnamese and English**, covering the 6 groups in [`criteria.md`](criteria.md).
 - [ ] Video presentation (optional).
 
 ## Prizes

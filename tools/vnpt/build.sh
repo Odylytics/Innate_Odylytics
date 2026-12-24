@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Rebuild the VNPT proposal: figures (Chromium via playwright), vi + en .docx, PDF (LibreOffice). Usage: tools/vnpt/build.sh
+# Compile the VNPT proposal (vi + en) from vnpt-ai-hackathon/latex/ to PDF. Needs: brew install tectonic
+# Figures change rarely; redraw them with: node tools/vnpt/figures.js vnpt-ai-hackathon/latex/figures (needs npm playwright)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-OUT=vnpt-ai-hackathon/submission
-FIG=$(mktemp -d)
-export NODE_PATH="${NODE_PATH:-$(npm root -g)}"
-node tools/vnpt/figures.js "$FIG"
-node tools/vnpt/build_proposal.js "$FIG" "$OUT"
-for f in "$OUT"/*.docx; do zip -qd "$f" '*/' >/dev/null 2>&1 || true; done
-soffice --headless --convert-to pdf --outdir "$OUT" "$OUT"/*.docx >/dev/null
+PDF=$(mktemp -d)
+for l in vi en; do
+  tectonic --outdir "$PDF" "vnpt-ai-hackathon/latex/proposal-$l.tex"
+  mv "$PDF/proposal-$l.pdf" "vnpt-ai-hackathon/submission/Innate-VNPT-Proposal-$(echo $l | tr a-z A-Z).pdf"
+done

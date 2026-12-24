@@ -4,7 +4,6 @@
 
 ## Before 26/12: round 1
 - [ ] Team reviews the proposal, then registers and submits. The organizers give the date 26/12 but no hour: submit on the 25th.
-- [ ] Decide whether to soften reference [8] (see `research-backup.md`).
 - [ ] Email vnptai@vnpt.vn the questions listed in `api-research.md`.
 
 ## 27-28/12: work that needs no result
