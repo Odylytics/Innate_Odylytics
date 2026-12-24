@@ -1,7 +1,7 @@
 # Innate in VNPT Money: one score at the door, carried to the vault
 
 Decided by the user on 24/12/2026. **Replaces** the earlier flow (suspected at sign-in = view-only wallet, PIN scored again at every transfer).
-The rebuild lives on the branch until the whole team agrees AND the real app has been tried (last section).
+Merged to `main` on 24/12/2026 on the user's go-ahead. Summary for the video team (Vietnamese): `video-brief.md`.
 
 ## The door (sign-in)
 Face scan matches: in, no rhythm score. After three failed scans the app asks for the PIN, and Innate scores that one entry:
@@ -48,6 +48,5 @@ No PIN is asked again. Innate adds the score from the door to the transfer conte
 - Not visible to rhythm: someone who takes the phone after the owner has opened the wallet, and malware that acts after sign-in (only the app's own remote-control signal helps).
 - SmartBot does not return key timings, so the box where the customer copies the sentence must be Innate's.
 
-## Before this goes to `main`
-1. The whole team agrees (planned hand-in 25/12, the change touches almost the whole proposal).
-2. Someone tries the real VNPT Money app: three failed face scans, then a small transfer, a screenshot of every screen. The flow rests on both: the fall-back to the PIN, and whether a transfer asks for an OTP only. No public VNPT page confirms the first.
+## Still to check before the hand-in
+Try the real VNPT Money app: three failed face scans, then a small transfer, a screenshot of every screen. The flow rests on both: the fall-back to the PIN, and whether a transfer asks for an OTP only. No public VNPT page confirms the first, and the repo holds no screenshot yet.
