@@ -8,7 +8,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 
 ## Submission documents: LaTeX only (user rule, 24/12/2026)
 - Write every new submission document (proposal, report, MVP description) in LaTeX and hand in the PDF. Do not create Word files (.docx) or scripts that generate them. If a contest accepts only another format, tell the user and ask first.
-- VNPT proposal: source `vnpt-ai-hackathon/latex/proposal-{vi,en}.tex` (keep both languages in step), layout `innate.sty`, build with `tools/vnpt/build.sh` (tectonic, or xelatex), figures are vector PDFs drawn by `tools/vnpt/figures.js`, PDFs in `vnpt-ai-hackathon/submission/`.
+- VNPT proposal: source `vnpt-ai-hackathon/latex/proposal-{vi,en}.tex` (keep both languages in step), layout `innate.sty`, build with `tools/vnpt/build.sh` (tectonic, or xelatex), figures are vector PDFs drawn by `tools/vnpt/figures.js` (title panel with the team, photos in `tools/vnpt/team/`; Son T. Nguyen still needs a photo and a role in `TEAM`), PDFs in `vnpt-ai-hackathon/submission/`.
 
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).

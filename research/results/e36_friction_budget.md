@@ -55,6 +55,25 @@ machine = human score < 0.5; other person = human >= 0.5 and owner < 0.5; unclea
 | template-aware bot (scale 1.0) | 212 | 91% | 8% | 2% |
 | template-aware bot (scale 0.5) | 154 | 93% | 5% | 2% |
 
+### 3b. Hold only on strong machine evidence
+
+Share of ALL sessions put on hold as a machine. Old routing: stopped and human score < 0.5. New routing: human score < 0.3 (the live hold level, not tuned here; a replay sets the score to 0.1); weaker suspicion goes to the face check.
+
+| Group | held, old routing | held, new routing | sent to the face check, new routing |
+|---|---|---|---|
+| owner | 6% [4, 8] | 1% [0, 2] | 10% [8, 12] |
+| PIN-knowing impostor (other person, other device) | 5% [4, 6] | 0% [0, 1] | 72% [70, 75] |
+| bot T1 uniform | 100% [100, 100] | 100% [100, 100] | 0% [0, 0] |
+| bot T2 timing noise | 100% [100, 100] | 100% [100, 100] | 0% [0, 0] |
+| bot T3 replay ±5% | 100% [100, 100] | 100% [100, 100] | 0% [0, 0] |
+| bot T4 population sampling | 55% [52, 58] | 26% [23, 28] | 64% [60, 67] |
+| replay ±10% | 100% [100, 100] | 100% [100, 100] | 0% [0, 0] |
+| replay ±15% | 40% [37, 44] | 32% [29, 35] | 11% [9, 13] |
+| replay ±20% | 19% [16, 21] | 4% [3, 5] | 20% [17, 23] |
+| replay ±30% | 26% [22, 30] | 7% [5, 9] | 37% [33, 40] |
+| template-aware bot (scale 1.0) | 16% [14, 19] | 4% [3, 6] | 14% [12, 16] |
+| template-aware bot (scale 0.5) | 12% [10, 15] | 5% [4, 7] | 8% [6, 10] |
+
 ## 4. Impostor success if a stopped session must pass a face check (ASSUMED face errors, known recipient)
 
 success = silently allowed + stopped x false match; owner failed = stopped x false non-match. Independence assumed.

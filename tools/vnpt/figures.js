@@ -1,4 +1,4 @@
-// Draws the proposal figures (vi + en) as vector PDF: OUT/{flow,arch,chart,ui}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
+// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,stats,cases,flow,method,chart,bots,arch,ui}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
 // Every figure is 800 px wide and printed at 170 mm, so 14 px here is about 8.5 pt on paper. Keep text at 13.5 px or more.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursive: true });
@@ -30,13 +30,89 @@ const INK = { green: '#1F8A5B', amber: '#A86A00', red: '#C8452E', blue: '#2F6DB5
 const num = (x, y, n) => `<div class="n" style="left:${x - 11}px;top:${y - 11}px">${n}</div>`;
 const page = (h, body) => ({ h, html: `<div style="position:relative;width:${W}px;height:${h}px">${body}</div>` });
 
+const img = f => `data:image/${f.endsWith('svg') ? 'svg+xml' : 'png'};base64,${fs.readFileSync(path.join(__dirname, f)).toString('base64')}`;
+// Title panel. Members: [photo in tools/vnpt/team or null for initials, name, role vi, role en]; the first three roles are those of the MoMo final deck
+const TEAM = [['quan-a', 'Quan M. Nguyen (1)', 'Kỹ sư AI', 'AI Engineer'], ['quan-b', 'Quan M. Nguyen (2)', 'Digital Marketing', 'Digital Marketing'], ['nghia', 'Nghia T. Tran', 'Kỹ sư Fullstack', 'Fullstack Engineer'], [null, 'Son T. Nguyen', 'Thành viên', 'Team member']];
+function cover(t, l) {
+  const H = 322, mint = '#7FE3C4', pale = '#B9CFCB';
+  let s = `<div class="a" style="inset:0;background:${ink};border-radius:18px"></div><div class="a" style="left:28px;top:26px;height:40px;display:flex;align-items:center"><img src="${img('../assets/lockup-dark.svg')}" style="height:38px"></div>`;
+  s += `<div class="a" style="right:28px;top:24px;height:42px;display:flex;align-items:center"><img src="${img('vnpt-ai-white.svg')}" style="height:42px"></div>`;
+  s += `<div class="a" style="left:28px;top:94px;width:744px;color:#fff;font-size:33px;line-height:1.2;letter-spacing:-.3px"><b>${t('Giao dịch viên AI cho kênh số', 'The AI teller for digital banking')}</b></div>`;
+  s += `<div class="a" style="left:28px;top:143px;width:744px;color:${pale};font-size:15.5px;line-height:1.45">${t('Tìm đúng nguyên nhân đáng ngờ, rồi mới chọn cách kiểm tra, trước khi tiền rời tài khoản.', 'Find the cause of suspicion first, then choose the check, before the money leaves.')}</div>`;
+  let px = 28; [t('Hồ sơ ý tưởng Vòng 1', 'Round 1 idea proposal'), 'Track 1: The Dreamer', t('Đề 01, BFSI', 'Brief 01, BFSI')].forEach(x => { const w = Math.round(x.length * 7.6 + 26); s += `<div class="a" style="left:${px}px;top:180px;width:${w}px;height:27px;line-height:25px;border:1.2px solid #3C6663;border-radius:14px;color:${mint};text-align:center;font-size:13.5px">${x}</div>`; px += w + 8; });
+  s += `<div class="a" style="left:28px;top:229px;width:744px;height:1px;background:#28504E"></div>`;
+  s += `<div class="a" style="right:28px;top:177px;height:33px;display:flex;align-items:center;gap:11px;color:${pale};font-size:13.5px">Powered by <img src="${img('odylytics-dark.png')}" style="height:33px"></div>`;
+  TEAM.forEach(([f, n, v, e], i) => { const x = 28 + i * 189, pic = f ? `<img src="${img(`team/${f}.png`)}" style="width:48px;height:48px;border-radius:50%;flex:none">` : `<div style="width:48px;height:48px;border-radius:50%;flex:none;background:#CFF7EC;color:${teal};text-align:center;line-height:48px;font-size:15px"><b>${n.split(' ').map(w => w[0]).filter((_, k, a) => !k || k === a.length - 1).join('')}</b></div>`;
+    s += `<div class="a" style="left:${x}px;top:247px;width:182px;height:56px;display:flex;align-items:center;gap:9px;color:#fff">${pic}<div style="font-size:13.5px;line-height:1.28;white-space:nowrap"><b>${n.replace(/ \(\d\)/, '')}</b><br><span style="color:${pale};font-size:12.5px">${t(v, e)}</span></div></div>`; });
+  return page(H, s);
+}
+
+// Three large figures; the sources are in the caption
+function stats(t) {
+  const d = [['coins', 'red', t('6.000 tỷ đồng', '6 trillion VND'), t('thiệt hại ước tính do lừa đảo trực tuyến trong 11 tháng đầu 2025', 'estimated online scam losses in the first 11 months of 2025')], ['bell-ringing', 'amber', t('8,9 triệu lượt', '8.9 million'), t('khách được hệ thống SIMO của Ngân hàng Nhà nước cảnh báo đến 20/12/2026', 'customer warnings from the State Bank’s SIMO system by 20 December 2026')], ['siren', 'green', '32%', t('nạn nhân trình báo; giả danh công an là hình thức phổ biến nhất', 'of victims report it; police impersonation is the most common scam')]];
+  return page(122, d.map(([i, k, n, x], j) => `<div class="a" style="left:${j * 272}px;top:0;width:256px;height:122px;border:1.3px solid ${hair};border-radius:12px;padding:13px 14px;background:#fff"><div class="t" style="gap:9px">${ic(i, 30, INK[k])}<b style="font-size:23px;letter-spacing:-.3px;color:${INK[k]};white-space:nowrap">${n}</b></div><div class="m" style="margin-top:8px">${x}</div></div>`).join(''));
+}
+
+// Three situations against the checks a bank already has
+function cases(t) {
+  const L = 152, w = 208, X = i => L + i * (w + 12), rows = [[t('Đúng mã PIN', 'Right PIN'), 'lock-key'], [t('Đúng điện thoại', 'Right phone'), 'device-mobile'], [t('Khuôn mặt chặn được?', 'Would a face check stop it?'), 'scan-smiley']];
+  const c = [['robot', 'red', t('Máy bị điều khiển', 'Remote-controlled phone'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), ['ok', 'ok', 'mid'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Một phần', 'Partly')], 'hand-palm', t('Giữ lại, xác minh ở kênh khác', 'Hold, verify on another channel')],
+    ['user-switch', 'amber', t('Người khác biết PIN', 'Someone who knows the PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), ['ok', 'ok', 'ok'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Có', 'Yes')], 'scan-smiley', t('Kiểm tra khuôn mặt chủ tài khoản', 'Check the account owner’s face')],
+    ['phone-call', 'amber', t('Chủ bị dẫn dắt', 'Owner being coached'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), ['ok', 'ok', 'no'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Không', 'No')], 'chats-circle', t('Hỏi, ngắt mạch thao túng, gặp nhân viên', 'Ask, pause, bring in staff')]];
+  const col = { ok: C.green, mid: C.amber, no: C.red }, H = 272; let s = '';
+  [[88, 36, 0], [124, 36, 1], [160, 44, 2]].forEach(([y, h, i]) => { s += `<div class="a" style="left:0;top:${y}px;width:${W}px;height:${h}px;border-top:1px solid ${hair}"></div><div class="a t" style="left:0;top:${y}px;width:${L - 8}px;height:${h}px;font-size:13.5px">${ic(rows[i][1], 22)}<span>${rows[i][0]}</span></div>`; });
+  c.forEach(([i, k, a, b, st, wd, i2, need], j) => { s += card(X(j), 0, w, 80, k, i, a, b);
+    [[88, 36], [124, 36], [160, 44]].forEach(([y, h], q) => { const z = col[st[q]]; s += `<div class="a" style="left:${X(j) + w / 2 - 46}px;top:${y + h / 2 - 12}px;width:92px;height:24px;line-height:22px;border-radius:12px;text-align:center;font-size:13.5px;background:${z[0]};border:1.2px solid ${z[1]}"><b>${wd[q]}</b></div>`; });
+    s += `<div class="b" style="left:${X(j)}px;top:210px;width:${w}px;height:62px;background:${teal};border-color:${teal};color:#fff;border-radius:11px"><div class="t" style="gap:9px">${ic(i2, 26, '#fff')}<b style="text-wrap:balance">${need}</b></div></div>`; });
+  s += `<div class="a t" style="left:0;top:210px;width:${L - 8}px;height:62px">${ic('signpost', 24)}<b>${t('Cách xử lý đúng', 'The right response')}</b></div>`;
+  return page(H, s);
+}
+
+// From touches to a decision, drawn with real StrokePIN data (PIN 112233: two entries of user11, one of user1; risk scores of E29, new recipient, E36)
+const TAPS = [[[0, 54], [157, 211], [412, 499], [568, 648], [792, 864], [932, 1002]], [[0, 64], [166, 229], [414, 484], [579, 657], [833, 905], [992, 1061]], [[0, 111], [220, 310], [401, 525], [584, 681], [816, 929], [999, 1086]]];
+const HIST = { own: [0, .95, 5.24, 9.28, 10.22, 10.14, 9.88, 9.11, 12.97, 9.11, 7.39, 4.98, 3.35, 1.98, 1.55, 1.37, .95, .52, .34, .34, 0, .09, .17, .09, 0, 0], imp: [0, 0, .04, .17, .26, .56, .82, 2.36, 4.51, 8.2, 8.72, 7, 6.1, 9.06, 11.6, 13.02, 10.61, 7.04, 4.21, 1.8, 1.59, 1.2, .52, .26, .3, 0] }; // % per bin of 0.025 from 0.15
+function method(t) {
+  const H = 324, P = [0, 262, 508], pw = [246, 230, 292]; let s = '', g = '';
+  const head = (i, n, x) => `<div class="a" style="left:${P[i]}px;top:0;width:${pw[i]}px;height:${H}px;border:1.3px solid ${hair};border-radius:13px;background:${i === 1 ? C.soft[0] : '#fff'}"></div>${num(P[i] + 23, 23, n)}<div class="a" style="left:${P[i] + 42}px;top:12px;width:${pw[i] - 50}px;height:22px;line-height:22px"><b>${x}</b></div>`;
+  s += head(0, 1, t('Nhịp nhập PIN', 'PIN rhythm')) + head(1, 2, t('Hai mô hình đã học', 'Two trained models')) + head(2, 3, t('Ngưỡng theo ngân sách', 'Threshold from the budget'));
+  // 1: rhythm strips
+  const sx = 16, sc = 214 / 1100;
+  [[t('Chủ tài khoản, lần 1', 'Owner, entry 1'), '#1F8A5B'], [t('Chủ tài khoản, lần 2', 'Owner, entry 2'), '#1F8A5B'], [t('Người khác, cùng mã PIN', 'Someone else, same PIN'), '#C8452E']].forEach(([n, c], i) => { const y = 48 + i * 64; s += `<div class="a m" style="left:${sx}px;top:${y}px;white-space:nowrap">${n}</div>`; g += `<path d="M${sx} ${y + 45.5}H${sx + 214}" stroke="${hair}"/>`; TAPS[i].forEach(([a, b]) => { g += `<rect x="${sx + a * sc}" y="${y + 23}" width="${(b - a) * sc}" height="22" rx="3" fill="${c}"/>`; }); });
+  s += `<div class="a m" style="left:${sx}px;top:246px;width:216px">${t('Mỗi khối là một lần chạm: bề rộng là thời gian giữ phím, khoảng trống là thời gian chuyển phím.', 'Each block is one touch: its width is the hold time, the gap is the time between keys.')}</div>`;
+  // 2: models
+  [['robot', t('Người hay máy?', 'Human or machine?'), t('Độ đều của nhịp, vị trí chạm', 'Regularity, touch position')], ['user-check', t('Chủ hay người khác?', 'Owner or other?'), t('Khoảng cách tới mẫu nhịp', 'Distance to the template')], ['receipt', t('Ngữ cảnh', 'Context'), t('Người nhận mới, phát lại', 'New recipient, replay')]].forEach((c, i) => { s += card(P[1] + 13, 46 + i * 74, 204, 66, 'plain', ...c); });
+  s += `<div class="a t" style="left:${P[1] + 13}px;top:274px;width:204px;height:42px;justify-content:center;background:${teal};color:#fff;border-radius:11px"><b>${t('Một điểm rủi ro 0–1', 'One risk score, 0–1')}</b></div>`; g += line(`M${P[1] + 115} 260V273`);
+  // 3: histogram
+  const hx = P[2] + 18, bw = 256 / 26, by = 262, k = 11.5, th = hx + (0.428 - 0.15) / 0.025 * bw;
+  g += `<rect x="${th}" y="74" width="${hx + 256 - th}" height="${by - 74}" fill="#FFF3D6"/>`;
+  const area = (v, c) => { let q = `M${hx} ${by}`; v.forEach((p, i) => { q += `V${(by - p * k).toFixed(1)}H${(hx + (i + 1) * bw).toFixed(1)}`; }); return `<path d="${q}V${by}Z" fill="${c}" fill-opacity=".5" stroke="${c}" stroke-width="1.4"/>`; };
+  g += area(HIST.own, '#1F8A5B') + area(HIST.imp, '#C8452E') + `<path d="M${hx} ${by}H${hx + 256}" stroke="#8FA5A3"/><path d="M${th} 70V${by}" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+  s += `<div class="a" style="left:${hx}px;top:44px;font-size:13.5px;color:#1F7A50"><b>${t('Chủ thật', 'Owners')}</b></div><div class="a" style="left:${th + 4}px;top:44px;width:${hx + 256 - th - 4}px;text-align:right;font-size:13.5px;color:#C8452E"><b>${t('Người lạ biết PIN', 'Strangers with PIN')}</b></div>`;
+  s += `<div class="a m" style="left:${th - 60}px;top:${by + 3}px;width:120px;text-align:center">${t('ngưỡng', 'threshold')}</div><div class="a m" style="left:${hx}px;top:${by + 3}px">${t('thấp', 'low')}</div><div class="a m" style="left:${hx + 156}px;top:${by + 3}px;width:100px;text-align:right">${t('rủi ro cao', 'high risk')}</div>`;
+  s += `<div class="a m" style="left:${hx}px;top:286px;width:262px">${t('Bên phải ngưỡng bị hỏi thêm: 15% phiên của chủ, 73% phiên của người lạ.', 'Right of the threshold is asked: 15% of owner sessions, 73% of strangers’.')}</div>`;
+  g += line(`M${P[0] + pw[0]} 165H${P[1] - 1}`) + line(`M${P[1] + pw[1]} 165H${P[2] - 1}`);
+  return page(H, s + svg(H, g));
+}
+
+function bots(t) {
+  const H = 214, sc = [1.6, 1.9]; let g = '', s = '';
+  const G = '#1F8A63', A = '#D99A1C', R = '#D9563F', N = '#9DB2AF';
+  const bar = (x, y, v, k, c, h = 18) => { const w = v * k; g += `<path d="M${x} ${y}h${w - 4}q4 0 4 4v${h - 8}q0 4 -4 4h${4 - w}z" fill="${c}"/>`; s += `<div class="a" style="left:${x + w + 7}px;top:${y - 1}px;line-height:${h + 2}px"><b>${v}%</b></div>`; };
+  s += `<div class="a" style="left:0;top:0"><b>${t('Hiện nay: bot bị chặn lại', 'Today: bots stopped')}</b></div><div class="a" style="left:428px;top:0"><b>${t('Thử nghiệm mới: phiên bị nhận là máy', 'New experiment: flagged as a machine')}</b></div>`;
+  [[t('Bot đơn giản', 'Simple bot'), 100, G], [t('Phát lại, lệch 10%', 'Replay, 10% noise'), 100, G], [t('Phát lại, lệch 15%', 'Replay, 15% noise'), 43, A], [t('Bot biết mẫu', 'Template-aware bot'), 18, R]].forEach(([n, v, c], i) => { const y = 36 + i * 42; s += `<div class="a" style="left:0;width:138px;top:${y - 6}px;height:30px;line-height:30px;text-align:right">${n}</div>`; bar(150, y, v, sc[0], c); });
+  g += `<path d="M150 28V190" stroke="#8FA5A3"/><path d="M548 28V190" stroke="#8FA5A3"/><path d="M400 4V200" stroke="${hair}"/>`;
+  [[t('Bot biết mẫu', 'Template-aware bot'), 17, 72, G], [t('Chủ thật (báo nhầm)', 'Real owner (false alarm)'), 5, 7, A]].forEach(([n, a, b, c], i) => { const y = 38 + i * 78; s += `<div class="a t" style="left:416px;width:122px;top:${y - 2}px;height:46px;justify-content:flex-end;text-align:right;text-wrap:balance">${n}</div>`; bar(548, y, a, sc[1], N); bar(548, y + 23, b, sc[1], c); });
+  s += `<div class="a m" style="left:548px;top:192px;white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${N}"></span> ${t('mô hình hiện nay', 'current model')} &nbsp; <span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:linear-gradient(90deg,${G} 50%,${A} 50%)"></span> ${t('bản thử nghiệm', 'experiment')}</div>`;
+  return page(H, svg(H, g) + s);
+}
+
 function flow(t) {
   const X = i => 32 + i * 195, w = 183, mid = i => X(i) + w / 2, R = X(3) + w, H = 480, mx = (mid(1) + mid(2)) / 2;
   const cols = [
     ['green', 'user-check', t('Bình thường', 'Normal'), t('Đúng nhịp của chủ, giao dịch quen thuộc', 'Matches the owner’s rhythm, usual transfer'), 'plain', 'check-circle', t('Không hỏi gì', 'No question'), t('Khách không thấy thêm bước nào', 'The customer sees no extra step')],
-    ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Là người thật nhưng khác thói quen của chủ', 'Human, but unlike the owner’s habit'), 'blue', 'scan-smiley', 'VNPT eKYC', t('Khuôn mặt sống khớp ảnh đăng ký, có ghi rõ số tiền và người nhận', 'Live face against the enrolment photo, with the amount and recipient')],
-    ['amber', 'phone-call', t('Nghi bị dẫn dắt', 'Being coached?'), t('Đúng chủ nhưng giống kịch bản lừa đảo', 'The owner, but the context fits a scam script'), 'blue', 'chats-circle', 'VNPT SmartBot', t('Hỏi 2–3 câu như giao dịch viên, có một câu ngoài dự tính', 'Asks 2–3 questions like a teller, one of them unexpected')],
-    ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Nhịp quá đều, phát lại, chữ điền không qua phím', 'Too regular, replayed, text set without keys'), 'red', 'hand-palm', t('Tạm giữ', 'Hold'), t('Xác minh qua kênh khác, không dùng máy đang bị nghi', 'Verify on another channel, not on the suspect phone')]];
+    ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Khác thói quen của chủ, hoặc hơi giống máy', 'Unlike the owner’s habit, or slightly machine-like'), 'blue', 'scan-smiley', 'VNPT eKYC', t('Khuôn mặt sống khớp ảnh đăng ký, có ghi rõ số tiền và người nhận', 'Live face against the enrolment photo, with the amount and recipient')],
+    ['amber', 'phone-call', t('Nghi bị dẫn dắt', 'Being coached?'), t('Đúng chủ, đang nghe máy, người nhận mới', 'The owner, but on a call, to a new recipient'), 'blue', 'chats-circle', 'VNPT SmartBot', t('Hỏi 2–3 câu như giao dịch viên, có một câu ngoài dự tính', 'Asks 2–3 questions like a teller, one of them unexpected')],
+    ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Nhịp quá đều, phát lại, máy bị điều khiển', 'Too regular, replayed, or remote-controlled'), 'red', 'hand-palm', t('Tạm giữ', 'Hold'), t('Xác minh qua kênh khác, không dùng máy đang bị nghi', 'Verify on another channel, not on the suspect phone')]];
   const lab = (y, h, s) => `<div class="a" style="left:0;top:${y}px;width:22px;height:${h}px;display:flex;align-items:center;justify-content:center;background:#EAF1EF;border-radius:7px"><b style="writing-mode:vertical-rl;transform:rotate(180deg);color:${teal};font-size:13.5px;white-space:nowrap">${s}</b></div>`;
   const pill = (cx, cy, pw, s2, k) => `<div class="a" style="left:${cx - pw / 2}px;top:${cy - 12}px;width:${pw}px;height:24px;line-height:22px;border-radius:12px;background:${C[k][0]};border:1.3px solid ${C[k][1]};text-align:center;font-size:13.5px"><b>${s2}</b></div>`;
   const y1 = 82, h1 = 88, y2 = 193, h2 = 104, yq = 319, y3 = 392, h3 = 86, wo = (R - X(0) - 12) / 2;
@@ -65,7 +141,7 @@ function arch(t) {
   s += zone(M, 0, T, 'green', 'shield-check', t('Lõi Innate, đội tự xây', 'Innate core, built by the team'));
   [['robot', t('Người / máy', 'Human / bot'), 'LightGBM'], ['user-check', t('Chủ / người lạ', 'Owner / other'), 'LightGBM'], ['repeat', t('Phát lại', 'Replay'), t('So khớp nhịp', 'Rhythm matching')], ['receipt', t('Ngữ cảnh', 'Context'), t('Người nhận, số tiền', 'Recipient, amount')]].forEach((c, i) => { s += card(M[0] + 12 + (i % 2) * 160, 50 + (i >> 1) * 72, 152, 64, 'plain', c[0], c[1], c[2], 'padding:0 9px'); });
   s += card(M[0] + 12, 210, 312, 82, 'plain', 'gauge', t('Ngân sách làm phiền', 'Friction budget'), t('Ngưỡng riêng cho từng nhóm giao dịch (split conformal)', 'One threshold per transaction group (split conformal)'));
-  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ định tuyến nguyên nhân', 'Cause router'), t('Luật tường minh chọn một trong bốn nhánh xử lý ở Hình 1', 'Explicit rules pick one of the four paths in Figure 1'));
+  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ định tuyến nguyên nhân', 'Cause router'), t('Luật tường minh chọn một trong bốn nhánh xử lý ở Hình 3', 'Explicit rules pick one of the four paths in Figure 3'));
   d += line('M400 186V209') + line('M400 292V309');
   s += zone(N, 0, T, 'blue', 'brain', t('VNPT AI, qua API', 'VNPT AI, over APIs'));
   [['scan-smiley', 'eKYC', t('Khuôn mặt sống, so khớp ảnh đăng ký', 'Live face, match with enrolment photo')], ['chats-circle', 'SmartBot', t('Hỏi khách, tra quy trình cho nhân viên', 'Asks customers, finds procedures for staff')], ['speaker-high', 'SmartVoice', t('Đọc câu hỏi khi khách bấm nút loa', 'Reads questions when the speaker is tapped')], ['megaphone', 'vnSocial', t('Mở rộng: theo dõi kịch bản lừa đảo mới', 'Extension: follows new scam scripts')]].forEach((c, i) => { s += card(616, 50 + i * 87, 172, 81, 'plain', c[0], c[1], c[2], i === 3 ? 'border-style:dashed' : ''); });
@@ -111,7 +187,7 @@ function ui(t) {
 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: 700 } });
-  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ flow, arch, chart, ui })) {
+  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, stats, cases, flow, method, chart, bots, arch, ui })) {
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));

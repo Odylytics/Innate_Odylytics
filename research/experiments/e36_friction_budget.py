@@ -71,6 +71,13 @@ for g in G:
     x = G[g][1][fixed(g, 0)]; m = x[:, 2] < .5; o = ~m & (x[:, 3] < .5); n = len(x)
     L.append(f"| {g} | {n} | {pc(m.mean())} | {pc(o.mean())} | {pc((~m & ~o).mean())} |")
 
+L += ["", "### 3b. Hold only on strong machine evidence", "",
+      f"Share of ALL sessions put on hold as a machine. Old routing: stopped and human score < 0.5. New routing: human score < {fusion.HUMAN_HOLD} (the live hold level, not tuned here; a replay sets the score to 0.1); weaker suspicion goes to the face check.", "",
+      "| Group | held, old routing | held, new routing | sent to the face check, new routing |", "|---|---|---|---|"]
+for g in G:
+    x = G[g][1]; st = fixed(g, 0); hard = x[:, 2] < fusion.HUMAN_HOLD
+    L.append(f"| {g} | {boot(g, st & (x[:, 2] < .5))} | {boot(g, hard)} | {boot(g, st & ~hard)} |")
+
 L += ["", "## 4. Impostor success if a stopped session must pass a face check (ASSUMED face errors, known recipient)", "",
       "success = silently allowed + stopped x false match; owner failed = stopped x false non-match. Independence assumed.", "",
       "| Face false match | Face false non-match | impostor success | owner wrongly failed |", "|---|---|---|---|"]

@@ -72,7 +72,8 @@ def route(s: dict, amount: int, new_recipient: bool, sig: Signals, budgets: dict
     if coached and sig.call_active: why.append("call_active")
     if coached and slow: why.append("slow_start")
 
-    if hard_machine or (stopped and s["human"] < 0.5): cause = "machine"
+    # Weak machine suspicion (0.3 to 0.5) goes to the face check, not to a hold: more than half of the real owners stopped by the live rule were there (E36, 3b)
+    if hard_machine: cause = "machine"
     elif stopped: cause = "other_person"  # includes "stopped by the sum alone": the face check is the cheapest way to settle it
     elif coached: cause = "coached"
     else: cause = "normal"
