@@ -40,6 +40,7 @@ Research-only code in `research/external/` (git-ignored, not shipped): **TypeFor
 | Asset | Source | Licence | Note |
 |---|---|---|---|
 | Avatars (`web/public/avatars/*.svg`) | "Open Peeps" by Pablo Stanley (busts peep-25, 43, 46, 66, 67, 78), exported as SVG from Figma | **CC0 1.0** (verified 27/11 on https://www.openpeeps.com/) | No attribution required; credited anyway |
+| Diagram icons (`tools/vnpt/icons/*.svg`, in the VNPT proposal figures) | Phosphor Icons 2.1.1 (duotone), https://phosphoricons.com/ | **MIT** (`tools/vnpt/icons/LICENSE`) | Keep the licence file with the icons |
 | Fonts Sora, Manrope, Be Vietnam Pro, JetBrains Mono | Google Fonts, loaded from fonts.googleapis.com | SIL Open Font License 1.1 (per Google Fonts) | Sora has no Vietnamese glyphs; all Vietnamese text uses Be Vietnam Pro |
 | Design system and frontend shell | **Movago web demo by team Odylytics** (one of this team's members), reused: `styles.css`, `ui.tsx`, `smooth.ts`, `sound.ts`, `Intro.tsx`, `StoryBar.tsx`, ... | Own work, earlier project | **Declared as a pre-existing asset** (see `web/README.md`). All Innate content, wallet, SDK, API client, pages and line art are new |
 | Layout reference | Movora template (Framer Marketplace), via Movago's `DESIGN.md` | Third-party commercial template | Grid, spacing, shapes only; no Movora images, logos or text |
