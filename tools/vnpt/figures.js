@@ -53,10 +53,10 @@ function cover(t) {
   return page(H, s);
 }
 
-// Page foot: both logos in one grey, equally large and centred on one line as on the cover. Printed at 170/800 mm per px like the figures
-const FOOT = { w: 228, h: 32 };
+// Page foot: both logos in one grey, the Innate one a little narrower (user, 24/12), centred on one line as on the cover. Printed at 170/800 mm per px like the figures
+const FOOT = { w: 209, h: 32 };
 function footer() {
-  const grey = '#84908F', oh = 31, ih = 24.5, ow = oh * 900 / 273, iw = ih * 283.5 / 68.3;
+  const grey = '#84908F', oh = 31, ih = 20, ow = oh * 900 / 273, iw = ih * 283.5 / 68.3;
   const lockup = fs.readFileSync(path.join(__dirname, '../assets/lockup-ink.svg'), 'utf8').replace(/#071A1C|#63E6BE/g, grey);
   return `<img class="a" style="left:0;top:${(oh - ih) / 2}px;height:${ih}px;width:${iw}px" src="data:image/svg+xml;base64,${Buffer.from(lockup).toString('base64')}"><div class="a" style="left:${iw + 11}px;top:${(oh - 19) / 2}px;width:1px;height:19px;background:#C4CFCD"></div><img class="a" style="left:${iw + 23}px;top:0;height:${oh}px;width:${ow}px" src="${img('odylytics-grey.png')}">`;
 }
