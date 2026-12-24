@@ -36,6 +36,27 @@ Mean [2.5, 97.5 percentile over 300 random splits by person]. Budget alpha = the
 
 Without per-context calibration (threshold from known recipients used on new ones), a 10% budget interrupts 61% [53, 69] of owners at new recipients.
 
+### 2b. Trade-off curve (new recipient, mean over the same splits; plotted in the VNPT proposal)
+
+| Budget | owner interrupted | PIN-knowing impostor stopped |
+|---|---|---|
+| 1% | 0.8% | 7.1% |
+| 2% | 1.8% | 20.2% |
+| 3% | 2.9% | 31.5% |
+| 5% | 4.8% | 48.1% |
+| 7% | 6.9% | 58.7% |
+| 10% | 9.8% | 65.9% |
+| 12.5% | 12.4% | 70.2% |
+| 15% | 14.8% | 73.4% |
+| 17.5% | 17.1% | 76.2% |
+| 20% | 19.8% | 79.5% |
+| 25% | 25.0% | 85.0% |
+| 30% | 29.9% | 89.6% |
+| 35% | 34.8% | 92.3% |
+| 40% | 39.7% | 94.2% |
+| 45% | 44.7% | 95.7% |
+| 50% | 49.6% | 97.0% |
+
 ## 3. Cause routing: suspected cause among sessions stopped by the live rule (known recipient)
 
 machine = human score < 0.5; other person = human >= 0.5 and owner < 0.5; unclear = stopped by the sum only.

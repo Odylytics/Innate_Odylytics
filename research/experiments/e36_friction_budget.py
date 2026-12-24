@@ -64,6 +64,10 @@ for a in (0.05, 0.10, 0.15, 0.20):
 r = run(0.10, 1, 0)
 L += ["", f"Without per-context calibration (threshold from known recipients used on new ones), a 10% budget interrupts {ci(r[OWN])} of owners at new recipients."]
 
+L += ["", "### 2b. Trade-off curve (new recipient, mean over the same splits; plotted in the VNPT proposal)", "", "| Budget | owner interrupted | PIN-knowing impostor stopped |", "|---|---|---|"]
+for a in (.01, .02, .03, .05, .07, .1, .125, .15, .175, .2, .25, .3, .35, .4, .45, .5):
+    r = run(a, 1, 1); L.append(f"| {100 * a:g}% | {100 * np.mean(r[OWN]):.1f}% | {100 * np.mean(r[IMP]):.1f}% |")
+
 L += ["", "## 3. Cause routing: suspected cause among sessions stopped by the live rule (known recipient)", "",
       "machine = human score < 0.5; other person = human >= 0.5 and owner < 0.5; unclear = stopped by the sum only.", "",
       "| Group | stopped | machine | other person | unclear |", "|---|---|---|---|---|"]

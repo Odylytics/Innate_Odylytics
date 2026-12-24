@@ -1,4 +1,4 @@
-// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,stats,cases,flow,method,chart,bots,arch,ui}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
+// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,cases,flow,ui,method,results,arch}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
 // Every figure is 800 px wide and printed at 170 mm, so 14 px here is about 8.5 pt on paper. Keep text at 13.5 px or more.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursive: true });
@@ -47,24 +47,16 @@ function cover(t, l) {
   return page(H, s);
 }
 
-// Three large figures; the sources are in the caption
-function stats(t) {
-  const d = [['coins', 'red', t('6.000 tỷ đồng', '6 trillion VND'), t('thiệt hại ước tính do lừa đảo trực tuyến trong 11 tháng đầu 2025', 'estimated online scam losses in the first 11 months of 2025')], ['bell-ringing', 'amber', t('8,9 triệu lượt', '8.9 million'), t('khách được hệ thống SIMO của Ngân hàng Nhà nước cảnh báo đến 20/12/2026', 'customer warnings from the State Bank’s SIMO system by 20 December 2026')], ['siren', 'green', '32%', t('nạn nhân trình báo; giả danh công an là hình thức phổ biến nhất', 'of victims report it; police impersonation is the most common scam')]];
-  return page(122, d.map(([i, k, n, x], j) => `<div class="a" style="left:${j * 272}px;top:0;width:256px;height:122px;border:1.3px solid ${hair};border-radius:12px;padding:13px 14px;background:#fff"><div class="t" style="gap:9px">${ic(i, 30, INK[k])}<b style="font-size:23px;letter-spacing:-.3px;color:${INK[k]};white-space:nowrap">${n}</b></div><div class="m" style="margin-top:8px">${x}</div></div>`).join(''));
-}
-
 // Three situations against the checks a bank already has
 function cases(t) {
   const L = 152, w = 208, X = i => L + i * (w + 12), rows = [[t('Đúng mã PIN', 'Right PIN'), 'lock-key'], [t('Đúng điện thoại', 'Right phone'), 'device-mobile'], [t('Khuôn mặt chặn được?', 'Would a face check stop it?'), 'scan-smiley']];
-  const c = [['robot', 'red', t('Máy bị điều khiển', 'Remote-controlled phone'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), ['ok', 'ok', 'mid'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Một phần', 'Partly')], 'hand-palm', t('Giữ lại, xác minh ở kênh khác', 'Hold, verify on another channel')],
-    ['user-switch', 'amber', t('Người khác biết PIN', 'Someone who knows the PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), ['ok', 'ok', 'ok'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Có', 'Yes')], 'scan-smiley', t('Kiểm tra khuôn mặt chủ tài khoản', 'Check the account owner’s face')],
-    ['phone-call', 'amber', t('Chủ bị dẫn dắt', 'Owner being coached'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), ['ok', 'ok', 'no'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Không', 'No')], 'chats-circle', t('Hỏi, ngắt mạch thao túng, gặp nhân viên', 'Ask, pause, bring in staff')]];
-  const col = { ok: C.green, mid: C.amber, no: C.red }, H = 272; let s = '';
+  const c = [['robot', 'red', t('Máy bị điều khiển', 'Remote-controlled phone'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), ['ok', 'ok', 'mid'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Một phần', 'Partly')]],
+    ['user-switch', 'amber', t('Người khác biết PIN', 'Someone who knows the PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), ['ok', 'ok', 'ok'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Có', 'Yes')]],
+    ['phone-call', 'amber', t('Chủ bị dẫn dắt', 'Owner being coached'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), ['ok', 'ok', 'no'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Không', 'No')]]];
+  const col = { ok: C.green, mid: C.amber, no: C.red }, H = 206; let s = '';
   [[88, 36, 0], [124, 36, 1], [160, 44, 2]].forEach(([y, h, i]) => { s += `<div class="a" style="left:0;top:${y}px;width:${W}px;height:${h}px;border-top:1px solid ${hair}"></div><div class="a t" style="left:0;top:${y}px;width:${L - 8}px;height:${h}px;font-size:13.5px">${ic(rows[i][1], 22)}<span>${rows[i][0]}</span></div>`; });
-  c.forEach(([i, k, a, b, st, wd, i2, need], j) => { s += card(X(j), 0, w, 80, k, i, a, b);
-    [[88, 36], [124, 36], [160, 44]].forEach(([y, h], q) => { const z = col[st[q]]; s += `<div class="a" style="left:${X(j) + w / 2 - 46}px;top:${y + h / 2 - 12}px;width:92px;height:24px;line-height:22px;border-radius:12px;text-align:center;font-size:13.5px;background:${z[0]};border:1.2px solid ${z[1]}"><b>${wd[q]}</b></div>`; });
-    s += `<div class="b" style="left:${X(j)}px;top:210px;width:${w}px;height:62px;background:${teal};border-color:${teal};color:#fff;border-radius:11px"><div class="t" style="gap:9px">${ic(i2, 26, '#fff')}<b style="text-wrap:balance">${need}</b></div></div>`; });
-  s += `<div class="a t" style="left:0;top:210px;width:${L - 8}px;height:62px">${ic('signpost', 24)}<b>${t('Cách xử lý đúng', 'The right response')}</b></div>`;
+  c.forEach(([i, k, a, b, st, wd], j) => { s += card(X(j), 0, w, 80, k, i, a, b);
+    [[88, 36], [124, 36], [160, 44]].forEach(([y, h], q) => { const z = col[st[q]]; s += `<div class="a" style="left:${X(j) + w / 2 - 46}px;top:${y + h / 2 - 12}px;width:92px;height:24px;line-height:22px;border-radius:12px;text-align:center;font-size:13.5px;background:${z[0]};border:1.2px solid ${z[1]}"><b>${wd[q]}</b></div>`; }); });
   return page(H, s);
 }
 
@@ -94,15 +86,20 @@ function method(t) {
   return page(H, s + svg(H, g));
 }
 
-function bots(t) {
-  const H = 214, sc = [1.6, 1.9]; let g = '', s = '';
-  const G = '#1F8A63', A = '#D99A1C', R = '#D9563F', N = '#9DB2AF';
-  const bar = (x, y, v, k, c, h = 18) => { const w = v * k; g += `<path d="M${x} ${y}h${w - 4}q4 0 4 4v${h - 8}q0 4 -4 4h${4 - w}z" fill="${c}"/>`; s += `<div class="a" style="left:${x + w + 7}px;top:${y - 1}px;line-height:${h + 2}px"><b>${v}%</b></div>`; };
-  s += `<div class="a" style="left:0;top:0"><b>${t('Hiện nay: bot bị chặn lại', 'Today: bots stopped')}</b></div><div class="a" style="left:428px;top:0"><b>${t('Thử nghiệm mới: phiên bị nhận là máy', 'New experiment: flagged as a machine')}</b></div>`;
-  [[t('Bot đơn giản', 'Simple bot'), 100, G], [t('Phát lại, lệch 10%', 'Replay, 10% noise'), 100, G], [t('Phát lại, lệch 15%', 'Replay, 15% noise'), 43, A], [t('Bot biết mẫu', 'Template-aware bot'), 18, R]].forEach(([n, v, c], i) => { const y = 36 + i * 42; s += `<div class="a" style="left:0;width:138px;top:${y - 6}px;height:30px;line-height:30px;text-align:right">${n}</div>`; bar(150, y, v, sc[0], c); });
-  g += `<path d="M150 28V190" stroke="#8FA5A3"/><path d="M548 28V190" stroke="#8FA5A3"/><path d="M400 4V200" stroke="${hair}"/>`;
-  [[t('Bot biết mẫu', 'Template-aware bot'), 17, 72, G], [t('Chủ thật (báo nhầm)', 'Real owner (false alarm)'), 5, 7, A]].forEach(([n, a, b, c], i) => { const y = 38 + i * 78; s += `<div class="a t" style="left:416px;width:122px;top:${y - 2}px;height:46px;justify-content:flex-end;text-align:right;text-wrap:balance">${n}</div>`; bar(548, y, a, sc[1], N); bar(548, y + 23, b, sc[1], c); });
-  s += `<div class="a m" style="left:548px;top:192px;white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${N}"></span> ${t('mô hình hiện nay', 'current model')} &nbsp; <span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:linear-gradient(90deg,${G} 50%,${A} 50%)"></span> ${t('bản thử nghiệm', 'experiment')}</div>`;
+// Left: trade-off curve, E36 section 2b (new recipient). Right: bots stopped by the live rule, E36 (known recipient)
+const CURVE = [[.8, 7.1], [1.8, 20.2], [2.9, 31.5], [4.8, 48.1], [6.9, 58.7], [9.8, 65.9], [12.4, 70.2], [14.8, 73.4], [17.1, 76.2], [19.8, 79.5], [25, 85], [29.9, 89.6], [34.8, 92.3], [39.7, 94.2], [44.7, 95.7], [49.6, 97]];
+function results(t) {
+  const H = 262, G = '#1F8A63', A = '#D99A1C', R = '#D9563F', x0 = 44, y0 = 214, X = v => x0 + v * 6.6, Y = v => y0 - v * 1.72; let g = '', s = '';
+  const txt = (x, y, w, h, al = 'left') => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;text-align:${al};line-height:18px;font-size:13.5px">${h}</div>`, m = x => `<span class="m">${x}</span>`;
+  s += txt(0, 0, 400, `<b>${t('Người lạ bị chặn lại (%)', 'Strangers stopped (%)')}</b>`) + txt(448, 0, 352, `<b>${t('Bot bị chặn lại (%)', 'Bots stopped (%)')}</b>`);
+  [0, 25, 50, 75, 100].forEach(v => { g += `<path d="M${x0} ${Y(v)}H${X(50)}" stroke="${v ? '#E3ECEA' : '#8FA5A3'}"/>`; s += txt(0, Y(v) - 9, x0 - 8, m(v), 'right'); });
+  [0, 10, 20, 30, 40, 50].forEach(v => { s += txt(X(v) - 20, y0 + 5, 40, m(v), 'center'); }); s += txt(x0, y0 + 25, 330, t('Chủ thật bị hỏi thêm (%)', 'Owners interrupted (%)'), 'center');
+  g += `<path d="M${X(0)} ${Y(0)}L${CURVE.map(([a, b]) => `${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('L')}" fill="none" stroke="${G}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const dot = (a, b, c) => `<circle cx="${X(a)}" cy="${Y(b)}" r="5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  g += dot(4.8, 48.1, G) + dot(14.8, 73.4, G) + dot(44.7, 95.7, '#7C9491');
+  s += txt(X(4.8) + 12, Y(48.1) - 4, 220, t('Ngân sách 5%: chặn 48%', '5% budget: 48% stopped')) + txt(X(14.8) + 12, Y(73.4) + 4, 230, `<b>${t('Ngân sách 15%: chặn 73%', '15% budget: 73% stopped')}</b>`) + txt(X(50) - 270, Y(95.7) + 12, 270, t('Ngưỡng cũ: chặn 96%', 'Old threshold: 96%'), 'right');
+  const bx = 590; [[t('Bot đơn giản', 'Simple bot'), 100, G], [t('Phát lại, lệch 10%', 'Replay, 10% noise'), 100, G], [t('Phát lại, lệch 15%', 'Replay, 15% noise'), 43, A], [t('Bot biết mẫu', 'Knows the template'), 18, R]].forEach(([n, v, c], i) => { const y = 48 + i * 43, w = v * 1.65; s += txt(440, y, 140, n, 'right') + txt(bx + w + 8, y, 40, `<b>${v}</b>`); g += `<path d="M${bx} ${y}h${w - 4}q4 0 4 4v10q0 4 -4 4h${4 - w}z" fill="${c}"/>`; });
+  g += `<path d="M${bx} 36V${y0}" stroke="#8FA5A3"/>`;
   return page(H, svg(H, g) + s);
 }
 
@@ -141,7 +138,7 @@ function arch(t) {
   s += zone(M, 0, T, 'green', 'shield-check', t('Lõi Innate, đội tự xây', 'Innate core, built by the team'));
   [['robot', t('Người / máy', 'Human / bot'), 'LightGBM'], ['user-check', t('Chủ / người lạ', 'Owner / other'), 'LightGBM'], ['repeat', t('Phát lại', 'Replay'), t('So khớp nhịp', 'Rhythm matching')], ['receipt', t('Ngữ cảnh', 'Context'), t('Người nhận, số tiền', 'Recipient, amount')]].forEach((c, i) => { s += card(M[0] + 12 + (i % 2) * 160, 50 + (i >> 1) * 72, 152, 64, 'plain', c[0], c[1], c[2], 'padding:0 9px'); });
   s += card(M[0] + 12, 210, 312, 82, 'plain', 'gauge', t('Ngân sách làm phiền', 'Friction budget'), t('Ngưỡng riêng cho từng nhóm giao dịch (split conformal)', 'One threshold per transaction group (split conformal)'));
-  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ định tuyến nguyên nhân', 'Cause router'), t('Luật tường minh chọn một trong bốn nhánh xử lý ở Hình 3', 'Explicit rules pick one of the four paths in Figure 3'));
+  s += card(M[0] + 12, 310, 312, 82, 'plain', 'signpost', t('Bộ định tuyến nguyên nhân', 'Cause router'), t('Luật tường minh chọn một trong bốn nhánh xử lý', 'Explicit rules pick one of the four paths'));
   d += line('M400 186V209') + line('M400 292V309');
   s += zone(N, 0, T, 'blue', 'brain', t('VNPT AI, qua API', 'VNPT AI, over APIs'));
   [['scan-smiley', 'eKYC', t('Khuôn mặt sống, so khớp ảnh đăng ký', 'Live face, match with enrolment photo')], ['chats-circle', 'SmartBot', t('Hỏi khách, tra quy trình cho nhân viên', 'Asks customers, finds procedures for staff')], ['speaker-high', 'SmartVoice', t('Đọc câu hỏi khi khách bấm nút loa', 'Reads questions when the speaker is tapped')], ['megaphone', 'vnSocial', t('Mở rộng: theo dõi kịch bản lừa đảo mới', 'Extension: follows new scam scripts')]].forEach((c, i) => { s += card(616, 50 + i * 87, 172, 81, 'plain', c[0], c[1], c[2], i === 3 ? 'border-style:dashed' : ''); });
@@ -153,20 +150,6 @@ function arch(t) {
   d += line(route([[290, T], [290, g], [150, g], [150, Y - 1]])) + line(`M50 ${Y}V${T + 1}`) + line(`M400 ${T}V${Y - 1}`) + line(`M568 ${Y + B / 2}H603`);
   d += line(route([[700, Y], [700, g], [510, g], [510, T + 1]]), 'stroke-dasharray="5 4"');
   return page(H, s + svg(H, d) + num(214, 110, 1) + num(544, 24, 2) + num(586, 180, 3) + num(214, g, 4) + num(400, g, 5) + num(605, g, 6));
-}
-
-function chart(t) {
-  const rows = [[t('Luật cũ, một ngưỡng chung', 'Old rule, one threshold'), 45, 96], [t('Ngân sách 20%', 'Budget 20%'), 20, 80], [t('Ngân sách 15%', 'Budget 15%'), 15, 73], [t('Ngân sách 10%', 'Budget 10%'), 10, 66], [t('Ngân sách 5%', 'Budget 5%'), 5, 48]];
-  const x = [208, 520], sc = 2.25, y0 = 42, rh = 34, H = 236, end = y0 + rows.length * rh;
-  let g = '', s = `<div class="a" style="left:0;top:${y0 + 2 * rh + 1}px;width:800px;height:${rh - 2}px;background:#E4F5EC;border-radius:8px"></div>`;
-  [[t('Chủ thật bị hỏi', 'Real owners interrupted'), t('càng thấp càng tốt', 'lower is better'), '#7C9491'], [t('Người lạ bị chặn lại', 'Strangers stopped'), t('càng cao càng tốt', 'higher is better'), '#1F8A63']].forEach((p, k) => {
-    s += `<div class="a" style="left:${x[k]}px;top:6px"><b>${p[0]}</b> <span class="m">(${p[1]})</span></div>`;
-    [0, 25, 50, 75, 100].forEach(v => { const gx = x[k] + v * sc; g += `<path d="M${gx} ${y0 - 6}V${end}" stroke="${v ? '#E3ECEA' : '#8FA5A3'}" stroke-width="1"/>`; s += `<div class="a m" style="left:${gx - 24}px;top:${end + 4}px;width:48px;text-align:center">${v}%</div>`; });
-    rows.forEach((r, i) => { const w = r[k + 1] * sc, y = y0 + i * rh + 8; g += `<path d="M${x[k]} ${y}h${w - 4}q4 0 4 4v10q0 4 -4 4h${4 - w}z" fill="${p[2]}"/>`; s += `<div class="a" style="left:${x[k] + w + 7}px;top:${y - 1}px;line-height:20px"><b>${r[k + 1]}%</b></div>`; });
-  });
-  rows.forEach((r, i) => { s += `<div class="a" style="left:0;width:196px;top:${y0 + i * rh}px;height:${rh}px;line-height:${rh}px;text-align:right">${i === 2 ? `<b>${r[0]}</b>` : r[0]}</div>`; });
-  const [bg, ...rest] = s.split('</div>'); // band first, then grid and bars, then text
-  return page(H, bg + '</div>' + svg(H, g) + rest.join('</div>'));
 }
 
 function ui(t) {
@@ -187,7 +170,7 @@ function ui(t) {
 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: 700 } });
-  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, stats, cases, flow, method, chart, bots, arch, ui })) {
+  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, cases, flow, ui, method, results, arch })) {
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));

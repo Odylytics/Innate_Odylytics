@@ -167,6 +167,7 @@ def test_budget_threshold_and_routing():
     s = {"risk": .9, "human": .9, "owner": .2, "replay": False}; low = {**s, "risk": 0, "owner": .9}
     assert router.route(s, 1, True, router.Signals()).cause == "other_person"
     assert router.route({**low, "human": .2}, 1, True, router.Signals()).cause == "machine"
+    assert router.route({**s, "human": .4}, 1, True, router.Signals()).cause == "other_person"  # weak machine suspicion: face check, no hold
     assert router.route(low, 1, False, router.Signals(remote_control=True)).check == "other_channel"
     assert router.route(low, 10**7, True, router.Signals()).cause == "normal"
     assert router.route(low, 1, False, router.Signals(recipient_flagged=True)).cause == "coached"

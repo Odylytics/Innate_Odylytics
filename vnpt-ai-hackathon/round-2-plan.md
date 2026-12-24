@@ -22,7 +22,7 @@
 | 02/01 | Description (Vietnamese + English), demo check, submit before noon | Video |
 
 ## Recommended cut in scope
-The proposal promises at least 30 participants and three scripts. With 5 days including New Year, 10-15 people and the fake-police script is the realistic plan; report it as a first test with intervals. Say openly what changed from the proposal.
+The proposal promises 10-15 participants and the fake-police script (it was 30 and three until 24/12). With 5 days including New Year, 10-15 people and the fake-police script is the realistic plan; report it as a first test with intervals.
 
 ## How the work maps to the round-2 score
 | Criterion | Points | Ready | Missing |

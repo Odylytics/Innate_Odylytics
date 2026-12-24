@@ -27,7 +27,7 @@ We did not find a field trial that measures questions to a coached bank customer
 ## Data looked at
 | Data | Licence | Use |
 |---|---|---|
-| KDUA-Mobile, 71 people, 56 phones | CC BY 4.0 | Used in E37. Commercial use allowed with credit |
+| KDUA-Mobile, 71 people, 56 phones (70 and 55 usable in E37) | CC BY 4.0 | Used in E37. Commercial use allowed with credit |
 | VietAntiScamCall, Vietnamese scam calls written by a language model | None stated | Looked at only. Nothing copied, trained on or shipped. Ask the author before any use |
 | [Data_voice_AI_human_scam](https://huggingface.co/datasets/vietkemmai/Data_voice_AI_human_scam), Vietnamese voice | Research only, per a search summary | Not downloaded |
 
