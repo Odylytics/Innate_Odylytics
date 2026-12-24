@@ -2,7 +2,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{innate}[2026/12/24 Innate proposal layout]
 \RequirePackage{placeins} % \FloatBarrier: keeps two waiting figures from landing on top of each other
-\RequirePackage[a4paper,top=15mm,bottom=17mm,left=20mm,right=20mm,footskip=8mm]{geometry}
+\RequirePackage[a4paper,top=15mm,bottom=17mm,left=20mm,right=20mm,footskip=9.2mm]{geometry}
 \RequirePackage{fontspec}
 \setmainfont{Manrope-Regular.ttf}[Path=fonts/,BoldFont=Manrope-Bold.ttf]
 \RequirePackage[protrusion=true]{microtype}
@@ -29,7 +29,10 @@
 \setlist{leftmargin=5mm,itemsep=2pt,topsep=2pt,parsep=0pt}
 \setlist[itemize]{label=\textcolor{teal}{\textbullet}}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[R]{\color{mute}\fontsize{8}{10}\selectfont Odylytics · Innate · \thepage\ / \pageref*{LastPage}}
+% Page foot, right corner: both logos in grey (footer.pdf, base line 65.3% down its 31 px), then the page number, large and bold, with the total small beside it
+\fancyfoot[R]{\raisebox{-2.5mm}[0pt][0pt]{\includegraphics[width=38.675mm]{footer}}\hspace{4.5mm}{\color{teal}\bfseries\fontsize{17}{17}\selectfont\thepage}{\color{mute}\fontsize{9}{9}\selectfont\hspace{1.5pt}/\hspace{1.5pt}\pageref*{LastPage}}}
+% \cover{alt text}{file}: the title panel, with a link over its QR code (figures.js: 164 px plate + caption, 34 px from the right, 24 px from the top; 1 px = 0.2125 mm)
+\newcommand{\cover}[2]{\noindent\includegraphics[width=\linewidth,alt={#1}]{#2}\llap{\raisebox{20.6mm}[0pt][0pt]{\special{pdf:ann width 34.85mm height 44.4mm depth 0pt <</Type/Annot/Subtype/Link/Border[0 0 0]/A<</S/URI/URI(https://innate.odylytics.com)>>>>}\hspace{34.85mm}}\hspace{7.225mm}}\par}
 % L = left column, C = centred column, both vertically centred
 % \cellfit balances the lines of a cell. The struts keep the same space above and below the text in every row
 \newcommand{\cellfit}{\raggedright\arraybackslash\rightskip=0pt plus 5em\parfillskip=0pt plus 0.55\hsize}

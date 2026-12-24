@@ -1,7 +1,7 @@
-// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,story,signature,cases,login,flow,ui,market,roadmap,anatomy,method,results,arch,scenes,plan}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
+// Draws the proposal figures (vi + en) as vector PDF: OUT/footer.pdf and OUT/{cover,story,signature,cases,login,flow,ui,market,roadmap,anatomy,method,results,arch,scenes,plan}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR [name ...], for example only: cover footer
 // Every figure is 800 px wide and printed at 170 mm, so 14 px here is about 8.5 pt on paper. Keep text at 13.5 px or more.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
-const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursive: true }); const ONLY = process.argv.slice(3);
 const b64 = f => fs.readFileSync(path.join(__dirname, '../fonts', f)).toString('base64');
 // Icons: Phosphor Icons 2.1.1, duotone (MIT, tools/vnpt/icons/LICENSE)
 const ic = (n, size = 22, color = '#0F4F4C') => fs.readFileSync(path.join(__dirname, 'icons', `${n}.svg`), 'utf8').replace('<svg ', `<svg width="${size}" height="${size}" style="display:block;flex:none;color:${color}" `);
@@ -42,11 +42,22 @@ function cover(t) {
   let s = `<div class="a" style="inset:0 ${m}px;background:${ink};border-radius:16px"></div>`;
   s += at(28, 34, 'display:flex;align-items:center;gap:22px', logo('../assets/lockup-dark.svg', 29) + sep + logo('odylytics-dark.png', 34) + sep + logo('vnpt-ai-white.svg', 31));
   s += at(92, 46, 'color:#fff;font-size:37px;line-height:46px;letter-spacing:-.6px;white-space:nowrap', `<b>${t('Nhận ra chủ ví qua cách chạm', 'Knowing the owner by touch')}</b>`);
-  s += at(145, 48, `color:#fff;font-size:16.5px;line-height:24px`, t('Sinh trắc học hành vi và giao dịch viên AI, đề xuất cho VNPT Money.<br>Biết ai đang nhập PIN, và chọn đúng cách kiểm tra trước khi tiền rời tài khoản.', 'Behavioural biometrics and an AI teller, proposed for VNPT Money.<br>Know who is entering the PIN, and choose the right check before the money leaves.'));
+  s += at(145, 48, `color:#fff;font-size:16.5px;line-height:24px`, t('Sinh trắc học hành vi và giao dịch viên AI, đề xuất cho VNPT Money.<br>Biết ai đang nhập PIN, chọn đúng cách kiểm tra trước khi tiền rời ví.', 'Behavioural biometrics and an AI teller, proposed for VNPT Money.<br>Know who is entering the PIN, and pick the right check in time.'));
   s += at(204, 20, `color:${pale};font-size:13.5px;line-height:20px`, t('VNPT AI Hackathon 2026, Track 1 The Dreamer, đề 01 BFSI. Hồ sơ ý tưởng Vòng 1.', 'VNPT AI Hackathon 2026, Track 1 The Dreamer, brief 01 BFSI. Round 1 idea proposal.')) + at(242, 1, `background:${rule}`, '');
   s += at(260, 46, 'display:flex;justify-content:space-between', TEAM.map(([f, n, v, e]) => { const sq = 'width:46px;height:46px;flex:none;border-radius:50%;background:#CFF7EC;', name = n.replace(/ \(\d\)/, ''), pic = f ? `<img src="${img(`team/${f}.png`)}" style="${sq}">` : `<div style="${sq}color:${teal};text-align:center;line-height:46px;font-size:15px"><b>${name.split(' ').map(q => q[0]).filter((_, k, a) => !k || k === a.length - 1).join('')}</b></div>`;
     return `<div style="display:flex;align-items:center;gap:10px;color:#fff">${pic}<div style="font-size:13.5px;line-height:19px;white-space:nowrap"><b>${name}</b><br><span style="color:${pale}">${t(v, e)}</span></div></div>`; }).join(''));
+  // QR of the final deck (innate.odylytics.com), dark on white so any camera reads it; innate.sty lays a link over it
+  const q = 164, qx = x0 + wd - q; s += `<div class="a" style="left:${qx}px;top:24px;width:${q}px;height:${q}px;background:#fff;border-radius:14px"><img src="${img('../assets/qr-innate-round.png')}" style="width:100%;display:block"></div>`;
+  s += `<div class="a" style="left:${qx}px;top:193px;width:${q}px;height:40px;text-align:center;white-space:nowrap;line-height:19px;font-size:14.5px;color:#63E6BE"><b>${t('Quét để dùng thử', 'Scan to try it')}</b><br><span style="font-size:13.5px;color:#fff">innate.odylytics.com</span></div>`;
   return page(H, s);
+}
+
+// Page foot: both logos in one grey, standing on the same base line. Printed at 170/800 mm per px like the figures
+const FOOT = { w: 182, h: 32 };
+function footer() {
+  const grey = '#84908F', oh = 31, ih = 13.5, ow = oh * 900 / 273, iw = ih * 283.5 / 68.3, base = oh * .653;
+  const lockup = fs.readFileSync(path.join(__dirname, '../assets/lockup-ink.svg'), 'utf8').replace(/#071A1C|#63E6BE/g, grey);
+  return `<img class="a" style="left:0;top:${base - ih * .993}px;height:${ih}px;width:${iw}px" src="data:image/svg+xml;base64,${Buffer.from(lockup).toString('base64')}"><div class="a" style="left:${iw + 11}px;top:${base - 13}px;width:1px;height:15px;background:#C4CFCD"></div><img class="a" style="left:${iw + 23}px;top:0;height:${oh}px;width:${ow}px" src="${img('odylytics-grey.png')}">`;
 }
 
 // What Innate reads: touch offset and PIN rhythm of two real people, same PIN (E39, StrokePIN)
@@ -305,6 +316,7 @@ function scenes(t) {
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: 700 } });
   for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, story, signature, cases, login, flow, ui, market, roadmap, anatomy, method, results, arch, scenes, plan })) {
+    if (ONLY.length && !ONLY.includes(n)) continue;
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));
@@ -312,5 +324,7 @@ function scenes(t) {
     if (bad.length) console.warn(`text overflows in ${n}-${l}:`, bad);
     await p.pdf({ path: `${OUT}/${n}-${l}.pdf`, width: `${W}px`, height: `${g.h}px`, printBackground: true, pageRanges: '1' });
   }
+  await p.setContent(`<meta charset="utf-8"><title>footer</title><style>${css}html,body{width:${FOOT.w}px}</style><body>${footer()}`);
+  await p.pdf({ path: `${OUT}/footer.pdf`, width: `${FOOT.w}px`, height: `${FOOT.h}px`, printBackground: true, pageRanges: '1' });
   await b.close();
 })();
