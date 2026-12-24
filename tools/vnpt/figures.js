@@ -5,13 +5,13 @@ const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursiv
 const b64 = f => fs.readFileSync(path.join(__dirname, '../fonts', f)).toString('base64');
 // Icons: Phosphor Icons 2.1.1, duotone (MIT, tools/vnpt/icons/LICENSE)
 const ic = (n, size = 22, color = '#0F4F4C') => fs.readFileSync(path.join(__dirname, 'icons', `${n}.svg`), 'utf8').replace('<svg ', `<svg width="${size}" height="${size}" style="display:block;flex:none;color:${color}" `);
-const W = 800, ink = '#071A1C', teal = '#0F4F4C', mute = '#48605f', hair = '#C9D8D5';
+const W = 800, ink = '#071A1C', teal = '#0F4F4C', mute = '#304846', hair = '#C9D8D5';
 // One meaning per colour, the same as in the tables: green = pass, amber = ask again, red = hold, blue = VNPT service
 const C = { green: ['#E4F5EC', '#2E9E6B'], amber: ['#FFF3D6', '#D99A1C'], red: ['#FDE5E1', '#D9563F'], blue: ['#EAF2FD', '#5B8FD0'], plain: ['#fff', hair], soft: ['#F3F8F6', hair], dark: [teal, teal] };
 const css = `@font-face{font-family:M;src:url(data:font/ttf;base64,${b64('Manrope-Regular.ttf')});font-weight:400}@font-face{font-family:M;src:url(data:font/ttf;base64,${b64('Manrope-Bold.ttf')});font-weight:700}
 *{box-sizing:border-box;margin:0}html,body{width:${W}px}body{font-family:M;color:${ink};background:#fff;font-size:14px;line-height:1.32;text-wrap:pretty}b{font-weight:700}
 .a{position:absolute}.b{position:absolute;border:1.3px solid;border-radius:7px;padding:0 11px;display:flex;flex-direction:column;justify-content:center}
-.m{color:${mute};font-size:13.5px;text-wrap:balance}.t{display:flex;align-items:center;gap:8px;line-height:1.2}.n{position:absolute;width:22px;height:22px;border-radius:50%;background:${teal};color:#fff;font-weight:700;font-size:13px;line-height:22px;text-align:center}`;
+.m{color:${mute};font-size:14px;text-wrap:balance}.t{display:flex;align-items:center;gap:8px;line-height:1.2}.n{position:absolute;width:22px;height:22px;border-radius:50%;background:${teal};color:#fff;font-weight:700;font-size:13px;line-height:22px;text-align:center}`;
 
 // Absolute boxes + an SVG layer for the arrows, so every line starts and ends exactly on an edge
 const box = (x, y, w, h, k, title, sub = '', o = '') => `<div class="b" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${C[k][0]};border-color:${C[k][1]};${o}">${title ? `<b>${title}</b>` : ''}${sub ? `<div class="m">${sub}</div>` : ''}</div>`;
@@ -65,34 +65,31 @@ function signature(t) {
 // Three situations against the checks a bank already has
 const VERDICT = { green: ['#CDEBDB', '#12603D'], amber: ['#FBE3AE', '#6F4500'], red: ['#F9CFC7', '#96281A'] };
 function cases(t) {
-  const L = 184, g = 10, w = (W - L - 2 * g) / 3, X = i => L + i * (w + g), H = 206, ok = t('Đúng', 'Correct');
-  const rows = [[102, 26, t('Mã PIN', 'PIN'), 'lock-key'], [128, 26, t('Điện thoại', 'Phone'), 'device-mobile'], [162, 34, t('Khuôn mặt chặn được?', 'Face check stops it?'), 'scan-smiley']];
+  const g = 13, w = (W - 2 * g) / 3, X = i => i * (w + g), H = 206;
   const c = [['robot', t('Máy bị điều khiển', 'Remote control'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), 'amber', t('Một phần', 'Partly')],
     ['user-switch', t('Người khác biết PIN', 'Stranger with PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), 'green', t('Có', 'Yes')],
     ['phone-call', t('Chủ bị dẫn dắt', 'Coached owner'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), 'red', t('Không', 'No')]];
   const at = (x, y, wd, h, o, z = '') => `<div class="a" style="left:${x}px;top:${y}px;width:${wd}px;height:${h}px;${o}">${z}</div>`;
-  let s = c.map(([i, a, b, k, v], j) => at(X(j), 0, w, H, `border:1.2px solid ${hair};border-radius:10px;background:#F7FAF9`)
-    + at(X(j) + 12, 12, w - 20, 30, 'display:flex;align-items:center;gap:9px;font-size:14.5px;white-space:nowrap', `<span style="width:30px;height:30px;flex:none;border-radius:8px;background:${teal};display:flex;align-items:center;justify-content:center">${ic(i, 20, '#fff')}</span><b>${a}</b>`)
-    + at(X(j) + 12, 50, w - 20, 38, '', `<div class="m">${b}</div>`)
-    + rows.slice(0, 2).map(([y, h]) => at(X(j) + 12, y, w - 24, h, 'display:flex;align-items:center;justify-content:center;gap:6px', `${ic('check-circle', 17, INK.green)}<span class="m">${ok}</span>`)).join('')
-    + at(X(j) + 8, 162, w - 16, 34, `border-radius:7px;background:${VERDICT[k][0]};color:${VERDICT[k][1]};text-align:center;line-height:34px;font-size:15px`, `<b>${v}</b>`)).join('');
-  s += c.map((_, j) => at(X(j) + 12, 96, w - 24, 0, `border-top:1px solid ${hair}`)).join('');
-  s += rows.map(([y, h, a, i], q) => at(0, y, L - 6, h, 'display:flex;align-items:center;gap:7px;font-size:13.5px;white-space:nowrap', `${ic(i, 20)}${q === 2 ? `<b>${a}</b>` : `<span>${a}</span>`}`)).join('');
-  return page(H, s);
+  const tick = x => `<span style="display:flex;align-items:center;gap:6px">${ic('check-circle', 20, INK.green)}${x}</span>`;
+  return page(H, c.map(([i, a, b, k, v], j) => at(X(j), 0, w, H, `border:1.4px solid #A9BFBB;border-radius:11px;background:#F7FAF9`)
+    + at(X(j) + 14, 12, w - 22, 34, 'display:flex;align-items:center;gap:10px;font-size:17.5px;white-space:nowrap', `<span style="width:34px;height:34px;flex:none;border-radius:9px;background:${teal};display:flex;align-items:center;justify-content:center">${ic(i, 23, '#fff')}</span><b>${a}</b>`)
+    + at(X(j) + 14, 53, w - 40, 42, `font-size:15.5px;line-height:21px;color:#23403E;text-wrap:balance`, b)
+    + at(X(j) + 14, 102, w - 28, 34, `border-top:1.2px solid ${hair};display:flex;align-items:center;gap:22px;font-size:15.5px;white-space:nowrap`, tick(t('Đúng PIN', 'Right PIN')) + tick(t('Đúng máy', 'Right phone')))
+    + at(X(j) + 9, 142, w - 18, 55, `border-radius:7px;background:${VERDICT[k][0]};color:${VERDICT[k][1]};text-align:center;padding-top:5px;font-size:14.5px;line-height:20px`, `${t('Khuôn mặt chặn được?', 'Would a face check stop it?')}<br><b style="font-size:19px;line-height:25px">${v}</b>`)).join(''));
 }
 
 // From one entry to a decision. Panel 3: E29 risk scores, new recipient, threshold from E36
 const HIST = { own: [0, .95, 5.24, 9.28, 10.22, 10.14, 9.88, 9.11, 12.97, 9.11, 7.39, 4.98, 3.35, 1.98, 1.55, 1.37, .95, .52, .34, .34, 0, .09, .17, .09, 0, 0], imp: [0, 0, .04, .17, .26, .56, .82, 2.36, 4.51, 8.2, 8.72, 7, 6.1, 9.06, 11.6, 13.02, 10.61, 7.04, 4.21, 1.8, 1.59, 1.2, .52, .26, .3, 0] }; // % per bin of 0.025 from 0.15
 function method(t) {
   const H = 324, P = [0, 262, 508], pw = [246, 230, 292]; let s = '', g = '';
-  const head = (i, n, x) => `<div class="a" style="left:${P[i]}px;top:0;width:${pw[i]}px;height:${H}px;border:1.3px solid ${hair};border-radius:4px;background:${i === 1 ? C.soft[0] : '#fff'}"></div>${num(P[i] + 23, 23, n)}<div class="a" style="left:${P[i] + 42}px;top:12px;width:${pw[i] - 50}px;height:22px;line-height:22px"><b>${x}</b></div>`;
+  const head = (i, n, x) => `<div class="a" style="left:${P[i]}px;top:0;width:${pw[i]}px;height:${H}px;border:1.3px solid ${hair};border-radius:8px;background:${i === 1 ? C.soft[0] : '#fff'}"></div>${num(P[i] + 23, 23, n)}<div class="a" style="left:${P[i] + 42}px;top:12px;width:${pw[i] - 50}px;height:22px;line-height:22px"><b>${x}</b></div>`;
   s += head(0, 1, t('Một lần nhập PIN', 'One PIN entry')) + head(1, 2, t('Ba câu hỏi', 'Three questions')) + head(2, 3, t('Ngưỡng theo ngân sách', 'Threshold from the budget'));
   // 1: what one entry gives
   [['hand-tap', t('Vị trí chạm', 'Touch position'), t('Độ lệch so với tâm từng phím', 'Offset from key centre')], ['timer', t('Nhịp nhập', 'Entry rhythm'), t('Thời gian giữ và chuyển phím', 'Hold time and gap time')], ['receipt', t('Bối cảnh', 'Context'), t('Người nhận, số tiền, cuộc gọi', 'Recipient, amount, active call')]].forEach((c, i) => { s += card(P[0] + 13, 46 + i * 74, 220, 66, 'plain', ...c); });
   s += `<div class="a m" style="left:16px;top:272px;width:218px">${t('So với 3 đến 5 lần nhập mẫu của chính chủ tài khoản.', 'Compared with three to five earlier entries by the owner.')}</div>`;
   // 2: models
-  [['robot', t('Người hay máy?', 'Human or machine?'), t('Độ đều của nhịp, vị trí chạm', 'Regularity, touch position')], ['user-check', t('Chủ hay người khác?', 'Owner or other?'), t('Khoảng cách tới mẫu nhịp', 'Distance to the template')], ['repeat', t('Phiên phát lại?', 'A replay?'), t('Trùng nhịp với phiên cũ', 'Same rhythm as an old entry')]].forEach((c, i) => { s += card(P[1] + 13, 46 + i * 74, 204, 66, 'plain', ...c); });
-  s += `<div class="a t" style="left:${P[1] + 13}px;top:274px;width:204px;height:42px;justify-content:center;background:${teal};color:#fff;border-radius:4px"><b>${t('Một điểm rủi ro 0–1', 'One risk score, 0–1')}</b></div>`; g += line(`M${P[1] + 115} 260V273`);
+  [['robot', t('Người hay máy?', 'Human or machine?'), t('Độ đều của nhịp, vị trí chạm', 'Regularity, touch position')], ['user-check', t('Chủ hay người khác?', 'Owner or other?'), t('Khoảng cách tới mẫu nhịp', 'Distance to the template')], ['repeat', t('Phiên phát lại?', 'A replay?'), t('Trùng nhịp với phiên cũ', 'Repeats an old rhythm')]].forEach((c, i) => { s += card(P[1] + 13, 46 + i * 74, 204, 66, 'plain', ...c); });
+  s += `<div class="a t" style="left:${P[1] + 13}px;top:274px;width:204px;height:42px;justify-content:center;background:${teal};color:#fff;border-radius:8px"><b>${t('Một điểm rủi ro 0–1', 'One risk score, 0–1')}</b></div>`; g += line(`M${P[1] + 115} 260V273`);
   // 3: histogram
   const hx = P[2] + 18, bw = 256 / 26, by = 262, k = 11.5, th = hx + (0.428 - 0.15) / 0.025 * bw;
   g += `<rect x="${th}" y="74" width="${hx + 256 - th}" height="${by - 74}" fill="#FFF3D6"/>`;
@@ -126,7 +123,7 @@ function flow(t) {
   const X = i => 32 + i * 195, w = 183, mid = i => X(i) + w / 2, R = X(3) + w, H = 480, mx = (mid(1) + mid(2)) / 2;
   const cols = [
     ['green', 'user-check', t('Bình thường', 'Normal'), t('Đúng nhịp của chủ, giao dịch quen thuộc', 'Matches the owner’s rhythm, usual transfer'), 'plain', 'check-circle', t('Không hỏi gì', 'No question'), t('Khách không thấy thêm bước nào', 'The customer sees no extra step')],
-    ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Khác thói quen của chủ, hoặc hơi giống máy', 'Unlike the owner’s habit, or slightly machine-like'), 'blue', 'scan-smiley', 'VNPT eKYC', t('Khuôn mặt sống khớp ảnh đăng ký, có ghi rõ số tiền và người nhận', 'Live face against the enrolment photo, with the amount and recipient')],
+    ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Khác thói quen của chủ, hoặc hơi giống máy', 'Unlike the owner’s habit, or slightly machine-like'), 'blue', 'scan-smiley', 'VNPT eKYC', t('Khuôn mặt sống khớp ảnh đăng ký, có ghi rõ số tiền và người nhận', 'Live face against the enrolment photo; shows amount, recipient')],
     ['amber', 'phone-call', t('Nghi bị dẫn dắt', 'Being coached?'), t('Đúng chủ, đang nghe máy, người nhận mới', 'The owner, but on a call, to a new recipient'), 'blue', 'chats-circle', 'VNPT SmartBot', t('Hỏi 2–3 câu như giao dịch viên, có một câu ngoài dự tính', 'Asks 2–3 questions like a teller, one of them unexpected')],
     ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Nhịp quá đều, phát lại, máy bị điều khiển', 'Too regular, replayed, or remote-controlled'), 'red', 'hand-palm', t('Tạm giữ', 'Hold'), t('Xác minh qua kênh khác, không dùng máy đang bị nghi', 'Verify on another channel, not on the suspect phone')]];
   const lab = (y, h, s) => `<div class="a" style="left:0;top:${y}px;width:22px;height:${h}px;display:flex;align-items:center;justify-content:center;background:#EAF1EF;border-radius:3px"><b style="writing-mode:vertical-rl;transform:rotate(180deg);color:${teal};font-size:13.5px;white-space:nowrap">${s}</b></div>`;
@@ -138,7 +135,7 @@ function flow(t) {
   const q = [mx - 122, mx + 122];
   d += line(`M${mid(1)} ${y2 + h2}V${yq - 1}`) + line(`M${mid(2)} ${y2 + h2}V${yq - 1}`) + line(`M${mid(0)} ${y2 + h2}V${y3 - 1}`) + line(`M${mid(3)} ${y2 + h2}V${y3 - 1}`);
   d += line(route([[q[0], yq + 19], [mid(0) + 100, yq + 19], [mid(0) + 100, y3 - 1]])) + line(route([[q[1], yq + 19], [mid(3) - 100, yq + 19], [mid(3) - 100, y3 - 1]]));
-  s += `<div class="a" style="left:${q[0]}px;top:${yq}px;width:244px;height:38px;border-radius:4px;background:#fff;border:1.6px solid ${teal};display:flex;align-items:center;justify-content:center;gap:7px"><b>${t('Kết quả kiểm tra có ổn không?', 'Does the check come out fine?')}</b></div>`;
+  s += `<div class="a" style="left:${q[0]}px;top:${yq}px;width:244px;height:38px;border-radius:8px;background:#fff;border:1.6px solid ${teal};display:flex;align-items:center;justify-content:center;gap:7px"><b>${t('Kết quả kiểm tra có ổn không?', 'Does the check come out fine?')}</b></div>`;
   s += card(X(0), y3, wo, h3, 'green', 'paper-plane-tilt', t('Tiền được chuyển', 'The transfer goes through'), t('Hệ thống của ngân hàng thực hiện lệnh. Khách thật chỉ bị hỏi trong mức ngân sách đã đặt', 'The bank’s systems execute it. Genuine customers are interrupted only within the budget'));
   s += card(X(0) + wo + 12, y3, wo, h3, 'red', 'headset', t('Tạm giữ, nhân viên quyết định', 'On hold, a fraud officer decides'), t('Nhận hồ sơ có nguyên nhân, bằng chứng, quy trình. Kết luận thành nhãn để hiệu chỉnh mô hình', 'Receives the cause, evidence and procedure. The verdict becomes a label for recalibration'));
   const bar = `<div class="a" style="left:${(X(0) + R) / 2 - 320}px;top:4px;width:640px;height:46px;background:${teal};border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px">${ic('device-mobile', 26, '#fff')}<b>${t('Khách bấm chuyển tiền: Innate chấm hành vi và ngữ cảnh trước khi tiền rời tài khoản', 'The customer confirms: Innate scores behaviour and context before the money leaves')}</b></div>`;
@@ -149,7 +146,7 @@ function flow(t) {
 // Three columns; the top and the bottom row share the same edges
 function arch(t) {
   const L = [0, 196], M = [232, 336], N = [604, 196], T = 404, Y = 472, B = 118, H = Y + B; let d = '', s = '';
-  const zone = ([x, w], y, h, k, icon, title) => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:1.5px solid ${C[k][1]};background:${C[k][0]};border-radius:4px"></div><div class="a t" style="left:${x + 14}px;top:${y + 11}px;width:${w - 28}px;height:26px;color:${teal};font-size:14.5px">${ic(icon, 26, INK[k])}<b>${title}</b></div>`;
+  const zone = ([x, w], y, h, k, icon, title) => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:1.5px solid ${C[k][1]};background:${C[k][0]};border-radius:8px"></div><div class="a t" style="left:${x + 14}px;top:${y + 11}px;width:${w - 28}px;height:26px;color:${teal};font-size:14.5px">${ic(icon, 26, INK[k])}<b>${title}</b></div>`;
   const foot = ([x, w], tx) => `<div class="a m" style="left:${x + 14}px;top:${Y + 44}px;width:${w - 28}px;text-wrap:balance">${tx}</div>`;
   s += zone(L, 0, T, 'soft', 'device-mobile', t('App ngân hàng, ví', 'Bank or wallet app'));
   s += card(12, 50, 172, 165, 'plain', 'fingerprint', 'Innate SDK', t('Thời điểm chạm, độ lệch so với tâm phím, ngữ cảnh giao dịch. Không gửi mật khẩu, ghi chú', 'Touch timing, offset from key centre, transfer context. No password, no note text'));
@@ -181,7 +178,7 @@ function ui(t) {
   const li = (a, b) => `<div style="display:grid;grid-template-columns:92px 1fr;gap:10px;border-top:1px solid ${hair};padding:7px 0;font-size:13.5px"><span class="m">${a}</span><b>${b}</b></div>`;
   return page(496, phone(0, 'scan-smiley', t('Xác minh khuôn mặt', 'Face check'), `${tx}${face}<div class="m" style="text-align:center">${t('Nhìn thẳng. Chỉ tiếp tục nếu chính bạn muốn chuyển khoản này.', 'Look straight ahead. Continue only if you want to make this transfer.')}</div>`, btn(t('Không phải tôi chuyển', 'I did not start this')))
     + phone(248, 'chats-circle', t('Trợ lý AI ngân hàng', 'Bank AI assistant'), `${bub(t('Tôi là trợ lý AI. Xin hỏi nhanh 2 câu trước khi chuyển 48 triệu cho người nhận mới. Bạn chuyển để làm gì?', 'I am an AI assistant. Two quick questions about this 48 million transfer. What is it for?'))}${bub(t('Cho con làm nhà', 'My son’s new house'), 1)}${bub(t('Số tài khoản này con bạn gửi, hay có người đọc qua điện thoại?', 'Did your son send this account number, or did someone read it on the phone?'))}${bub(t('Anh công an đọc cho tôi', 'The police read it to me'), 1)}${bub(t('Công an không yêu cầu chuyển tiền để điều tra. Hãy gác máy. Giao dịch đang được giữ lại.', 'Police never ask for a transfer. Please hang up. Your money is on hold.'))}`, btn(t('Gặp nhân viên', 'Talk to a person')))
-    + `<div class="a" style="left:496px;top:0;width:304px;height:496px;border:1.3px solid ${hair};border-radius:4px;padding:16px;display:flex;flex-direction:column">${head('headset', t('Hồ sơ cho nhân viên', 'Case file for staff'))}<div style="display:flex;gap:6px;margin:8px 0 10px;font-size:13.5px"><b style="background:${C.red[0]};border-radius:3px;padding:2px 8px">${t('Ưu tiên cao', 'High priority')}</b><b style="background:${C.amber[0]};border-radius:3px;padding:2px 8px">${t('Đang tạm giữ', 'On hold')}</b></div>
+    + `<div class="a" style="left:496px;top:0;width:304px;height:496px;border:1.3px solid ${hair};border-radius:8px;padding:16px;display:flex;flex-direction:column">${head('headset', t('Hồ sơ cho nhân viên', 'Case file for staff'))}<div style="display:flex;gap:6px;margin:8px 0 10px;font-size:13.5px"><b style="background:${C.red[0]};border-radius:3px;padding:2px 8px">${t('Ưu tiên cao', 'High priority')}</b><b style="background:${C.amber[0]};border-radius:3px;padding:2px 8px">${t('Đang tạm giữ', 'On hold')}</b></div>
   ${li(t('Nguyên nhân', 'Cause'), t('Nghi bị dẫn dắt', 'Possibly coached'))}${li(t('Hành vi', 'Behaviour'), t('Đúng nhịp của chủ', 'Matches the owner'))}${li(t('Người nhận', 'Recipient'), t('Mới, lần đầu', 'New, first time'))}${li(t('Kịch bản', 'Script'), t('Giả danh công an', 'Police impersonation'))}${li(t('Câu trả lời', 'Answers'), t('Nói là cho con, nhưng người lạ đọc số tài khoản', 'For a son, but a stranger gave the number'))}
   <div style="background:${C.blue[0]};border-radius:5px;padding:10px 12px;font-size:13.5px;margin-top:6px"><b>SmartBot, ${t('quy trình mẫu mục 4.2', 'sample procedure 4.2')}</b><br>${t('Gọi khách qua số đã đăng ký. Không nhắc nội dung nghi ngờ khi khách còn giữ máy với người khác.', 'Call the registered number. Do not mention the suspicion while the customer is on another call.')}</div>
   <div style="margin-top:auto">${btn(t('Gọi khách', 'Call the customer'), 1)}<div style="display:flex;gap:8px"><div style="flex:1">${btn(t('Cho chuyển', 'Release'))}</div><div style="flex:1">${btn(t('Giữ tiếp', 'Keep hold'))}</div></div></div></div>`);

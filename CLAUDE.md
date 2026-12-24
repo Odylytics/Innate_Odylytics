@@ -32,6 +32,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 - Folder `vnpt-ai-hackathon/`. Round 1 closes 26/12, round 2 on 02/01/2027. Proposal: see the LaTeX rule above; the team is reviewing it, do not edit unasked.
 - `mvp/` = round-2 MVP, separate from the live API; imports `backend/app/scoring`. VNPT services run in MOCK mode until keys arrive (nothing was ever called). Tests: `cd vnpt-ai-hackathon/mvp && uv run pytest -q` (21).
 - Touch contact size is a DEVICE cue (E37), never an owner claim.
+- Figure text: about 14 px or larger on the 800 px canvas, dark secondary text (user found smaller, paler text hard to read, 24/12).
 - Layout decisions (user, 24/12): captions sit BELOW both figures and tables; in the comparison table (Table 3) Innate stays the first column in green, competitors are grey, icons keep their colour; cover panel and flow banner are slightly narrower than the text with rounded corners; the references have page 10 to themselves.
 - Proposal facts to keep (24/12): both PDFs stay at 10 pages; key numbers are coloured by meaning (`\keynumber{no|ok}{figure}{text}`, red = loss, green = gain); limits are stated once, in 5.2, not repeated. VNPT Money claims come from the verified table in `vnpt-ai-hackathon/api-research.md`: one app, one password for the VNPT Pay wallet + Mobile Money; the pilot SDK sends offsets, never the password (the web version still sends key labels, test PINs only); no native SDK exists; no agreement with VNPT; the merchant payment gateway is out of scope.
 
