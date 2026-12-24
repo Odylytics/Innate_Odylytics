@@ -19,7 +19,7 @@ Read [`README.md`](README.md) for dates and files. Everything here was decided b
 
 ## Layout
 - **Cover:** the title is the slogan ("Your behaviour is your signature" / "Cách bạn chạm là chữ ký của bạn"), one mint line, one contest line, no more text. Panel exactly as wide as the text, rounded corners. Logos together in one row. QR in the top right corner; `\cover` in `innate.sty` lays a link over it, so change both together.
-- **Foot:** Innate and Odylytics logos in grey (Innate 20 px beside 31 px), page number large and bold, total small. Last page adds "© 2026 Odylytics" on the left. No thank-you, no "all rights reserved": the repository is MIT.
+- **Foot:** Innate and Odylytics logos in grey (Innate 20 px beside 31 px, 36.4 mm wide in print: 44 mm was too large), page number bold at 14 pt, total at 8 pt. Last page adds "© 2026 Odylytics" on the left. No thank-you, no "all rights reserved": the repository is MIT.
 - Captions sit below figures and tables. Figures and tables stand next to the text about them (`[!htb]`), never two figures stacked without text between. Body text 10.5 pt, prose with few bullets.
 - Colours carry one meaning: green pass or gain, amber ask again, red hold or loss, blue VNPT service (`\keynumber{no|ok}{figure}{text}`).
 - Comparison table (`t:compare`): Innate first and green, competitors grey, icons keep their colour. Table 5 compares BioCatch, Feedzai, ThreatFabric, TPBank and FIDES.
