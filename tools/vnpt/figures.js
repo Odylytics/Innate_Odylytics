@@ -229,13 +229,23 @@ function anatomy(t) {
   return page(H, svg(H, g) + s);
 }
 
+// Nested circles (not to scale: SOM would be a dot) and, beside each, accounts x price = revenue
 function market(t) {
-  const H = 172, bx = 236, k = 330 / 308.6; let s = '', g = '';
-  [['TAM', t('Mọi tài khoản và ví', 'All accounts and wallets'), 308.6, 617, '#BFD6D0'], ['SAM', t('Ví và Mobile Money', 'Wallets, Mobile Money'), 41.2, 82, '#2E9E6B'], ['SOM', t('Ba đơn vị trong ba năm', 'Three institutions, 3 years'), 3, 6, teal]].forEach(([a, b, n, v, c], i) => { const y = 30 + i * 49, f = x => t(String(x).replace('.', ','), String(x));
-    s += abs(0, y, bx - 10, 40, 'line-height:19px', `<b style="font-size:16px">${a}</b><div class="m" style="white-space:nowrap">${b}</div>`) + abs(bx + Math.max(n * k, 4) + 9, y + 9, 140, 22, 'font-size:15px;white-space:nowrap', `<b>${f(n)}</b> ${t('triệu', 'million')}`) + abs(660, y + 7, 140, 26, 'text-align:right;font-size:17px;white-space:nowrap', `<b>${v}</b> <span style="font-size:14px">${t('tỷ đồng', 'billion VND')}</span>`);
-    g += `<rect x="${bx}" y="${y + 3}" width="${Math.max(n * k, 4)}" height="32" rx="4" fill="${c}"/>` + (i ? `<path d="M0 ${y - 5}H800" stroke="${hair}"/>` : ''); });
-  s += abs(bx, 0, 250, 20, '', `<span class="m">${t('Số tài khoản', 'Accounts')}</span>`) + abs(600, 0, 200, 20, 'text-align:right', `<span class="m">${t('Doanh thu mỗi năm', 'Revenue a year')}</span>`);
-  return page(H, svg(H, g) + s);
+  const H = 254, cx = 128, x0 = 300, w = W - x0, h = 78, gap = 10, dec = v => t(v.replace('.', ','), v);
+  const c = [['TAM', t('Mọi tài khoản và ví', 'All accounts and wallets'), t('267,4 tài khoản ngân hàng + 30,35 ví + 10,89 Mobile Money (triệu)', '267.4 bank accounts + 30.35 wallets + 10.89 Mobile Money (million)'), '308.6', '617', 126, '#CFE4DD', ink],
+    ['SAM', t('Ví và Mobile Money', 'Wallets and Mobile Money'), t('Nơi khách thường xuyên nhập mật khẩu hoặc PIN', 'Where customers regularly enter a password or PIN'), '41.2', '82', 89, '#2A8F66', '#fff'],
+    ['SOM', t('Mục tiêu ba năm', 'Three-year goal'), t('Ba đơn vị, tổng cộng ba triệu tài khoản', 'Three institutions, three million accounts in total'), '3', '6', 51, teal, '#fff']];
+  let g = '', s = '', d = '';
+  c.forEach(([a, b, sub, n, v, r, fill, fg], i) => {
+    const y = i * (h + gap), cy = H - 1 - r - i * 7, my = y + h / 2, ly = i === 2 ? cy : cy - r + 25;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="${i ? 3 : 0}"/>`;
+    s += abs(cx - 40, ly - 13, 80, 26, `text-align:center;line-height:26px;font-size:20px;color:${fg}`, `<b>${a}</b>`);
+    const edge = cx + Math.sqrt(Math.max(r * r - (ly - cy) ** 2, 0)), bx = x0 - 12 - i * 9;
+    d += `<path d="M${edge} ${ly}H${bx}V${my}H${x0}" fill="none" stroke="${teal}" stroke-width="1.4"/><circle cx="${edge}" cy="${ly}" r="4" fill="${teal}" stroke="#fff" stroke-width="1.4"/>`;
+    s += abs(x0, y, w, h, `border:1.4px solid #A9BFBB;border-radius:9px;background:#F7FAF9;padding:5px 14px 0`,
+      `<div style="display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap"><span style="font-size:15.5px"><b style="color:${teal}">${a}</b>&ensp;<b>${b}</b></span><span style="font-size:14px"><b style="font-size:21px;color:${INK.green}">${v}</b> ${t('tỷ đồng/năm', 'billion VND/year')}</span></div><div style="font-size:14.5px;line-height:20px;margin-top:1px;white-space:nowrap"><b>${dec(n)}</b> ${t('triệu tài khoản', 'million accounts')} × <b>${t('2.000 đồng', '2,000 VND')}</b></div><div class="m" style="line-height:19px;white-space:nowrap">${sub}</div>`);
+  });
+  return page(H, svg(H, g + d) + s);
 }
 
 // Numbered steps in a row; last = text in the tinted foot of each card
