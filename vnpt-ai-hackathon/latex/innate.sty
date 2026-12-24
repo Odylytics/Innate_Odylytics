@@ -48,20 +48,23 @@
 \newcommand{\Part}[1]{\cellcolor{midbg}\mbox{\icomid #1}}
 \newcommand{\No}[1]{\cellcolor{nobg}\mbox{\icono #1}}
 % \pill{colour}{text}: status label, every label the same size
-\newcommand{\pill}[2]{\tikz[baseline=(p.base)]\node[fill=#1,rounded corners=5pt,inner sep=0pt,minimum width=54pt,minimum height=12pt,text height=6.4pt,text depth=1.8pt](p){\bfseries\fontsize{8.2}{8.2}\selectfont #2};}
+\newcommand{\pill}[2]{\tikz[baseline=(p.base)]\node[fill=#1,rounded corners=1.5pt,inner sep=0pt,minimum width=54pt,minimum height=12pt,text height=6.4pt,text depth=1.8pt](p){\bfseries\fontsize{8.2}{8.2}\selectfont #2};}
 \newcolumntype{T}{>{\centering\arraybackslash}m{\dimexpr0.1233\linewidth-2\tabcolsep-\arrayrulewidth}}
 % Comparison table: white gaps between coloured tiles
 \newenvironment{compare}{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\tablefont\setlength{\tabcolsep}{3.5pt}\setlength{\arrayrulewidth}{1.4pt}\arrayrulecolor{white}\renewcommand{\arraystretch}{1.3}%
   \begin{tabular}{>{\columncolor{soft}}L{0.2600}|T|T|T|T|T|T}}{\end{tabular}\end{minipage}\arrayrulecolor{hair}\par\vspace{3pt}}
+% Three headline figures between hairlines: \keynumber{figure}{what it means}
+\newenvironment{keynumbers}{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{}}\hline}{\hline\end{tabular}\end{minipage}\par\vspace{6pt}}
+\newcommand{\keynumber}[2]{\raggedright\arraybackslash\parfillskip=0pt plus 1fil\rule{0pt}{21pt}{\color{teal}\bfseries\fontsize{17}{19}\selectfont #1}\par\vspace{2pt}{\fontsize{8.8}{11.6}\selectfont #2\rule[-7pt]{0pt}{7pt}}}
 % Figures and tables float to the top of a page, so the text always fills the space around them
 \captionsetup{font={footnotesize},labelfont={bf},labelsep=period,justification=justified,singlelinecheck=false,skip=5pt}
 \DeclareCaptionFont{note}{\fontsize{8.6}{11}\selectfont}\captionsetup{font=note}\captionsetup[table]{position=top,skip=2pt}
-\renewcommand{\topfraction}{.9}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.6}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
 \setlength{\textfloatsep}{13pt plus 3pt minus 2pt}\setlength{\floatsep}{12pt plus 2pt}
 % Numbered reference list in groups; \cite{key} links to it.
 % Groups: law and statistics, products, papers, datasets. \source{key}{author}{title}{where, when}{links}: author and place in grey, title in black, links last
-\newcommand{\weblink}[2]{\href{#1}{\textcolor{ok}{\mbox{#2}}}}
+\newcommand{\weblink}[2]{\href{#1}{\textcolor{teal}{\mbox{#2}}}}
 \newcommand{\source}[5]{\bibitem{#1}\textcolor{mute}{#2} #3. \textcolor{mute}{#4.} #5}
-\newcommand{\sourcegroup}[1]{\needspace{4\baselineskip}\addvspace{4pt}\item[]\hspace*{-\leftmargin}{\bfseries\color{teal}\fontsize{9.4}{12}\selectfont #1}\par\nopagebreak}
-\renewcommand{\@biblabel}[1]{\textcolor{teal}{\bfseries #1}}
-\renewenvironment{thebibliography}[1]{\fontsize{8.3}{10.4}\selectfont\begin{list}{\@biblabel{\@arabic\c@enumiv}}{\usecounter{enumiv}\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin 7pt\labelsep 7pt\itemsep 1.2pt\parsep 0pt\topsep 1pt}\raggedright}{\end{list}}
+\newcommand{\sourcegroup}[1]{\needspace{4\baselineskip}\addvspace{7pt}\item[]\hspace*{-\leftmargin}{\bfseries\color{teal}\fontsize{11}{13.5}\selectfont #1}\par\nopagebreak\vspace{1pt}}
+\renewcommand{\@biblabel}[1]{\makebox[13pt][r]{#1.}}
+\renewenvironment{thebibliography}[1]{\fontsize{9.5}{12}\selectfont\begin{list}{\@biblabel{\@arabic\c@enumiv}}{\usecounter{enumiv}\labelwidth 13pt\leftmargin 21pt\labelsep 8pt\itemsep 2.4pt\parsep 0pt\topsep 1pt}\raggedright}{\end{list}}
