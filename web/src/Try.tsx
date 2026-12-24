@@ -234,15 +234,17 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg, ghost, busyText, foot 
   const press = (k: string) => {
     if (busy) return
     // delete one digit and its tap (taps are pushed on key-up, so the last tap is the last digit)
-    if (k === '⌫') { if (digits) { setDigits(digits.slice(0, -1)); recRef.current.taps.pop() }; return }
+    if (k === '⌫') { if (digits) { setDigits(digits.slice(0, -1)); recRef.current.taps.length = Math.min(recRef.current.taps.length, digits.length - 1) }; return }
     if (k === CLEAR) { setDigits(''); recRef.current.clearTaps(); return }
     if (digits.length >= PIN_LEN) return
     const next = digits + k
+    recRef.current.keepTap(digits.length)
     setDigits(next)
     if (next.length < PIN_LEN) return
     window.setTimeout(() => {
       setDigits('')
-      if (recRef.current.taps.length < PIN_LEN) { recRef.current.clearTaps(); return } // a digit came without a finger on the key
+      recRef.current.taps.splice(PIN_LEN) // a stray tap after the last digit
+      if (recRef.current.taps.map((t) => t.key).join('') !== next) { recRef.current.clearTaps(); return } // a digit came without a finger on the key
       onEntry(next)
     }, 120)
   }
@@ -263,7 +265,7 @@ function PinPad({ title, sub, busy, onEntry, recRef, msg, ghost, busyText, foot 
               <button key={i} data-key={k} tabIndex={ghost ? -1 : undefined} className={`try-key ${(ghost ? ghost.key === k : pressed === k) ? 'down' : ''}`}
                 onPointerDown={(e) => { if (k !== '⌫' && k !== CLEAR) recRef.current.keyDown(e.nativeEvent, k, e.currentTarget); setPressed(k) }}
                 onPointerUp={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
-                onPointerCancel={(e) => { recRef.current.keyUp(e.nativeEvent); setPressed(null) }}
+                onPointerCancel={(e) => { recRef.current.cancelKey(e.nativeEvent); setPressed(null) }}
                 onClick={() => press(k)} aria-label={k === '⌫' ? tx('Delete one digit', 'Xoá một số') : k === CLEAR ? tx('Delete all', 'Xoá hết') : k}>{k === CLEAR ? <small>{tx('Delete', 'Xoá')}</small> : k}</button>
             ))}
           </div>
@@ -391,6 +393,7 @@ function Transfer({ account, strip, onLocked, finale = false }: { account: Accou
       setScore(sc); setStep('result')
     } catch (e) {
       if (e instanceof ApiError && e.status === 423) { onLocked(); return }
+      if (e instanceof ApiError && e.status === 409) { setMsg(tx('This account has no usable PIN. Sign out, sign in again and set a new PIN.', 'Tài khoản chưa có mã PIN dùng được. Hãy đăng xuất, đăng nhập lại rồi đặt mã PIN mới.')); return }
       setMsg(e instanceof ApiError && e.status === 0 ? tx('No connection. Type the PIN again.', 'Không có mạng. Nhập lại mã PIN.') : `${tx('Error', 'Lỗi')}${e instanceof ApiError ? ` ${e.status}` : ''}`)
     } finally { rec.current = new Recorder(); rec.current.screen('pin'); setBusy(false) }
   }

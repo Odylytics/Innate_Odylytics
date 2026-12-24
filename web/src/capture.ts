@@ -49,6 +49,9 @@ export class Recorder {
   /** forget the most recent PIN tap (the user pressed delete) */
   popTap() { this.taps.pop() }
 
+  /** the click for digit number n (from 0) arrived: drop stray taps recorded since the previous digit (finger slid off a key, no click) */
+  keepTap(n: number) { if (this.taps.length > n + 1) this.taps.splice(n, this.taps.length - n - 1) }
+
   /** one change in a typed field (account number): when and what kind, never which digit */
   field(name: TextField['name'], kind: FieldEvent['kind']) {
     this.touched()

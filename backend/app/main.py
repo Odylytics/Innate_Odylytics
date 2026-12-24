@@ -246,14 +246,18 @@ def _pin_digits(raw: dict) -> str | None:
     return d if re.fullmatch(r"\d{6}", d) else None
 
 
+def _setup_pin(db: Session, user_id: str) -> str | None:
+    """The PIN of the earliest readable set-up entry (before 24/12 an entry with a stray extra tap could be saved)."""
+    return next((d for s in _enrolled(db, user_id) if (d := _pin_digits(s.raw))), None)
+
+
 def _guard(db: Session, user_id: str, lock: bool = False) -> PinGuard | None:
-    """The account's PinGuard. First use creates it (hash only) from the PIN of its earliest enrollment entry, which also
+    """The account's PinGuard. First use creates it (hash only) from the PIN of its earliest readable enrollment entry, which also
     backfills accounts enrolled before this table existed. None when there is no usable enrollment entry yet."""
     q = select(PinGuard).where(PinGuard.user_id == user_id)
     g = db.scalar(q.with_for_update() if lock else q)
     if g is None:
-        enrolled = _enrolled(db, user_id)
-        digits = _pin_digits(enrolled[0].raw) if enrolled else None
+        digits = _setup_pin(db, user_id)
         if digits is None:
             return None
         try:
@@ -307,6 +311,10 @@ def login(body: schemas.LoginIn, db: Session = Depends(get_db)):
     if g is not None and not _lockable(a) and (g.locked_at is not None or g.failed):  # admins: clear a lock from before 11/12
         g.failed, g.locked_at, g.otp_hash, g.otp_expires_at, g.otp_tries = 0, None, None, None, 0
         db.commit()
+    if g is None and _enroll_closed(db.get(User, a.user_id)) and _guard(db, a.user_id) is None:
+        # no set-up entry holds a readable PIN, so no transfer could ever be verified: ask for the PIN set-up again
+        _reset_pin(db, a.user_id, None)
+    db.commit()
     return _account_out(db, a)
 
 
@@ -323,10 +331,11 @@ def enroll(user_id: str, body: schemas.EnrollIn, db: Session = Depends(get_db)):
     if _enroll_closed(user):
         # stop an attacker from injecting their own rhythm into an existing template; re-enrollment must go through an authenticated reset flow
         raise HTTPException(409, "This account is already enrolled; no more enrollment entries can be added")
-    first = _enrolled(db, user_id)
-    if first and _account_of(db, user_id) is not None:
+    if _account_of(db, user_id) is not None:
         # every set-up entry of an app account must be the PIN of the first one, also after the app was closed half-way
-        d0, d = _pin_digits(first[0].raw), _pin_digits(s.raw)
+        d0, d = _setup_pin(db, user_id), _pin_digits(s.raw)
+        if d is None:
+            raise HTTPException(400, "pin_unreadable")
         if d0 and d != d0:
             raise HTTPException(400, "pin_mismatch")
     s.is_enrollment = True
@@ -518,14 +527,15 @@ def _needs_pin_reset(g: PinGuard | None) -> bool:
     return g is not None and g.locked_at is not None and g.failed >= PIN_MAX_FAILS
 
 
-def _reset_pin(db: Session, user_id: str, g: PinGuard) -> None:
+def _reset_pin(db: Session, user_id: str, g: PinGuard | None) -> None:
     """Forgotten PIN, after the emailed code: the old set-up entries stop counting (kept, marked), the rhythm template and the PIN
     hash go, so /enroll accepts a new PIN and _guard() later hashes it from the new first entry. The typing profile stays."""
     for s in _enrolled(db, user_id):
         s.is_enrollment = False
         s.raw = {**s.raw, "superseded_by_pin_reset": True}  # new dict so the JSON column change is detected
     db.get(User, user_id).template = None
-    db.delete(g)
+    if g is not None:
+        db.delete(g)
 
 
 @v1.get("/users/{user_id}", response_model=schemas.UserOut, tags=["sdk"], dependencies=[SDK])
