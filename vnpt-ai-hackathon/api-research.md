@@ -76,6 +76,7 @@ Read through search extracts of VNPT's own pages; the network policy of the work
 | VNPT eKYC 2.0.0 passed iBeta PAD Level 2 (3/2026) | [iBeta list](https://www.ibeta.com/iso-30107-3-presentation-attack-detection-confirmation-letters/) |
 
 Not known, ask VNPT-Media:
+- Sign-in: whether the app falls back to the password after several failed face scans. The public pages only list password and device biometrics as ways to authenticate; a screenshot from the real app would settle it.
 - Password length: the home page says 6 digits, a terms page says 8 to 15 characters. Our results are for 6-digit PINs only.
 - Whether the password is typed on an in-app number pad (needed for touch position) or the system keyboard (timing only).
 - How many customers confirm by fingerprint, where there is no PIN entry to read.

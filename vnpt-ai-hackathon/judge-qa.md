@@ -35,3 +35,13 @@
 **16. Khách bấm vân tay thì lấy đâu ra nhịp PIN?** Không có. Khi đó Innate chỉ dùng bối cảnh giao dịch, và đề xuất yêu cầu nhập PIN khi gửi tới người nhận mới. Chưa biết tỷ lệ khách VNPT Money dùng vân tay; đây là câu nên hỏi VNPT-Media.
 
 **17. Nếu VNPT Money dùng bàn phím của hệ điều hành?** Khi đó chỉ còn nhịp thời gian, mất vị trí chạm. Cần bàn phím số riêng trong ứng dụng. Nhóm chưa kiểm tra ứng dụng thật.
+
+**18. Innate giúp gì khi đăng nhập?** Khách có thể vào ứng dụng bằng mật khẩu thay cho khuôn mặt, nên ai cầm máy và biết mật khẩu cũng vào được. Innate chấm chính lần nhập đó: đúng nhịp của chủ thì vào như thường, nghi người khác thì chỉ xem được ví và phải qua eKYC hoặc nhân viên trước khi chuyển tiền. Phần này chưa làm, là việc của Vòng 2. Con số 73% đo cho giao dịch tới người nhận mới, chưa đo cho lúc đăng nhập.
+
+**19. Chủ thật vừa quét mặt không được, sao lại bắt eKYC nữa?** Chỉ khi nhịp nhập cũng khác thường và khách muốn chuyển tiền. eKYC so với ảnh đăng ký ở máy chủ, khác với khuôn mặt lưu trên máy. Nếu vẫn không qua, khách gặp nhân viên.
+
+**20. Người hay dùng khuôn mặt ít nhập mật khẩu thì lấy đâu ra mẫu?** Lấy ngay lúc tạo mật khẩu, khi khách đồng ý (3–5 lần nhập). Khách đã có mật khẩu từ trước thì cần xin nhập lại vài lần. Mẫu cũng cũ dần nếu lâu không nhập, và nhóm chưa đo ảnh hưởng này.
+
+**21. Vụ ở đầu bài, Innate có chặn được không?** Không ai khẳng định được, vì không có dữ liệu chạm của vụ đó. Đây là loại tình huống Innate được thiết kế để bắt: đúng mật khẩu, khác người nhập. Ở ngân sách 15%, khoảng một phần tư số phiên của người lạ vẫn lọt.
+
+**22. Chủ đang ngủ thì kẻ gian đưa máy vào mặt chủ được không?** Đó là rủi ro thật của mọi bước kiểm tra khuôn mặt. Cần bước kiểm tra sống bắt khách mở mắt hoặc làm theo yêu cầu. Nhóm chưa thử điều này với VNPT eKYC vì chưa có khóa; sẽ thử ở Vòng 2.

@@ -9,6 +9,8 @@
 \definecolor{ink}{HTML}{071A1C}\definecolor{teal}{HTML}{0F4F4C}\definecolor{hair}{HTML}{C9D8D5}\definecolor{mute}{HTML}{48605F}\definecolor{soft}{HTML}{F3F8F6}
 % Status colours, the same meaning as in tools/vnpt/figures.js: green = yes, amber = partly, red = not seen
 \definecolor{okbg}{HTML}{CFEEDC}\definecolor{ok}{HTML}{1F8A5B}\definecolor{midbg}{HTML}{FFE9A6}\definecolor{mid}{HTML}{B87A0A}\definecolor{nobg}{HTML}{FBD3CC}\definecolor{no}{HTML}{C8452E}
+% Body text 10.5 pt (the class offers only 10, 11, 12)
+\renewcommand\normalsize{\@setfontsize\normalsize{10.5}{12.7}}\normalsize
 \color{ink}
 \RequirePackage{graphicx,array,enumitem,titlesec,fancyhdr,lastpage,needspace,tikz,caption}
 \graphicspath{{figures/}}
@@ -35,9 +37,9 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}m{\dimexpr#1\linewidth-2\tabcolsep}}
 \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1}
 \arrayrulecolor{hair}
-\newcommand{\tablefont}{\fontsize{8.6}{10.8}\selectfont}
+\newcommand{\tablefont}{\fontsize{9}{11.3}\selectfont}
 \newcommand{\headcell}[1]{\textcolor{white}{\bfseries #1}}
-\newcommand{\notefont}{\fontsize{8.6}{11}\selectfont}
+\newcommand{\notefont}{\fontsize{9}{11.5}\selectfont}
 \newenvironment{ktable}[1]{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\tablefont\begin{tabular}{#1}}{\end{tabular}\end{minipage}\par\vspace{5pt}}
 % Status icons: the icon colour repeats what the word says
 \newcommand{\inn@dot}[2]{\raisebox{-1.1pt}{\begin{tikzpicture}[x=1pt,y=1pt]\fill[#1](0,0)circle(3.9);\draw[white,line width=1.05pt,line cap=round,line join=round]#2;\end{tikzpicture}}\hspace{2.5pt}}
@@ -52,14 +54,14 @@
 \newcolumntype{T}{>{\centering\arraybackslash}m{\dimexpr0.1233\linewidth-2\tabcolsep-\arrayrulewidth}}
 % Comparison table: Innate column green, everyone else grey, white gaps between tiles
 \definecolor{rival}{HTML}{F0F2F2}\definecolor{rivalhead}{HTML}{647371}
-\newenvironment{compare}{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\tablefont\setlength{\tabcolsep}{3.5pt}\setlength{\arrayrulewidth}{1.4pt}\arrayrulecolor{white}\renewcommand{\arraystretch}{1.3}%
+\newenvironment{compare}{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\fontsize{8.6}{10.8}\selectfont\setlength{\tabcolsep}{3.3pt}\setlength{\arrayrulewidth}{1.4pt}\arrayrulecolor{white}\renewcommand{\arraystretch}{1.3}%
   \begin{tabular}{>{\columncolor{rival}}L{0.2600}|>{\columncolor{okbg}\bfseries}T|>{\columncolor{rival}}T|>{\columncolor{rival}}T|>{\columncolor{rival}}T|>{\columncolor{rival}}T|>{\columncolor{rival}}T}}{\end{tabular}\end{minipage}\arrayrulecolor{hair}\par\vspace{3pt}}
 % Three headline figures between hairlines: \keynumber{colour}{figure}{what it means}; colour: no = loss, ok = gain
 \newenvironment{keynumbers}{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{\hspace{.05\linewidth}}p{.3\linewidth}@{}}\hline}{\hline\end{tabular}\end{minipage}\par\vspace{6pt}}
 \newcommand{\keynumber}[3]{\raggedright\arraybackslash\parfillskip=0pt plus 1fil\rule{0pt}{21pt}{\color{#1}\bfseries\fontsize{17}{19}\selectfont #2}\par\vspace{2pt}{\fontsize{8.8}{11.6}\selectfont #3\rule[-7pt]{0pt}{7pt}}}
-% Figures and tables float to the top of a page, so the text always fills the space around them
+% Figures and tables stand next to their text ([!htb]); one that does not fit moves to the next page and the text fills the space
 \captionsetup{font={footnotesize},labelfont={bf},labelsep=period,justification=justified,singlelinecheck=false,skip=5pt}
-\DeclareCaptionFont{note}{\fontsize{8.6}{11}\selectfont}\captionsetup{font=note}\captionsetup[table]{position=bottom,skip=3pt}
+\DeclareCaptionFont{note}{\fontsize{9}{11.5}\selectfont}\captionsetup{font=note}\captionsetup[table]{position=bottom,skip=3pt}
 \renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.6}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
 \setlength{\textfloatsep}{13pt plus 3pt minus 2pt}\setlength{\floatsep}{12pt plus 2pt}
 % Numbered reference list in groups; \cite{key} links to it.

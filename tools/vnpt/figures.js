@@ -1,4 +1,4 @@
-// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,signature,cases,flow,ui,method,results,arch}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
+// Draws the proposal figures (vi + en) as vector PDF: OUT/{cover,story,signature,cases,login,flow,ui,market,roadmap,anatomy,method,results,arch,scenes,plan}-{vi,en}.pdf. Usage: node tools/vnpt/figures.js OUT_DIR
 // Every figure is 800 px wide and printed at 170 mm, so 14 px here is about 8.5 pt on paper. Keep text at 13.5 px or more.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const OUT = path.resolve(process.argv[2] || 'fig'); fs.mkdirSync(OUT, { recursive: true });
@@ -184,9 +184,86 @@ function ui(t) {
   <div style="margin-top:auto">${btn(t('Gọi khách', 'Call the customer'), 1)}<div style="display:flex;gap:8px"><div style="flex:1">${btn(t('Cho chuyển', 'Release'))}</div><div style="flex:1">${btn(t('Giữ tiếp', 'Keep hold'))}</div></div></div></div>`);
 }
 
+const abs = (x, y, w, h, o, z = '') => `<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${o}">${z}</div>`;
+const tile = (i, s = 34) => `<span style="width:${s}px;height:${s}px;flex:none;border-radius:9px;background:${teal};display:flex;align-items:center;justify-content:center">${ic(i, s - 11, '#fff')}</span>`;
+
+// The opening case: what happened, and the little the app could see
+function story(t) {
+  const w = 182, g = 24, h = 142, H = 214, X = i => i * (w + g);
+  const c = [['moon-stars', t('Chủ ví ngủ', 'The owner sleeps'), t('Đêm 6, rạng sáng 7/6/2025, TP.HCM', 'Night of 6–7 June 2025, Ho Chi Minh City')],
+    ['cake', t('Mở được máy', 'Phone unlocked'), t('Người khác thử ngày sinh của chủ, và đúng', 'Someone else tries his birthday, and it works')],
+    ['wallet', t('Mở được ví', 'Wallet opened'), t('Mật khẩu ví cũng là ngày sinh đó', 'The wallet password is the same birthday')],
+    ['money-wavy', t('10 lần chuyển', '10 transfers'), t('31,73 triệu đồng rời ví trong 58 phút', '31.73 million VND gone in 58 minutes')]];
+  let s = c.map(([i, a, b], j) => abs(X(j), 0, w, h, `border:1.4px solid ${j === 3 ? C.red[1] : '#A9BFBB'};background:${j === 3 ? C.red[0] : '#F7FAF9'};border-radius:11px;padding:13px 12px`, `${tile(i)}<b style="display:block;font-size:17px;margin-top:9px">${a}</b><div style="font-size:14.5px;line-height:19px;margin-top:3px;color:#23403E;text-wrap:balance">${b}</div>`)).join('');
+  const ok = x => `<span style="display:flex;align-items:center;gap:7px">${ic('check-circle', 21, '#7FE0B5')}${x}</span>`;
+  s += abs(0, 160, W, 54, `background:${ink};color:#fff;border-radius:11px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:15.5px;white-space:nowrap`, `<b>${t('Ứng dụng nhìn thấy', 'What the app sees')}</b>${ok(t('Đúng điện thoại', 'Right phone'))}${ok(t('Đúng mật khẩu', 'Right password'))}<b style="color:#FFB4A6">${t('Còn ai đang nhập?', 'But who is typing?')}</b>`);
+  return page(H, s + svg(H, [0, 1, 2].map(i => line(`M${X(i) + w + 2} ${h / 2}H${X(i + 1) - 2}`)).join('')));
+}
+
+// Signing in with the password: the only step Innate adds is the dark box
+function login(t) {
+  const H = 246, w = 158, y = 70, h = 106, X = [0, 196, 392], ox = 582, ow = W - ox, oh = 76, oy = i => i * 85, m = y + h / 2; let s = '';
+  s += card(X[0], y, w, h, 'plain', 'device-mobile', t('Mở ứng dụng', 'Open the app'), t('Khuôn mặt, vân tay hoặc mật khẩu', 'Face, fingerprint or password'));
+  s += card(X[1], y, w, h, 'plain', 'lock-key', t('Nhập mật khẩu', 'Password'), t('Hôm nay chỉ biết đúng hay sai', 'Today it is only right or wrong'));
+  s += `<div class="b" style="left:${X[2]}px;top:${y}px;width:${w}px;height:${h}px;background:${teal};border-color:${teal};color:#fff"><div class="t">${ic('hand-tap', 24, '#fff')}<b>${t('Innate chấm', 'Innate scores')}</b></div><div style="margin-top:4px;font-size:14px;text-wrap:balance">${t('Nhịp và vị trí chạm có giống chủ ví?', 'Do rhythm and touch match the owner?')}</div></div>`;
+  s += abs(X[1] - 62, y - 46, 160, 40, 'display:flex;align-items:flex-end;text-align:center;justify-content:center', `<span class="m">${t('Khi không dùng khuôn mặt', 'When the face is not used')}</span>`);
+  [['green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ứng dụng, không thêm bước nào', 'The app opens, no extra step')], ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Xem được ví; chuyển tiền phải qua eKYC', 'View only; eKYC before any transfer')], ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng đăng nhập, xác minh qua kênh khác', 'Sign-in stops; verify on another channel')]].forEach((c, i) => { s += card(ox, oy(i), ow, oh, ...c); });
+  const d = line(`M${X[0] + w} ${m}H${X[1] - 1}`) + line(`M${X[1] + w} ${m}H${X[2] - 1}`) + [0, 1, 2].map(i => i === 1 ? line(`M${X[2] + w} ${m}H${ox - 1}`) : line(route([[X[2] + w, m], [ox - 16, m], [ox - 16, oy(i) + oh / 2], [ox - 1, oy(i) + oh / 2]]))).join('');
+  return page(H, svg(H, d) + s);
+}
+
+// One real entry of 112233 (first entry of person a in Figure 1): where the 24 numbers come from
+function anatomy(t) {
+  const e = SIG.a.taps[0], H = 262, x0 = 2, sc = 512 / e[5][1], y = 72, X = v => x0 + v * sc, G = '#1F8A63'; let g = '', s = '';
+  const tx = (x, yy, wd, z, o = '') => abs(x - wd / 2, yy, wd, 18, `text-align:center;line-height:18px;font-size:13.5px;white-space:nowrap;${o}`, z);
+  s += abs(0, 0, 520, 20, 'font-size:14.5px', `<b>${t('Nhịp của một lần nhập (mili giây)', 'Rhythm of one entry (milliseconds)')}</b>`) + abs(574, 0, 226, 20, 'font-size:14.5px', `<b>${t('Vị trí của một lần chạm', 'Position of one tap')}</b>`);
+  e.forEach(([a, b], i) => { g += `<rect x="${X(a)}" y="${y}" width="${(b - a) * sc}" height="40" rx="4" fill="${G}"/>`; s += tx((X(a) + X(b)) / 2, y - 24, 40, `<b style="color:${INK.green}">${b - a}</b>`);
+    if (i < 5) { const p = X(b) + 3, q = X(e[i + 1][0]) - 3; g += `<path d="M${p} ${y + 20}H${q}" stroke="#7C9491" stroke-width="1.5" stroke-dasharray="3 3"/>`; s += tx((p + q) / 2, y + 46, 50, `<span class="m">${e[i + 1][0] - b}</span>`); } });
+  s += e.map(([a, b], i) => tx((X(a) + X(b)) / 2, y + 11, 14, `<b style="color:#fff">${'112233'[i]}</b>`)).join('');
+  // Enlarged key, real offset of the same person on key 1
+  const kx = 574, ky = 30, kw = 226, kh = 112, cx = kx + kw / 2, cy = ky + kh / 2, o = SIG.a.offset['1'][9], px = cx + o[0] * kw, py = cy + o[1] * kh;
+  g += `<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" rx="10" fill="#F3F8F6" stroke="#A9BFBB" stroke-width="1.4"/><path d="M${cx - 8} ${cy}H${cx + 8}M${cx} ${cy - 8}V${cy + 8}" stroke="${teal}" stroke-width="2"/><path d="M${cx} ${cy}H${px}V${py}" fill="none" stroke="#C8452E" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="${px}" cy="${py}" r="7" fill="${G}"/>`;
+  s += abs(kx + 12, ky + 7, 20, 22, 'font-size:17px', '<b>1</b>') + abs(cx + 14, cy - 10, 90, 20, '', `<span class="m">${t('tâm phím', 'key centre')}</span>`) + abs(px + 12, py + 3, 80, 20, '', `<span class="m">${t('điểm chạm', 'the tap')}</span>`);
+  const w = 152, gp = 10; [['6', t('lần giữ phím', 'hold times')], ['5', t('lần chuyển phím', 'gaps')], ['12', t('độ lệch ngang, dọc', 'offsets, x and y')], ['1', t('tổng thời gian', 'total time')], ['24', t('con số mỗi lần nhập', 'numbers per entry')]].forEach(([n, a], i) => { const k = i === 4; s += abs(i * (w + gp), 178, w, 84, `border-radius:11px;text-align:center;padding-top:10px;border:1.4px solid ${k ? teal : '#A9BFBB'};background:${k ? teal : '#F7FAF9'};color:${k ? '#fff' : ink}`, `<b style="font-size:26px;line-height:32px">${n}</b><div style="font-size:14px;line-height:19px;white-space:nowrap">${a}</div>`); });
+  s += [['+'], ['+'], ['+'], ['=']].map(([z], i) => abs(i * (w + gp) + w - 5, 209, 20, 20, `text-align:center;line-height:19px;border-radius:50%;background:#fff;border:1.3px solid #A9BFBB;font-size:14px`, `<b>${z}</b>`)).join('');
+  return page(H, svg(H, g) + s);
+}
+
+function market(t) {
+  const H = 172, bx = 236, k = 330 / 308.6; let s = '', g = '';
+  [['TAM', t('Mọi tài khoản và ví', 'All accounts and wallets'), 308.6, 617, '#BFD6D0'], ['SAM', t('Ví và Mobile Money', 'Wallets, Mobile Money'), 41.2, 82, '#2E9E6B'], ['SOM', t('Ba đơn vị trong ba năm', 'Three institutions, 3 years'), 3, 6, teal]].forEach(([a, b, n, v, c], i) => { const y = 30 + i * 49, f = x => t(String(x).replace('.', ','), String(x));
+    s += abs(0, y, bx - 10, 40, 'line-height:19px', `<b style="font-size:16px">${a}</b><div class="m" style="white-space:nowrap">${b}</div>`) + abs(bx + Math.max(n * k, 4) + 9, y + 9, 140, 22, 'font-size:15px;white-space:nowrap', `<b>${f(n)}</b> ${t('triệu', 'million')}`) + abs(660, y + 7, 140, 26, 'text-align:right;font-size:17px;white-space:nowrap', `<b>${v}</b> <span style="font-size:14px">${t('tỷ đồng', 'billion VND')}</span>`);
+    g += `<rect x="${bx}" y="${y + 3}" width="${Math.max(n * k, 4)}" height="32" rx="4" fill="${c}"/>` + (i ? `<path d="M0 ${y - 5}H800" stroke="${hair}"/>` : ''); });
+  s += abs(bx, 0, 250, 20, '', `<span class="m">${t('Số tài khoản', 'Accounts')}</span>`) + abs(600, 0, 200, 20, 'text-align:right', `<span class="m">${t('Doanh thu mỗi năm', 'Revenue a year')}</span>`);
+  return page(H, svg(H, g) + s);
+}
+
+// Numbered steps in a row; last = text in the tinted foot of each card
+function steps(c, H, foot, big, arrows = true) {
+  const g = 20, w = (W - g * (c.length - 1)) / c.length, X = i => i * (w + g), fh = foot ? 74 : 0;
+  return page(H, svg(H, arrows ? c.slice(1).map((_, i) => line(`M${X(i) + w + 1} 28H${X(i + 1) - 2}`)).join('') : '') + c.map(([n, a, b, f, k = 'green'], i) => abs(X(i), 0, w, H, 'border:1.4px solid #A9BFBB;border-radius:11px;background:#F7FAF9;overflow:hidden', `<div style="padding:12px 12px 0"><div style="display:flex;align-items:center;gap:9px;height:32px">${big ? `<b style="background:${teal};color:#fff;border-radius:7px;padding:4px 10px;font-size:15px">${n}</b>` : `${tile(n, 32)}`}</div><b style="display:block;font-size:15.5px;margin-top:8px;line-height:20px">${a}</b><div style="font-size:14px;line-height:18.5px;margin-top:3px;color:#23403E;text-wrap:pretty">${b}</div></div>${f ? `<div style="position:absolute;left:0;right:0;bottom:0;height:${fh}px;background:${VERDICT[k][0]};color:${VERDICT[k][1]};padding:9px 12px;font-size:13.5px;line-height:18px"><b>${foot}</b><br>${f}</div>` : ''}`)).join(''));
+}
+const roadmap = t => steps([
+  ['eye', t('1. Chạy ngầm', '1. Silent run'), t('Chấm điểm tại một ví, không can thiệp', 'Score transfers at one wallet, change nothing'), t('tỷ lệ bị hỏi sát với ngân sách', 'interruptions stay close to the budget')],
+  ['scan-smiley', t('2. Khuôn mặt', '2. Face check'), t('VNPT eKYC cho giao dịch lớn đáng ngờ', 'VNPT eKYC on suspicious big transfers'), t('chặn từ 70% người lạ, ngân sách 15%', '70% of strangers stopped at a 15% budget')],
+  ['chats-circle', t('3. Hội thoại', '3. Dialogue'), t('SmartBot hỏi khi nghi khách bị dẫn dắt', 'SmartBot asks when coaching is suspected'), t('thêm 20 điểm % số người dừng lại', '20 points more people stop')],
+  ['bank', t('4. Mở rộng', '4. Expansion'), t('Bán kèm VNPT eKYC cho ngân hàng và ví khác', 'Sold with VNPT eKYC to other banks and wallets'), t('khách hàng gia hạn sau năm đầu', 'clients renew after the first year')]], 210, t('Đi tiếp khi', 'Go on when'));
+// The four scenes of the Round 2 demonstration, side by side
+const scenes = t => steps([
+  ['user-check', t('1. Chủ ví', '1. The owner'), t('Chuyển tiền cho người quen, nhịp như mọi ngày', 'Pays a known contact, usual rhythm'), t('Tiền đi ngay, không bị hỏi', 'Money moves, no question')],
+  ['user-switch', t('2. Người lạ', '2. A stranger'), t('Biết mật khẩu, đăng nhập và thử chuyển tiền', 'Signs in, tries to pay a new recipient'), t('Khuôn mặt không khớp, dừng lại', 'The face does not match; stopped'), 'amber'],
+  ['robot', t('3. Bot', '3. A bot'), t('Nhập đúng PIN với nhịp đều tuyệt đối', 'Types the right PIN with perfectly even timing'), t('Tạm giữ, xác minh kênh khác', 'On hold, verified on another channel'), 'red'],
+  ['phone-call', t('4. Người bị dẫn dắt', '4. A coached owner'), t('Trả lời theo lời dặn của “công an” giả', 'Repeats the answer a fake officer gave'), t('Hỏi thêm một câu, rồi gặp nhân viên', 'One more question, then a person'), 'amber']], 206, t('Kết quả', 'Outcome'), false, false);
+const plan = t => steps([
+  ['29/12', t('Nối eKYC', 'Connect eKYC'), t('Nhận khóa API, thử với ảnh thật của đội', 'Get the keys, test with our own photos')],
+  ['30/12', t('Nối SmartBot', 'Add SmartBot'), t('Hội thoại, trợ lý nhân viên; phỏng vấn đầu tiên', 'Dialogue, assistant; first interviews')],
+  ['31/12', t('Thử buổi 1', 'Test day 1'), t('Người tham gia nhập mẫu và đóng vai', 'Participants enrol and play their roles')],
+  ['01/01', t('Thử buổi 2', 'Test day 2'), t('Nhập lại trên cùng máy, hiệu chỉnh ngân sách', 'Same phone again, recalibrate the budget')],
+  ['02/01', t('Nộp bài', 'Hand in'), t('Mô tả Việt và Anh, kiểm tra lại bản demo', 'Description in two languages, final demo check')]], 158, '', true);
+
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: 700 } });
-  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, signature, cases, flow, ui, method, results, arch })) {
+  for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, story, signature, cases, login, flow, ui, market, roadmap, anatomy, method, results, arch, scenes, plan })) {
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));
