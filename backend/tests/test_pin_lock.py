@@ -430,3 +430,40 @@ def test_admin_accounts_are_never_locked_and_an_old_lock_is_cleared(client, monk
     assert st["pin_locked"] is False and st["pin_reset_required"] is False
     sid = _post_session(client, pin_session(uid, PIN, rng))
     assert client.post(f"/v1/users/{uid}/pin/verify", json={"session_id": sid}, headers=H).json()["ok"]
+
+
+def _legacy_setup(client, email: str, pins: list[str], rng: random.Random) -> str:
+    """A closed set-up from before 24/12, when an entry whose taps are not exactly the 6 digits was accepted."""
+    uid = client.post("/v1/accounts/signup", json={"email": email, "password": "matkhau1"}, headers=H).json()["user_id"]
+    sids = [_post_session(client, pin_session(uid, p, rng)) for p in pins]
+    with SessionLocal() as db:
+        rows = [db.get(TouchSession, sid) for sid in sids]
+        for s in rows:
+            s.is_enrollment = True
+        db.get(User, uid).template = main.owner.build_template([s.features for s in rows])
+        db.commit()
+    return uid
+
+
+def test_phantom_tap_in_the_first_setup_entry_does_not_block_transfers(client):
+    rng = random.Random(41)
+    uid = _legacy_setup(client, "phantom1@example.com", ["1" + PIN, PIN, PIN], rng)
+    _, r = verify(client, uid, PIN, rng)
+    assert r.status_code == 200 and r.json()["ok"] is True
+
+
+def test_login_reopens_a_setup_with_no_readable_pin(client):
+    rng = random.Random(42)
+    uid = _legacy_setup(client, "phantom2@example.com", ["1" + PIN] * 3, rng)
+    assert verify(client, uid, PIN, rng)[1].status_code == 409
+    a = client.post("/v1/accounts/login", json={"email": "phantom2@example.com", "password": "matkhau1"}, headers=H).json()
+    assert a["template_ready"] is False and a["enrolled_sessions"] == 0
+    _enroll(client, uid, [pin_session(uid, PIN, rng) for _ in range(3)])
+    assert verify(client, uid, PIN, rng)[1].json()["ok"] is True
+
+
+def test_setup_refuses_an_entry_without_exactly_six_digits(client):
+    rng = random.Random(43)
+    uid = client.post("/v1/accounts/signup", json={"email": "phantom3@example.com", "password": "matkhau1"}, headers=H).json()["user_id"]
+    r = client.post(f"/v1/users/{uid}/enroll", json={"session_id": _post_session(client, pin_session(uid, "1" + PIN, rng))}, headers=H)
+    assert r.status_code == 400 and r.json()["detail"] == "pin_unreadable"

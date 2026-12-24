@@ -549,7 +549,8 @@ def test_account_signup_login_and_unique_email(client):
     assert client.post("/v1/accounts/login", json={"email": "ai@example.com", "password": "matkhau1"}, headers=H).status_code == 401
     # the account is usable right away for the rhythm enrollment flow
     rng = random.Random(51)
-    st = _enroll(client, a["user_id"], [human_session(a["user_id"], OWNER, rng) for _ in range(3)])
+    from tests.test_pin_lock import PIN as PIN6, pin_session  # app accounts need a 6-digit PIN
+    st = _enroll(client, a["user_id"], [pin_session(a["user_id"], PIN6, rng) for _ in range(3)])
     assert st["template_ready"]
 
 
