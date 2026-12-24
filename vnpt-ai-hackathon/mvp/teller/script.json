@@ -1,0 +1,68 @@
+{
+  "version": "2026-12-24 draft, written by the team, not yet reviewed by a bank",
+  "opening": "Mình là trợ lý AI của ngân hàng. Khoản này gửi tới người nhận mới nên mình hỏi nhanh vài câu để bảo vệ tiền của bạn. Bạn có thể gặp nhân viên bất cứ lúc nào.",
+  "paths": {
+    "goods": ["source", "seen"],
+    "person": ["source", "called_back"],
+    "invest": ["source", "withdrawn"],
+    "authority": ["source"],
+    "other": ["source", "secret"]
+  },
+  "questions": {
+    "purpose": {
+      "text": "Bạn chuyển khoản này để làm gì?",
+      "options": {
+        "goods": {"text": "Trả tiền hàng, dịch vụ", "words": ["mua hàng", "tiền hàng", "trả tiền hàng", "đặt cọc", "tiền nhà", "dịch vụ", "học phí"]},
+        "person": {"text": "Gửi cho người quen", "words": ["người quen", "bạn mượn", "cho bạn", "cho mẹ", "cho con", "cho vay", "người nhà", "trả nợ"]},
+        "invest": {"text": "Đầu tư, làm nhiệm vụ kiếm tiền", "weak": true, "words": ["đầu tư", "chứng khoán", "coin", "nhiệm vụ", "hoa hồng", "nạp sàn"]},
+        "authority": {"text": "Theo yêu cầu của cơ quan chức năng", "strong": true, "words": ["công an", "tòa án", "viện kiểm sát", "điều tra", "cơ quan chức năng", "tài khoản an toàn", "nộp phạt"]},
+        "other": {"text": "Lý do khác", "words": ["lý do khác"]}
+      }
+    },
+    "source": {
+      "text": "Bạn nhận được số tài khoản này bằng cách nào?",
+      "options": {
+        "read_on_phone": {"text": "Có người đọc qua điện thoại", "weak": true, "words": ["đọc qua điện thoại", "gọi điện", "đọc cho", "trong điện thoại"]},
+        "message": {"text": "Qua tin nhắn, mạng xã hội", "weak": true, "words": ["tin nhắn", "zalo", "facebook", "telegram", "mạng xã hội", "nhắn tin"]},
+        "in_person": {"text": "Gặp trực tiếp, trên hóa đơn", "words": ["gặp trực tiếp", "hóa đơn", "quét mã tại quầy", "đưa tận tay"]},
+        "saved": {"text": "Tôi đã lưu từ trước", "words": ["đã lưu", "lưu từ trước", "danh bạ"]}
+      }
+    },
+    "called_back": {
+      "text": "Hôm nay bạn đã gọi lại cho người đó bằng số bạn lưu từ trước chưa?",
+      "options": {
+        "yes": {"text": "Rồi, tôi đã nghe giọng họ", "words": ["rồi", "đã gọi"]},
+        "no": {"text": "Chưa", "weak": true, "words": ["chưa"]},
+        "cannot": {"text": "Họ bảo không gọi được", "strong": true, "words": ["không gọi được", "hỏng máy", "mất điện thoại", "đổi số"]}
+      }
+    },
+    "withdrawn": {
+      "text": "Bạn đã từng rút được tiền từ nơi này về tài khoản của mình chưa?",
+      "options": {
+        "yes": {"text": "Rồi, nhiều lần", "words": ["nhiều lần"]},
+        "small": {"text": "Rồi, nhưng chỉ khoản nhỏ", "weak": true, "words": ["khoản nhỏ", "một ít", "lần đầu"]},
+        "fee": {"text": "Chưa, họ bảo phải nộp thêm", "strong": true, "words": ["nộp thêm", "nạp thêm", "đóng thuế", "đóng phí"]},
+        "no": {"text": "Chưa rút lần nào", "weak": true, "words": ["chưa rút", "chưa"]}
+      }
+    },
+    "seen": {
+      "text": "Bạn đã nhận hàng, hoặc từng mua ở người bán này chưa?",
+      "options": {
+        "yes": {"text": "Rồi", "words": ["rồi", "đã nhận", "từng mua"]},
+        "no": {"text": "Chưa", "weak": true, "words": ["chưa"]}
+      }
+    },
+    "secret": {
+      "text": "Có ai dặn bạn không kể khoản này với người thân hoặc ngân hàng không?",
+      "options": {
+        "yes": {"text": "Có", "strong": true, "words": ["có dặn", "dặn không", "bảo không", "giữ bí mật"], "exact": ["có", "có ạ", "dạ có"]},
+        "no": {"text": "Không", "words": ["không ai", "không có"], "exact": ["không", "không ạ", "dạ không"]}
+      }
+    }
+  },
+  "outcomes": {
+    "clear": "Cảm ơn bạn. Khoản tiền được chuyển ngay bây giờ.",
+    "wait": "Khoản này được giữ lại để bạn có thêm thời gian. Nếu đang nghe điện thoại, bạn hãy cúp máy. Ngân hàng sẽ gọi cho bạn từ số tổng đài chính thức. Tiền vẫn ở trong tài khoản của bạn.",
+    "staff": "Mình chuyển bạn cho nhân viên. Tiền vẫn ở trong tài khoản của bạn cho đến khi bạn trao đổi xong."
+  }
+}
