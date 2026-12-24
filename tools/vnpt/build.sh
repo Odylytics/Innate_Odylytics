@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PDF=$(mktemp -d)
-for l in vi en; do
+build() {
+  local l=$1
   if command -v tectonic >/dev/null; then
     tectonic --outdir "$PDF" "vnpt-ai-hackathon/latex/proposal-$l.tex"
   else
@@ -13,4 +14,5 @@ for l in vi en; do
     grep -E 'undefined|Overfull|Missing character' "$PDF/proposal-$l.log" || true
   fi
   mv "$PDF/proposal-$l.pdf" "vnpt-ai-hackathon/submission/Innate-VNPT-Proposal-$(echo $l | tr a-z A-Z).pdf"
-done
+}
+build vi & vi=$!; build en & en=$!; wait $vi; wait $en  # the two languages are independent
