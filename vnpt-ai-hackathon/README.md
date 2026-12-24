@@ -9,6 +9,8 @@
 | [`criteria.md`](criteria.md) | Round 1 scoring, all 100 points |
 | [`api-resources.md`](api-resources.md) | The 10 resources the organizers provide |
 | [`api-research.md`](api-research.md) | How the eKYC, SmartBot and SmartVoice APIs work, traps, and what they mean for Innate |
+| [`submission/`](submission/) | The proposal to hand in, vi + en (.docx and .pdf) |
+| [`latex/`](latex/) | LaTeX source of the PDFs. `proposal-*.tex` is generated: edit the text in `tools/vnpt/build_proposal.js`, the layout in `innate.sty`, then run `tools/vnpt/build.sh` |
 
 ## Timeline
 
