@@ -8,6 +8,9 @@ import math
 from pathlib import Path
 
 TABLE = json.loads((Path(__file__).parent / "budget_table.json").read_text(encoding="utf-8"))
+# Sign-in with the PIN after the face scans failed. Higher than a transfer: a wrong suspicion only means one face check before the next transfer.
+# Threshold from the "known recipient" table, i.e. the entry alone. Not measured on people who have just failed a face scan.
+SIGNIN_BUDGET = 0.15
 DEFAULT_BUDGET = {"known/ordinary": 0.05, "known/high": 0.05, "new/ordinary": 0.05, "new/high": 0.15}
 
 

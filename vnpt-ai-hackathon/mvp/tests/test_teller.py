@@ -91,6 +91,37 @@ def test_face_paths(cl, rng, monkeypatch):
     assert send(cl, customer(cl, rng, photo=False), taps(rng))["status"] == "staff"
 
 
+def signin(cl, cid, t, **k): return cl.post(f"/api/customers/{cid}/signin", json={"taps": t, **k})
+
+
+def test_signin_after_failed_face_scans(cl, rng, monkeypatch):
+    cid = customer(cl, rng); f = {"photo": ("a.jpg", JPG)}
+    assert signin(cl, cid, taps(rng), face_failed=2).status_code == 422  # the PIN is asked only after three failed scans
+    assert signin(cl, cid, taps(rng, pin="111111")).status_code == 403
+    force(monkeypatch); assert signin(cl, cid, taps(rng)).json() == {"access": "full"}
+    assert send(cl, cid, taps(rng))["status"] == "done"
+    force(monkeypatch, risk=.9, owner=.1); assert signin(cl, cid, taps(rng)).json() == {"access": "view_only"}
+    force(monkeypatch)  # from here every entry looks like the owner: neither a new sign-in nor a good transfer entry lifts the limit
+    assert signin(cl, cid, taps(rng)).json() == {"access": "view_only"}
+    tid = send(cl, cid, taps(rng))["id"]; assert cl.get(f"/api/transfers/{tid}").json()["status"] == "face"
+    assert cl.post(f"/api/transfers/{tid}/face", files=f, data={"simulate": "unavailable"}).json()["status"] == "staff"  # small amount, still no way round
+    v = send(cl, cid, taps(rng), 9_000_000, to="Người mới", call_active=True); assert v["status"] == "face"
+    assert cl.post(f"/api/transfers/{v['id']}/face", files=f).json()["status"] == "dialogue"  # the face clears the limit, not the coaching signs
+    assert send(cl, cid, taps(rng))["status"] == "done"
+
+
+def test_signin_machine_is_stopped_and_staff_can_clear(cl, rng):
+    cid = customer(cl, rng); assert signin(cl, cid, bot()).json() == {"access": "stopped"}
+    case = next(c for c in cl.get("/api/cases", headers=S).json() if c["customer_id"] == cid); assert case["kind"] == "machine"
+    assert cl.get(f"/api/cases/{case['id']}", headers=S).status_code == 200
+    assert send(cl, cid, bot())["status"] == "held"
+    cl.post(f"/api/cases/{case['id']}/verdict", headers=S, json={"verdict": "genuine"}); assert not A._customer(cid)["view_only"]
+
+
+def test_signin_wrong_pin_counts_towards_the_lock(cl, rng):
+    cid = customer(cl, rng); r = [signin(cl, cid, taps(rng, pin="111111")).status_code for _ in range(5)]; assert r == [403] * 4 + [423]
+
+
 def test_right_face_with_coaching_signs_still_gets_the_dialogue(cl, rng, monkeypatch):
     force(monkeypatch, risk=.9, owner=.1); cid = customer(cl, rng)
     tid = send(cl, cid, taps(rng), 9_000_000, call_active=True)["id"]

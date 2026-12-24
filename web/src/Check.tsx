@@ -34,7 +34,7 @@ const Face = ({ failed, scanning }: { failed: boolean; scanning: boolean }) => (
   </svg>
 )
 
-// Login: the app scans the face first and asks for the PIN after a few failures (three here, only as an example).
+// Login: the app scans the face first and falls back to the PIN after three failures (the flow agreed for VNPT Money, 24/12).
 const SCANS = 3, SCAN_MS = 1000
 /** how long the failed scans play before the PIN pad opens */
 export const LOGIN_FACE_MS = (SCANS + 1.2) * SCAN_MS

@@ -19,6 +19,7 @@ Open http://localhost:8100: customer on the left, staff on the right. Phone came
 |---|---|
 | Rhythm scoring (human/machine, owner/other, replay) | Real: imports `backend/app/scoring`, unchanged |
 | Friction budget | Real method. `budget_table.json` is calibrated on StrokePIN owners and derives from CC BY-NC-SA 4.0 data, temporary. Phone-browser rhythm differs from that data, so expect the interrupted share to be off until recalibrated |
+| Sign-in after three failed face scans | Real scoring of the PIN entry (`POST /api/customers/{id}/signin`): full access, view only, or stopped. A view-only customer needs a live face or staff before any transfer; a new sign-in does not lift it. The three scans are simulated on the page, and the server takes the app's word for them |
 | Cause routing, case file, verdicts, audit log | Real code. The coaching rule (flagged recipient, or new + high value + call or long pause) is a guess, never measured |
 | Signals: call, screen sharing, flagged recipient | Switches on the demo page. A bank app or SIMO would send them |
 | eKYC | Client written from copied documents, tested against fake answers only. Mock: the result is picked by hand |
@@ -32,6 +33,7 @@ Open http://localhost:8100: customer on the left, staff on the right. Phone came
 
 ## Rules kept in code (each has a test)
 - An outage or a missing field is never a pass. High value then waits for staff; ordinary goes back to the bank's own check.
+- Failed face scans at sign-in are not evidence against the customer; only the PIN entry is scored.
 - The right face does not end the check when there are signs of coaching.
 - SmartBot can only pick from the listed answers. Two unreadable answers go to staff. An answer that cites an unknown source is dropped.
 - The customer's phone never receives scores or the suspected cause. Free text is not stored, only the matched option.

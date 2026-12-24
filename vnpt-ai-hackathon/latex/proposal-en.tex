@@ -27,7 +27,7 @@ Innate is \textbf{not one more layer of verification}. Customers enter the PIN t
 \keynumber{ok}{84\% fewer}{interruptions to genuine customers than with one fixed threshold (estimate, Table~\ref{t:impact})} \\
 \end{keynumbers}
 
-In VNPT Money, Innate would be an SDK inside the PIN keypad and a scoring API. It protects two moments: when a customer \textbf{signs in} with the password, and when they \textbf{send money}, before the debit. Regular customers carry on as they always do. If someone else is holding the phone, VNPT eKYC asks for a live face. If the owner shows signs of being coached by a scammer, an assistant on VNPT SmartBot asks a few questions, like a teller. If a machine is typing, the transfer is held. The operator decides.
+In VNPT Money, Innate would be an SDK inside the PIN keypad and a scoring API. It protects two moments: when a customer \textbf{signs in} with the PIN because the face scan failed, and when they \textbf{send money}, before the debit. Regular customers carry on as they always do. If someone else is holding the phone, VNPT eKYC asks for a live face. If the owner shows signs of being coached by a scammer, an assistant on VNPT SmartBot asks a few questions, like a teller. If a machine is typing, the transfer is held. The operator decides.
 
 The behavioural core already runs online, and a prototype covers the whole flow with VNPT services simulated. Round 2 connects the real APIs and tests the hardest part, spotting a coached customer.
 
@@ -80,13 +80,15 @@ This picture rests on published data. Before Round 2 we will interview at least 
 
 \section{The solution}\label{s:solution}
 \subsection{Innate inside VNPT Money}
-VNPT Money combines the VNPT Pay wallet and the Mobile Money account in one app with one shared password. Customers authenticate with that password, the phone’s biometrics, an SMS OTP, or Smart OTP, which has a PIN of its own \cite{vnptterms}. Innate reads the password or PIN entry in two places, at sign-in and at transfer, to tell who is holding the phone (Table~\ref{t:vnptmoney}).
+VNPT Money combines the VNPT Pay wallet and the Mobile Money account in one app with one shared password, called the PIN below. Customers authenticate with that password, the phone’s biometrics, an SMS OTP, or Smart OTP, which has a PIN of its own \cite{vnptterms}. Innate reads the PIN entry in two places, at sign-in and at transfer, to tell who is holding the phone (Table~\ref{t:vnptmoney}).
 
-\textbf{At sign-in.} Customers can open the app with their face, a fingerprint or the password \cite{vnptterms}. Genuine owners need the password route in poor light, with wet hands or behind a mask, but anyone who holds the phone and knows the password can get in the same way. Innate scores that entry (Figure~\ref{f:login}). If the rhythm is the owner’s, sign-in continues as usual. If it looks like someone else, the wallet can still be viewed, but sending money requires VNPT eKYC or a member of staff. eKYC compares a live face with the enrolment photo on the server, so it does not depend on the faces saved on the phone.
+\textbf{At sign-in.} The app scans the face first; after three failed scans it falls back to the PIN. Genuine owners need this route in poor light or behind a mask, but a stranger holding the phone takes the same one: fail the face scan three times, then enter a PIN they already know. The failed scans do not say who it is. The PIN entry that follows can, so that is the entry Innate scores (Figure~\ref{f:login}).
+
+If the rhythm is the owner’s, sign-in continues as usual. If it looks like someone else, the wallet is view-only: sending money requires VNPT eKYC or a member of staff, and entering the PIN again does not lift the limit. eKYC compares a live face with the enrolment photo on the server, so it does not depend on the faces saved on the phone.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Signing in with the password: Innate scores the entry and picks one of three outcomes: sign in as usual, view the wallet but verify before sending money, or stop the sign-in}]{login-en}
-\caption{Signing in to VNPT Money with the password. The dark box is what Innate adds.}\label{f:login}
+\includegraphics[width=\linewidth,alt={Three failed face scans, then the app falls back to the PIN; Innate scores the entry and picks one of three outcomes: sign in as usual, view the wallet but verify before sending money, or stop the sign-in}]{login-en}
+\caption{Signing in to VNPT Money when the face scan fails. The dark node is what Innate adds.}\label{f:login}
 \end{figure}
 
 \textbf{At transfer.} A face is required above 10 million VND per transfer or 20 million per day, on a new device, and for the first transaction \cite{vnptface}. The rest of the time the wallet only knows whether the password is right or wrong. Innate fills that gap with typing rhythm and transfer context, at any amount.
@@ -97,7 +99,7 @@ VNPT Money combines the VNPT Pay wallet and the Mobile Money account in one app 
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Customer step} & \headcell{Without Innate} & \headcell{With Innate} \\
 \textbf{Everyday use} & The PIN is only right or wrong & With consent, the first 3–5 PIN entries become a behavioural template \\ \hline
-\textbf{Signing in} & The right password is enough & The owner’s rhythm signs in as usual; a suspected stranger can only view the wallet \\ \hline
+\textbf{Signing in} & After three failed face scans, the right PIN is enough & The owner’s rhythm signs in as usual; a suspected stranger can only view the wallet and needs eKYC to send money \\ \hline
 \textbf{Sending money} & PIN and device are checked & The SDK sends touch rhythm and offsets; the API scores them before the debit, and the customer sees no new step \\ \hline
 \textbf{Something looks wrong} & A face check above the limit & eKYC for a suspected stranger, SmartBot for suspected coaching, a hold for a machine; at any amount \\ \hline
 \textbf{Afterwards} & The customer has to notice and report & Staff receive a case with its cause and evidence; their verdicts recalibrate the models \\
@@ -264,7 +266,7 @@ Reported errors in this field can be almost three times too optimistic because o
 
 \textbf{Same phone, different person.} On KDUA-Mobile the equal error rate of typing rhythm moves only from 31\% to 34\% when the stranger uses the owner’s phone. For touch contact size it jumps from 12\% to 39\%: that signal recognises the phone and not the person, so we do not use it to confirm the owner.
 
-\textbf{Limits.} Strangers in StrokePIN used a different phone, so 73\% may be optimistic; KDUA-Mobile contains sentences, not PINs; the 73\% was measured on transfers to a new recipient, so it does not carry over to sign-in, which has no transfer context; and there is no data yet from Vietnamese customers, real malware or coached victims. Round 2 goes straight at these gaps. On speed, one scoring takes 3.7 milliseconds (median, run locally).
+\textbf{Limits.} Strangers in StrokePIN used a different phone, so 73\% may be optimistic; KDUA-Mobile contains sentences, not PINs; the 73\% is the same for known and new recipients because it depends only on the PIN entry, but it was not measured on people who had just failed a face scan; and there is no data yet from Vietnamese customers, real malware or coached victims. Round 2 goes straight at these gaps. On speed, one scoring takes 3.7 milliseconds (median, run locally).
 
 \subsection{Research gap and Round 2 evaluation}
 We found no peer-reviewed study that detects coached victims from touch behaviour during a transfer, and none on Telex or VNI typing rhythm as a biometric. That is our opening. For dialogue, one study found that a language model used alone missed 5.5\% of scam conversations and flagged 6.7\% of harmless ones \cite{adnan}, so Innate reads the answers together with the evidence from the transfer. In Round 2 we will collect a small, consented role-play dataset and answer the five questions in Table~\ref{t:targets}.
@@ -273,7 +275,7 @@ We found no peer-reviewed study that detects coached victims from touch behaviou
 \begin{ktable}{L{0.2700}L{0.4100}L{0.3200}}
 \rowcolor{teal}\headcell{Question} & \headcell{How we measure} & \headcell{Target} \\
 Is the budget respected? & 10–15 Vietnamese participants, enrolment and test on different days & Interruptions close to the budget, with confidence intervals \\ \hline
-Are strangers stopped? & Swap people on the same phone, PIN known, at sign-in and at transfer & At least 70\% at a 15\% budget \\ \hline
+Are strangers stopped? & Swap people on the same phone, PIN known, at sign-in after three failed face scans and at transfer & At least 70\% at a 15\% budget \\ \hline
 Does the dialogue help? & Role play of a fake-police call, half coached; dialogue against a static warning, random order & At least 20 points more people stop; at most 10\% false alarms \\ \hline
 Is the assistant reliable? & 50 questions on sample procedures, two independent graders & At least 90\% correct with a source \\ \hline
 Is it fast enough? & Over the network, without customer time & 95\% of scores under 300 ms \\
@@ -283,7 +285,7 @@ Is it fast enough? & Over the network, without customer time & 95\% of scores un
 
 \section{Architecture and MVP scope}\label{s:arch}
 \subsection{Data flow}
-Figure~\ref{f:arch} follows one transfer. The app sends touch timing, the offset from the key centre and the transfer context (1); the password and note text are not included. The core scores the session against the group’s budget and names the suspected cause (2). If a check is needed, the server, which holds the API keys, calls eKYC or SmartBot (3). Innate recommends before the debit; the bank decides (4). A password sign-in takes the same path, without the transfer context.
+Figure~\ref{f:arch} follows one transfer. The app sends touch timing, the offset from the key centre and the transfer context (1); the password and note text are not included. The core scores the session against the group’s budget and names the suspected cause (2). If a check is needed, the server, which holds the API keys, calls eKYC or SmartBot (3). Innate recommends before the debit; the bank decides (4). A PIN sign-in takes the same path, without the transfer context.
 
 Held transfers go to a fraud officer, who reviews the file, contacts the customer and concludes (5). Every step is logged, and verdicts become labels that recalibrate thresholds and models (6). If a VNPT service is down, large transfers wait for staff and the rest use the existing check.
 
@@ -293,7 +295,7 @@ Held transfers go to a fraud officer, who reviews the file, contacts the custome
 \end{figure}
 
 \subsection{What runs today and what Round 2 adds}
-The scoring API is live, and an internal prototype covers the whole flow with VNPT services simulated, because we have no access keys yet. Table~\ref{t:mvp} lists what Round 2 will deliver. The demonstration has four scenes on a simulated wallet, one for each path (Figure~\ref{f:scenes}). The second recreates the situation at the start of this document; in the fourth, a volunteer plays the victim.
+The scoring API is live, and an internal prototype covers the whole flow with VNPT services simulated, because we have no access keys yet. Table~\ref{t:mvp} lists what Round 2 will deliver. The demonstration has four scenes on a simulated wallet, one for each path (Figure~\ref{f:scenes}). The second recreates the situation at the start of this document, from three failed face scans to the transfer; in the fourth, a volunteer plays the victim.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Four scenes: the owner pays at once; a stranger with the password is stopped at the face check; a bot is held; a coached owner is questioned and meets a person}]{scenes-en}
@@ -308,7 +310,7 @@ Friction budget & \pill{midbg}{Prototype} & Tested offline & In the API, adjusta
 Cause router & \pill{midbg}{Prototype} & Two causes measured & All three causes measured \\ \hline
 VNPT eKYC & \pill{midbg}{Prototype} & Service simulated & Face check for transfers and recovery \\ \hline
 SmartBot dialogue & \pill{midbg}{Prototype} & Service simulated & Fake-police script; two more if time allows \\ \hline
-Scoring at sign-in & \pill{hair}{Not started} & Reuses the scoring API & The sign-in scene of the demonstration \\ \hline
+Scoring at sign-in & \pill{midbg}{Prototype} & Face scan simulated & Measured with real people on one phone \\ \hline
 Cases, staff assistant & \pill{midbg}{Prototype} & Service simulated & View, ask, decide, label \\ \hline
 SmartVoice & \pill{midbg}{Prototype} & Browser voice & Reads the assistant’s questions on request \\ \hline
 vnSocial, confirmation calls & \pill{hair}{Not started} & Extension & Only once the items above are done \\
@@ -339,7 +341,7 @@ The most harmful mistake is one made on a genuine customer: questioned or held b
 \begin{ktable}{L{0.2700}L{0.7300}}
 \rowcolor{teal}\headcell{Risk} & \headcell{Mitigation} \\
 Owner wrongly suspected & Capped friction budget; older and motor-impaired customers monitored separately \\ \hline
-A stranger uses the password sign-in & That entry is scored; on suspicion, verification before any transfer \\ \hline
+A stranger fails the face scan, then enters the PIN & That entry is scored; on suspicion the wallet is view-only, with eKYC before any transfer \\ \hline
 The victim lies to the assistant & Answers read with the transfer evidence; large suspicious transfers wait for a call \\ \hline
 SmartBot attacked or wrong & It returns fixed options, cites sources, and cannot release or hold money \\ \hline
 Attackers imitate behaviour & Replay detection, limited template updates, eKYC for high-value transfers \\ \hline

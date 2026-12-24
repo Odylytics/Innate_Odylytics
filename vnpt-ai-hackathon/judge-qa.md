@@ -36,9 +36,9 @@
 
 **17. Nếu VNPT Money dùng bàn phím của hệ điều hành?** Khi đó chỉ còn nhịp thời gian, mất vị trí chạm. Cần bàn phím số riêng trong ứng dụng. Nhóm chưa kiểm tra ứng dụng thật.
 
-**18. Innate giúp gì khi đăng nhập?** Khách có thể vào ứng dụng bằng mật khẩu thay cho khuôn mặt, nên ai cầm máy và biết mật khẩu cũng vào được. Innate chấm chính lần nhập đó: đúng nhịp của chủ thì vào như thường, nghi người khác thì chỉ xem được ví và phải qua eKYC hoặc nhân viên trước khi chuyển tiền. Phần này chưa làm, là việc của Vòng 2. Con số 73% đo cho giao dịch tới người nhận mới, chưa đo cho lúc đăng nhập.
+**18. Innate giúp gì khi đăng nhập?** Ứng dụng quét khuôn mặt trước, trượt ba lần thì chuyển sang hỏi mã PIN, nên ai cầm máy và biết PIN cũng vào được. Innate chấm chính lần nhập PIN đó: đúng nhịp của chủ thì vào như thường, nghi người khác thì chỉ xem được ví và phải qua eKYC hoặc nhân viên trước khi chuyển tiền, nghi là máy thì dừng. Nhập lại PIN không gỡ được giới hạn này. Bản mẫu đã chạy luồng này, phần quét khuôn mặt là mô phỏng. Con số 73% chỉ dựa vào lần nhập PIN (như nhau với người nhận cũ và mới, E36), nhưng chưa đo trên người vừa trượt khuôn mặt.
 
-**19. Chủ thật vừa quét mặt không được, sao lại bắt eKYC nữa?** Chỉ khi nhịp nhập cũng khác thường và khách muốn chuyển tiền. eKYC so với ảnh đăng ký ở máy chủ, khác với khuôn mặt lưu trên máy. Nếu vẫn không qua, khách gặp nhân viên.
+**19. Chủ thật vừa quét mặt không được, sao lại bắt eKYC nữa?** Chỉ khi nhịp nhập cũng khác thường và khách muốn chuyển tiền. eKYC so với ảnh đăng ký ở máy chủ, khác với khuôn mặt lưu trên máy. Nếu vẫn không qua, khách gặp nhân viên. Ba lần trượt không bị tính là dấu hiệu xấu, vì chủ thật cũng trượt khi thiếu sáng hay đeo khẩu trang.
 
 **20. Người hay dùng khuôn mặt ít nhập mật khẩu thì lấy đâu ra mẫu?** Lấy ngay lúc tạo mật khẩu, khi khách đồng ý (3–5 lần nhập). Khách đã có mật khẩu từ trước thì cần xin nhập lại vài lần. Mẫu cũng cũ dần nếu lâu không nhập, và nhóm chưa đo ảnh hưởng này.
 

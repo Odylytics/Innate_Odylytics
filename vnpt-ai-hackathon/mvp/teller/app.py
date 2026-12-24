@@ -26,6 +26,7 @@ STAFF_KEY = os.environ.get("TELLER_STAFF_KEY") or secrets.token_urlsafe(9)
 if not os.environ.get("TELLER_STAFF_KEY"):
     print(f"[teller] TELLER_STAFF_KEY not set, staff key for this run: {STAFF_KEY}", flush=True)
 ENROLL_N, PIN_FAILS, FACE_TRIES, MAX_PHOTO = 3, 5, 2, 3_000_000
+FACE_SCANS = 3  # the wallet app falls back to the PIN after this many failed scans at sign-in
 app = FastAPI(title="Innate AI teller (MVP)")
 store = Store()
 
@@ -62,6 +63,11 @@ class TransferIn(Taps):
     call_active: bool = False
     recipient_flagged: bool = False
     first_touch_ms: float = Field(default=0, ge=0, allow_inf_nan=False)
+
+
+class SigninIn(Taps):
+    face_failed: int = Field(default=3, ge=FACE_SCANS, le=20)  # reported by the wallet app, which runs the scans
+    remote_control: bool = False
 
 
 class AnswerIn(BaseModel):
@@ -150,26 +156,55 @@ def enroll(cid: str, body: Taps):
         return {"enrolled": len(feats), "needed": ENROLL_N, "ready": tpl is not None}
 
 
+def _right_pin(cid: str, body: Taps) -> dict:
+    """The customer, if the PIN is right. Sign-in and transfer share one count of wrong PINs."""
+    c = _customer(cid)
+    if not c["template"]:
+        raise HTTPException(409, "rhythm not set up")
+    if c["locked"]:
+        raise HTTPException(423, "locked")
+    if not _pin_ok(body.pin(), c["pin_hash"]):
+        n = c["failed"] + 1
+        store.run("update customers set failed=?, locked=? where id=?", n, int(n >= PIN_FAILS), cid)
+        store.audit("customer", "wrong_pin", cid, failed=n)
+        raise HTTPException(423 if n >= PIN_FAILS else 403, "locked" if n >= PIN_FAILS else "wrong PIN")
+    store.run("update customers set failed=0 where id=?", cid)
+    return c
+
+
+def _remember(cid: str, c: dict, s: dict) -> None:
+    """Every entry joins the replay history (last 50), also the stopped ones: a bot may replay those too."""
+    store.run("update customers set features=? where id=?", json.dumps((json.loads(c["features"]) + [s["features"]])[-50:]), cid)
+
+
+@app.post("/api/customers/{cid}/signin")
+def signin(cid: str, body: SigninIn):
+    """The app scanned the face, failed three times and fell back to the PIN: score that entry.
+    A look-only session stays look-only until a live face or staff clears it, so typing the PIN again does not help."""
+    with store.lock:
+        c = _right_pin(cid, body)
+        s = router.score(body.raw(), json.loads(c["template"]), json.loads(c["features"]), False)
+        access, d = router.route_signin(s, body.remote_control)
+        _remember(cid, c, s)
+        store.audit("system", "signin", cid, access=access, face_failed=body.face_failed, **d.dict())
+        if access != "full":
+            store.run("update customers set view_only=1 where id=?", cid)
+        if access == "stopped":
+            store.open_case(None, cid, "machine")
+        return {"access": "view_only" if access == "full" and c["view_only"] else access}
+
+
 @app.post("/api/customers/{cid}/transfers")
 def transfer(cid: str, body: TransferIn):
     with store.lock:
-        c = _customer(cid)
-        if not c["template"]:
-            raise HTTPException(409, "rhythm not set up")
-        if c["locked"]:
-            raise HTTPException(423, "locked")
-        if not _pin_ok(body.pin(), c["pin_hash"]):
-            n = c["failed"] + 1
-            store.run("update customers set failed=?, locked=? where id=?", n, int(n >= PIN_FAILS), cid)
-            store.audit("customer", "wrong_pin", cid, failed=n)
-            raise HTTPException(423 if n >= PIN_FAILS else 403, "locked" if n >= PIN_FAILS else "wrong PIN")
-        store.run("update customers set failed=0 where id=?", cid)
+        c = _right_pin(cid, body)
         recipient = " ".join(body.recipient.split())
         new = store.one("select 1 from transfers where customer_id=? and recipient=? and status='done'", cid, recipient) is None
         s = router.score(body.raw(), json.loads(c["template"]), json.loads(c["features"]), new)
         d = router.route(s, body.amount, new, router.Signals(body.remote_control, body.call_active, body.recipient_flagged, body.first_touch_ms))
-        # every entry joins the replay history (last 50), also the stopped ones: a bot may replay those too
-        store.run("update customers set features=? where id=?", json.dumps((json.loads(c["features"]) + [s["features"]])[-50:]), cid)
+        if c["view_only"]:
+            d = router.after_view_only(d)
+        _remember(cid, c, s)
         tid = uuid.uuid4().hex
         store.run("insert into transfers(id,customer_id,amount,recipient,status,decision,dialogue,created) values(?,?,?,?,?,?,?,?)", tid, cid, body.amount,
                   recipient, "new", json.dumps(d.dict()), json.dumps(dialogue.start()) if d.cause == "coached" else None, now())
@@ -200,9 +235,11 @@ def face(tid: str, photo: UploadFile = File(), simulate: str = Form(default="mat
         except vnpt.Unavailable as e:
             store.audit("vnpt", "face_unavailable", tid, error=str(e))
             # an outage is never a pass: high value waits for staff, ordinary goes back to the bank's own check
-            return _set(t, "staff" if d["high_value"] else "bank_auth", why="ekyc_unavailable")
+            # (at a look-only session the bank's own check, the phone's face or the PIN, is what already failed)
+            return _set(t, "staff" if d["high_value"] or c["view_only"] else "bank_auth", why="ekyc_unavailable")
         store.audit("vnpt", "face", tid, **r)
         if r["result"] == "match":
+            store.run("update customers set view_only=0 where id=?", c["id"])
             if d["coached"]:  # the right face does not rule out coaching
                 store.run("update transfers set dialogue=? where id=?", json.dumps(dialogue.start()), tid)
                 return _set(t, "dialogue")
@@ -251,7 +288,7 @@ def recover(cid: str, photo: UploadFile = File(), reset_pin: bool = Form(default
         if result != "match":
             store.open_case(None, cid, "recovery")
             return {"ok": False, "next": "staff"}
-        store.run("update customers set failed=0, locked=0 where id=?", cid)
+        store.run("update customers set failed=0, locked=0, view_only=0 where id=?", cid)
         if reset_pin:
             store.run("update customers set pin_hash=null, template=null, features='[]' where id=?", cid)
         return {"ok": True, "next": "enroll" if reset_pin else "transfer"}
@@ -314,6 +351,8 @@ def verdict(case_id: str, body: VerdictIn, who: str = Depends(staff)):
         t = _transfer(c["transfer_id"]) if c["transfer_id"] else None
         store.run("update cases set status='closed', verdict=?, note=?, closed=? where id=?", body.verdict, body.note, now(), case_id)
         store.audit(who, "verdict", case_id, verdict=body.verdict, release=body.release)
+        if body.verdict == "genuine":  # staff have spoken to the owner
+            store.run("update customers set view_only=0 where id=?", c["customer_id"])
         if t and t["status"] not in ("done", "cancelled"):
             if body.release: _set(t, "done", by="staff")
             elif body.verdict == "fraud": _set(t, "cancelled", by="staff")

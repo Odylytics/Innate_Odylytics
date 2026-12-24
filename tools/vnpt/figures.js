@@ -204,16 +204,17 @@ function story(t) {
   return page(H, svg(H, g) + s);
 }
 
-// Signing in with the password: the only step Innate adds is the dark box
+// Sign-in: three failed face scans, the app falls back to the PIN, Innate scores that entry
 function login(t) {
-  const H = 246, w = 158, y = 70, h = 106, X = [0, 196, 392], ox = 582, ow = W - ox, oh = 76, oy = i => i * 85, m = y + h / 2; let s = '';
-  s += card(X[0], y, w, h, 'plain', 'device-mobile', t('Mở ứng dụng', 'Open the app'), t('Khuôn mặt, vân tay hoặc mật khẩu', 'Face, fingerprint or password'));
-  s += card(X[1], y, w, h, 'plain', 'lock-key', t('Nhập mật khẩu', 'Password'), t('Hôm nay chỉ biết đúng hay sai', 'Today it is only right or wrong'));
-  s += `<div class="b" style="left:${X[2]}px;top:${y}px;width:${w}px;height:${h}px;background:${teal};border-color:${teal};color:#fff"><div class="t">${ic('hand-tap', 24, '#fff')}<b>${t('Innate chấm', 'Innate scores')}</b></div><div style="margin-top:4px;font-size:14px;text-wrap:balance">${t('Nhịp và vị trí chạm có giống chủ ví?', 'Do rhythm and touch match the owner?')}</div></div>`;
-  s += abs(X[1] - 62, y - 46, 160, 40, 'display:flex;align-items:flex-end;text-align:center;justify-content:center', `<span class="m">${t('Khi không dùng khuôn mặt', 'When the face is not used')}</span>`);
-  [['green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ứng dụng, không thêm bước nào', 'The app opens, no extra step')], ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Xem được ví; chuyển tiền phải qua eKYC', 'View only; eKYC before any transfer')], ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng đăng nhập, xác minh qua kênh khác', 'Sign-in stops; verify on another channel')]].forEach((c, i) => { s += card(ox, oy(i), ow, oh, ...c); });
-  const d = line(`M${X[0] + w} ${m}H${X[1] - 1}`) + line(`M${X[1] + w} ${m}H${X[2] - 1}`) + [0, 1, 2].map(i => i === 1 ? line(`M${X[2] + w} ${m}H${ox - 1}`) : line(route([[X[2] + w, m], [ox - 16, m], [ox - 16, oy(i) + oh / 2], [ox - 1, oy(i) + oh / 2]]))).join('');
-  return page(H, svg(H, d) + s);
+  const H = 250, X = [0, 206, 400], ox = 560, ow = W - ox, oh = 76, oy = i => i * 87, mid = i => oy(i) + oh / 2, m = mid(1), bx = 538;
+  const txt = (x, w, a, b) => abs(x, m + 30, w, 90, '', `<b style="font-size:17px;line-height:24px;white-space:nowrap">${a}</b><div style="${body2}">${b}</div>`);
+  let g = line(`M20 ${m - 20}V${mid(0) + 10}Q20 ${mid(0)} 30 ${mid(0)}H${ox - 1}`) + `<path d="M40 ${m}H${bx}" stroke="${teal}" stroke-width="2"/>` + line(`M420 ${m}H${ox - 1}`) + `<path d="M${bx} ${m}V${mid(0)}" stroke="${teal}" stroke-width="1.6" fill="none"/>` + line(`M${bx} ${m}V${mid(2) - 10}Q${bx} ${mid(2)} ${bx + 10} ${mid(2)}H${ox - 1}`);
+  g += [84, 123, 162].map(x => `<circle cx="${x}" cy="${m}" r="11" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M${x - 4} ${m - 4}l8 8M${x + 4} ${m - 4}l-8 8" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+  let s = node(X[0], m - 20, 'scan-smiley') + node(X[1], m - 20, 'lock-key') + node(X[2], m - 20, 'hand-tap', teal, true);
+  s += abs(36, mid(0) - 24, 220, 20, 'font-size:14.5px;line-height:20px', t('Khớp: vào ngay', 'Match: straight in')) + abs(53, m - 36, 140, 20, `text-align:center;font-size:14.5px;line-height:20px;white-space:nowrap;color:${RED}`, `<b>${t('3 lần không khớp', '3 failed scans')}</b>`);
+  s += txt(X[0], 176, t('Quét khuôn mặt', 'Face scan'), t('Bước đầu khi mở ứng dụng', 'First step when the app opens')) + txt(X[1], 170, t('Nhập mã PIN', 'PIN'), t('Hôm nay đúng số là vào được, dù là ai', 'Today the right digits let anyone in')) + txt(X[2], 132, t('Innate chấm', 'Innate scores'), t('Nhịp và vị trí chạm có giống chủ ví?', 'Do rhythm and touch match the owner?'));
+  [['green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ví như thường', 'The app opens as usual')], ['amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('Chỉ xem; chuyển tiền phải qua eKYC', 'View only; eKYC before any transfer')], ['red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng, xác minh qua kênh khác', 'Stopped; checked on another channel')]].forEach((c, i) => { s += card(ox, oy(i), ow, oh, ...c); });
+  return page(H, svg(H, g) + s);
 }
 
 // One real entry of 112233 (first entry of person a in Figure 1): where the 24 numbers come from

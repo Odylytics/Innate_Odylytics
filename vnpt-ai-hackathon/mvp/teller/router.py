@@ -81,7 +81,23 @@ def route(s: dict, amount: int, new_recipient: bool, sig: Signals, budgets: dict
     return Decision(cause, CHECKS[cause], round(s["risk"], 4), t, round(s["human"], 4), None if s["owner"] is None else round(s["owner"], 4), g, high, coached, why)
 
 
+def route_signin(s: dict, remote_control: bool = False) -> tuple[str, Decision]:
+    """PIN sign-in after the face scans failed: full access, look only, or stopped. No transfer yet, so only the entry counts.
+    The failed scans themselves are not evidence: owners fail them too (poor light, a mask)."""
+    d = route(s, 0, False, Signals(remote_control=remote_control), {**budget.DEFAULT_BUDGET, "known/ordinary": budget.SIGNIN_BUDGET})
+    return {"machine": "stopped", "other_person": "view_only"}.get(d.cause, "full"), d
+
+
+def after_view_only(d: Decision) -> Decision:
+    """A transfer from a look-only session always meets the face check first, however well this PIN entry matches. A machine is still held."""
+    if d.cause != "machine":
+        d.cause, d.check = "other_person", CHECKS["other_person"]
+    d.reasons.append("view_only")
+    return d
+
+
 REASON_VI = {
+    "view_only": "Lần đăng nhập trước đó bằng PIN không giống chủ tài khoản",
     "replay": "Lần nhập PIN gần như trùng khớp một lần nhập cũ",
     "remote_control": "Ứng dụng phát hiện màn hình đang bị chia sẻ hoặc điều khiển",
     "machine_rhythm": "Nhịp chạm giống máy hơn giống người",

@@ -28,7 +28,7 @@ The proposal promises 10-15 participants and the fake-police script (it was 30 a
 | Criterion | Points | Ready | Missing |
 |---|---|---|---|
 | AI capability | 25 | Own models, budget, clients for three VNPT services | Real VNPT calls, measured quality |
-| MVP completeness | 30 | Four paths, staff desk, unlock by face, tests | A public address with login and rate limits, real phone check |
+| MVP completeness | 30 | Four paths, sign-in after failed face scans, staff desk, unlock by face, tests | A public address with login and rate limits, real phone check |
 | Deployment and scale | 20 | Fast scoring core, outage rules | Load test, Postgres instead of SQLite, job queue for eKYC |
 | Go-to-market | 25 | Market estimate in the proposal | Every interview |
 

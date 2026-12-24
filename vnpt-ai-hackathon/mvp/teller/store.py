@@ -9,7 +9,7 @@ import uuid
 
 SCHEMA = """
 create table if not exists customers(id text primary key, name text, pin_hash text, template text, features text default '[]',
-  photo blob, failed int default 0, locked int default 0, created text);
+  photo blob, failed int default 0, locked int default 0, created text, view_only int default 0);
 create table if not exists transfers(id text primary key, customer_id text, amount int, recipient text, status text, decision text,
   dialogue text, face_tries int default 0, created text);
 create table if not exists cases(id text primary key, transfer_id text, customer_id text, kind text, status text, verdict text, note text, created text, closed text);
@@ -27,6 +27,8 @@ class Store:
         self.db = sqlite3.connect(path or os.environ.get("TELLER_DB", "teller.db"), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        if "view_only" not in [r["name"] for r in self.db.execute("pragma table_info(customers)")]:  # database made before sign-in scoring
+            self.db.execute("alter table customers add column view_only int default 0")
 
     def one(self, sql: str, *a) -> dict | None:
         r = self.db.execute(sql, a).fetchone()

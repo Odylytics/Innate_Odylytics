@@ -129,8 +129,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Bảo logs in', vi: 'Bảo đăng nhập' },
         title: { en: 'The face scan fails, so Bảo uses the PIN', vi: 'Quét mặt không được, Bảo nhập PIN' },
         body: {
-          en: 'The wallet asks for a face and Bảo’s does not match. After a few tries the app falls back to the PIN, and Bảo knows it. Innate scores this entry: a real person, but not Hà’s rhythm. Bảo gets in to look, but cannot send money.',
-          vi: 'Ví yêu cầu quét mặt, mặt Bảo không khớp. Sau vài lần, app chuyển sang hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Bảo vào xem được ví nhưng chưa chuyển được tiền.',
+          en: 'The wallet asks for a face and Bảo’s does not match. After three tries the app falls back to the PIN, and Bảo knows it. Innate scores this entry: a real person, but not Hà’s rhythm. Bảo gets in to look, but cannot send money.',
+          vi: 'Ví yêu cầu quét mặt, mặt Bảo không khớp. Sau ba lần, app chuyển sang hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Bảo vào xem được ví nhưng chưa chuyển được tiền.',
         },
       },
       {
