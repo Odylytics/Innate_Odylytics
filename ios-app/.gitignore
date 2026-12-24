@@ -1,0 +1,5 @@
+# the API address of this machine
+Config/Local.xcconfig
+xcuserdata/
+build/
+DerivedData/
