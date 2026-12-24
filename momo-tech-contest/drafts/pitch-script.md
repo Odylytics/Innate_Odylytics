@@ -1,6 +1,6 @@
 # Final pitch script (pitch 11/12/2026)
 
-> For `submission/Final/Innate-slides-final.pptx` (10 pages). 10 minutes pitch (this script: 9:30) + 10 minutes Q&A. Slides are in English, spoken in Vietnamese. The lines below are the deck's speaker notes (copied 08/12): if you change one, change both. "→" is the hand-over sentence to the next page. Figures are the live rule (A 0.35 + two gates), known recipient.
+> For `momo-tech-contest/submission/Final/Innate-slides-final.pptx` (10 pages). 10 minutes pitch (this script: 9:30) + 10 minutes Q&A. Slides are in English, spoken in Vietnamese. The lines below are the deck's speaker notes (copied 08/12): if you change one, change both. "→" is the hand-over sentence to the next page. Figures are the live rule (A 0.35 + two gates), known recipient.
 >
 > The judge Q&A is a private team file and is deliberately not in this public repository.
 

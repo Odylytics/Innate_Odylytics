@@ -1,5 +1,5 @@
 // Mac PowerPoint drops picture hyperlinks when it saves a PDF. Run after export_pdf.applescript on the final deck:
-//   swift tools/lib/pdf_links.swift submission/Final/Innate-slides-final.pdf
+//   swift tools/lib/pdf_links.swift momo-tech-contest/submission/Final/Innate-slides-final.pdf
 import PDFKit
 
 let url = URL(fileURLWithPath: CommandLine.arguments[1])

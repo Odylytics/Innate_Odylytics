@@ -1,7 +1,7 @@
 # Innate — Behavioral risk scoring layer for e-wallets
 
-> **Innate** ("innate") — a PIN can be stolen, innate touch habits are very hard to steal. Pitch story: [`pitch-story.md`](pitch-story.md).
-> **Positioning (24/11, latest):** Innate is a **human verification layer** running silently at the transaction confirmation step, complementing PIN/OTP/face: [`positioning.md`](positioning.md). The numbers in this document are the original plan; real measurements are in `../research/ai-research.md`.
+> **Innate** ("innate") — a PIN can be stolen, innate touch habits are very hard to steal. Pitch story: [`pitch-story.md`](../docs/plan/pitch-story.md).
+> **Positioning (24/11, latest):** Innate is a **human verification layer** running silently at the transaction confirmation step, complementing PIN/OTP/face: [`positioning.md`](../docs/plan/positioning.md). The numbers in this document are the original plan; real measurements are in `../research/ai-research.md`.
 
 > Entry plan for **MoMo Tech Contest 2026** · Theme: Cybersecurity + Anti-fraud
 > Team of 3 · Updated: 23/11/2026
@@ -226,7 +226,7 @@ Basis: FETA (Georgiev 2022) reviewed 30 touch papers — **all** had at least on
   - API latency
 - **Public datasets for comparison** (check licenses before use, record in the README): MobileTouchDB/BioTouchPass2 (217 people, 4-digit PIN, EER 2.38%), BB-MAS (117 people), BehavePassDB (81 people, 4 sessions), HuMIdb (600 people, with sensors — used for human/machine).
 
-Full paper list: [docs/research/paper-report.md](../research/paper-report.md) · PDFs in [`papers/`](../../papers/).
+Full paper list: [docs/research/paper-report.md](../docs/research/paper-report.md) · PDFs in [`papers/`](../papers/).
 
 ---
 

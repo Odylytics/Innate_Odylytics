@@ -1,7 +1,7 @@
 # Innate — Idea Proposal
 
 > MoMo Tech Contest 2026 · Theme: **Cybersecurity + Anti-fraud** · Brief: *Imagine the Future Workspace — Human Centered. AI Powered.*
-> Synced 27/11/2026 with the final deck (`submission/Slide/Innate-slides.pdf`, first round, deleted 08/12; final deck now `submission/Final/`); product description updated 01/12/2026. Every figure comes from [`../research/ai-research.md`](../research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
+> Synced 27/11/2026 with the final deck (`momo-tech-contest/submission/Slide/Innate-slides.pdf`, first round, deleted 08/12; final deck now `momo-tech-contest/submission/Final/`); product description updated 01/12/2026. Every figure comes from [`../research/ai-research.md`](../../docs/research/ai-research.md) and `research/EXPERIMENTS.md` and can be rerun with the code in `research/`.
 
 ## 1. Summary
 
@@ -28,11 +28,11 @@ When a phone is taken over, or someone knows the PIN, the money leaves through t
 
 ## 4. Solution and what is novel
 
-1. **A human verification layer at the transaction confirmation step**, complementing the existing layers (device, authentication, transaction risk). Position in the security stack: [`../plan/positioning.md`](../plan/positioning.md).
+1. **A human verification layer at the transaction confirmation step**, complementing the existing layers (device, authentication, transaction risk). Position in the security stack: [`../plan/positioning.md`](../../docs/plan/positioning.md).
 2. **Four kinds of evidence, one risk score:** PIN rhythm, transfer form (typed, pasted or set by a script), touch and swipe, and context (new recipient, unusual amount). Fused into one weighted score, not four blocking gates in a row (four gates at 95% each would block nearly 1 in 5 genuine owners). Since 01/12 the human and owner checks also stand on their own, but only to ask: either score under 0.5 turns an allow into a step_up, never a hold.
 3. **Three 1:1 matches from the same interaction session:** human or machine (no enrollment needed), is it the owner (enrollment from the PIN taps users already make), replay of an old session. Fused into a decision `allow / step_up / hold` + reasons.
 4. **A staged rollout for a wallet (our proposal, not yet piloted):** shadow mode (score every transfer, change nothing), then step-up when unsure, then hold for bot-like transfers; the threshold is tuned on the wallet's own data and friction is spent where loss per case is highest.
-5. **Innate Challenge (a bet on top, not a claim):** when unsure, instead of an OTP or face scan, the system shows a random Vietnamese phrase (chosen by the server, signed single-use token) and the user retypes it (~10 seconds). More keys give more signal (measured on English phrases: owner-recognition EER 0.364 → 0.245 going from 6 to 30 keys; see [`../plan/innate-challenge.md`](../plan/innate-challenge.md)). Typing Vietnamese via Telex/VNI leaves additional traces that a replayed typing rhythm does not carry: **this is a hypothesis not yet measured on Vietnamese people** ([`../plan/innate-challenge-vi.md`](../plan/innate-challenge-vi.md)).
+5. **Innate Challenge (a bet on top, not a claim):** when unsure, instead of an OTP or face scan, the system shows a random Vietnamese phrase (chosen by the server, signed single-use token) and the user retypes it (~10 seconds). More keys give more signal (measured on English phrases: owner-recognition EER 0.364 → 0.245 going from 6 to 30 keys; see [`../plan/innate-challenge.md`](../../docs/plan/innate-challenge.md)). Typing Vietnamese via Telex/VNI leaves additional traces that a replayed typing rhythm does not carry: **this is a hypothesis not yet measured on Vietnamese people** ([`../plan/innate-challenge-vi.md`](../../docs/plan/innate-challenge-vi.md)).
 6. **Honest about capability:** the "owner" score is a risk signal, not a blocking gate: on its own it can only ask for one more step. The design is built around that (step_up instead of blocking, alternative path).
 
 ## 5. The AI underneath

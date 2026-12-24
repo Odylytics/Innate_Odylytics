@@ -45,4 +45,4 @@ Caveats: the malware figures come from nTrust, the anti-fraud app of the Nationa
 - Find or derive a Vietnam figure for the addressable share (takeover malware, PIN-knowing); until then say it is unknown.
 - Re-check the Malwarebytes 2026 source; consider replacing Fratantonio 2017 with a Vietnam-specific source on the slide.
 - Read the original Decision 2345 text for the exact threshold wording ("from" or "over", and what applies below it).
-- The submission files (`tools/build_pptx.js`, `docs/submission/proposal.md`) still say "ops dashboard" and "90 seconds"; rebuild after editing (`tools/build_submission.sh`).
+- The submission files (`tools/build_pptx.js`, `momo-tech-contest/drafts/proposal.md`) still say "ops dashboard" and "90 seconds"; rebuild after editing (`tools/build_submission.sh`).
