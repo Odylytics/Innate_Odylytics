@@ -29,7 +29,7 @@ The text gives no closing hour for either deadline.
 ## To submit in round 1
 - [ ] Register the team: at most 5 members, one leader. Members cannot change once the organizers confirm.
 - [ ] Choose a track and one of the 6 problem areas.
-- [ ] Proposal (the rules list docx or slides; we make a LaTeX PDF, so confirm with the organizers that PDF is accepted) in **both Vietnamese and English**, covering the 6 groups in [`criteria.md`](criteria.md).
+- [ ] Proposal (LaTeX PDF; the rules list docx or slides, but PDF is accepted, confirmed by the team on 24/12/2026) in **both Vietnamese and English**, covering the 6 groups in [`criteria.md`](criteria.md).
 - [ ] Video presentation (optional).
 
 ## Prizes
