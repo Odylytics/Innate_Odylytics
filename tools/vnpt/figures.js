@@ -35,15 +35,16 @@ const page = (h, body) => ({ h, html: `<div style="position:relative;width:${W}p
 
 const img = f => `data:image/${f.endsWith('svg') ? 'svg+xml' : 'png'};base64,${fs.readFileSync(path.join(__dirname, f)).toString('base64')}`;
 // Title panel. Members: [photo in tools/vnpt/team or null for initials, name, role vi, role en]; the first three roles are those of the MoMo final deck
-const TEAM = [['quan-a', 'Quan M. Nguyen (1)', 'Kỹ sư AI', 'AI Engineer'], ['quan-b', 'Quan M. Nguyen (2)', 'Digital Marketing', 'Digital Marketing'], ['nghia', 'Nghia T. Tran', 'Kỹ sư Fullstack', 'Fullstack Engineer'], [null, 'Son T. Nguyen', 'Thành viên', 'Team member']];
+const TEAM = [['quan-a', 'Quan M. Nguyen (1)', 'Kỹ sư AI', 'AI Engineer'], ['quan-b', 'Quan M. Nguyen (2)', 'Digital Marketing', 'Digital Marketing'], ['nghia', 'Nghia T. Tran', 'Kỹ sư Fullstack', 'Fullstack Engineer'], ['son', 'Son T. Nguyen', 'UI/UX', 'UI/UX']];
 function cover(t) {
   const H = 330, pale = '#B9CFCB', rule = '#2C5452', m = 0, x0 = 34, wd = W - 2 * x0; const at = (y, h, o, x) => `<div class="a" style="left:${x0}px;top:${y}px;width:${wd}px;height:${h}px;${o}">${x}</div>`;
   const sep = `<div style="width:1px;height:26px;background:${rule}"></div>`, logo = (f, h) => `<img src="${img(f)}" style="height:${h}px;display:block">`;
   let s = `<div class="a" style="inset:0 ${m}px;background:${ink};border-radius:16px"></div>`;
   s += at(28, 34, 'display:flex;align-items:center;gap:22px', logo('../assets/lockup-dark.svg', 29) + sep + logo('odylytics-dark.png', 34) + sep + logo('vnpt-ai-white.svg', 31));
-  s += at(92, 46, 'color:#fff;font-size:37px;line-height:46px;letter-spacing:-.6px;white-space:nowrap', `<b>${t('Nhận ra chủ ví qua cách chạm', 'Knowing the owner by touch')}</b>`);
-  s += at(145, 48, `color:#fff;font-size:16.5px;line-height:24px`, t('Sinh trắc học hành vi và giao dịch viên AI, đề xuất cho VNPT Money.<br>Biết ai đang nhập PIN, chọn đúng cách kiểm tra trước khi tiền rời ví.', 'Behavioural biometrics and an AI teller, proposed for VNPT Money.<br>Know who is entering the PIN, and pick the right check in time.'));
-  s += at(204, 20, `color:${pale};font-size:13.5px;line-height:20px`, t('VNPT AI Hackathon 2026, Track 1 The Dreamer, đề 01 BFSI. Hồ sơ ý tưởng Vòng 1.', 'VNPT AI Hackathon 2026, Track 1 The Dreamer, brief 01 BFSI. Round 1 idea proposal.')) + at(242, 1, `background:${rule}`, '');
+  // Title = the slogan on the cover of the final deck; keep this panel to three short lines (user, 24/12)
+  s += at(98, 48, 'color:#fff;font-size:35.5px;line-height:48px;letter-spacing:-.7px;white-space:nowrap', `<b>${t('Cách bạn chạm là chữ ký của bạn', 'Your behaviour is your signature')}</b>`);
+  s += at(152, 26, 'color:#63E6BE;font-size:19px;line-height:26px;white-space:nowrap', `<b>${t('Lặng lẽ nhận ra chủ ví, đề xuất cho VNPT Money', 'Silent owner verification, proposed for VNPT Money')}</b>`);
+  s += at(206, 20, `color:${pale};font-size:14px;line-height:20px`, t('VNPT AI Hackathon 2026, Track 1 The Dreamer, đề 01 BFSI', 'VNPT AI Hackathon 2026, Track 1 The Dreamer, brief 01 BFSI')) + at(242, 1, `background:${rule}`, '');
   s += at(260, 46, 'display:flex;justify-content:space-between', TEAM.map(([f, n, v, e]) => { const sq = 'width:46px;height:46px;flex:none;border-radius:50%;background:#CFF7EC;', name = n.replace(/ \(\d\)/, ''), pic = f ? `<img src="${img(`team/${f}.png`)}" style="${sq}">` : `<div style="${sq}color:${teal};text-align:center;line-height:46px;font-size:15px"><b>${name.split(' ').map(q => q[0]).filter((_, k, a) => !k || k === a.length - 1).join('')}</b></div>`;
     return `<div style="display:flex;align-items:center;gap:10px;color:#fff">${pic}<div style="font-size:13.5px;line-height:19px;white-space:nowrap"><b>${name}</b><br><span style="color:${pale}">${t(v, e)}</span></div></div>`; }).join(''));
   // QR of the final deck (innate.odylytics.com), dark on white so any camera reads it; innate.sty lays a link over it

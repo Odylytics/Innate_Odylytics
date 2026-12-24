@@ -149,5 +149,5 @@ Số tiền trong cảnh 4: demo web dùng 9 triệu, hồ sơ dùng 48 triệu.
 
 ## 9. Còn thiếu
 - [ ] Ảnh chụp app VNPT Money thật: quét mặt trượt 3 lần, rồi chuyển một khoản nhỏ. Chưa có ảnh này thì **đừng nói chắc** rằng ứng dụng thật chuyển sang hỏi PIN; nói "khi quét mặt không được và ứng dụng hỏi mã PIN".
-- [ ] Ảnh và vai trò của Son T. Nguyen.
+- [x] Ảnh và vai trò của Son T. Nguyen (UI/UX).
 - [ ] Thời lượng tối đa của video: tài liệu cuộc thi đội có không ghi (video là phần không bắt buộc). Xem lại trên trang cuộc thi.
