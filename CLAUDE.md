@@ -96,6 +96,7 @@ Environment variables: `backend/README.md` and `web/README.md`.
 
 ## Working habits
 - Merge to `main` only when the user says so. Do not deploy unless asked.
+- Commits are authored by the person who runs the session, with the email tied to their GitHub account, or GitHub does not count the work on their profile. For `minhquan-maker`: `git config author.name "Nguyen Minh Quan"` and `git config author.email 219775515+minhquan-maker@users.noreply.github.com`. The AI tool stays as co-author.
 - One fact in one place: link to the document of record instead of copying it. Superseded documents go to `docs/archive/` with their date in the name and a note at the top.
 - File names in English, lower case, hyphens. Move files with `git mv`, then run `python3 tools/check_links.py`.
 - `research/experiments/` and `tools/*` find the repository root by their depth: check the paths in a script when you move it.
