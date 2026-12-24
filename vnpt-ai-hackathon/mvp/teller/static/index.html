@@ -13,18 +13,18 @@ button.p{background:var(--blue);border-color:var(--blue);color:#fff}button:disab
 .col{display:grid;gap:10px;margin-top:12px}.row{display:flex;flex-wrap:wrap;gap:8px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad button{height:60px;font-size:22px}.dots{letter-spacing:10px;font-size:26px;text-align:center;height:40px}.mut{color:var(--mut);font-size:14px}.err{color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9ff}
-.demo{border:1px dashed #b9c4d4;border-radius:12px;padding:4px 12px;margin-top:14px}ul{padding-left:20px;margin:4px 0}.q{font-size:19px;font-weight:600;margin:12px 0}
+.demo{border:1px dashed #b9c4d4;border-radius:12px;padding:4px 12px;margin-top:14px}ul{padding-left:20px;margin:4px 0}.q{font-size:19px;font-weight:600;margin:12px 0}.bub{background:#eaf1fd;border-radius:4px 14px 14px;padding:12px 14px;margin:10px 0}.bub b{display:block;font-size:19px;margin-top:6px;user-select:none;-webkit-user-select:none}
 </style></head><body>
 <header><b>Innate AI teller</b><span class="mut">Bản demo, không có tiền thật</span><span id="modes" class="row"></span></header>
 <main><section class="box" id="phone" aria-live="polite"></section><section class="box" id="desk"></section></main>
 <script>
 const $=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))a in e?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(x=>x!=null&&x!==false));return e}
-const vnd=n=>n.toLocaleString('vi-VN')+' đ',P=document.getElementById('phone'),D=document.getElementById('desk');let cid=null,photo=false,mock=true,key='';
+const vnd=n=>n.toLocaleString('vi-VN')+' đ',P=document.getElementById('phone'),D=document.getElementById('desk');let cid=null,sid=null,photo=false,mock=true,key='';
 async function api(u,o={}){if(o.json)o={method:'POST',headers:{'Content-Type':'application/json',...o.headers},body:JSON.stringify(o.json)};let r;try{r=await fetch('/api'+u,o)}catch{throw Error('Mất kết nối. Hãy thử lại.')}
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(typeof d.detail=='string'?d.detail:'Dữ liệu chưa hợp lệ'),{code:r.status});return d}
 const show=(box,...k)=>box.replaceChildren(...k.filter(x=>x!=null&&x!==false));
 const btn=(t,f,c='')=>$('button',{type:'button',textContent:t,className:c,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await f()}catch(x){fail(b,x)}finally{b.disabled=false}}});
-function fail(b,x){const s=b.closest('section');s.querySelector('.err')?.remove();s.append($('p',{className:'err',textContent:({'wrong PIN':'Sai mã PIN.','PIN differs from the first entry':'PIN khác lần đầu, hãy nhập lại.','staff key required':'Sai mã nhân viên.'})[x.message]||x.message}))}
+function fail(b,x){const s=b.closest('section');s.querySelector('.err')?.remove();s.append($('p',{className:'err',textContent:({'wrong PIN':'Sai mã PIN.','PIN differs from the first entry':'PIN khác lần đầu, hãy nhập lại.','staff key required':'Sai mã nhân viên.','unreadable copy':'Câu chép chưa khớp. Hãy gõ từng chữ, không dán và không dùng gợi ý.','sign in again':'Phiên đã hết hạn, hãy đăng nhập lại.'})[x.message]||x.message}))}
 const field=(t,e)=>$('label',{},t,e),shot=()=>$('input',{type:'file',accept:'image/jpeg,image/png',capture:'user'});
 const C={};'123456789'.split('').forEach((d,i)=>C[d]=[i%3*110+55,(i/3|0)*70+35]);C[0]=[165,245];
 function pad(done){const dots=$('div',{className:'dots'}),el=$('div',{className:'pad'});let taps=[],cur=null,t0=0;el.dots=dots;
@@ -37,28 +37,36 @@ function pad(done){const dots=$('div',{className:'dots'}),el=$('div',{className:
   b.onpointerup=end;b.onpointercancel=()=>{cur=null}}return el}
 function start(){const n=$('input',{value:'Khách demo',maxLength:60}),f=shot(),c=$('input',{type:'checkbox'});
  show(P,$('h2',{textContent:'Tạo tài khoản thử'}),field('Tên gọi',n),field('Ảnh khuôn mặt đăng ký (không bắt buộc)',f),
- $('label',{},c,'Tôi đồng ý cho lưu nhịp chạm và ảnh để chạy bản demo này. Ảnh được gửi tới VNPT eKYC nếu dịch vụ đang bật.'),
+ $('label',{},c,'Tôi đồng ý cho lưu nhịp chạm, nhịp gõ và ảnh để chạy bản demo này. Ảnh được gửi tới VNPT eKYC nếu dịch vụ đang bật.'),
  btn('Tiếp tục',async()=>{if(!c.checked)throw Error('Bạn cần đồng ý để tiếp tục.');const d=new FormData;d.append('name',n.value);d.append('consent','true');if(f.files[0])d.append('photo',f.files[0]);
   cid=(await api('/customers',{method:'POST',body:d})).id;photo=!!f.files[0];enroll()},'p'))}
-function enroll(n=0){const p=pad(async t=>{const r=await api(`/customers/${cid}/enroll`,{json:{taps:t}});r.ready?signin():enroll(r.enrolled)});
+function enroll(n=0){const p=pad(async t=>{const r=await api(`/customers/${cid}/enroll`,{json:{taps:t}});r.ready?sentences():enroll(r.enrolled)});
  show(P,$('h2',{textContent:`Đặt mã PIN (lần ${n+1}/3)`}),$('p',{className:'mut',textContent:'Nhập cùng một PIN 6 số ba lần, theo nhịp quen tay. Đừng dùng PIN thật của bạn.'}),p.dots,p)}
 const botBtn=go=>btn('Bot nhập PIN đúng',async()=>{const k=prompt('PIN của tài khoản thử:')||'';if(!/^\d{6}$/.test(k))throw Error('PIN gồm 6 số.');await go([...k].map((d,i)=>({key:d,t_down:i*200,t_up:i*200+50,x:C[d][0],y:C[d][1],key_cx:C[d][0],key_cy:C[d][1],key_w:100,key_h:60})))});
-// Sign-in as in the wallet app: scan the face, after three failures ask for the PIN. The scan is simulated, Innate scores the PIN entry
+// A box that notes WHEN a key goes in and whether it was a delete, never which key. Only the final text goes along, to be compared and dropped
+function copyBox(phrase,send,say){const t=$('input',{autocomplete:'off',autocapitalize:'off',spellcheck:false,maxLength:200,placeholder:'Gõ lại câu trên','aria-label':'Gõ lại câu trên'});t.setAttribute('autocorrect','off');let ev=[],t0=0;
+ t.onpaste=e=>e.preventDefault();t.oninput=e=>{if(!ev.length)t0=e.timeStamp;ev.push({t:e.timeStamp-t0,kind:/^delete/.test(e.inputType||'')?'delete':'key'});if(!t.value)ev=[]};
+ return[$('div',{className:'bub'},say,$('b',{textContent:phrase})),t,$('div',{className:'col'},btn('Gửi câu',async()=>{if(!t.value.trim())throw Error('Bạn chưa gõ câu.');await send({text:t.value,events:ev})},'p'))]}
+async function sentences(){const q=await api(`/customers/${cid}/sentence`);
+ show(P,$('h2',{textContent:`Chép câu (${q.enrolled+1}/${q.needed})`}),$('p',{className:'mut',textContent:'Ba câu này giúp Innate nhận ra cách bạn gõ. Chỉ dùng lại khi lần nhập PIN của bạn trông lạ.'}),
+  ...copyBox(q.phrase,async b=>{const r=await api(`/customers/${cid}/sentence`,{json:b});r.ready?signin():await sentences()},'Gõ lại câu này theo nhịp bình thường của bạn:'))}
+// The door, as in the wallet app: scan the face, after three failures ask for the PIN. The scan is simulated, Innate scores the PIN entry once
 function signin(n=0){if(n<3)return show(P,$('h2',{textContent:'Quét khuôn mặt để đăng nhập'}),$('p',{textContent:n?`Lần ${n}: không khớp. Còn ${3-n} lần quét.`:'Nhìn thẳng vào camera.'}),
-  $('div',{className:'demo'},$('p',{className:'mut',textContent:'Lần quét này được mô phỏng, chọn kết quả'}),$('div',{className:'row',style:'margin-bottom:12px'},btn('Mặt khớp',()=>form()),btn('Mặt không khớp',()=>signin(n+1)))));
- const go=async t=>{const{access:a}=await api(`/customers/${cid}/signin`,{json:{taps:t,face_failed:n}});if(key)list();
-  if(a=='full')return form();const stop=a=='stopped';
-  show(P,$('h2',{textContent:stop?'Chưa đăng nhập được':'Đã vào ví, chỉ xem'}),$('p',{textContent:stop?'Ngân hàng sẽ gọi cho bạn qua số điện thoại đã đăng ký.':'Bạn xem được số dư và lịch sử. Để chuyển tiền, hãy xác nhận khuôn mặt.'}),
-   $('div',{className:'col'},stop?null:btn('Chuyển tiền',()=>form(),'p'),btn('Đăng nhập lại',()=>signin())))},p=pad(go);
+  $('div',{className:'demo'},$('p',{className:'mut',textContent:'Lần quét này được mô phỏng, chọn kết quả'}),$('div',{className:'row',style:'margin-bottom:12px'},
+   btn('Mặt khớp',async()=>{sid=(await api(`/customers/${cid}/signin/face`,{method:'POST'})).session;form()}),btn('Mặt không khớp',()=>signin(n+1)))));
+ const go=async t=>access(await api(`/customers/${cid}/signin`,{json:{taps:t,face_failed:n}})),p=pad(go);
  show(P,$('h2',{textContent:'Nhập PIN để đăng nhập'}),$('p',{textContent:'Quét khuôn mặt không khớp 3 lần.'}),p.dots,p,$('div',{className:'demo'},$('p',{className:'mut',textContent:'Công cụ demo'}),botBtn(go)))}
-function form(v={}){const a=$('input',{type:'number',value:v.amount||200000,min:1000}),r=$('input',{value:v.recipient||'Chị Lan',maxLength:60}),born=Date.now();
+function access(r){sid=r.session||sid;if(key)list();if(r.access=='open')return form();
+ if(r.access=='copy')return show(P,$('h2',{textContent:'Thêm một bước nhỏ'}),r.retry&&$('p',{textContent:'Câu vừa rồi chưa khớp. Bạn gõ từng chữ giúp nhé, đừng dán.'}),
+  ...copyBox(r.phrase,async b=>access(await api(`/sessions/${sid}/copy`,{json:b})),'Mình là trợ lý AI. Để vào ví, bạn gõ lại giúp mình câu này:'));
+ const stop=r.access=='stopped';show(P,$('h2',{textContent:stop?'Chưa đăng nhập được':'Nhân viên sẽ hỗ trợ bạn đăng nhập'}),$('p',{textContent:stop?'Ngân hàng sẽ gọi cho bạn qua số điện thoại đã đăng ký.':'Ngân hàng sẽ gọi số đã đăng ký, hoặc mời bạn ra quầy cùng giấy tờ tùy thân.'}),btn('Về màn hình đăng nhập',()=>signin()))}
+// The vault: no PIN. The server adds the door's score to the context below
+function form(v={}){const a=$('input',{type:'number',value:v.amount||200000,min:1000}),r=$('input',{value:v.recipient||'Chị Lan',maxLength:60});
  const sig=[['call_active','Đang có cuộc gọi'],['recipient_flagged','Tài khoản nhận có cảnh báo'],['remote_control','Màn hình đang bị chia sẻ']].map(([k,t])=>[k,$('input',{type:'checkbox'}),t]);
- const body=t=>({taps:t,amount:+a.value,recipient:r.value,...Object.fromEntries(sig.map(([k,e])=>[k,e.checked]))});let first=0;
- const go=async t=>next(await api(`/customers/${cid}/transfers`,{json:{...body(t),first_touch_ms:first||0}}));
- const pin=()=>{const p=pad(go);p.addEventListener('pointerdown',()=>first||=Date.now()-born,{once:true});
-  show(P,$('h2',{textContent:'Nhập PIN để chuyển'}),$('p',{textContent:`${vnd(+a.value)} tới ${r.value}`}),p.dots,p,$('div',{className:'demo'},$('p',{className:'mut',textContent:'Công cụ demo'}),
-   botBtn(go)),btn('Quay lại',()=>form(body([]))))};
- show(P,$('h2',{textContent:'Chuyển tiền'}),field('Số tiền (đồng)',a),field('Người nhận',r),btn('Tiếp tục',pin,'p'),
+ const review=()=>{if(!(+a.value>0)||r.value.trim().length<2)throw Error('Hãy nhập số tiền và người nhận.');const at=performance.now(),b={session:sid,amount:+a.value,recipient:r.value.trim(),...Object.fromEntries(sig.map(([k,e])=>[k,e.checked]))};
+  show(P,$('h2',{textContent:'Xác nhận chuyển tiền'}),$('p',{className:'q',textContent:vnd(b.amount)}),$('p',{textContent:`tới ${b.recipient}`}),$('div',{className:'col'},
+   btn('Chuyển tiền',async()=>{try{next(await api('/transfers',{json:{...b,pause_ms:performance.now()-at}}))}catch(e){if(e.code==401)return signin();throw e}},'p'),btn('Quay lại',()=>form(b))))};
+ show(P,$('h2',{textContent:'Chuyển tiền'}),field('Số tiền (đồng)',a),field('Người nhận',r),btn('Tiếp tục',review,'p'),
  $('div',{className:'demo'},$('p',{className:'mut',textContent:'Tín hiệu giả định (ứng dụng ngân hàng thật sẽ tự gửi)'}),...sig.map(([,e,t])=>$('label',{},e,t))))}
 const sim=()=>mock?$('select',{},...[['match','Đúng người'],['mismatch','Người khác'],['spoof','Ảnh giả'],['covered','Che mặt'],['unavailable','Dịch vụ lỗi']].map(([v,t])=>$('option',{value:v,textContent:t}))):null;
 function faceForm(title,sub,send){const f=shot(),s=sim();show(P,$('h2',{textContent:title}),$('p',{textContent:sub}),field('Chụp khuôn mặt',f),s&&$('div',{className:'demo'},field('eKYC đang mô phỏng, chọn kết quả',s)),
@@ -66,27 +74,30 @@ function faceForm(title,sub,send){const f=shot(),s=sim();show(P,$('h2',{textCont
 function locked(){faceForm('Tài khoản tạm khóa','Bạn đã nhập sai PIN 5 lần. Xác nhận khuôn mặt để đặt PIN mới.',async d=>{d.append('reset_pin','true');const r=await api(`/customers/${cid}/recover`,{method:'POST',body:d});r.ok?enroll():end('Mời bạn gặp nhân viên','Chưa xác nhận được khuôn mặt. Nhân viên sẽ hỗ trợ bạn mở khóa.')})}
 const end=(h,t,x)=>show(P,$('h2',{textContent:h}),$('p',{textContent:t}),$('div',{className:'col'},x,btn('Giao dịch khác',()=>form()),btn('Đăng xuất',()=>signin())));
 function next(v){const line=`${vnd(v.amount)} tới ${v.recipient}`,cancel=btn('Hủy giao dịch',async()=>next(await api(`/transfers/${v.id}/cancel`,{method:'POST'})));if(key)list();
+ if(v.status=='otp'){const o=$('input',{inputMode:'numeric',autocomplete:'one-time-code',maxLength:6});
+  return show(P,$('h2',{textContent:'Nhập mã OTP'}),$('p',{textContent:line}),v.tries_left<3&&$('p',{className:'err',textContent:`Mã chưa đúng. Còn ${v.tries_left} lần.`}),field('Mã 6 số',o),$('div',{className:'demo'},$('p',{className:'mut',textContent:`Tin nhắn giả lập: mã của bạn là ${v.demo_otp}`})),
+   $('div',{className:'col'},btn('Xác nhận',async()=>{if(!/^\d{6}$/.test(o.value))throw Error('Mã OTP gồm 6 số.');next(await api(`/transfers/${v.id}/otp`,{json:{code:o.value}}))},'p'),cancel))}
  if(v.status=='face')return faceForm('Xác nhận khuôn mặt',`${line}. Còn ${v.tries_left} lần thử.`,async d=>next(await api(`/transfers/${v.id}/face`,{method:'POST',body:d})));
  if(v.status=='dialogue'){const q=v.question,t=$('input',{maxLength:300,placeholder:'Hoặc gõ câu trả lời'}),say=j=>async()=>next(await api(`/transfers/${v.id}/answer`,{json:j}));
   return show(P,$('h2',{textContent:'Kiểm tra nhanh'}),$('p',{className:'mut',textContent:line}),v.opening&&$('p',{textContent:v.opening}),v.retry&&$('p',{textContent:'Mình chưa hiểu ý bạn. Bạn chọn giúp một câu gần đúng nhất nhé.'}),$('p',{className:'q',textContent:q.text}),
    $('div',{className:'col'},...q.options.map(o=>btn(o.text,say({option:o.id}))),t,$('div',{className:'row'},btn('Gửi',()=>{if(!t.value.trim())throw Error('Bạn chưa gõ câu trả lời.');return say({text:t.value})()},'p'),
    btn('Đọc câu hỏi',async()=>{const d=new FormData;d.append('tid',v.id);const r=await api('/speak',{method:'POST',body:d});if(r.url)new Audio(r.url).play();else{const u=new SpeechSynthesisUtterance(r.text);u.lang='vi-VN';speechSynthesis.speak(u)}}),btn('Gặp nhân viên',say({option:'staff'}))),cancel))}
  const m={done:['Đã chuyển',line],waiting:['Tiền đang được giữ',v.message],staff:['Nhân viên sẽ hỗ trợ bạn',v.message||'Tiền vẫn ở trong tài khoản của bạn cho đến khi nhân viên kiểm tra xong.'],
-  held:['Ngân hàng sẽ gọi cho bạn','Giao dịch được giữ lại. Ngân hàng sẽ xác nhận với bạn qua số điện thoại đã đăng ký.'],bank_auth:['Xác thực thêm','Dịch vụ khuôn mặt đang gián đoạn. Hãy dùng cách xác thực sẵn có của ngân hàng.'],cancelled:['Đã hủy','Không có khoản tiền nào được chuyển.']}[v.status];
+  held:['Ngân hàng sẽ gọi cho bạn','Giao dịch được giữ lại. Ngân hàng sẽ xác nhận với bạn qua số điện thoại đã đăng ký.'],cancelled:['Đã hủy','Không có khoản tiền nào được chuyển.']}[v.status];
  end(m[0],m[1],['done','cancelled'].includes(v.status)?null:cancel)}
-const H=()=>({headers:{'X-Staff-Key':key}}),KIND={machine:'Nghi máy thao tác',other_person:'Nghi người khác',coached:'Nghi bị dẫn dắt',recovery:'Mở khóa, đổi PIN'},ST={done:'Đã chuyển',waiting:'Đang chờ',staff:'Chờ nhân viên',held:'Đang giữ',face:'Chờ khuôn mặt',dialogue:'Đang hỏi khách',cancelled:'Đã hủy',bank_auth:'Xác thực ngân hàng'};
+const H=()=>({headers:{'X-Staff-Key':key}}),KIND={machine:'Nghi máy thao tác',other_person:'Nghi người khác',coached:'Nghi bị dẫn dắt',recovery:'Mở khóa, đổi PIN'},ST={done:'Đã chuyển',waiting:'Đang chờ',staff:'Chờ nhân viên',held:'Đang giữ',face:'Chờ khuôn mặt',dialogue:'Đang hỏi khách',cancelled:'Đã hủy',otp:'Chờ OTP'};
 function login(){const k=$('input',{type:'password'});show(D,$('h2',{textContent:'Bàn làm việc của nhân viên'}),field('Mã nhân viên',k),btn('Vào',async()=>{key=k.value;try{await list()}catch(e){key='';throw e}},'p'))}
 async function list(){const c=await api('/cases',H()),q=$('input',{placeholder:'Hỏi quy trình, ví dụ: khách bị giả danh công an',maxLength:300}),out=$('div');
  show(D,$('h2',{textContent:`Hồ sơ (${c.filter(x=>x.status=='open').length} đang mở)`}),c.length?$('table',{},$('thead',{},$('tr',{},...['Hồ sơ','Lý do','Số tiền','Trạng thái'].map(t=>$('th',{textContent:t})))),
- $('tbody',{},...c.map(x=>$('tr',{tabIndex:0,onclick:()=>open_(x.id),onkeydown:e=>e.key=='Enter'&&open_(x.id)},...[x.id,KIND[x.kind],x.amount?vnd(x.amount):'',x.status=='closed'?'Đã đóng':ST[x.transfer_status]||'Đang mở'].map(t=>$('td',{textContent:t})))))):$('p',{className:'mut',textContent:'Chưa có hồ sơ. Giao dịch bị dừng sẽ hiện ở đây.'}),
+ $('tbody',{},...c.map(x=>$('tr',{tabIndex:0,onclick:()=>open_(x.id),onkeydown:e=>e.key=='Enter'&&open_(x.id)},...[x.id,KIND[x.kind],x.amount?vnd(x.amount):'Đăng nhập',x.status=='closed'?'Đã đóng':ST[x.transfer_status]||'Đang mở'].map(t=>$('td',{textContent:t})))))):$('p',{className:'mut',textContent:'Chưa có hồ sơ. Giao dịch bị dừng sẽ hiện ở đây.'}),
  $('h3',{textContent:'Trợ lý quy trình'}),q,$('div',{className:'col'},btn('Hỏi',async()=>{const a=await api('/assistant',{...H(),json:{q:q.value}});show(out,$('p',{textContent:a.answer}),...a.sources.map(s=>$('p',{className:'mut',textContent:`Nguồn: ${s.id} ${s.title}`})))})),out)}
 async function open_(id){const c=await api('/cases/'+id,H()),d=c.decision,note=$('textarea',{rows:2,maxLength:1000}),close=(verdict,release)=>async()=>{await api(`/cases/${id}/verdict`,{...H(),json:{verdict,release,note:note.value}});await list()};
  const li=a=>$('ul',{},...a.map(t=>$('li',{textContent:t})));
  show(D,btn('← Danh sách',list),$('h2',{textContent:`${c.id}: ${KIND[c.kind]}`,style:'margin-top:12px'}),$('p',{textContent:c.transfer?`${c.customer} chuyển ${vnd(c.transfer.amount)} tới ${c.transfer.recipient}`:c.customer}),
- c.reasons.length?$('h3',{textContent:'Vì sao dừng'}):null,li(c.reasons),d&&$('p',{className:'mut',textContent:`Rủi ro ${d.risk} (ngưỡng ${d.threshold}), giống người ${d.human}, giống chủ tài khoản ${d.owner}`}),
+ c.reasons.length?$('h3',{textContent:'Vì sao dừng'}):null,li(c.reasons),d&&$('p',{className:'mut',textContent:d.risk==null?'Đăng nhập bằng khuôn mặt nên không có điểm nhịp. Chỉ xét bối cảnh giao dịch.':`Điểm từ lần nhập PIN khi đăng nhập: rủi ro ${d.risk} (ngưỡng ${d.threshold}), giống người ${d.human}, giống chủ tài khoản ${d.owner}`}),
  c.dialogue.length?$('h3',{textContent:'Khách đã trả lời'}):null,li(c.dialogue.map(x=>`${x.q} ${x.a}`)),$('h3',{textContent:`Quy trình ${c.procedure.id}: ${c.procedure.title}`}),$('p',{textContent:c.procedure.text}),
- $('h3',{textContent:'Diễn biến'}),li(c.timeline.map(x=>`${new Date(x.at).toLocaleTimeString('vi-VN')} ${({scored:'Chấm điểm',transfer_status:'Đổi trạng thái',case_opened:'Mở hồ sơ',case_viewed:'Nhân viên xem',answer:'Khách trả lời',face:'Kiểm tra khuôn mặt',face_unavailable:'eKYC không phản hồi',verdict:'Kết luận',wrong_pin:'Sai PIN',created:'Tạo tài khoản',recover:'Yêu cầu mở khóa',signin:'Đăng nhập bằng PIN'})[x.event]||x.event}`)),
- c.status=='open'?$('div',{},field('Ghi chú',note),$('div',{className:'row'},btn('Lừa đảo, hủy lệnh',close('fraud',false)),btn('Đúng của khách, cho chuyển',close('genuine',true)),btn('Chưa rõ, giữ lại',close('unclear',false)))):$('p',{textContent:`Kết luận: ${({fraud:'Lừa đảo',genuine:'Đúng của khách',unclear:'Chưa rõ'})[c.verdict]}. ${c.note||''}`}))}
+ $('h3',{textContent:'Diễn biến'}),li(c.timeline.map(x=>`${new Date(x.at).toLocaleTimeString('vi-VN')} ${({scored:'Chấm điểm',transfer_status:'Đổi trạng thái',case_opened:'Mở hồ sơ',case_viewed:'Nhân viên xem',answer:'Khách trả lời',face:'Kiểm tra khuôn mặt',face_unavailable:'eKYC không phản hồi',verdict:'Kết luận',wrong_pin:'Sai PIN',created:'Tạo tài khoản',recover:'Yêu cầu mở khóa',signin:'Đăng nhập',copied:'Chép câu'})[x.event]||x.event}`)),
+ c.status=='open'?$('div',{},field('Ghi chú',note),$('div',{className:'row'},btn(c.transfer?'Lừa đảo, hủy lệnh':'Không phải khách',close('fraud',false)),btn(c.transfer?'Đúng của khách, cho chuyển':'Đúng là khách, mở lại',close('genuine',!!c.transfer)),btn('Chưa rõ, giữ lại',close('unclear',false)))):$('p',{textContent:`Kết luận: ${({fraud:'Lừa đảo',genuine:'Đúng của khách',unclear:'Chưa rõ'})[c.verdict]}. ${c.note||''}`}))}
 api('/status').then(s=>{mock=s.modes.ekyc=='mock';const n={ekyc:'eKYC',smartbot:'SmartBot',smartvoice:'SmartVoice'};document.getElementById('modes').replaceChildren(...Object.entries(s.modes).map(([k,v])=>$('span',{className:'tag '+v,textContent:`${n[k]}: ${v=='live'?'đang bật':'mô phỏng'}`})))}).catch(()=>{});
 start();login();
 </script></body></html>

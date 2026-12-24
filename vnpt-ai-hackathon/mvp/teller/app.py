@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import secrets
+import time
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -16,7 +17,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.schemas import PinTap
-from app.scoring import owner
+from app.scoring import challenge, owner, typing_rhythm
 
 from . import assistant, budget, dialogue, router, vnpt
 from .store import Store, now
@@ -25,8 +26,10 @@ log = logging.getLogger("teller")
 STAFF_KEY = os.environ.get("TELLER_STAFF_KEY") or secrets.token_urlsafe(9)
 if not os.environ.get("TELLER_STAFF_KEY"):
     print(f"[teller] TELLER_STAFF_KEY not set, staff key for this run: {STAFF_KEY}", flush=True)
-ENROLL_N, PIN_FAILS, FACE_TRIES, MAX_PHOTO = 3, 5, 2, 3_000_000
+ENROLL_N, PIN_FAILS, FACE_TRIES, OTP_TRIES, MAX_PHOTO = 3, 5, 2, 3, 3_000_000
 FACE_SCANS = 3  # the wallet app falls back to the PIN after this many failed scans at sign-in
+COPY_TRIES = 2  # sentences shown at the door. Only an unreadable copy earns the second one: a wrong rhythm goes to staff at once
+SESSION_S = 1800  # the door's score is not carried for longer than this
 app = FastAPI(title="Innate AI teller (MVP)")
 store = Store()
 
@@ -56,13 +59,29 @@ class Taps(BaseModel):
         return "".join(t.key for t in sorted(self.taps, key=lambda t: t.t_down))
 
 
-class TransferIn(Taps):
+class KeyEvent(BaseModel):
+    t: float = Field(ge=0, allow_inf_nan=False)
+    kind: Literal["key", "delete"]
+
+
+class CopyIn(BaseModel):
+    """A copied sentence. The text is compared and dropped; only the rhythm features stay."""
+    text: str = Field(max_length=200)
+    events: list[KeyEvent] = Field(max_length=400)
+
+
+class TransferIn(BaseModel):
+    session: str = Field(max_length=64)
     amount: int = Field(gt=0, le=2_000_000_000)
     recipient: str = Field(min_length=2, max_length=60)
     remote_control: bool = False
     call_active: bool = False
     recipient_flagged: bool = False
-    first_touch_ms: float = Field(default=0, ge=0, allow_inf_nan=False)
+    pause_ms: float = Field(default=0, ge=0, allow_inf_nan=False)  # time on the last screen before confirming
+
+
+class OtpIn(BaseModel):
+    code: str = Field(pattern=r"^\d{6}$")
 
 
 class SigninIn(Taps):
@@ -114,6 +133,8 @@ def _view(tid: str) -> dict:
         out |= {"opening": dialogue.SCRIPT["opening"] if not d["answers"] else None, "question": dialogue.public(d["at"]), "retry": bool(d["unclear"])}
     elif t["status"] == "face":
         out["tries_left"] = FACE_TRIES - t["face_tries"]
+    elif t["status"] == "otp":
+        out |= {"tries_left": OTP_TRIES - t["otp_tries"], "demo_otp": t["otp"]}  # demo only: a real wallet sends it by SMS or Smart OTP
     return out
 
 
@@ -127,7 +148,7 @@ def _photo(f: UploadFile) -> bytes:
 # --- customer ---------------------------------------------------------------------------------------------------------
 @app.get("/api/status")
 def status():
-    return {"modes": vnpt.modes(), "budgets": budget.DEFAULT_BUDGET, "calibration": budget.TABLE["source"], "high_value": router.HIGH_VALUE}
+    return {"modes": vnpt.modes(), "budgets": {"door": budget.DOOR_BUDGET, "vault_large_new": budget.VAULT_BUDGET}, "calibration": budget.TABLE["source"], "high_value": router.HIGH_VALUE}
 
 
 @app.post("/api/customers")
@@ -138,6 +159,10 @@ def create_customer(name: str = Form(min_length=2, max_length=60), consent: bool
     store.run("insert into customers(id,name,photo,created) values(?,?,?,?)", cid, name, _photo(photo) if photo else None, now())
     store.audit("customer", "created", cid, photo=bool(photo))
     return {"id": cid, "needed": ENROLL_N}
+
+
+def _sentence(old: str | None = None) -> str:
+    return secrets.choice([x for x in challenge.PHRASES if x != old])
 
 
 @app.post("/api/customers/{cid}/enroll")
@@ -156,8 +181,42 @@ def enroll(cid: str, body: Taps):
         return {"enrolled": len(feats), "needed": ENROLL_N, "ready": tpl is not None}
 
 
+@app.get("/api/customers/{cid}/sentence")
+def sentence(cid: str):
+    """The next sentence to copy while setting up. Three of them build the typing profile used at the door."""
+    with store.lock:
+        c = _customer(cid)
+        n = len(json.loads(c["sentences"]))
+        if n >= typing_rhythm.ENROLL_N:
+            raise HTTPException(409, "already enrolled")
+        phrase = _sentence(c["phrase"])
+        store.run("update customers set phrase=? where id=?", phrase, cid)
+        return {"phrase": phrase, "enrolled": n, "needed": typing_rhythm.ENROLL_N}
+
+
+def _copied(body: CopyIn, phrase: str) -> list[float] | None:
+    """Rhythm features, or None when the copy cannot be read: another text, or too few keys (paste, suggestions)."""
+    return typing_rhythm.features([e.model_dump() for e in body.events]) if typing_rhythm.text_matches(body.text, phrase) else None
+
+
+@app.post("/api/customers/{cid}/sentence")
+def enroll_sentence(cid: str, body: CopyIn):
+    with store.lock:
+        c = _customer(cid)
+        done = json.loads(c["sentences"])
+        if not c["phrase"] or len(done) >= typing_rhythm.ENROLL_N:
+            raise HTTPException(409, "no open sentence")
+        f = _copied(body, c["phrase"])
+        if f is None:
+            raise HTTPException(422, "unreadable copy")
+        done.append(f)
+        store.run("update customers set sentences=? where id=?", json.dumps(done), cid)
+        return {"enrolled": len(done), "needed": typing_rhythm.ENROLL_N, "ready": len(done) >= typing_rhythm.ENROLL_N}
+
+
+# --- the door ---------------------------------------------------------------------------------------------------------
 def _right_pin(cid: str, body: Taps) -> dict:
-    """The customer, if the PIN is right. Sign-in and transfer share one count of wrong PINs."""
+    """The customer, if the PIN is right."""
     c = _customer(cid)
     if not c["template"]:
         raise HTTPException(409, "rhythm not set up")
@@ -172,55 +231,129 @@ def _right_pin(cid: str, body: Taps) -> dict:
     return c
 
 
-def _remember(cid: str, c: dict, s: dict) -> None:
-    """Every entry joins the replay history (last 50), also the stopped ones: a bot may replay those too."""
-    store.run("update customers set features=? where id=?", json.dumps((json.loads(c["features"]) + [s["features"]])[-50:]), cid)
+def _suspect(cid: str, level: int) -> None:
+    """1 = once suspected: the vault asks for a live face. 2 = only staff let the PIN in. Never lowered here."""
+    store.run("update customers set suspect=max(suspect, ?) where id=?", level, cid)
+
+
+def _open_session(cid: str, how: str, access: str, d: dict | None, phrase: str | None = None) -> dict:
+    sid = secrets.token_urlsafe(24)
+    store.run("insert into sessions(id,customer_id,how,access,decision,phrase,created,started) values(?,?,?,?,?,?,?,?)", sid, cid, how, access,
+              json.dumps(d) if d else None, phrase, now(), time.time())
+    return {"session": sid, "access": access, **({"phrase": phrase} if phrase else {})}
+
+
+@app.post("/api/customers/{cid}/signin/face")
+def signin_face(cid: str):
+    """The wallet app says its own face scan matched. In, with no rhythm score; an earlier suspicion stays until a live face or staff clears it."""
+    with store.lock:
+        c = _customer(cid)
+        if not c["template"]:
+            raise HTTPException(409, "rhythm not set up")
+        if c["locked"]:
+            raise HTTPException(423, "locked")
+        store.audit("system", "signin", cid, how="face", access="open")
+        return _open_session(cid, "face", "open", None)
 
 
 @app.post("/api/customers/{cid}/signin")
 def signin(cid: str, body: SigninIn):
-    """The app scanned the face, failed three times and fell back to the PIN: score that entry.
-    A look-only session stays look-only until a live face or staff clears it, so typing the PIN again does not help."""
+    """Three face scans failed and the app fell back to the PIN: score that entry once and keep the score with the session."""
     with store.lock:
         c = _right_pin(cid, body)
-        s = router.score(body.raw(), json.loads(c["template"]), json.loads(c["features"]), False)
-        access, d = router.route_signin(s, body.remote_control)
-        _remember(cid, c, s)
-        store.audit("system", "signin", cid, access=access, face_failed=body.face_failed, **d.dict())
-        if access != "full":
-            store.run("update customers set view_only=1 where id=?", cid)
-        if access == "stopped":
-            store.open_case(None, cid, "machine")
-        return {"access": "view_only" if access == "full" and c["view_only"] else access}
+        s = router.score(body.raw(), json.loads(c["template"]), json.loads(c["features"]))
+        d = router.door(s, body.remote_control)
+        # Every entry joins the replay history (last 50), also the stopped ones: a bot may replay those too
+        store.run("update customers set features=? where id=?", json.dumps((json.loads(c["features"]) + [s["features"]])[-50:]), cid)
+        access = {"machine": "stopped", "other_person": "copy"}.get(d.cause, "open")
+        if access != "stopped" and (c["suspect"] > 1 or access == "copy" and len(json.loads(c["sentences"])) < typing_rhythm.ENROLL_N):
+            access = "staff"  # an earlier failure at the door, or no typing profile to compare with
+        store.audit("system", "signin", cid, how="pin", access=access, face_failed=body.face_failed, **d.dict())
+        if access != "open":
+            _suspect(cid, 1 if access == "copy" else 2)
+        if access in ("stopped", "staff"):
+            store.open_case(None, cid, "machine" if access == "stopped" else "other_person")
+        return _open_session(cid, "pin", access, d.dict(), _sentence() if access == "copy" else None)
 
 
-@app.post("/api/customers/{cid}/transfers")
-def transfer(cid: str, body: TransferIn):
+@app.post("/api/sessions/{sid}/copy")
+def copy(sid: str, body: CopyIn):
+    """The copied sentence: right text and right rhythm open the wallet, still marked "once suspected"."""
     with store.lock:
-        c = _right_pin(cid, body)
-        recipient = " ".join(body.recipient.split())
+        x = _session(sid, "copy")
+        c = _customer(x["customer_id"])
+        f, dist = _copied(body, x["phrase"]), None
+        if f is not None:
+            dist = typing_rhythm.distance(f, *typing_rhythm.profile(json.loads(c["sentences"])))
+        elif x["copy_tries"] + 1 < COPY_TRIES:
+            phrase = _sentence(x["phrase"])
+            store.run("update sessions set phrase=?, copy_tries=copy_tries+1 where id=?", phrase, sid)
+            store.audit("system", "copied", c["id"], result="unreadable")
+            return {"access": "copy", "phrase": phrase, "retry": True}
+        ok = dist is not None and dist <= typing_rhythm.MAX_DIST
+        store.run("update sessions set access=? where id=?", "open" if ok else "staff", sid)
+        store.audit("system", "copied", c["id"], result="match" if ok else "unreadable" if dist is None else "different", distance=dist and round(dist, 3))
+        if not ok:
+            _suspect(c["id"], 2)
+            store.open_case(None, c["id"], "other_person")
+        return {"access": "open" if ok else "staff"}
+
+
+def _session(sid: str, access: str) -> dict:
+    x = store.one("select * from sessions where id=?", sid)
+    if not x or time.time() - x["started"] > SESSION_S:
+        raise HTTPException(401, "sign in again")
+    if x["access"] != access:
+        raise HTTPException(403, "not allowed in this session")
+    return x
+
+
+# --- the vault --------------------------------------------------------------------------------------------------------
+@app.post("/api/transfers")
+def transfer(body: TransferIn):
+    """No PIN here: the door's score, carried by the session, meets the context sent by the app."""
+    with store.lock:
+        x = _session(body.session, "open")
+        c = _customer(x["customer_id"])
+        cid, recipient = c["id"], " ".join(body.recipient.split())
         new = store.one("select 1 from transfers where customer_id=? and recipient=? and status='done'", cid, recipient) is None
-        s = router.score(body.raw(), json.loads(c["template"]), json.loads(c["features"]), new)
-        d = router.route(s, body.amount, new, router.Signals(body.remote_control, body.call_active, body.recipient_flagged, body.first_touch_ms))
-        if c["view_only"]:
-            d = router.after_view_only(d)
-        _remember(cid, c, s)
+        at_door = json.loads(x["decision"]) if x["decision"] and not x["cleared"] else None
+        d = router.vault(at_door, c["suspect"] > 0, body.amount, new, router.Signals(body.remote_control, body.call_active, body.recipient_flagged, body.pause_ms))
         tid = uuid.uuid4().hex
-        store.run("insert into transfers(id,customer_id,amount,recipient,status,decision,dialogue,created) values(?,?,?,?,?,?,?,?)", tid, cid, body.amount,
-                  recipient, "new", json.dumps(d.dict()), json.dumps(dialogue.start()) if d.cause == "coached" else None, now())
-        store.audit("system", "scored", tid, **d.dict())
+        store.run("insert into transfers(id,customer_id,amount,recipient,status,decision,dialogue,created,otp) values(?,?,?,?,?,?,?,?,?)", tid, cid, body.amount,
+                  recipient, "new", json.dumps(d.dict()), json.dumps(dialogue.start()) if d.cause == "coached" else None, now(), f"{secrets.randbelow(10**6):06}")
+        store.audit("system", "scored", tid, signin=x["how"], **d.dict())
         t = _transfer(tid)
-        if d.check == "none":
-            return _set(t, "done")
+        if d.check == "otp":
+            return _set(t, "otp")
         store.open_case(tid, cid, d.cause)
         if d.check == "face" and not c["photo"]:
             return _set(t, "staff", why="no_enrolment_photo")
         return _set(t, {"face": "face", "dialogue": "dialogue", "other_channel": "held"}[d.check])
 
 
+@app.post("/api/transfers/{tid}/otp")
+def otp(tid: str, body: OtpIn):
+    """The wallet's own one-time code, played by the demo. Innate does not replace it."""
+    with store.lock:
+        t = _transfer(tid)
+        if t["status"] != "otp":
+            raise HTTPException(409, "not waiting for a code")
+        if hmac.compare_digest(body.code, t["otp"]):
+            return _set(t, "done")
+        store.run("update transfers set otp_tries=otp_tries+1 where id=?", tid)
+        return _view(tid) if t["otp_tries"] + 1 < OTP_TRIES else _set(t, "cancelled", by="wrong_otp")
+
+
 @app.get("/api/transfers/{tid}")
 def get_transfer(tid: str):
     return _view(tid)
+
+
+def _clear(cid: str) -> None:
+    """A live face or staff confirmed the owner: the suspicion goes, and the open session stops carrying the door's score."""
+    store.run("update customers set suspect=0 where id=?", cid)
+    store.run("update sessions set cleared=1 where customer_id=?", cid)
 
 
 @app.post("/api/transfers/{tid}/face")
@@ -234,12 +367,10 @@ def face(tid: str, photo: UploadFile = File(), simulate: str = Form(default="mat
             r = vnpt.face_check(c["id"], c["photo"], _photo(photo), simulate)
         except vnpt.Unavailable as e:
             store.audit("vnpt", "face_unavailable", tid, error=str(e))
-            # an outage is never a pass: high value waits for staff, ordinary goes back to the bank's own check
-            # (at a look-only session the bank's own check, the phone's face or the PIN, is what already failed)
-            return _set(t, "staff" if d["high_value"] or c["view_only"] else "bank_auth", why="ekyc_unavailable")
+            return _set(t, "staff", why="ekyc_unavailable")  # an outage is never a pass
         store.audit("vnpt", "face", tid, **r)
         if r["result"] == "match":
-            store.run("update customers set view_only=0 where id=?", c["id"])
+            _clear(c["id"])
             if d["coached"]:  # the right face does not rule out coaching
                 store.run("update transfers set dialogue=? where id=?", json.dumps(dialogue.start()), tid)
                 return _set(t, "dialogue")
@@ -259,7 +390,7 @@ def answer(tid: str, body: AnswerIn):
         store.audit("customer", "answer", tid, **st["answers"][-1])  # the option, never the free text
         if not st["outcome"]:
             return _view(tid)
-        v = _set(t, {"clear": "done", "wait": "waiting", "staff": "staff"}[st["outcome"]], flags=st["flags"])
+        v = _set(t, {"clear": "otp", "wait": "waiting", "staff": "staff"}[st["outcome"]], flags=st["flags"])
         return {**v, "message": dialogue.SCRIPT["outcomes"][st["outcome"]]}
 
 
@@ -288,10 +419,11 @@ def recover(cid: str, photo: UploadFile = File(), reset_pin: bool = Form(default
         if result != "match":
             store.open_case(None, cid, "recovery")
             return {"ok": False, "next": "staff"}
-        store.run("update customers set failed=0, locked=0, view_only=0 where id=?", cid)
+        store.run("update customers set failed=0, locked=0 where id=?", cid)
+        _clear(cid)
         if reset_pin:
             store.run("update customers set pin_hash=null, template=null, features='[]' where id=?", cid)
-        return {"ok": True, "next": "enroll" if reset_pin else "transfer"}
+        return {"ok": True, "next": "enroll" if reset_pin else "signin"}
 
 
 @app.post("/api/speak")
@@ -325,6 +457,9 @@ def case(case_id: str, who: str = Depends(staff)):
         raise HTTPException(404, "case not found")
     t = _transfer(c["transfer_id"]) if c["transfer_id"] else None
     code, talk = PROCEDURE[c["kind"]], []
+    door = None if t else store.one("select decision from sessions where customer_id=? and access in ('stopped','staff') and created<=? order by created desc limit 1",
+                                    c["customer_id"], c["closed"] or now())
+    d = t["decision"] if t else json.loads(door["decision"]) if door and c["kind"] != "recovery" else None
     if t and t["decision"]["reasons"] == ["recipient_flagged"]: code = "QT-15"
     for a in (t["dialogue"] or {}).get("answers", []) if t else []:
         q = dialogue.Q[a["q"]]
@@ -332,7 +467,7 @@ def case(case_id: str, who: str = Depends(staff)):
         code = BY_ANSWER.get(f"{a['q']}.{a['option']}", code)
     store.audit(who, "case_viewed", case_id)
     return {**c, "customer": _customer(c["customer_id"])["name"], "transfer": t and {k: t[k] for k in ("id", "amount", "recipient", "status", "created")},
-            "decision": t and t["decision"], "reasons": [router.REASON_VI[r] for r in t["decision"]["reasons"]] if t else [], "dialogue": talk,
+            "decision": d, "reasons": [router.REASON_VI[r] for r in d["reasons"]] if d else [], "dialogue": talk,
             "procedure": next(d for d in assistant.DOCS if d["id"] == code),
             "timeline": store.all("select at, actor, event from audit where ref in (?,?) order by n", c["transfer_id"] or c["customer_id"], case_id)}
 
@@ -352,9 +487,9 @@ def verdict(case_id: str, body: VerdictIn, who: str = Depends(staff)):
         store.run("update cases set status='closed', verdict=?, note=?, closed=? where id=?", body.verdict, body.note, now(), case_id)
         store.audit(who, "verdict", case_id, verdict=body.verdict, release=body.release)
         if body.verdict == "genuine":  # staff have spoken to the owner
-            store.run("update customers set view_only=0 where id=?", c["customer_id"])
+            _clear(c["customer_id"])
         if t and t["status"] not in ("done", "cancelled"):
-            if body.release: _set(t, "done", by="staff")
+            if body.release: _set(t, "done", by="staff")  # after the call to the registered number
             elif body.verdict == "fraud": _set(t, "cancelled", by="staff")
         return {"ok": True}
 

@@ -43,94 +43,157 @@ def cl(): return TestClient(A.app)
 def rng(): return random.Random(5)
 
 
-def customer(cl, rng, photo=True):
-    cid = cl.post("/api/customers", data={"name": "Nguyễn A", "consent": "true"}, files={"photo": ("a.jpg", JPG)} if photo else None).json()["id"]
+F = {"photo": ("a.jpg", JPG)}
+
+
+def copying(rng, text, gap=180, spread=.35):
+    """A sentence typed with one person's rhythm: log-normal intervals around `gap` ms."""
+    t, ev = 0.0, []
+    for _ in text:
+        ev.append({"t": t, "kind": "key"}); t += gap * rng.lognormvariate(0, spread)
+    return {"text": text, "events": ev}
+
+
+def customer(cl, rng, photo=True, sentences=True):
+    cid = cl.post("/api/customers", data={"name": "Nguyễn A", "consent": "true"}, files=F if photo else None).json()["id"]
     for i in range(3): r = cl.post(f"/api/customers/{cid}/enroll", json={"taps": taps(rng)}).json()
+    assert r["ready"]
+    for i in range(3 * sentences):
+        r = cl.post(f"/api/customers/{cid}/sentence", json=copying(rng, cl.get(f"/api/customers/{cid}/sentence").json()["phrase"])).json()
     assert r["ready"]
     return cid
 
 
-def send(cl, cid, t, amount=200_000, to="Chị Lan", **k):
-    r = cl.post(f"/api/customers/{cid}/transfers", json={"taps": t, "amount": amount, "recipient": to, **k})
+def signin(cl, cid, t, **k): return cl.post(f"/api/customers/{cid}/signin", json={"taps": t, **k})
+def by_face(cl, cid): return cl.post(f"/api/customers/{cid}/signin/face").json()["session"]
+
+
+def send(cl, sid, amount=200_000, to="Chị Lan", **k):
+    r = cl.post("/api/transfers", json={"session": sid, "amount": amount, "recipient": to, **k})
     assert r.status_code == 200, r.text
     return r.json()
 
 
-def force(monkeypatch, **s):
+def pay(cl, v): return cl.post(f"/api/transfers/{v['id']}/otp", json={"code": v["demo_otp"]}).json()["status"]
+
+
+def door(monkeypatch, **s):
+    """Fix what the core says about the next PIN entries."""
     base = {"features": {}, "risk": .1, "human": .9, "owner": .9, "replay": False}
     monkeypatch.setattr(A.router, "score", lambda *a: {**base, **s})
 
 
-def test_real_core_scores_bot_as_machine_and_customer_sees_no_suspicion(cl, rng):
-    cid = customer(cl, rng); v = send(cl, cid, bot())
-    assert v["status"] == "held" and not {"risk", "cause", "decision", "reasons"} & set(v)
-    assert cl.get("/api/cases", headers=S).json()[0]["kind"] == "machine"
+STRANGE = dict(risk=.9, owner=.1)
+BIG = dict(amount=9_000_000, to="Người mới")
+
+
+def test_real_core_stops_a_bot_at_the_door_and_staff_can_clear(cl, rng):
+    cid = customer(cl, rng); r = signin(cl, cid, bot()).json(); assert r["access"] == "stopped" and set(r) == {"session", "access"}
+    assert cl.post("/api/transfers", json={"session": r["session"], "amount": 1, "recipient": "Lan"}).status_code == 403
+    case = next(c for c in cl.get("/api/cases", headers=S).json() if c["customer_id"] == cid); assert case["kind"] == "machine"
+    assert cl.get(f"/api/cases/{case['id']}", headers=S).json()["reasons"]
+    assert A._customer(cid)["suspect"] == 2
+    cl.post(f"/api/cases/{case['id']}/verdict", headers=S, json={"verdict": "genuine"}); assert A._customer(cid)["suspect"] == 0
 
 
 def test_real_core_separates_owner_from_stranger(cl, rng):
     tpl = router.owner.build_template([router.features.extract({"pin_taps": taps(rng)}) for _ in range(3)])
-    own = [router.score({"pin_taps": taps(rng)}, tpl, [], False)["owner"] for _ in range(20)]
-    other = [router.score({"pin_taps": taps(rng, STRANGER)}, tpl, [], False)["owner"] for _ in range(20)]
+    own = [router.score({"pin_taps": taps(rng)}, tpl, [])["owner"] for _ in range(20)]
+    other = [router.score({"pin_taps": taps(rng, STRANGER)}, tpl, [])["owner"] for _ in range(20)]
     assert sum(own) / 20 > sum(other) / 20 + .2
 
 
 def test_replayed_entry_is_a_machine(cl, rng):
-    cid = customer(cl, rng); t = taps(rng); send(cl, cid, t); assert send(cl, cid, t)["status"] == "held"
+    cid = customer(cl, rng); t = taps(rng); signin(cl, cid, t); assert signin(cl, cid, t).json()["access"] == "stopped"
+
+
+def test_owner_by_pin_needs_only_the_otp(cl, rng, monkeypatch):
+    door(monkeypatch); cid = customer(cl, rng); r = signin(cl, cid, taps(rng)).json(); assert r["access"] == "open"
+    v = send(cl, r["session"]); assert v["status"] == "otp" and not {"risk", "cause", "decision", "reasons"} & set(v)  # the phone sees no suspicion
+    wrong = f"{(int(v['demo_otp']) + 1) % 10**6:06}"
+    assert cl.post(f"/api/transfers/{v['id']}/otp", json={"code": wrong}).json()["tries_left"] == 2 and pay(cl, v) == "done"
+    assert pay(cl, send(cl, r["session"], **BIG)) == "done"
+    v = send(cl, r["session"])
+    for _ in range(3): last = cl.post(f"/api/transfers/{v['id']}/otp", json={"code": f"{(int(v['demo_otp']) + 1) % 10**6:06}"}).json()
+    assert last["status"] == "cancelled"
+
+
+def test_door_input(cl, rng):
+    cid = customer(cl, rng)
+    assert signin(cl, cid, taps(rng), face_failed=2).status_code == 422  # the PIN is asked only after three failed scans
+    assert [signin(cl, cid, taps(rng, pin="111111")).status_code for _ in range(5)] == [403] * 4 + [423]
+    assert cl.post(f"/api/customers/{cid}/signin/face").status_code == 423
+    assert cl.post("/api/transfers", json={"session": "x", "amount": 1, "recipient": "Lan"}).status_code == 401
+
+
+def test_suspected_owner_copies_the_sentence_and_stays_marked(cl, rng, monkeypatch):
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); r = signin(cl, cid, taps(rng)).json(); assert r["access"] == "copy"
+    assert cl.post("/api/transfers", json={"session": r["session"], "amount": 1, "recipient": "Lan"}).status_code == 403
+    assert cl.post(f"/api/sessions/{r['session']}/copy", json=copying(rng, r["phrase"])).json() == {"access": "open"}
+    v = send(cl, r["session"]); assert v["status"] == "face"  # new recipient
+    assert cl.post(f"/api/transfers/{v['id']}/face", files=F).json()["status"] == "done"
+    assert send(cl, r["session"], **BIG)["status"] == "otp"  # the live face cleared the owner for the rest of the session
+
+
+def test_a_good_pin_or_a_phone_face_scan_does_not_lift_the_mark(cl, rng, monkeypatch):
+    door(monkeypatch); cid = customer(cl, rng); assert pay(cl, send(cl, by_face(cl, cid))) == "done"  # Chị Lan is known now
+    door(monkeypatch, **STRANGE); signin(cl, cid, taps(rng)); door(monkeypatch)
+    for sid in (signin(cl, cid, taps(rng)).json()["session"], by_face(cl, cid)):
+        assert send(cl, sid)["status"] == "otp"  # small, known recipient
+        assert send(cl, sid, to="Người mới")["status"] == "face" and send(cl, sid, 9_000_000)["status"] == "face"
+
+
+def test_wrong_rhythm_goes_to_staff_and_cannot_be_retried(cl, rng, monkeypatch):
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); r = signin(cl, cid, taps(rng)).json()
+    assert cl.post(f"/api/sessions/{r['session']}/copy", json=copying(rng, r["phrase"], gap=700, spread=1.2)).json() == {"access": "staff"}
+    assert cl.post(f"/api/sessions/{r['session']}/copy", json=copying(rng, r["phrase"])).status_code == 403
+    door(monkeypatch); assert signin(cl, cid, taps(rng)).json()["access"] == "staff"
+    case = next(c for c in cl.get("/api/cases", headers=S).json() if c["customer_id"] == cid)
+    d = cl.get(f"/api/cases/{case['id']}", headers=S).json(); assert d["procedure"]["id"] == "QT-05"
+    cl.post(f"/api/cases/{case['id']}/verdict", headers=S, json={"verdict": "genuine"}); assert signin(cl, cid, taps(rng)).json()["access"] == "open"
+
+
+def test_unreadable_copy_gets_one_more_sentence(cl, rng, monkeypatch):
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); r = signin(cl, cid, taps(rng)).json(); u = f"/api/sessions/{r['session']}/copy"
+    x = cl.post(u, json={"text": r["phrase"], "events": [{"t": 0, "kind": "key"}]}).json(); assert x["retry"] and x["phrase"] != r["phrase"]  # pasted
+    assert cl.post(u, json=copying(rng, "một câu hoàn toàn khác hẳn câu kia")).json() == {"access": "staff"}
+    cid = customer(cl, rng, sentences=False); assert signin(cl, cid, taps(rng)).json()["access"] == "staff"  # nothing to compare with
+
+
+def test_no_typed_text_is_stored(cl, rng, monkeypatch):
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); r = signin(cl, cid, taps(rng)).json()
+    typed = r["phrase"] + " ơi"; cl.post(f"/api/sessions/{r['session']}/copy", json=copying(rng, typed))
+    assert not any(typed in str(row.values()) for t in ("customers", "sessions", "audit") for row in A.store.all(f"select * from {t}"))
 
 
 def test_face_paths(cl, rng, monkeypatch):
-    force(monkeypatch, risk=.9, owner=.1); cid = customer(cl, rng); f = {"photo": ("a.jpg", JPG)}
-    tid = send(cl, cid, taps(rng))["id"]
-    assert cl.post(f"/api/transfers/{tid}/face", files=f, data={"simulate": "mismatch"}).json()["tries_left"] == 1
-    assert cl.post(f"/api/transfers/{tid}/face", files=f, data={"simulate": "spoof"}).json()["status"] == "staff"
-    assert cl.post(f"/api/transfers/{tid}/face", files=f).status_code == 409  # no third try
-    tid = send(cl, cid, taps(rng))["id"]; assert cl.post(f"/api/transfers/{tid}/face", files=f).json()["status"] == "done"
-    for amount, want in ((200_000, "bank_auth"), (9_000_000, "staff")):  # an outage never passes
-        tid = send(cl, cid, taps(rng), amount, to=f"X{amount}")["id"]
-        assert cl.post(f"/api/transfers/{tid}/face", files=f, data={"simulate": "unavailable"}).json()["status"] == want
-    assert send(cl, customer(cl, rng, photo=False), taps(rng))["status"] == "staff"
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); signin(cl, cid, taps(rng)); sid = by_face(cl, cid); new = lambda n: send(cl, sid, to=f"X{n}")["id"]  # noqa: E731
+    tid = new(1)
+    assert cl.post(f"/api/transfers/{tid}/face", files=F, data={"simulate": "mismatch"}).json()["tries_left"] == 1
+    assert cl.post(f"/api/transfers/{tid}/face", files=F, data={"simulate": "spoof"}).json()["status"] == "staff"
+    assert cl.post(f"/api/transfers/{tid}/face", files=F).status_code == 409  # no third try
+    assert cl.post(f"/api/transfers/{new(2)}/face", files=F, data={"simulate": "unavailable"}).json()["status"] == "staff"  # an outage never passes
+    cid = customer(cl, rng, photo=False); signin(cl, cid, taps(rng)); assert send(cl, by_face(cl, cid))["status"] == "staff"
 
 
-def signin(cl, cid, t, **k): return cl.post(f"/api/customers/{cid}/signin", json={"taps": t, **k})
+def test_session_expires(cl, rng, monkeypatch):
+    sid = by_face(cl, customer(cl, rng)); monkeypatch.setattr(A, "SESSION_S", -1)
+    assert cl.post("/api/transfers", json={"session": sid, "amount": 1, "recipient": "Lan"}).status_code == 401
 
 
-def test_signin_after_failed_face_scans(cl, rng, monkeypatch):
-    cid = customer(cl, rng); f = {"photo": ("a.jpg", JPG)}
-    assert signin(cl, cid, taps(rng), face_failed=2).status_code == 422  # the PIN is asked only after three failed scans
-    assert signin(cl, cid, taps(rng, pin="111111")).status_code == 403
-    force(monkeypatch); assert signin(cl, cid, taps(rng)).json() == {"access": "full"}
-    assert send(cl, cid, taps(rng))["status"] == "done"
-    force(monkeypatch, risk=.9, owner=.1); assert signin(cl, cid, taps(rng)).json() == {"access": "view_only"}
-    force(monkeypatch)  # from here every entry looks like the owner: neither a new sign-in nor a good transfer entry lifts the limit
-    assert signin(cl, cid, taps(rng)).json() == {"access": "view_only"}
-    tid = send(cl, cid, taps(rng))["id"]; assert cl.get(f"/api/transfers/{tid}").json()["status"] == "face"
-    assert cl.post(f"/api/transfers/{tid}/face", files=f, data={"simulate": "unavailable"}).json()["status"] == "staff"  # small amount, still no way round
-    v = send(cl, cid, taps(rng), 9_000_000, to="Người mới", call_active=True); assert v["status"] == "face"
-    assert cl.post(f"/api/transfers/{v['id']}/face", files=f).json()["status"] == "dialogue"  # the face clears the limit, not the coaching signs
-    assert send(cl, cid, taps(rng))["status"] == "done"
-
-
-def test_signin_machine_is_stopped_and_staff_can_clear(cl, rng):
-    cid = customer(cl, rng); assert signin(cl, cid, bot()).json() == {"access": "stopped"}
-    case = next(c for c in cl.get("/api/cases", headers=S).json() if c["customer_id"] == cid); assert case["kind"] == "machine"
-    assert cl.get(f"/api/cases/{case['id']}", headers=S).status_code == 200
-    assert send(cl, cid, bot())["status"] == "held"
-    cl.post(f"/api/cases/{case['id']}/verdict", headers=S, json={"verdict": "genuine"}); assert not A._customer(cid)["view_only"]
-
-
-def test_signin_wrong_pin_counts_towards_the_lock(cl, rng):
-    cid = customer(cl, rng); r = [signin(cl, cid, taps(rng, pin="111111")).status_code for _ in range(5)]; assert r == [403] * 4 + [423]
+def test_remote_control_is_held_even_after_a_face_signin(cl, rng):
+    v = send(cl, by_face(cl, customer(cl, rng)), remote_control=True); assert v["status"] == "held"
 
 
 def test_right_face_with_coaching_signs_still_gets_the_dialogue(cl, rng, monkeypatch):
-    force(monkeypatch, risk=.9, owner=.1); cid = customer(cl, rng)
-    tid = send(cl, cid, taps(rng), 9_000_000, call_active=True)["id"]
-    assert cl.post(f"/api/transfers/{tid}/face", files={"photo": ("a.jpg", JPG)}).json()["status"] == "dialogue"
+    door(monkeypatch, **STRANGE); cid = customer(cl, rng); signin(cl, cid, taps(rng))
+    tid = send(cl, by_face(cl, cid), **BIG, call_active=True)["id"]
+    assert cl.post(f"/api/transfers/{tid}/face", files=F).json()["status"] == "dialogue"
 
 
 def test_coached_owner_waits_then_staff_closes(cl, rng, monkeypatch):
-    force(monkeypatch); cid = customer(cl, rng)
-    v = send(cl, cid, taps(rng), 9_000_000, call_active=True); assert v["status"] == "dialogue" and "AI" in v["opening"]
+    sid = by_face(cl, customer(cl, rng))
+    v = send(cl, sid, **BIG, call_active=True); assert v["status"] == "dialogue" and "AI" in v["opening"]
     r = cl.post(f"/api/transfers/{v['id']}/answer", json={"text": "bên công an bảo chuyển vào tài khoản an toàn"}).json()
     assert r["status"] == "waiting"
     cid_ = cl.get("/api/cases", headers=S).json()[0]["id"]; d = cl.get(f"/api/cases/{cid_}", headers=S).json()
@@ -140,6 +203,12 @@ def test_coached_owner_waits_then_staff_closes(cl, rng, monkeypatch):
     assert cl.get(f"/api/transfers/{v['id']}").json()["status"] == "cancelled"
     assert cl.post(f"/api/cases/{cid_}/verdict", headers=S, json={"verdict": "genuine"}).status_code == 409
     assert any(x["case"] == cid_ and x["verdict"] == "fraud" for x in cl.get("/api/labels", headers=S).json())
+
+
+def test_clear_answers_lead_to_the_otp(cl, rng):
+    v = send(cl, by_face(cl, customer(cl, rng)), **BIG, call_active=True)
+    for o in ("goods", "in_person", "yes"): v = cl.post(f"/api/transfers/{v['id']}/answer", json={"option": o}).json()
+    assert v["status"] == "otp" and pay(cl, v) == "done"
 
 
 def test_dialogue_rules():
@@ -170,8 +239,8 @@ def test_bot_answer_outside_the_list_is_ignored(monkeypatch):
 
 
 def test_lock_and_recovery_by_face(cl, rng):
-    cid = customer(cl, rng); f = {"photo": ("a.jpg", JPG)}
-    for i in range(5): r = cl.post(f"/api/customers/{cid}/transfers", json={"taps": taps(rng, pin="111111"), "amount": 1, "recipient": "Lan"})
+    cid = customer(cl, rng); f = F
+    for i in range(5): r = signin(cl, cid, taps(rng, pin="111111"))
     assert r.status_code == 423
     assert cl.post(f"/api/customers/{cid}/recover", files=f, data={"simulate": "mismatch"}).json() == {"ok": False, "next": "staff"}
     assert cl.post(f"/api/customers/{cid}/recover", files=f, data={"reset_pin": "true"}).json()["next"] == "enroll"
@@ -196,12 +265,14 @@ def test_budget_threshold_and_routing():
     assert sum(x > budget.threshold(r, .1) for x in r) <= 10 and budget.threshold([.1], .05) == float("inf")
     assert budget.lookup(True, .15) < budget.lookup(True, .05)
     s = {"risk": .9, "human": .9, "owner": .2, "replay": False}; low = {**s, "risk": 0, "owner": .9}
-    assert router.route(s, 1, True, router.Signals()).cause == "other_person"
-    assert router.route({**low, "human": .2}, 1, True, router.Signals()).cause == "machine"
-    assert router.route({**s, "human": .4}, 1, True, router.Signals()).cause == "other_person"  # weak machine suspicion: face check, no hold
-    assert router.route(low, 1, False, router.Signals(remote_control=True)).check == "other_channel"
-    assert router.route(low, 10**7, True, router.Signals()).cause == "normal"
-    assert router.route(low, 1, False, router.Signals(recipient_flagged=True)).cause == "coached"
+    assert [router.door(x).cause for x in (s, low, {**low, "human": .2}, {**s, "human": .4})] == ["other_person", "normal", "machine", "other_person"]
+    assert router.door(low, remote_control=True).cause == "machine"
+    v = lambda at=None, suspect=False, amount=1, new=False, **k: router.vault(at, suspect, amount, new, router.Signals(**k))  # noqa: E731
+    assert v().check == "otp" and v(amount=10**7, new=True).check == "otp" and v(recipient_flagged=True).cause == "coached"
+    assert v(suspect=True).check == "otp" and v(suspect=True, new=True).check == "face" and v(suspect=True, amount=10**7).check == "face"
+    assert v(suspect=True, new=True, remote_control=True).check == "other_channel"
+    t15, t25 = budget.lookup(False, .15), budget.lookup(True, .25) - .15; assert t25 < t15  # the vault's cut really is stricter than the door's
+    mid = {"risk": (t15 + t25) / 2, "human": .9, "owner": .4}; assert v(mid, new=True, amount=10**7).check == "face" and v(mid, new=True).check == "otp"
 
 
 def test_assistant_cites_or_refuses(monkeypatch):
