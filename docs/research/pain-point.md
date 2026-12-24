@@ -1,6 +1,6 @@
 # Pain point: what is verified, what is not (30/11/2026)
 
-> Re-check of the pain point told on the Problem slide (`tools/build_pptx.js`) and in [`plan/pitch-story.md`](../plan/pitch-story.md). Method: web search for each figure, then the MoMo and Báo Đầu Tư pages read in full. Most other figures below come from search summaries, not from opening each article; where that matters it is said. Companion: [`transfer-flow.md`](transfer-flow.md) §5.
+> Re-check of the pain point told on the Problem slide (`tools/momo/build_pptx.js`) and in [`pitch-story.md`](../product/pitch-story.md). Method: web search for each figure, then the MoMo and Báo Đầu Tư pages read in full. Most other figures below come from search summaries, not from opening each article; where that matters it is said. Companion: [`account-number-flow.md`](account-number-flow.md) §5.
 
 ## Short version
 
@@ -18,17 +18,17 @@ Caveats: the malware figures come from nTrust, the anti-fraud app of the Nationa
 
 ## 2. Two weak points
 
-**a) The headline loss is mostly outside Innate's reach.** The most common scam of 2025 is impersonating the police: the victim transfers personally, right person on the right phone (see `transfer-flow.md` §5.3). An officer of the Ministry of Public Security's A05 department says criminals are moving to luring victims into paying fake shell companies ([Báo Đầu Tư, 26/09/2024](https://baodautu.vn/giao-dich-lua-dao-da-giam-50-sau-mot-thang-ap-dung-xac-thuc-sinh-trac-hoc-d225891.html)). No official figure was found for the share of cases done by remote-control malware or by someone who knows the PIN. The part Innate can catch has no number behind it.
+**a) The headline loss is mostly outside Innate's reach.** The most common scam of 2025 is impersonating the police: the victim transfers personally, right person on the right phone (see `account-number-flow.md` §5.3). An officer of the Ministry of Public Security's A05 department says criminals are moving to luring victims into paying fake shell companies ([Báo Đầu Tư, 26/09/2024](https://baodautu.vn/giao-dich-lua-dao-da-giam-50-sau-mot-thang-ap-dung-xac-thuc-sinh-trac-hoc-d225891.html)). No official figure was found for the share of cases done by remote-control malware or by someone who knows the PIN. The part Innate can catch has no number behind it.
 
 **b) Decision 2345/QĐ-NHNN (in force 1/7/2024) already adds a biometric check on large transfers.**
 - MoMo's own page: online transfer or e-wallet top-up above 10 million VND per transaction, or above 20 million per day cumulative, needs biometric verification; also a first-time customer or a new device ([MoMo, 05/06/2024](https://www.momo.vn/tin-tuc/thong-cao-bao-chi/momo-trien-khai-thuc-hien-quyet-dinh-2345-qdnhnn-6028)). The page does not say what happens below the threshold; press articles word the threshold slightly differently; the original decision text was not read.
 - The State Bank's Director of the Payments Department says fraudulent transaction volume in August 2024 was down 50% against the average of the first seven months, and accounts linked to fraud down 72% (figures as reported by the newspaper, not checked against a primary source).
 - Consequence: the Problem slide says every check passes and lists device, PIN, OTP and session. That list has no face check above 10 million. A judge from the wallet knows the rule and can challenge the claim.
 
-## 3. The gap that is real (already argued in `transfer-flow.md` §5.3)
+## 3. The gap that is real (already argued in `account-number-flow.md` §5.3)
 
 - Below 10 million per transfer and 20 million per day, PIN and OTP are the only checks: exactly the two things malware and a shoulder surfer can get.
-- Above the threshold the face shows the owner is present at authentication time, while malware has already done the earlier steps (account number, bank). Police warnings describe fake apps that make the victim do the face check themselves. Banks also report deepfakes against biometrics (see `transfer-flow.md` §5.3).
+- Above the threshold the face shows the owner is present at authentication time, while malware has already done the earlier steps (account number, bank). Police warnings describe fake apps that make the victim do the face check themselves. Banks also report deepfakes against biometrics (see `account-number-flow.md` §5.3).
 - Innate scores the touches the face check does not see, and asks for more (`step_up`) only when the behaviour is abnormal. The regulator accepting friction at the right place (the 50% figure) supports that design.
 
 ## 4. What to say, what to avoid
@@ -45,4 +45,4 @@ Caveats: the malware figures come from nTrust, the anti-fraud app of the Nationa
 - Find or derive a Vietnam figure for the addressable share (takeover malware, PIN-knowing); until then say it is unknown.
 - Re-check the Malwarebytes 2026 source; consider replacing Fratantonio 2017 with a Vietnam-specific source on the slide.
 - Read the original Decision 2345 text for the exact threshold wording ("from" or "over", and what applies below it).
-- The submission files (`tools/build_pptx.js`, `momo-tech-contest/drafts/proposal.md`) still say "ops dashboard" and "90 seconds"; rebuild after editing (`tools/build_submission.sh`).
+- The submission files (`tools/momo/build_pptx.js`, `contests/momo-tech-contest/notes/proposal.md`) still say "ops dashboard" and "90 seconds"; rebuild after editing (`tools/momo/build_submission.sh`).

@@ -12,7 +12,7 @@ Defenses (all use the same acceptance rule, differing in the update rule):
   cap1.0sd  : the current version of owner.py (each feature drifts at most 1 sd from enrollment)
   cap0.5sd, cap0.25sd : tighter caps
   freeze    : stop updating when the mean drift > 0.5 sd (directional drift), and raise a warning flag
-SYNTHETIC personas (attacker/tactics.py): this checks the method, it is not a number for slides.
+SYNTHETIC personas (attacker/nhip_attacker/tactics.py): this checks the method, it is not a number for slides.
 """
 
 import random

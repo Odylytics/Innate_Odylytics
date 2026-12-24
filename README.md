@@ -1,109 +1,134 @@
 <div align="center">
 
-# Innate
+<a href="https://innate.odylytics.com"><img src="docs/images/banner.png" alt="innate. Your behaviour is your signature. Silent owner verification for digital wallets" width="100%"></a>
 
-**A human-verification layer for digital-wallet transactions.**
-*A PIN can be stolen. Innate touch habits are hard to steal.*
+<br>
 
-[![Licence: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
-[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE-CC-BY-NC-SA-4.0)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)
-![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)
-![Status](https://img.shields.io/badge/status-contest%20prototype-orange.svg)
+[![Website](https://img.shields.io/badge/website-innate.odylytics.com-0F4F4C)](https://innate.odylytics.com)
+[![API](https://img.shields.io/badge/API-FastAPI-11B88F)](https://nhip-api-taupe.vercel.app/docs)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-2E9E6B)](LICENSE)
+[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-84908F)](LICENSE-CC-BY-NC-SA-4.0)
 
-[Live demo](https://innate.odylytics.com) · [API docs](https://nhip-api-taupe.vercel.app/docs) · [Docs index](docs/INDEX.md) · [Experiments](research/EXPERIMENTS.md)
+[Try it](#try-it) · [How it works](#how-it-works) · [Results](#measured-results) · [Roadmap](#roadmap) · [Quick start](#quick-start) · [Documentation](docs/README.md)
 
 </div>
 
-**What it is.** Innate is a risk-scoring layer for wallet transfers: a small machine-learning model (rules plus LightGBM, no LLM), delivered as an SDK and a scoring API. It runs silently when a payment is confirmed, compares *how* the person touches and types with the owner's habits and with what real humans look like, and answers two questions before the money moves:
+A PIN tells a wallet whether six digits are right. It does not tell who typed them. **Innate recognises the owner of a wallet by how they touch the screen while entering the PIN**: how long each key is held, the pause between keys, where the finger lands. It answers two questions before money moves:
 
-1. **Human or machine?** (accessibility-service malware, `adb`, scripts)
-2. **If human, the account owner?** (someone who watched the PIN)
+1. **Is this a person or a machine?** Malware that taps for the user, scripts, replayed input.
+2. **If a person, is it the owner?** Someone who watched the PIN, or picked up the phone.
 
-It is a **risk signal**: it recommends `allow | step_up | hold` with a plain reason and never replaces the PIN, OTP or face check. The wallet decides what to do. Built by **Team Odylytics** (Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran, Son T. Nguyen) for the MoMo Tech Contest 2026 ("innate" = *bẩm sinh*).
+Innate is a risk signal. It recommends the next check and gives the reason; the wallet keeps the final decision. The decision comes from small models and explicit rules (LightGBM, no language model).
 
 ## Try it
 
 | | |
 |---|---|
-| **Try it on a phone, live scoring** | Open [innate.odylytics.com](https://innate.odylytics.com) on a phone (or scan the QR on the slides): sign up, type a throwaway PIN 5 to 10 times, copy 3 short sentences, send money. Locked after 5 wrong PINs? The emailed code lets you set a new PIN. Hand the phone to someone who knows your PIN to see the difference |
-| **Demo wallet, on a computer** | Same address: a *static* walkthrough, no sign-up, demo PIN `159357`. Decisions are illustrative, nothing is sent |
-| **Scoring API** | [Swagger](https://nhip-api-taupe.vercel.app/docs) (legacy hostname, see the note under Quick start) |
+| **On a phone** | Open [innate.odylytics.com](https://innate.odylytics.com) and choose *Try it*: sign up, type a throwaway PIN 5 to 10 times, copy 3 short sentences, then send demo money. Every transfer is scored live. Hand the phone to a friend who knows your PIN and compare |
+| **On a computer** | [Demo wallet](https://innate.odylytics.com/#/demo): the door and the vault below, played out in three cases. No sign-up; decisions are illustrative and nothing is sent |
+| **Scoring API** | [Swagger](https://nhip-api-taupe.vercel.app/docs) |
 
 ## How it works
 
-```
-Set-up    type the PIN 5-10 times -> a small habit template (means + spreads, never the digits); copy 3 sentences (typing rhythm profile)
-Payment   human-vs-bot + owner match + replay check + context -> allow | step_up | hold, with reasons
-          (human or owner score under 50% on its own -> at least step_up, never hold; since 01/12)
-step_up   the Try it page shows a sentence to copy; its typing rhythm is compared with the profile (a miss locks transfers)
-hold      the wallet locks transfers until a code emailed to the owner is entered
-```
+Innate scores the PIN **once, at the door**, and the score stays with the session until money is about to leave **the vault**. The names below follow the integration we propose for VNPT Money; the full rules are in [`docs/product/flow.md`](docs/product/flow.md).
 
-The lock is the wallet's own policy acting on Innate's recommendation ([flow](docs/plan/transfer-lock-flow.md)). The SDK also has an optional short random phrase, the Innate Challenge.
+### The door: signing in
 
-| Check | Compares | Catches |
+A face scan that matches opens the wallet as it does today. After three failed scans the wallet falls back to the PIN, and that single entry is what Innate scores.
+
+<img src="docs/images/door.png" alt="The door: after three failed face scans the PIN is scored once. The owner goes in, a suspected stranger copies a sentence, a suspected machine is stopped" width="100%">
+
+### The vault: sending money
+
+The PIN is not asked again. Innate combines the score from the door with what the app knows about the transfer, and picks the one check that fits the suspected cause.
+
+<img src="docs/images/vault.png" alt="The vault: low risk gets an OTP, a suspected stranger a live face check, a coached customer two or three questions, a remote-controlled phone a hold" width="100%">
+
+### What exists today
+
+| Part | State | Where |
 |---|---|---|
-| Human vs machine | session vs real-human patterns | scripts, `adb`, naive malware |
-| Owner match | session vs the owner's template | someone who knows the PIN |
-| Replay | session vs the account's own past sessions | malware that recorded real input |
+| Scoring core: person or machine, owner or stranger, replay, fusion, reasons | **Live** | [`backend/`](backend/README.md) |
+| *Try it* phone app | **Live**, with the first version of the flow: the PIN is scored at the transfer, a doubtful one asks for a copied sentence, a lock is lifted by an emailed code ([details](docs/product/phone-app-flow.md)) | [`web/`](web/README.md) |
+| Demo wallet with the door and the vault | **Live**, static walkthrough | [`web/`](web/README.md) |
+| Door and vault with eKYC, SmartBot and a staff desk | **Prototype**. The rhythm is really scored; the VNPT services are simulated until we receive keys | [`mvp/`](contests/vnpt-ai-hackathon/mvp/README.md) |
+| Native SDK for Android and iOS | Not built | |
+| Copied-sentence threshold for Vietnamese, rules for a coached customer | Designed, not measured | [`flow.md`](docs/product/flow.md) |
 
 ## Measured results
 
-All numbers come from public data of other people (StrokePIN, Aalto, CMU DSL), **not yet from our own users**, and all bots are generator-made. Details and caveats: [`research/EXPERIMENTS.md`](research/EXPERIMENTS.md). Whole-system figures are the "Two gates" table of [E29](research/results/e29_cv_end_to_end.md) (A = 0.35, gates on); its other tables use the stricter A = 0.25.
+Everything below was measured on public data from real people, **not on our own users yet**, and every bot comes from our own simulator. Each figure links to the table a script produced.
 
-| Question | Result |
+| Question | Result | Source |
+|---|---|---|
+| A stranger knows the PIN. Are they suspected? | **73%** are (95% range 70 to 77), when the bank accepts suspecting 15% of owner entries by mistake. At 25%, for a large transfer to a new recipient: **85%** | [E36](research/results/e36_friction_budget.md) |
+| The rule the live API runs, known recipient | The owner passes silently **89%** of the time. A stranger with the PIN gets through **27%**, against 100% with a PIN alone | [E29](research/results/e29_cv_end_to_end.md) |
+| Simple bots, and replays with up to 10% noise | **100%** held | [E29](research/results/e29_cv_end_to_end.md) |
+| Copying one sentence | **34%** of strangers still pass, 10% of owners are rejected (English sentences) | [E34](research/results/e34_typing_threshold.md) |
+| Time to score, on our machine | **3.7 ms** median | [E26](research/results/e26_latency.md) |
+
+**What it does not do yet.** A replay with 15% noise gets through 57% of the time, and a bot that knows the owner's profile 82%. In the test data the stranger used another phone, which flatters the owner check. The PIN and the copied sentence have not been measured together, so their rates must not be multiplied. Innate cannot see someone who takes the phone after the owner has signed in. The full list is in [`docs/product/known-limits.md`](docs/product/known-limits.md).
+
+## Roadmap
+
+<img src="docs/images/roadmap.png" alt="Four steps: silent run, the door, the vault, expansion, each with a condition for going on" width="100%">
+
+A step starts only when the one before it has met its target. Before the first step we still need:
+
+- [ ] a first test with consenting volunteers, over two days, on the same phone;
+- [ ] the VNPT services connected for real;
+- [ ] models trained on data we may use commercially, or the StrokePIN authors' permission;
+- [ ] a native SDK, and a pilot partner. No agreement exists today.
+
+## Repository
+
+| Folder | Content |
 |---|---|
-| Whole system, 97 people, 5-fold split by person, the rule the live API runs | The owner passes silently **89%** of the time (about 10% get one extra check, 1% is held). Someone who knows the PIN gets through **27%** (a PIN alone: 100%). Naive bots and replays up to 10% noise: **100% held** |
-| Owner match alone, attacker knows the PIN | Error rate (EER) 0.160 to **0.140** with the learned model; impostors accepted at 5% owner rejection: 0.549 to **0.316** |
-| Weak spots | Same rule: replay with 15% noise passes 57%; a bot that knows the victim's template passes 82% |
-| Latency (local) | `/score` p50 3.7 ms |
-
-The owner signal is weaker than papers suggest: use it to trigger step-up, never as a gate. Known limits (adaptive attackers, no re-enrolment flow, web SDK blind spots, interim models) are listed in [`CLAUDE.md`](CLAUDE.md) and the docs.
-
-## What is inside
-
-| Folder | What |
-|---|---|
-| `backend/` | FastAPI scoring service, scoring core (`app/scoring/`), tests |
-| `attacker/` | Bot simulator (4 tactics) and real-phone `adb` attack |
-| `web/` | Landing page, demo wallet, guided story, Try it phone app (one Vite app) |
-| `sdk/` | Phone text-input recorder and keyboard probe |
-| `research/` | Experiments E1-E39 with code and result tables |
-| `momo-tech-contest/`, `tools/` | Final-round deck (`momo-tech-contest/submission/Final/`), first-round hand-in pack and build scripts |
-| `vnpt-ai-hackathon/` | VNPT AI Hackathon 2026: proposal (Vietnamese and English PDF), API research, round-2 prototype |
-| `dl/` | Research-only deep model (not in the product) |
-| `docs/` | Plans, positioning, research notes, brand kit |
+| [`backend/`](backend/README.md) | FastAPI service and the scoring core, `app/scoring/` |
+| [`web/`](web/README.md) | Website, demo wallet and the *Try it* phone app |
+| [`sdk/`](sdk/) | Recorder of typing on phone keyboards, and a page to test it |
+| [`attacker/`](attacker/README.md) | Bot simulator with four tactics, and a real attack over `adb` |
+| [`research/`](research/README.md) | Experiments E1 to E39: code, result tables, model training |
+| [`docs/`](docs/README.md) | Product, design and research notes, brand kit |
+| [`contests/`](contests/README.md) | What we handed in: VNPT AI Hackathon 2026, MoMo Tech Contest 2026 |
+| [`tools/`](tools/README.md) | Scripts that build the proposal, its figures and the slides |
 
 ## Quick start
 
-Python 3.11+, Node 20+ and [`uv`](https://docs.astral.sh/uv/).
+Python 3.11+, Node 20+ and [`uv`](https://docs.astral.sh/uv/). The API runs on SQLite, with the local key `demo-key`.
 
 ```bash
-cd backend && uv sync --extra ml
-uv run uvicorn app.main:app --reload --port 8000   # Swagger at /docs, local key: demo-key
-uv run pytest -q                                   # 89 tests
-cd ../attacker && uv sync && uv run pytest -q      # bot simulator, 8 tests
-cd .. && node --test sdk/innate-compose.test.js    # phone input SDK, 4 tests
-cd web && npm install && npm test && npm run dev   # website + demo wallet, 13 tests
+cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Experiments need the datasets downloaded separately: see [`docs/research/datasets.md`](docs/research/datasets.md). The hand-in pack in `momo-tech-contest/submission/` is rebuilt with `tools/build_submission.sh`. The `NHIP_` env prefix and `nhip-api` deploy name are legacy and kept so the live service does not break.
+```bash
+cd web && npm install && VITE_API_URL=http://localhost:8000 VITE_SDK_KEY=demo-key npm run dev
+```
+
+Tests, each from the repository root:
+
+| Command | Tests |
+|---|---|
+| `cd backend && uv run pytest -q` | 94 |
+| `cd attacker && uv run pytest -q` | 8 |
+| `cd web && npm test` | 14 |
+| `node --test sdk/innate-compose.test.js` | 4 |
+| `cd contests/vnpt-ai-hackathon/mvp && uv run pytest -q` | 31 |
+
+The experiments need public datasets that are downloaded separately ([`docs/research/datasets.md`](docs/research/datasets.md)). Names that still say `nhip`, such as the `NHIP_*` variables and the API address, come from an earlier project name and are kept so the live service does not break.
 
 ## Privacy
 
-The product SDK sends only timings, coordinates, event kinds and character counts: never PIN content, amounts, recipients or message text. The Try it page (`#/try`) is the exception and says so: with consent it also keeps a name, an email, a password hash, a throwaway practice PIN and the timing of the copied sentences (not the text). Touch dynamics are sensitive data under Vietnam's 2025 personal-data law, so collect them only with explicit consent.
+The product records timings, coordinates, event kinds and character counts: never a PIN, an amount, a recipient or a message. The *Try it* page is the exception and says so before sign-up: with consent it also keeps a name, an email, a password hash, the throwaway PIN and the timing of the copied sentences. Touch behaviour is sensitive data under Vietnam's 2025 personal data law, so it is collected only with explicit consent.
 
 ## Licence
 
-- **Code and documents: MIT** ([`LICENSE`](LICENSE)).
-- **Models and population prior: CC BY-NC-SA 4.0** ([`LICENSE-CC-BY-NC-SA-4.0`](LICENSE-CC-BY-NC-SA-4.0)). `backend/app/models/` and `backend/app/scoring/population_prior.json` are derived from the StrokePIN dataset (Nankai University), so they are non-commercial and share-alike. The MIT code runs without them (rule fallback), but commercial use of the models needs permission from the StrokePIN owner.
-- Third-party libraries, fonts, avatars and datasets keep their own licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Code and documents:** [MIT](LICENSE).
+- **Models:** [CC BY-NC-SA 4.0](LICENSE-CC-BY-NC-SA-4.0). `backend/app/models/` and `population_prior.json` derive from the StrokePIN dataset (Nankai University), so they are non-commercial and share-alike. The code also runs without them, on rules alone.
+- **Everything else** (libraries, fonts, icons, datasets, logos): [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-Code, experiments and docs were assisted by Claude Code (Anthropic); every reported number comes from code in `research/`.
+## Team
 
-<div align="center">
+**Odylytics:** Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran, Son T. Nguyen.
 
-Powered by **Odylytics**
-
-</div>
+Code, experiments and documents were written with the help of Claude Code (Anthropic). Every reported figure comes from a script in `research/`.

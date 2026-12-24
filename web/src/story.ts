@@ -47,7 +47,7 @@ export type StoryCase = 'remote' | 'stolen' | 'coached'
 /** who speaks; also lists the cast members the step mentions, so they light up too; id names the step */
 export interface StoryStep { id: string; who: PersonaId; also: PersonaId[]; short: L; title: L; body: L; cue: Cue; act: Act; seconds: number }
 
-// Step texts follow vnpt-ai-hackathon/flow.md: Innate scores the PIN once, at sign-in after three failed face scans (the door), and the score stays
+// Step texts follow docs/product/flow.md: Innate scores the PIN once, at sign-in after three failed face scans (the door), and the score stays
 // with the session until a transfer (the vault), where the app's context joins it. One check per suspected cause. All simulated here.
 // The live phone app (#/try) still scores every transfer (copy a sentence, emailed code).
 const SDK: StoryStep = {

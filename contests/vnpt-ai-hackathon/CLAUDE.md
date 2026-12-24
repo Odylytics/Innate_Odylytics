@@ -1,0 +1,33 @@
+# Working rules for the VNPT entry
+
+Read [`README.md`](README.md) for dates and files. Everything here was decided by the user on 24/12/2026 unless a date says otherwise. **The team is reviewing the proposal: do not edit its text unasked.**
+
+## Building the proposal
+- LaTeX only, no Word. Edit `latex/proposal-vi.tex` and `latex/proposal-en.tex` together; same content, same number of pages, **at most 15 each** (now 15: 14 of text, references alone on the last).
+- `bash tools/vnpt/build.sh` writes `submission/Innate-VNPT-Proposal-{VI,EN}.pdf`. Figures: `node tools/vnpt/figures.js contests/vnpt-ai-hackathon/latex/figures name ...` (name only what changed). After redrawing the door, vault, architecture or roadmap figure, run `node tools/readme/images.js` too.
+- The last page is full with 35 references: a new one needs an old one to go.
+
+## Content that must stay true
+- **Flow:** [`docs/product/flow.md`](../../docs/product/flow.md) is the source for the proposal (Figures 4 and 5), `mvp/` and the web demo. Change it first, then the others.
+- **Figures:** 73% = strangers *suspected* at the PIN step, never "blocked". Never multiply it with the 34% of the copied sentence: the two steps were not measured together. The old 84% and old Table 4 are dropped. StrokePIN has 96 people.
+- **Table 4** (one million accounts: 0.9 sentences per customer a year, 900,000 SmartBot calls, 64 cases) is arithmetic on stated assumptions; the 64 cases are the fee saved for *customers*, not "the bank breaks even".
+- **Market figure:** nested TAM, SAM and SOM circles, not to scale; the price of 2,000 VND per account is an assumption.
+- **Opening case** (HCMC, June 2025, 31.73 million VND): no names, no password, no claim that Innate would have stopped it, no word on how the two people knew each other. The judgment number is left out because two sources disagree.
+- **VNPT:** claims about VNPT Money come only from the verified table in [`notes/api-research.md`](notes/api-research.md). There is no agreement with VNPT, no native SDK, and nothing was ever called. The pilot SDK sends offsets, never the PIN (the web version still sends key labels, for test PINs). The merchant payment gateway is out of scope. Write "PIN" / "mã PIN" for the password.
+- Limits are stated once, in section 5.2. Contact size is a device cue (E37), never an owner claim.
+- Do not mention MoMo or any contest prize in the proposal.
+
+## Layout
+- **Cover:** the title is the slogan ("Your behaviour is your signature" / "Cách bạn chạm là chữ ký của bạn"), one mint line, one contest line, no more text. Panel exactly as wide as the text, rounded corners. Logos together in one row. QR in the top right corner; `\cover` in `innate.sty` lays a link over it, so change both together.
+- **Foot:** Innate and Odylytics logos in grey (Innate 20 px beside 31 px), page number large and bold, total small. Last page adds "© 2026 Odylytics" on the left. No thank-you, no "all rights reserved": the repository is MIT.
+- Captions sit below figures and tables. Figures and tables stand next to the text about them (`[!htb]`), never two figures stacked without text between. Body text 10.5 pt, prose with few bullets.
+- Colours carry one meaning: green pass or gain, amber ask again, red hold or loss, blue VNPT service (`\keynumber{no|ok}{figure}{text}`).
+- Comparison table (`t:compare`): Innate first and green, competitors grey, icons keep their colour. Table 5 compares BioCatch, Feedzai, ThreatFabric, TPBank and FIDES.
+
+## Figures
+- Give each figure the form its content needs (time line, table, nested circles, calendar strip). "Four rounded cards with icons" reads as slop. Hairlines and white space, flat shapes, straight leader lines, no boxes inside boxes.
+- Text about 14 px or larger on the 800 px canvas, dark secondary text. Steps on a time line are centred under their icon.
+- Draw operators with `plus()`, never a text "+". Align cards in a row with `TOP`. Heed the warning "is wider than the page".
+
+## Prototype
+`mvp/` is separate from the live API and imports `backend/app/scoring` unchanged. VNPT services stay in mock mode until keys arrive. Run its 31 tests after any change in `backend/app/scoring`.

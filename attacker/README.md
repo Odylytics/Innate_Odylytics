@@ -1,18 +1,20 @@
-# Innate — Hacker simulator
+# Attacker: the bot simulator
 
-Member 2. Generates bot sessions with 4 tactics (section 5.1 of the plan), measures the catch rate per tactic, and attacks the demo phone for real via `adb`.
+Generates bot sessions with four tactics, measures how many the API catches, and attacks a real demo phone over `adb`. For authorised tests of our own service and phones only.
+
+How the scoring holds up against these bots on real people is measured in [`../research/EXPERIMENTS.md`](../research/EXPERIMENTS.md) (E29, E36, E38); the table at the end of this page is on synthetic people and only shows that the pipeline works.
 
 ## Setup
 
-```powershell
+```bash
 cd attacker
 uv sync
 ```
 
-API key: set `NHIP_API_KEY` = the **SDK** key; to use `--human-source api`, also set `NHIP_ML_KEY` = the **ML** key (to read `/v1/export`). The deployed key is in `backend/.env.deploy-key` on Member 2's machine. The default URL is `http://localhost:8000`; for the online version use `--api https://nhip-api-taupe.vercel.app`.
+API key: set `NHIP_API_KEY` = the **SDK** key; to use `--human-source api`, also set `NHIP_ML_KEY` = the **ML** key (to read `/v1/export`). The deployed keys are with the API owner. The default URL is `http://localhost:8000`; for the online version use `--api https://nhip-api-taupe.vercel.app`.
 
-```powershell
-$env:NHIP_API_KEY = "<key>"
+```bash
+export NHIP_API_KEY="<key>"
 ```
 
 ## 4 tactics
@@ -31,17 +33,17 @@ Source of human sessions for tactics 3–4 (`--human-source`):
 
 ## Commands
 
-### Generate "machine" data for Member 1
+### Generate "machine" data for training
 
-```powershell
+```bash
 uv run python -m nhip_attacker generate --api https://nhip-api-taupe.vercel.app --user acc_p01 --n 50
 ```
 
-Sends sessions with `meta = {participant_id: "sim", role: "bot", tactic: 1..4}`. Member 1 pulls them via `GET /v1/export` (filter `meta.role == "bot"`). Sessions are only stored, not scored, so they do not affect the template.
+Sends sessions with `meta = {participant_id: "sim", role: "bot", tactic: 1..4}`. Training pulls them via `GET /v1/export` (filter `meta.role == "bot"`). Sessions are only stored, not scored, so they do not affect the template.
 
-### Measure the catch rate per tactic (slide figures)
+### Measure the catch rate per tactic
 
-```powershell
+```bash
 uv run python -m nhip_attacker report --api https://nhip-api-taupe.vercel.app --enroll-synth --n 40
 ```
 
@@ -64,33 +66,19 @@ Requires: Android platform-tools (`adb` in PATH), a phone with **USB debugging**
 
 3. First print the commands as a dry run, then run for real:
 
-```powershell
-uv run python -m nhip_attacker adb --layout layout.json --pin 1593 --tactic 1 --dry-run
+```bash
+uv run python -m nhip_attacker adb --layout layout.json --pin 159357 --tactic 1 --dry-run
 ```
 
-```powershell
-uv run python -m nhip_attacker adb --layout layout.json --pin 1593 --tactic 2 --swipe 540 1800 540 900
+```bash
+uv run python -m nhip_attacker adb --layout layout.json --pin 159357 --tactic 2 --swipe 540 1800 540 900
 ```
 
 Only tactics 1–2 are supported (adb taps exact coordinates). Each adb command takes ~50–300 ms, so the rhythm is not perfectly even — that is the "real malware" for the demo. Possible extension: an Android app using `AccessibilityService.dispatchGesture` (the actual malware mechanism).
 
-## Measurement results (23/11, backend rule baseline, SYNTHETIC human data)
+## What the pipeline check gives (synthetic people, 23/11)
 
-`report --enroll-synth --human-source synth`, 40 sessions/tactic, 3 seeds, local API; rerunning 20 sessions on the online version gave similar results:
-
-| Tactic | Flagged (step_up + hold) | Notes |
-|---|---|---|
-| 1 | 100% (all `hold`) | Even rhythm + exact key center |
-| 2 | 100% (all `hold`) | Exact key center still gives it away |
-| 3 | 0% | Replay of the owner's own session: passes both the human/machine check and the owner check. **Update 24/11:** the backend now has a replay check (`scoring/replay.py`); on synthetic data it catches the ±5% noise of tactic 3 (see `research/results/e5_replay.md`) |
-| 4 | 5–30% | Sampling from the human distribution: passes the human/machine check; the owner check is too lenient |
-
-**Do not put on slides** — the humans are synthetic data. Re-measure once real data and Member 1's model are available.
-
-Takeaways for the team:
-- The baseline rules only block 1–2, as the plan predicted. Member 1's model 1 (trained on bot sessions produced by `generate`) is what has to raise 3–4.
-- Tactic 4 shows that the owner match score mapping (`owner.py`, d = 2 → 0.5) is too lenient: samples drawn from other people are still treated as the owner. It needs calibration on real data (section 5.5).
-- Tactic 3: replaying an old session almost identically is a strong signal — a real person never repeats the rhythm within ±5%. A "duplicate of an old session" check could be added in the backend.
+`report --enroll-synth --human-source synth`, 40 sessions per tactic, against the rules of that day. **Not results: the people are generated.** Tactics 1 and 2 were held 100%, tactic 4 flagged 5-30%, tactic 3 passed. Since then the backend has a replay check and learned models; on real people simple bots and replays up to 10% noise are held 100%, while replays from 15% noise and bots that know the owner's profile still get through ([known limits](../docs/product/known-limits.md)).
 
 ## Input fields outside the PIN
 
@@ -98,7 +86,7 @@ Takeaways for the team:
 
 ## Testing
 
-```powershell
+```bash
 uv run pytest -q
 ```
 

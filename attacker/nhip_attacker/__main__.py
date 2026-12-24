@@ -49,7 +49,7 @@ def _post(c: httpx.Client, session: dict, tactic: int, note: str) -> str:
 
 
 def cmd_generate(args) -> None:
-    """Generate labeled bot sessions so Member 1 can pull them via /v1/export as "machine" data."""
+    """Generate labeled bot sessions that model training can pull via /v1/export as "machine" data."""
     c = _client(args)
     humans = _humans(args, c) if set(args.tactic) & {3, 4} else []
     rng = random.Random(args.seed)

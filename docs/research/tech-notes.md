@@ -19,7 +19,7 @@ Public search does not answer this. What we found:
 - `dispatchGesture` takes a `GestureDescription` and the framework builds the `MotionEvent` sequence itself, so a malicious service controls the trajectory and timing ([AOSP](https://android.googlesource.com/platform/frameworks/base/+/5f256310187b4ff2f13a7abb9afed9126facd7bc)).
 - A web SDK only sees Pointer Events and cannot read system flags. This may be the practical reason a native SDK is needed. An experiment is needed to learn which fields are exposed.
 
-**To do:** experiment R1 in [`research-plan.md`](research-plan.md).
+**To do:** experiment R1 in [`../archive/2026-11-24-research-plan.md`](../archive/2026-11-24-research-plan.md).
 
 ## 3. R2: touch geometry on the web (partial)
 
@@ -30,11 +30,11 @@ Public search does not answer this. What we found:
 
 ## 4. The adaptive attacker (verified, preprint)
 
-ActReal (Wang 2026): a system-level agent generates touch and IMU together, time-aligned, with an average success rate of 77.5%, still 71.1% when the detector uses both touch and IMU. Consequence: the "human or machine" layer is strongest against the naive bot. The pitch must say this plainly and measure with independent bot sources. Details: [`../plan/mo-ta-du-an-va-kiem-chung.md`](../plan/mo-ta-du-an-va-kiem-chung.md) section 4.
+ActReal (Wang 2026): a system-level agent generates touch and IMU together, time-aligned, with an average success rate of 77.5%, still 71.1% when the detector uses both touch and IMU. Consequence: the "human or machine" layer is strongest against the naive bot. The pitch must say this plainly and measure with independent bot sources. Details: [`../archive/2026-11-24-project-description-and-paper-check.md`](../archive/2026-11-24-project-description-and-paper-check.md) section 4.
 
 ## 5. Models and evaluation (verified against papers)
 
-See the comparison table in [`../plan/mo-ta-du-an-va-kiem-chung.md`](../plan/mo-ta-du-an-va-kiem-chung.md) section 3. Summary: realistic expected EER is 10–15% with ~25 people, one device, 3–5 sessions; imitation attack 10–15% (BioTouchPass2); report FAR@FRR together with confidence intervals.
+See the comparison table in [`../archive/2026-11-24-project-description-and-paper-check.md`](../archive/2026-11-24-project-description-and-paper-check.md) section 3. Summary: realistic expected EER is 10–15% with ~25 people, one device, 3–5 sessions; imitation attack 10–15% (BioTouchPass2); report FAR@FRR together with confidence intervals.
 
 ## Open questions
 

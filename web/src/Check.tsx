@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { CheckKind } from './demoSim'
 import { useT } from './i18n'
 
-// The check that follows a score in the static demo, chosen by cause (same routing as vnpt-ai-hackathon/mvp). At the door: someone else → copy a
+// The check that follows a score in the static demo, chosen by cause (same routing as contests/vnpt-ai-hackathon/mvp). At the door: someone else → copy a
 // sentence. At the vault: low risk → OTP, someone else → face, the owner under pressure → an assistant asks. Scripted: no camera, no VNPT call.
 type L = { en: string; vi: string }
 

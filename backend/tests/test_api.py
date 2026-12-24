@@ -434,7 +434,7 @@ def test_participant_registration_stores_email_and_name(client):
         assert (p.email, p.full_name) == ("nguyen.an@example.com", "Nguyễn Văn An")
     # resubmitting the same id updates it, no error
     assert client.post("/v1/participants", json={**body, "full_name": "Nguyễn Văn Bình"}, headers=H).status_code == 200
-    # export is not checked here: since 25/11 the collection page writes email + full name into the session meta, so /v1/export contains them (docs/plan/thu-du-lieu-doi.md)
+    # export is not checked here: since 25/11 the collection page writes email + full name into the session meta, so /v1/export contains them (docs/design/data-collection-plan.md)
 
 
 @pytest.mark.parametrize("bad", [{"email": "khong-phai-email"}, {"full_name": "An 2"}, {"full_name": "A"}, {"participant_id": "a b"}])

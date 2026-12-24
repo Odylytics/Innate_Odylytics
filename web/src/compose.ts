@@ -3,7 +3,7 @@ import type { FieldEvent } from './api'
 // Records the typed challenge phrase as {t, kind, n, cls} events, never the text. Port of sdk/innate-compose.js (tested there too).
 // Phones report Vietnamese Telex/VNI marks as "composition" updates: the field length does not change, so a mark/tone key shows up as
 // a `key` event with n = 0. Mobile keyboards do not say which key it was (keyCode 229), so cls is null there; hardware keyboards give it.
-// NOT yet verified on real Gboard / iOS keyboards: use sdk/probe.html and compare (docs/plan/innate-challenge-vi.md).
+// NOT yet verified on real Gboard / iOS keyboards: use sdk/probe.html and compare (docs/design/innate-challenge-vi.md).
 const cls = (c: string): FieldEvent['cls'] => (/\d/.test(c) ? 'digit' : /\s/.test(c) ? 'space' : /\p{L}/u.test(c) ? 'letter' : 'symbol')
 
 export interface Typed { value: string; addEventListener: (t: string, f: (e: any) => void) => void; removeEventListener: (t: string, f: (e: any) => void) => void }

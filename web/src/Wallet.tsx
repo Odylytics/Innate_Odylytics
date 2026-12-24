@@ -6,7 +6,7 @@ import { DEMO_ENROLL, type CheckKind, type DemoScore } from './demoSim'
 import { useT } from './i18n'
 import type { Layout } from './synth'
 
-// The demo wallet: a fictional e-wallet with the Innate SDK inside. Flow as in vnpt-ai-hackathon/flow.md: at the door (ghost.login) the face scan
+// The demo wallet: a fictional e-wallet with the Innate SDK inside. Flow as in docs/product/flow.md: at the door (ghost.login) the face scan
 // fails, the PIN is typed and Innate scores it once; at the vault (ghost.pay) no PIN is asked, the score of the session meets the transfer's context.
 // In enroll mode it only shows the PIN pad. A "ghost" script replays synthetic taps on the real keys (story, attacker cases).
 // viewOnly (what #/demo uses): the wallet only plays; the visitor's taps are ignored, so they never mix with Hà's.
@@ -20,7 +20,7 @@ export const CONTACTS = [
   { id: 'tuan', name: { en: 'Tuấn (landlord)', vi: 'Anh Tuấn (chủ nhà)' }, acct: '0912 888 120', known: true },
   { id: 'new', name: { en: 'Bank account', vi: 'Tài khoản ngân hàng' }, acct: '', known: false },
 ]
-// Account number lengths as published by each bank (see Innate_Odylytics docs/research/transfer-flow.md §5.1)
+// Account number lengths as published by each bank (see Innate_Odylytics docs/research/account-number-flow.md §5.1)
 export const BANKS = [
   { id: 'vcb', name: 'Vietcombank', len: 13 }, { id: 'bidv', name: 'BIDV', len: 14 }, { id: 'ctg', name: 'VietinBank', len: 12 },
   { id: 'agr', name: 'Agribank', len: 13 }, { id: 'tcb', name: 'Techcombank', len: 14 }, { id: 'mb', name: 'MB', len: 13 },

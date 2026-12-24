@@ -1,6 +1,6 @@
 // Records the `challenge` field as InputEvent {t, kind, n, cls} for phones (Gboard/iOS use composition, keydown = 229).
 // No content is stored: only the length change, event kind, character class. A Telex/VNI transform key = key with n = 0 (length unchanged).
-// NOT yet tried on a real device: the behavior below follows the Input Events/IME spec and must be checked with sdk/probe.html (see docs/plan/innate-challenge-vi.md).
+// NOT yet tried on a real device: the behavior below follows the Input Events/IME spec and must be checked with sdk/probe.html (see docs/design/innate-challenge-vi.md).
 (function (root) {
   const cls = (c) => (/\d/.test(c) ? "digit" : /\s/.test(c) ? "space" : /\p{L}/u.test(c) ? "letter" : "symbol");
 

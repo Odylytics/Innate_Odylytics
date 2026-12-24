@@ -4,7 +4,7 @@ import type { Score, UserStatus } from './api'
 
 export type SimWho = 'ownerLogin' | 'owner' | 'friendLogin' | 'friend' | 'bot' | 'coached'
 /**
- * What happens next (as in vnpt-ai-hackathon/mvp). The door, at sign-in: `enter` (in, the score goes with the session), `copy` (type a given
+ * What happens next (as in contests/vnpt-ai-hackathon/mvp). The door, at sign-in: `enter` (in, the score goes with the session), `copy` (type a given
  * sentence). The vault, at a transfer, where no PIN is asked: `otp`, `face` (eKYC), `dialogue` (the assistant asks), `staff` (held at once).
  */
 export type CheckKind = 'enter' | 'copy' | 'otp' | 'face' | 'dialogue' | 'staff'

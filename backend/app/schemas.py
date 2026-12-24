@@ -57,7 +57,7 @@ class InputEvent(BaseModel):
 class TextField(BaseModel):
     """One input field of the transaction: amount, recipient, transfer note, name."""
 
-    # challenge = phrase generated and shown by the system, retyped by the user (see docs/plan/innate-challenge.md)
+    # challenge = phrase generated and shown by the system, retyped by the user (see docs/design/innate-challenge.md)
     name: Literal["amount", "recipient", "note", "name", "challenge"]
     expected_len: int | None = Field(default=None, ge=1, le=200)  # length of the challenge phrase (only to detect paste/direct set)
     token: str | None = Field(default=None, max_length=200)  # token from GET /challenge: the server knows the phrase without the typed content

@@ -1,6 +1,8 @@
-# Innate — Backend API
+# Backend: the scoring API
 
-Behavioral risk scoring API (Member 2). FastAPI + SQLAlchemy, SQLite when running locally, Postgres (Neon) when deployed.
+FastAPI and SQLAlchemy; SQLite locally, Postgres (Neon) when deployed. The scoring core is `app/scoring/`. Notes for contributors: [`CLAUDE.md`](CLAUDE.md). What it cannot do: [`../docs/product/known-limits.md`](../docs/product/known-limits.md).
+
+This service runs the first version of the flow (the PIN is scored at the transfer, [`phone-app-flow.md`](../docs/product/phone-app-flow.md)). The [VNPT prototype](../contests/vnpt-ai-hackathon/mvp/README.md) imports the same scoring core for the door and vault flow ([`flow.md`](../docs/product/flow.md)).
 
 ## Running instance
 
@@ -8,22 +10,21 @@ Behavioral risk scoring API (Member 2). FastAPI + SQLAlchemy, SQLite when runnin
 |---|---|
 | URL | https://nhip-api-taupe.vercel.app |
 | Swagger | https://nhip-api-taupe.vercel.app/docs → **Authorize** → enter an API key |
-| API key | 3 keys by role (SDK / ops / ML), stored in `backend/.env.deploy-key` on Member 2's machine (not committed). Ask Member 2 when needed |
+| API key | Three keys by role (SDK, ops, ML), in `backend/.env.deploy-key` on the API owner's machine, never committed |
 | Infrastructure | Vercel project `nhip-api`, Singapore region (`sin1`); Neon DB `nhip-db` (free tier, Singapore), attached via the Vercel Marketplace |
-| Latency measured 23/11 | Server-side processing 16–21 ms per scoring call; round trip from Vietnam ~125–150 ms |
+| Latency | Measured 23/11: 16–21 ms per scoring call on the server, 125–150 ms round trip from Vietnam |
+| Check | `python backend/scripts/check_online.py https://nhip-api-taupe.vercel.app`: both learned models must be loaded |
 
-Redeploy: `cd backend; vercel deploy --prod`. Check status: `/vercel:status` in Claude Code, or `vercel ls nhip-api`.
+Redeploy (only the API owner, on request): `cd backend && vercel deploy --prod`. The name `nhip` comes from an earlier project name and is kept so that nothing breaks.
 
 ## Run
 
-```powershell
-cd backend
-uv sync
-uv run uvicorn app.main:app --reload --port 8000
+```bash
+cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000
 ```
 
 - Swagger: http://localhost:8000/docs (`/` also redirects here) → click **Authorize**, enter `demo-key` (the SDK key). To try the dashboard/export locally, also set `NHIP_OPS_KEYS` / `NHIP_ML_KEYS`.
-- Tests: `uv run pytest -q` (87 tests, ~5 seconds). SQLite in tests has foreign-key checks turned on to match Postgres.
+- Tests: `uv run pytest -q` (94 tests, about 15 seconds, run from `backend/`). SQLite in tests has foreign-key checks turned on to match Postgres.
 
 ### Environment variables
 
@@ -31,13 +32,20 @@ uv run uvicorn app.main:app --reload --port 8000
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./nhip.db` | Set automatically by Neon on Vercel; `postgres://` is automatically switched to the psycopg driver |
 | `NHIP_API_KEYS` | `demo-key` *(only when the DB is local SQLite; with a real DB and no value set, access is closed)* | **SDK** keys (embedded in the web app): submit sessions, rhythm enrollment, scoring. Multiple keys separated by commas |
-| `NHIP_OPS_KEYS` | *(empty = closed)* | **Dashboard** keys: view the session list, set labels |
-| `NHIP_ML_KEYS` | *(empty = closed)* | **Member 1** keys: `/v1/export` |
-| `NHIP_CORS_ORIGINS` | `*` | The deployed instance uses `*`. **Set the exact domains of the demo wallet + dashboard when Member 3 deploys the frontend** |
+| `NHIP_OPS_KEYS` | *(empty = closed)* | **Ops** keys: view the session list, set labels |
+| `NHIP_ML_KEYS` | *(empty = closed)* | **ML** keys: `/v1/export` |
+| `NHIP_CORS_ORIGINS` | `*` | The deployed instance uses `*`. A real deployment should name its exact domains |
 | `RESEND_API_KEY`, `NHIP_MAIL_FROM` | *(empty = no email)* | Unlock code mail through Resend. Unset: nothing is sent and the code goes to the server log (dev only) |
-| `NHIP_THRESHOLD_A` | `0.35` | risk < A → `allow` (0.25 until 30/11; the E29 figures on the slides use 0.25) |
+| `NHIP_THRESHOLD_A` | `0.35` | risk < A → `allow` (0.25 until 30/11; the MoMo deck quotes E29 at 0.25) |
 | `NHIP_THRESHOLD_B` | `0.55` | risk > B → `hold`; between A and B → `step_up` |
-| `NHIP_GATES` | `on` | Since 01/12 each score is also its own gate: human < 0.5 or owner match < 0.5 turns an `allow` into a `step_up` (never a `hold`). `off` = the weighted sum alone (the rule behind the E29 figures). `/health` reports `gates`. Not measured end to end yet: `research/experiments/e29_cv_end_to_end.py` adds an off/on table |
+| `NHIP_GATES` | `on` | Human < 0.5 or owner match < 0.5 on its own turns an `allow` into a `step_up`, never a `hold`. `off` = the weighted sum alone. Measured in the "Two gates" table of [E29](../research/results/e29_cv_end_to_end.md); `/health` reports `gates` |
+| `NHIP_HUMAN_MODEL`, `NHIP_OWNER_MODEL` | `on` | `off` falls back to the rules, which are far weaker. `NHIP_MODEL_DIR` points to other model files |
+| `NHIP_POP_PRIOR` | `on` | `off` drops the population prior on the timing features |
+| `NHIP_OWNER_MAP` | `legacy` | `platt` is experimental: thresholds must be tuned again first ([E24](../research/results/e24_platt_map.md)) |
+| `NHIP_REPLAY_THRESHOLD` | `0.07` | Distance under which a session counts as a replay ([E5b](../research/results/e5b_replay_real.md)) |
+| `NHIP_TYPING_MAX_DIST` | `1.40` | Cut-off of the copied sentence ([E34](../research/results/e34_typing_threshold.md)) |
+| `NHIP_CHALLENGE_SECRET` | `dev-only-secret` | Signs the challenge tokens. **Set it on any public instance** |
+| `NHIP_ADMIN_EMAILS` | the two stage accounts | Accounts that may open the hidden stage page `#/finale` |
 
 Every response has an `X-Process-Time-Ms` header (processing latency, used for slide figures). Measured locally: ~6 ms per scoring call.
 
@@ -47,27 +55,30 @@ All `/v1/*` endpoints need an `X-API-Key` header with the role listed in the *Ac
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| GET | `/health` | deploy | Liveness check |
-| POST | `/v1/sessions` | App | Submit an interaction session → `{session_id, n_features}` |
-| POST | `/v1/users/{user_id}/enroll` | SDK | Body `{session_id}`. Marks an enrollment entry; after 3 entries the template exists and **enrollment is locked** (extra entries → 409) |
-| GET | `/v1/users/{user_id}` | App | Number of enrolled entries, whether the template is ready, number of updates |
-| POST | `/v1/sessions/{id}/score` | App | Body `{recipient_is_new, amount}` → score + action + reasons. For app accounts a `hold` locks transfers and the response has `locked: true`; 409 until the PIN was verified, 423 while locked |
+| GET | `/health` | open | Liveness, whether the learned models are loaded, whether the two gates are on |
+| POST | `/v1/sessions` | SDK | Submit an interaction session → `{session_id, n_features}` |
+| POST | `/v1/users/{user_id}/enroll` | SDK | Body `{session_id}`. Marks an enrollment entry; after 3 entries the template exists and **enrollment is locked** (extra entries → 409). `keep_open: true` accepts up to 10 entries until `/enroll/finish` |
+| GET | `/v1/users/{user_id}` | SDK | Number of enrolled entries, whether the template is ready, number of updates |
+| POST | `/v1/sessions/{id}/score` | SDK | Body `{recipient_is_new, amount}` → score + action + reasons. For app accounts a `hold` locks transfers and the response has `locked: true`; 409 until the PIN was verified, 423 while locked |
 | POST | `/v1/accounts/signup`, `/v1/accounts/login` | SDK | Phone app account (email + password, scrypt). Returns the user id, enrolment status, `pin_locked`, `typing_enrolled`, `has_typing` |
 | POST | `/v1/users/{user_id}/enroll/finish` | SDK | Closes open enrolment (needs 3 entries, the app asks for 5 to 10); each entry must have the same PIN as the first (`400 pin_mismatch`) |
 | POST | `/v1/users/{user_id}/pin/verify` | SDK | Body `{session_id}`. Checks the transfer PIN; 5 wrong in a row lock transfers and email a code |
 | POST | `/v1/users/{user_id}/pin/otp/resend`, `/pin/unlock` | SDK | Resend the unlock code (once per 60 s) or unlock with it (valid 5 min, 5 tries per code); `reset_pin: true` also clears the PIN and its rhythm for a new set-up (required after 5 wrong PINs) |
 | POST | `/v1/users/{user_id}/simulate/bot` | SDK | Try it demo: a bot that knows the account's PIN types it like a script on the owner's keypad layout (20,000,000 VND, new recipient); scored by the live models, nothing locked, emailed or learned (`raw.simulated = "bot"`) |
-| POST | `/v1/users/{user_id}/typing/enroll`, `/typing/verify` | SDK | Copy 3 sentences from `/v1/challenge` (typing profile, timing only); at a scored `step_up`, copy one new sentence and compare the rhythm (uncalibrated threshold); 2 misses lock transfers |
+| GET | `/v1/challenge?lang=en` | SDK | A sentence to copy, with a signed single-use token (Vietnamese without `lang`) |
+| POST | `/v1/users/{user_id}/typing/enroll`, `/typing/verify` | SDK | Copy 3 sentences from `/v1/challenge` (typing profile, timing only); at a scored `step_up`, copy one new sentence and compare the rhythm; one miss locks transfers |
 | GET | `/v1/export?participant_id=&limit=500&offset=0` | ML | Exports sessions that have `meta` (raw data + features + data-collection labels), oldest first, **paginated**: each page has at most `limit` (≤ 2000) sessions and ~3 MB; if more data remains, the `X-Next-Offset` header gives the offset of the next page |
 | GET | `/v1/sessions?flagged=true&limit=50` | ops | Latest `step_up`/`hold` sessions (omit `flagged` = all scored sessions) |
 | POST | `/v1/sessions/{id}/label` | ops | Body `{label: "fraud" \| "legit"}` |
 
-### App flow (Member 3)
+### Calls in order
 
 ```
-Rhythm enrollment (3–5 times):  POST /v1/sessions  →  POST /v1/users/{uid}/enroll
-Money transfer:                 POST /v1/sessions  →  POST /v1/sessions/{sid}/score  →  show action + explanation_vi
+Set-up, 3 to 10 times:  POST /v1/sessions  ->  POST /v1/users/{uid}/enroll
+Each scored entry:      POST /v1/sessions  ->  POST /v1/sessions/{sid}/score  ->  show action + explanation_vi
 ```
+
+`user_id` is a plain id. App accounts (`/v1/accounts/*`) add the PIN check, the copied sentence and the lock on top.
 
 ### Session the SDK sends (data contract)
 
@@ -103,7 +114,7 @@ Only timing (ms, counted from entering the screen) and coordinates (px), **no PI
 ```
 
 - `name`: `amount | recipient | note | name`. `kind`: `key` (typed character), `paste`, `delete`, `set_text` (text changed **without key events**, e.g. Accessibility `ACTION_SET_TEXT`; only a native SDK can detect it).
-- The old web SDK (`wallet.html`, removed) only emitted `key`, `paste`, `delete` from the `input` event; it did not emit `set_text`.
+- A web page can only emit `key`, `paste` and `delete`; seeing `set_text` needs a native SDK.
 - Baseline rule: `set_text` in the **amount** field is treated as a machine (`text_set_without_keys`, order held); in other fields it only lowers the score slightly, because autofill/contacts can also set text without keys. Thresholds are **not yet verified on real devices** (R9).
 - Typing rhythm inside a field (≥ 4 keys) becomes the owner-recognition features `fld_<field>_gap_mean/std`; for them to be in the template, the enrollment entries must also type in those fields.
 
@@ -126,40 +137,24 @@ The `explanation_vi` string is product text shown to wallet users (in English: "
 
 `owner_match = null` when the user has not enrolled the 3 entries yet (reason `not_enrolled`). If enrolled but the session lacks PIN rhythm (no PIN tapped, or the PIN is shorter than at enrollment) → `owner_match = 0`, reason `missing_pin_evidence`, never `allow`.
 
-## Scoring layer (`app/scoring/`) — Member 1 replaces file by file, keeping function signatures
+## Scoring core (`app/scoring/`)
 
-| File | Function | Current baseline |
-|---|---|---|
-| `features.py` | `extract(raw) -> dict` | Key hold, key-to-key interval, total time, center offset (dx, dy relative to key size), contact size; swipes: duration, length, straightness, mean/peak velocity; time to first touch |
-| `owner.py` | `build_template`, `score`, `update` | Scaled Manhattan (Killourhy & Maxion 2009) with a standard-deviation floor. Distance → [0,1] mapping **not calibrated** (d = 2 → 0.5) |
-| `human.py` | `score(features) -> (human_score, reasons)` | Rules: rhythm too even (CV < 0.08), taps exactly at the center (< 0.06 of key width), perfectly straight swipe (weak signal, deduction at most 0.5) |
-| `fusion.py` | `fuse`, `amount_anomaly` | `0.40·(1−human) + 0.35·(1−owner) + 0.15·new_recipient + 0.10·amount_anomaly`; `human < 0.3` → always `hold` |
-| `explain.py` | `explain(...)` | Feature groups deviating ≥ 1.5 sd → at most 3 reasons + Vietnamese sentence from a template. No LLM |
+| File | Role |
+|---|---|
+| `features.py`, `bot_features.py` | Session to features: hold, gap, total time, offset from the key centre, swipes, text-field timing |
+| `human.py`, `human_model.py` | Person or machine: rules, then a LightGBM model; the lower score wins |
+| `replay.py` | Distance to the account's earlier sessions; a near copy is held |
+| `owner.py`, `owner_model.py` | Owner or stranger: a habit profile (mean and spread, scaled Manhattan distance, spread shrunk towards the population), then a LightGBM model when the PIN has all 6 keys |
+| `fusion.py` | `0.40·(1−human) + 0.35·(1−owner) + 0.15·new_recipient + 0.10·amount_anomaly`, thresholds A and B, the two gates; human < 0.3 is always a `hold` |
+| `explain.py` | Up to 3 reasons and a Vietnamese sentence, from a template. No language model |
+| `typing_rhythm.py` | Rhythm of a copied sentence against a profile of 3 sentences |
+| `challenge.py`, `vi_ime.py` | Sentences with a signed, single-use token; Telex and VNI analysis |
+| `lgbm_text.py` | Reads the LightGBM text models in pure Python, so the service needs neither LightGBM nor NumPy |
 
-**Template update** (section 5.2 of the plan): only after the first scored session is `allow`, is not an enrollment entry, `owner_match ≥ 0.8` and `human_score ≥ 0.8`. Moving average α = 0.1, and the template must not drift more than 1 sd from enrollment. Not done: drift direction check.
+**The profile learns slowly.** It moves (rate 0.1) only after the first score of a session is `allow`, the session is not a set-up entry, and both scores are at least 0.8. It may not drift more than 1 sd from the set-up; past a mean drift of 0.5 sd it freezes.
 
-## Tests run
+The models in `app/models/` and `population_prior.json` derive from the StrokePIN dataset and are **CC BY-NC-SA 4.0**, not MIT: see [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
-`tests/test_api.py` (fake data from `tests/synth.py`):
+## Tests
 
-- Missing/wrong API key → 401 (including non-ASCII headers); wrong-role key → 403; invalid data → 422; enrolling someone else's session → 400; enrolling more once a template exists → 409.
-- Session with only swipes, or a PIN with missing keys, for an enrolled account → not `allow`, reason `missing_pin_evidence`.
-- Full flow: not enrolled → `not_enrolled`; enroll 3 entries → template exists; real owner → `allow`; someone else who knows the PIN → `step_up` with rhythm/position reasons; tactic 1 bot → `hold` with `tap_exact_center`; amount 50 times larger → `amount_unusual`; template updated; dashboard sees the flagged session; labeling works.
-- Drift cap: 200 rounds of "gradual teaching" with far-off sessions, the template stays within ±1 sd.
-
-Running 200 seeds on fake data: the real owner is let through 95%, someone else is flagged 100%, tactic 1 bot is held 100%. **This is self-generated data, not figures for slides**; real numbers must be measured on data collected from people per section 5.5.
-
-## Known limits
-
-- Thresholds and weights are starting values, not fitted on real data.
-- The human/bot rules catch tactics 1–2; tactic 3 (replaying a real person's session) and tactic 4 will get through, which needs Member 1's model.
-- The SDK key is in the web app, so anyone can see it: app users can still submit sessions and score for **any** `user_id`, and can enroll the rhythm in advance for an account that has **not** enrolled yet. A real product must tie `user_id` to the wallet's login session (the partner's backend calls the API with a secret key).
-- There is no flow to reset the template (re-enrollment); for now `users.template` must be deleted in the DB.
-- The template is shared across all devices of one user (the plan uses one demo phone).
-- Not yet available: hacker simulator, LLM summary for the dashboard, DB migrations (tables are created automatically at startup).
-
-## Member 2's next tasks
-
-1. ~~Hacker simulator~~ — done 23/11, see [attacker/README.md](../attacker/README.md).
-2. ~~Deploy~~ — done 23/11. Remaining: set `NHIP_CORS_ORIGINS` once the frontend domain exists.
-3. Demo account for the judges.
+`uv run pytest -q` covers access by role, validation, the full flow (set-up, owner, stranger, bot, unusual amount), replay, the drift cap, the two gates, the challenge tokens, Vietnamese input, the locks and the PIN reset, and the equality of the pure-Python model reader with LightGBM. The people in the tests are synthetic: pass rates on them are not results. Measured figures are in [`../research/EXPERIMENTS.md`](../research/EXPERIMENTS.md).

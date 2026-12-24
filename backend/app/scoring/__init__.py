@@ -1,4 +1,4 @@
-"""Scoring layer. The baseline is written by the backend; Member 1 replaces files one by one, keeping function signatures unchanged.
+"""Scoring core. The rules below are the fallback; human_model.py and owner_model.py put the learned models on top. Signatures:
 
 features.extract(raw)                 -> dict[str, float]
 owner.build_template(list[features])  -> template

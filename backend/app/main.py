@@ -34,7 +34,7 @@ def _keys(var: str, default: str = "") -> list[str]:
 SCOPE_KEYS = {
     "sdk": _keys("NHIP_API_KEYS", "demo-key" if DATABASE_URL.startswith("sqlite") else ""),  # submit sessions, rhythm enrollment, scoring
     "ops": _keys("NHIP_OPS_KEYS"),  # dashboard: list sessions, label them
-    "ml": _keys("NHIP_ML_KEYS"),  # Member 1: data export
+    "ml": _keys("NHIP_ML_KEYS"),  # data export for model training
 }
 CORS_ORIGINS = os.environ.get("NHIP_CORS_ORIGINS", "*").split(",")
 MIN_ENROLL = 3
@@ -676,7 +676,7 @@ def list_sessions(flagged: bool = True, limit: int = Query(50, ge=1, le=500), db
 def export_sessions(response: Response, participant_id: str | None = None, collected_only: bool = True,
                     limit: int = Query(500, ge=1, le=2000), offset: int = Query(0, ge=0),
                     db: Session = Depends(get_db)):
-    """Export sessions for Member 1, oldest first, paged.
+    """Export sessions for model training, oldest first, paged.
 
     While data remains, the `X-Next-Offset` header gives the offset of the next page; no header means the end.
     """

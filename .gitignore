@@ -1,15 +1,31 @@
-.vite/
+# dependencies, caches, build output
+.venv/
 node_modules/
-momo-tech-contest/submission/Document/Innate-source-code.zip
+__pycache__/
+*.pyc
+.pytest_cache/
+.vite/
+dist/
+.vercel/
 
-# training logs
+# secrets and local databases
+.env
+.env.*
+!.env.example
+*.db
+
+# third-party material that must not be published: paper PDFs (publisher copyright)
+papers/
+
+# generated or local contest files
+contests/momo-tech-contest/submission/round-1/Document/Innate-source-code.zip
+contests/momo-tech-contest/submission/round-1/Slide/
+contests/momo-tech-contest/submission/final/old/
+contests/momo-tech-contest/notes/final-pitch-draft.md
 research/finetune/*.log
 
-# local files, not part of the project
+# desktop clutter
 .DS_Store
 ~$*
-momo-tech-contest/submission/Final/old/
-momo-tech-contest/drafts/final-pitch-draft.md
 Brochure v2 /
 Innate_Brochure.zip
-papers/

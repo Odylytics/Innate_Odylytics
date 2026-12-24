@@ -1,6 +1,6 @@
 """E5: replay detection (tactic 3) — how many are caught, and how many real owners are wrongly rejected?
 
-SYNTHETIC data (personas from attacker/tactics.py): this only checks the METHOD and finds a rough threshold,
+SYNTHETIC data (personas from attacker/nhip_attacker/tactics.py): this only checks the METHOD and finds a rough threshold,
 it is not a number for slides. It must be repeated on real human sessions.
 
 Each trial: one account with 10 old sessions of the same persona; 1 new real session (measures FPR);

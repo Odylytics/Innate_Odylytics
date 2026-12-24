@@ -1,6 +1,6 @@
 """E4b: the "human or bot" task with REAL HUMANS (StrokePIN) and generator-made bots, leave-one-tactic-out evaluation.
 
-Unlike E4 (synthetic humans): the humans are real PIN sessions. The bots are still the team's 4 tactics (attacker/tactics.py) but built
+Unlike E4 (synthetic humans): the humans are real PIN sessions. The bots are still the team's 4 tactics (attacker/nhip_attacker/tactics.py) but built
 on real PINs and the real human distribution (tactic 3 replays a real human session, tactic 4 samples from the real population).
 Split by PERSON (no person appears in two sets): train / val / test / attacker pool.
 Only the PIN part is compared: StrokePIN has no swipes/screens, so the bots also have swipes/screens removed (otherwise bots would differ from humans in an irrelevant way).

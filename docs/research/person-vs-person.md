@@ -2,7 +2,7 @@
 
 ## 1. Has anyone done "telling one person from another" with behavioral biometrics?
 
-**Yes, a lot.** 1:1 verification (is this session from the account owner, or from someone else even if they know the PIN) is the original problem of keystroke/touch-rhythm biometrics. Works already in `papers/` (detailed summaries: `notes/owner_verification.md`, `paper-report.md`):
+**Yes, a lot.** 1:1 verification (is this session from the account owner, or from someone else even if they know the PIN) is the original problem of keystroke/touch-rhythm biometrics. Works already in `papers/` (detailed summaries: `notes/owner-verification.md`, `paper-report.md`):
 
 | Work | What it does | Figures |
 |---|---|---|

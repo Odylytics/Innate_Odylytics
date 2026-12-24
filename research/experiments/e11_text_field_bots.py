@@ -3,7 +3,7 @@
 Humans = real typing rhythm of about 2,260 people (the generated result file reports 2,260) (Aalto typing37k; only timing, event type, character class; NO content), split by person.
 Bots = 4 tactics in attacker/nhip_attacker/fields.py, ONLY the `note` field (Aalto has no amount/recipient fields):
   1 set text directly (ACTION_SET_TEXT)   2 even typing via an automation tool   3 replay the rhythm of a real person (±5%)   4 sample from the population
-Features: (a) the existing `fld_*` in backend/bot_features.py; (b) "extended" = (a) + a few rhythm statistics computed inside the experiment,
+Features: (a) the existing `fld_*` in backend/app/scoring/bot_features.py; (b) "extended" = (a) + a few rhythm statistics computed inside the experiment,
 to learn what the backend feature set is missing. Evaluation: FRR 5% threshold on humans in the validation set; all tactics / drop one tactic.
 Limitations: the bots are still synthetic; a single field; people typed English sample sentences on a phone, not Vietnamese transfer-note content.
 """

@@ -57,7 +57,7 @@ From one session of interaction (PIN taps, swipes, screen rhythm), plus the tran
 
 ## 3b. Signals beyond the PIN: amount, recipient, transfer note
 
-A transaction has more input places than the PIN. Each is a source of signal, and each has different technical constraints. **Code skeleton already in place (24/11):** `SessionIn.fields`, features in `features.py`/`bot_features.py`, the rule `text_set_without_keys` in `human.py`, the collection SDK that lived in `wallet.html` (since removed; touch capture now lives in `web/src/capture.ts`), 3 tests. **No experiment on input-field data has been run** and there are no real sessions yet; this needs R9 in [`research-plan.md`](research-plan.md). Data contract: [`backend/README.md`](../../backend/README.md).
+A transaction has more input places than the PIN. Each is a source of signal, and each has different technical constraints. **Code skeleton already in place (24/11):** `SessionIn.fields`, features in `features.py`/`bot_features.py`, the rule `text_set_without_keys` in `human.py`, the collection SDK that lived in `wallet.html` (since removed; touch capture now lives in `web/src/capture.ts`), 3 tests. **No experiment on input-field data has been run** and there are no real sessions yet; this needs R9 in [`../archive/2026-11-24-research-plan.md`](../archive/2026-11-24-research-plan.md). Data contract: [`backend/README.md`](../../backend/README.md).
 
 | Input field | Signal | Who enters it, with what | Known constraint | Data/model to try |
 |---|---|---|---|---|
@@ -200,7 +200,7 @@ Reading the results:
 
 ### E13 — "Innate Challenge": are more keystrokes better? (24/11)
 
-Code: `research/experiments/e13_length_effect.py`; table: `research/results/e13_length_effect.md`; design: [`../plan/innate-challenge.md`](../plan/innate-challenge.md). Real people typing sentences on phones (Aalto, timing only), truncated to the first n keys, **the test sentence differs in content from the enrollment sentence**.
+Code: `research/experiments/e13_length_effect.py`; table: `research/results/e13_length_effect.md`; design: [`../design/innate-challenge.md`](../design/innate-challenge.md). Real people typing sentences on phones (Aalto, timing only), truncated to the first n keys, **the test sentence differs in content from the enrollment sentence**.
 
 | Number of keys n | Owner check: EER | FAR@FRR5% | Catching even-typing bot (AUC) | Catching population-sampling bot (AUC) |
 |---|---|---|---|---|
@@ -412,7 +412,7 @@ Code: `research/experiments/e23_imu_fusion.py`; table: `research/results/e23_imu
 | Motion only | 0.038 / 0.029 |
 | PIN + motion | 0.054 / 0.061 |
 
-**This number cannot be trusted:** each person has one phone, so acceleration/gravity carry the **device fingerprint** (sensor bias, holding angle) and not only the person's habits; the impostors in the data use a different phone. The same flaw that removed contact size (E12b). The scenario of an impostor holding the victim's actual phone is not simulated. StrokePIN records acceleration/gyroscope at ~5 Hz, so matching the touch moment and the jerk could not be checked. Conclusion: motion is a candidate for an anti-bot gate ("a hand is holding it"), and has not been shown for the owner check. 4-channel design: [`../plan/bon-cong-pipeline.md`](../plan/bon-cong-pipeline.md).
+**This number cannot be trusted:** each person has one phone, so acceleration/gravity carry the **device fingerprint** (sensor bias, holding angle) and not only the person's habits; the impostors in the data use a different phone. The same flaw that removed contact size (E12b). The scenario of an impostor holding the victim's actual phone is not simulated. StrokePIN records acceleration/gyroscope at ~5 Hz, so matching the touch moment and the jerk could not be checked. Conclusion: motion is a candidate for an anti-bot gate ("a hand is holding it"), and has not been shown for the owner check. 4-channel design: [`../design/evidence-channels.md`](../design/evidence-channels.md).
 
 ### E24–E27 — whole-system decisions, threshold sweep, adaptive bots, latency (StrokePIN, 25/11)
 

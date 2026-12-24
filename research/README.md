@@ -1,25 +1,41 @@
-# research/
+# Research
 
-AI experiments (run locally, not part of the submission). **Full index E1–E32: [`EXPERIMENTS.md`](EXPERIMENTS.md).** Map of the whole project: [`../docs/INDEX.md`](../docs/INDEX.md).
+Experiments behind Innate. Nothing here runs in the product, except that two training scripts write the models the backend loads.
 
-- `experiments/e1_fewshot_owner.py`: E1/E2 proxy on CMU DSL-StrongPassword. Needs `numpy`, `pandas`.
-- `experiments/e5_replay.py`: E5, replay detection (synthetic data). Needs `numpy`; imports `backend/` and `attacker/` directly.
-- `experiments/e7_poisoning.py`: E7, template poisoning (synthetic data).
-- `experiments/e4_human_bot_lgbm.py`: E4, LightGBM + IsolationForest for the human/bot task, leave-one-tactic-out evaluation (synthetic data). Needs `lightgbm`, `scikit-learn`.
-- `experiments/e4b_human_bot_real.py`: E4b, human/bot with real people from StrokePIN (bots are still synthetic).
-- `experiments/strokepin_loader.py` + `e9_strokepin_owner.py`: E9, owner verification on a real phone PIN (StrokePIN, needs `git clone` into `data/StrokePIN`).
-- `experiments/aalto_note_extract.py` + `e11_text_field_bots.py`: real free-text typing rhythm from Aalto (timing only, no content) and E11 human/bot on the note field; run with `python -I` because it reads externally downloaded data.
-- `experiments/e12_learned_owner.py` (+ `--no-contact`), `train_owner_model.py`: learned owner verification (E12/E12b) and training the model for the backend.
-- `experiments/e13_length_effect.py`: do more keys help (Innate Challenge).
-- `experiments/e5b_replay_real.py`: E5b, calibrating the replay check on real people (StrokePIN).
-- `experiments/e10_deployable_prior.py`, `e10b_backend_path.py`, `make_population_prior.py`: shrinkage toward the population usable in deployment; checks `owner.py` itself; generates `backend/app/scoring/population_prior.json`.
-- `experiments/train_human_model.py`: trains the human/bot model (StrokePIN + generated bots) into `backend/app/models/` (temporary).
-- `external/`: downloaded third-party code/weights (gitignored), currently TypeFormer (MIT).
-- `models/`: models trained on synthetic data, for reference only.
-- `data/`: downloaded data (gitignored). Links and status: [`../docs/research/datasets.md`](../docs/research/datasets.md).
-- `results/`: generated result tables.
+**Start with [`EXPERIMENTS.md`](EXPERIMENTS.md)**: experiments E1 to E39, each with its question, data, script, result file and conclusion. The reasoning is in [`../docs/research/ai-research.md`](../docs/research/ai-research.md).
+
+| Folder | Content |
+|---|---|
+| `experiments/` | One script per experiment (`e29_cv_end_to_end.py`), loaders (`strokepin_loader.py`, `kdua_loader.py`, `aalto_note_*.py`), training and team-data scripts |
+| `results/` | One table per experiment, written by its script. Never edited by hand |
+| `finetune/` | E32: TypeFormer fine-tuned on StrokePIN ([README](finetune/README.md)) |
+| `deep-model/` | A four-layer deep model, tried on synthetic data only ([README](deep-model/README.md)) |
+| `models/` | A model trained on synthetic data, for reference |
+| `data/`, `external/` | Downloaded datasets and third-party code. Git-ignored |
+
+## Run an experiment
+Datasets are downloaded separately: links and licences in [`../docs/research/datasets.md`](../docs/research/datasets.md). The smallest one to start with:
 
 ```bash
-mkdir -p data && curl -L -o data/DSL-StrongPasswordData.csv https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv
-python experiments/e1_fewshot_owner.py     # writes results/e1_dsl.md
+mkdir -p research/data && curl -L -o research/data/DSL-StrongPasswordData.csv https://www.cs.cmu.edu/~keystroke/DSL-StrongPasswordData.csv
 ```
+
+```bash
+uv run --no-project --with numpy --with pandas python research/experiments/e1_fewshot_owner.py
+```
+
+Most scripts need `numpy pandas scikit-learn lightgbm` and import `backend/` and `attacker/` directly. Scripts that read files downloaded from others are run with `python -I`.
+
+## Train the product's models
+| Script | Writes |
+|---|---|
+| `train_human_model.py` | `backend/app/models/human_lgbm.txt`. With `--export` it needs `--out DIR` or `--overwrite`, so it cannot replace the product's model by accident |
+| `train_owner_model.py` | `backend/app/models/owner_lgbm.txt` |
+| `make_population_prior.py` | `backend/app/scoring/population_prior.json` |
+
+All three derive from StrokePIN (CC BY-NC-SA 4.0) and keep its licence. When we have data from our own volunteers: `team_analysis.py export.jsonl` gives tables T1 to T5 with confidence intervals by person, then retrain; `team_data_dryrun.py` rehearses the whole path on synthetic data. The collection plan is in [`../docs/design/data-collection-plan.md`](../docs/design/data-collection-plan.md).
+
+## Rules
+- Split by person and by time, on one device, as in FETA; report FAR at FRR 5% with a confidence interval by person.
+- Synthetic people check a pipeline. They never give a figure to quote.
+- E15 to E17 and E33 are unused numbers; E6 and E8 were planned but not run.

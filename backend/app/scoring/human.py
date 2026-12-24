@@ -1,4 +1,4 @@
-"""Model 1 baseline: "naturalness" rules. Member 1 replaces it with an RF/LightGBM trained on human + bot sessions."""
+"""Person or machine, by rules ("naturalness"). The learned model (human_model.py) runs beside it; the lower score wins."""
 
 import math
 from statistics import fmean, pstdev
