@@ -63,15 +63,21 @@ function signature(t) {
 }
 
 // Three situations against the checks a bank already has
+const VERDICT = { green: ['#CDEBDB', '#12603D'], amber: ['#FBE3AE', '#6F4500'], red: ['#F9CFC7', '#96281A'] };
 function cases(t) {
-  const L = 152, w = 208, X = i => L + i * (w + 12), rows = [[t('Đúng mã PIN', 'Right PIN'), 'lock-key'], [t('Đúng điện thoại', 'Right phone'), 'device-mobile'], [t('Khuôn mặt chặn được?', 'Would a face check stop it?'), 'scan-smiley']];
-  const c = [['robot', 'red', t('Máy bị điều khiển', 'Remote-controlled phone'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), ['ok', 'ok', 'mid'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Một phần', 'Partly')]],
-    ['user-switch', 'amber', t('Người khác biết PIN', 'Someone who knows the PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), ['ok', 'ok', 'ok'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Có', 'Yes')]],
-    ['phone-call', 'amber', t('Chủ bị dẫn dắt', 'Owner being coached'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), ['ok', 'ok', 'no'], [t('Có', 'Yes'), t('Có', 'Yes'), t('Không', 'No')]]];
-  const col = { ok: C.green, mid: C.amber, no: C.red }, H = 206; let s = '';
-  [[88, 36, 0], [124, 36, 1], [160, 44, 2]].forEach(([y, h, i]) => { s += `<div class="a" style="left:0;top:${y}px;width:${W}px;height:${h}px;border-top:1px solid ${hair}"></div><div class="a t" style="left:0;top:${y}px;width:${L - 8}px;height:${h}px;font-size:13.5px">${ic(rows[i][1], 22)}<span>${rows[i][0]}</span></div>`; });
-  c.forEach(([i, k, a, b, st, wd], j) => { s += card(X(j), 0, w, 80, k, i, a, b);
-    [[88, 36], [124, 36], [160, 44]].forEach(([y, h], q) => { const z = col[st[q]]; s += `<div class="a" style="left:${X(j) + w / 2 - 46}px;top:${y + h / 2 - 12}px;width:92px;height:24px;line-height:22px;border-radius:3px;text-align:center;font-size:13.5px;background:${z[0]};border:1.2px solid ${z[1]}"><b>${wd[q]}</b></div>`; }); });
+  const L = 184, g = 10, w = (W - L - 2 * g) / 3, X = i => L + i * (w + g), H = 206, ok = t('Đúng', 'Correct');
+  const rows = [[102, 26, t('Mã PIN', 'PIN'), 'lock-key'], [128, 26, t('Điện thoại', 'Phone'), 'device-mobile'], [162, 34, t('Khuôn mặt chặn được?', 'Face check stops it?'), 'scan-smiley']];
+  const c = [['robot', t('Máy bị điều khiển', 'Remote control'), t('Mã độc đọc màn hình và bấm thay khách', 'Malware reads the screen and taps for the customer'), 'amber', t('Một phần', 'Partly')],
+    ['user-switch', t('Người khác biết PIN', 'Stranger with PIN'), t('Cầm máy của khách và nhập đúng PIN', 'Holds the customer’s phone and enters the right PIN'), 'green', t('Có', 'Yes')],
+    ['phone-call', t('Chủ bị dẫn dắt', 'Coached owner'), t('Tự chuyển tiền theo lời kẻ lừa đảo', 'Sends the money because a scammer says so'), 'red', t('Không', 'No')]];
+  const at = (x, y, wd, h, o, z = '') => `<div class="a" style="left:${x}px;top:${y}px;width:${wd}px;height:${h}px;${o}">${z}</div>`;
+  let s = c.map(([i, a, b, k, v], j) => at(X(j), 0, w, H, `border:1.2px solid ${hair};border-radius:10px;background:#F7FAF9`)
+    + at(X(j) + 12, 12, w - 20, 30, 'display:flex;align-items:center;gap:9px;font-size:14.5px;white-space:nowrap', `<span style="width:30px;height:30px;flex:none;border-radius:8px;background:${teal};display:flex;align-items:center;justify-content:center">${ic(i, 20, '#fff')}</span><b>${a}</b>`)
+    + at(X(j) + 12, 50, w - 20, 38, '', `<div class="m">${b}</div>`)
+    + rows.slice(0, 2).map(([y, h]) => at(X(j) + 12, y, w - 24, h, 'display:flex;align-items:center;justify-content:center;gap:6px', `${ic('check-circle', 17, INK.green)}<span class="m">${ok}</span>`)).join('')
+    + at(X(j) + 8, 162, w - 16, 34, `border-radius:7px;background:${VERDICT[k][0]};color:${VERDICT[k][1]};text-align:center;line-height:34px;font-size:15px`, `<b>${v}</b>`)).join('');
+  s += c.map((_, j) => at(X(j) + 12, 96, w - 24, 0, `border-top:1px solid ${hair}`)).join('');
+  s += rows.map(([y, h, a, i], q) => at(0, y, L - 6, h, 'display:flex;align-items:center;gap:7px;font-size:13.5px;white-space:nowrap', `${ic(i, 20)}${q === 2 ? `<b>${a}</b>` : `<span>${a}</span>`}`)).join('');
   return page(H, s);
 }
 
