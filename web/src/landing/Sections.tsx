@@ -92,7 +92,7 @@ export function Nav({ page = 'overview', theme = 'light', onTheme }: { page?: Na
             Below md the links move into the menu and a plain row lets the buttons use the room the logo leaves (360 px phones) */}
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
           <a href="#/" onClick={home} aria-label="Innate" className="shrink-0 justify-self-start">
-            <Logo height={22} dark={dark} />
+            <Logo dark={dark} />
           </a>
           <div className={`hidden items-center gap-7 text-[15px] font-medium md:flex ${dark ? 'text-white/70' : 'text-teal'}`}>
             {PAGE_LINKS.map(([key, href, label]) => {
@@ -511,7 +511,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
   return (
     <footer className="px-5 py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <Logo height={20} dark={dark} />
+        <Logo height={26} dark={dark} />
         {/* the team's own logo files (tools/assets, scaled down): black on light, white on dark, never recoloured */}
         <p className="flex items-center gap-3 text-[13px] text-teal">
           <span>{l({ en: 'Powered by', vi: 'Phát triển bởi' })}</span>

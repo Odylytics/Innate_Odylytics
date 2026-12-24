@@ -13,6 +13,7 @@ Start at `docs/INDEX.md` (folder map + which doc answers what) and `research/EXP
 ## Naming
 - Project/product name: **Innate** ("bẩm sinh"). History: "Nhịp" → TIBOM → Innate (24/11/2026). Use Innate in all user-facing text, docs, slides. Pitch line: *PIN can be stolen, innate touch habits are hard to steal* (see `docs/plan/pitch-story.md` for the honest framing).
 - Vietnamese word "nhịp" (rhythm: "nhịp PIN", "nhịp gõ", "đăng ký nhịp") is NOT a brand; keep it where it means rhythm.
+- Logo (user decision, 24/12/2026): only "innate" with the "in" gesture as its first two letters, mint dot (`docs/brand/asset-pack/01 Logo/`, `tools/assets/lockup-{ink,dark}`, `Wordmark` in `web/src/landing/ui.tsx`). Do not put the symbol next to it; the symbol alone is only for the app icon and favicon. `docs/brand/Brand-identity-kit.pdf` still shows the old logo.
 - Technical identifiers still say `nhip` on purpose, to avoid breaking the live deploy: env vars `NHIP_*`, Python package `nhip_attacker`, Vercel project `nhip-api` / URL `nhip-api-taupe.vercel.app`, Neon DB `nhip-db`, localStorage keys `nhip_*`. Rename them together with a redeploy (and a new URL for the submission PDF) if/when wanted.
 
 ## Status 27/11/2026 (hand-in pack, deck, fine-tune)
