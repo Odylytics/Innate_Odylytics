@@ -44,9 +44,9 @@ UPDATE_MIN_OWNER = 0.8  # update the template only after a session that was allo
 UPDATE_MIN_HUMAN = 0.8
 # Final-round stage demo (11/12): accounts whose email is listed here may open the hidden page #/finale, where the outcome of each
 # transfer is scripted (first one allow, later ones step_up, the bot hold) and nothing is locked or learned.
-# Default: the stage accounts (sign them up right after the deploy: sign-up does not verify the email).
+# No default: sign-up does not verify the email, so a known address in this public code would let anyone claim it.
 # Admin accounts are never locked (a lock emails a code to a stage mailbox nobody may read during the pitch).
-ADMIN_EMAILS = {e.lower() for e in _keys("NHIP_ADMIN_EMAILS", "finale@odylytics.com,finale2@odylytics.com")}
+ADMIN_EMAILS = {e.lower() for e in _keys("NHIP_ADMIN_EMAILS")}
 TYPING_MAX_TRIES = 1  # one sentence per step-up: a rhythm miss locks the transfers (01/12, was 2 sentences)
 # English set-up sentences since 02/12; profiles copied in Vietnamese before ("enroll") no longer count, so those accounts copy 3 again
 ENROL_PURPOSE = "enrol_en"

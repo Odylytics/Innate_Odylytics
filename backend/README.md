@@ -45,7 +45,7 @@ cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000
 | `NHIP_REPLAY_THRESHOLD` | `0.07` | Distance under which a session counts as a replay ([E5b](../research/results/e5b_replay_real.md)) |
 | `NHIP_TYPING_MAX_DIST` | `1.40` | Cut-off of the copied sentence ([E34](../research/results/e34_typing_threshold.md)) |
 | `NHIP_CHALLENGE_SECRET` | `dev-only-secret` | Signs the challenge tokens. **Set it on any public instance** |
-| `NHIP_ADMIN_EMAILS` | the two stage accounts | Accounts that may open the hidden stage page `#/finale` |
+| `NHIP_ADMIN_EMAILS` | empty: nobody | Accounts that may open the hidden stage page `#/finale`. Sign the address up before you set this: sign-up does not verify the email |
 
 Every response has an `X-Process-Time-Ms` header (processing latency, used for slide figures). Measured locally: ~6 ms per scoring call.
 

@@ -333,6 +333,9 @@ def test_sdk_key_has_no_public_default_outside_local(tmp_path):
     local = dict(env, DATABASE_URL=f"sqlite:///{tmp_path / 'x.db'}")
     assert subprocess.run([sys.executable, "-c", code], env=local, capture_output=True, text=True,
                           check=True).stdout.strip() == "['demo-key']"
+    # no admin account by default either: sign-up does not verify the email
+    assert subprocess.run([sys.executable, "-c", "import app.main as m; print(m.ADMIN_EMAILS)"], env=local, capture_output=True, text=True,
+                          check=True).stdout.strip() == "set()"
 
 
 def _export_all(client, **params):
