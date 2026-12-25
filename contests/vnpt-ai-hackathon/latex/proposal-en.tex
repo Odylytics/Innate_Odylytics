@@ -169,7 +169,7 @@ Table~\ref{t:impact} works through a wallet with one million accounts. The middl
 \begin{table}[!htb]
 \begin{ktable}{L{0.2400}L{0.4000}L{0.3600}}
 \rowcolor{teal}\headcell{Measure} & \headcell{Today’s baseline and assumptions} & \headcell{Expected with Innate} \\
-\textbf{Strangers with the PIN} & The right PIN is enough; Innate measured on 96 people & At least 70\% of their entries suspected \\ \hline
+\textbf{Strangers with the PIN} & The right PIN is enough; Innate suspects 46\% when the owner types in another run (96 people, Section 5.2) & More than 46\% suspected on another day \\ \hline
 \textbf{Coached customers} & About 40\% of SIMO warnings lead customers to stop or cancel \cite{simo} & At least 20 points above a static warning, measured by role play \\ \hline
 \textbf{Friction for owners} & 10 sign-ins a month, 5\% fall back to the PIN, 15\% budget & Less than \textbf{one sentence a year} per customer \\ \hline
 \textbf{SmartBot calls at the door} & Same assumptions, one million accounts & About 900,000 a year, known in advance \\ \hline
@@ -261,7 +261,7 @@ The final step happens at the vault: explicit rules join the session score to th
 The organisers’ other services are left out of the MVP as they do not address the three causes above.
 
 \subsection{Results so far}\label{s:results}
-We use two public datasets and bots of our own. StrokePIN \cite{strokepin} contains 96 people entering six-digit PINs, each on their own phone (after removing one person duplicated in the original). KDUA-Mobile \cite{kdua} contains 70 people typing the same sentence on 55 phones, 14 of which were shared.
+We use two public datasets and bots of our own. StrokePIN \cite{strokepin} contains 96 people entering six-digit PINs (after removing one person duplicated in the original). KDUA-Mobile \cite{kdua} contains 70 people typing the same sentence on 55 phones, 14 of which were shared.
 
 Reported errors in this field can be almost three times too optimistic because of experimental mistakes, 4.9\% against 13.8\% \cite{feta}. We therefore retrained the models five times and always scored people they had never seen; thresholds were set on half of the people and tested on the other half, over 300 random splits.
 
@@ -280,7 +280,7 @@ Reported errors in this field can be almost three times too optimistic because o
 
 \textbf{Same phone, different person.} On KDUA-Mobile the equal error rate of typing rhythm moves only from 31\% to 34\% when the stranger uses the owner’s phone. For touch contact size it jumps from 12\% to 39\%: that signal recognises the phone and not the person, so we do not use it to confirm the owner.
 
-\textbf{Limits.} Customers who enter with their face have no rhythm score, so the vault then has only the context; Innate also cannot see someone who takes the phone after the owner has opened the wallet. Strangers in StrokePIN used a different phone, so 73\% may be optimistic. That the app asks for the PIN after three failed face scans is the team’s own observation and needs VNPT’s confirmation. Table~\ref{t:known} separates what exists from what has not been measured; Round 2 targets the right-hand column.
+\textbf{Limits.} Customers who enter with their face have no rhythm score, so the vault then has only the context; Innate also cannot see someone who takes the phone after the owner has opened the wallet. The 73\% was measured with each PIN entered five times in a row within about 10 seconds. In a separate test on four digits shared by pairs of PINs, the share falls from 70\% to 46\% when the owner types in another run, so it may be much lower in real life. That the app asks for the PIN after three failed face scans is the team’s own observation and needs VNPT’s confirmation. Table~\ref{t:known} separates what exists from what has not been measured; Round 2 targets the right-hand column.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2600}L{0.3700}L{0.3700}}
@@ -301,12 +301,12 @@ We found no peer-reviewed study that detects coached victims from touch behaviou
 \begin{ktable}{L{0.3000}L{0.3850}L{0.3150}}
 \rowcolor{teal}\headcell{Question} & \headcell{How we measure} & \headcell{Target} \\
 \textbf{Is the budget respected?} & 10–15 Vietnamese participants, enrolment and test on different days & False suspicion close to the budget, with confidence intervals \\ \hline
-\textbf{Does the door stop strangers?} & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the sentence, and both together & At least 70\% suspected at the PIN; the share passing both steps is published \\ \hline
+\textbf{Does the door stop strangers?} & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the sentence, and both together & On another day, at most 15\% of owner entries suspected: beat the 46\% baseline, published with a 95\% confidence interval; the share passing both steps is published \\ \hline
 \textbf{Does the dialogue help?} & Role play of a fake-police call, half coached; dialogue against a static warning, random order & At least 20 points more people stop; at most 10\% false alarms \\ \hline
 \textbf{Is the assistant reliable?} & 50 questions on sample procedures, two independent graders & At least 90\% correct with a source \\ \hline
 \textbf{Is it fast enough?} & Over the network, without customer time & 95\% of scores under 300 ms \\
 \end{ktable}
-\caption{Evaluation plan and targets for Round 2.}\label{t:targets}
+\caption{Evaluation plan and targets for Round 2. The 46\% baseline was measured on four shared digits without template updates; Round 2 uses all six digits, threshold calibration and template updates over several sessions.}\label{t:targets}
 \end{table}
 
 \section{Architecture and MVP scope}\label{s:arch}

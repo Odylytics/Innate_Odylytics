@@ -170,7 +170,7 @@ Bảng~\ref{t:impact} tính cho một ví có một triệu tài khoản. Cột 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2400}L{0.4000}L{0.3600}}
 \rowcolor{teal}\headcell{Chỉ tiêu} & \headcell{Mốc hiện nay và giả định} & \headcell{Kỳ vọng với Innate} \\
-\textbf{Người lạ biết PIN} & Đúng mã PIN là đủ; Innate đo trên 96 người & Nghi được ít nhất 70\% số lần nhập \\ \hline
+\textbf{Người lạ biết PIN} & Đúng mã PIN là đủ; Innate nghi được 46\% khi chủ gõ ở lượt khác (96 người, mục 5.2) & Nghi được hơn 46\% khi khác ngày \\ \hline
 \textbf{Khách bị dẫn dắt} & Khoảng 40\% lượt cảnh báo của SIMO khiến khách dừng hoặc hủy \cite{simo} & Thêm ít nhất 20 điểm \% so với cảnh báo tĩnh, đo bằng đóng vai \\ \hline
 \textbf{Phiền hà với chủ thật} & 10 lần đăng nhập mỗi tháng, 5\% rơi về mã PIN, ngân sách 15\% & Chưa tới \textbf{một câu phải chép mỗi năm} cho mỗi khách \\ \hline
 \textbf{Lượt gọi SmartBot ở cửa} & Cùng giả định, một triệu tài khoản & Khoảng 900.000 lượt mỗi năm, biết trước \\ \hline
@@ -263,7 +263,7 @@ Bước cuối diễn ra ở két: luật tường minh ghép điểm của phi�
 Các dịch vụ khác của ban tổ chức không nằm trong MVP vì không trực tiếp xử lý ba nguyên nhân.
 
 \subsection{Kết quả đã có}\label{s:results}
-Đội dùng hai bộ dữ liệu công khai và các bot tự xây dựng. StrokePIN \cite{strokepin} gồm 96 người nhập PIN 6 số, mỗi người trên điện thoại của mình (sau khi bỏ một người bị chép trùng trong bộ gốc). KDUA-Mobile \cite{kdua} gồm 70 người gõ cùng một câu trên 55 điện thoại, trong đó 14 máy được dùng chung.
+Đội dùng hai bộ dữ liệu công khai và các bot tự xây dựng. StrokePIN \cite{strokepin} gồm 96 người nhập PIN 6 số (sau khi bỏ một người bị chép trùng trong bộ gốc). KDUA-Mobile \cite{kdua} gồm 70 người gõ cùng một câu trên 55 điện thoại, trong đó 14 máy được dùng chung.
 
 Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần do lỗi thí nghiệm, 4,9\% so với 13,8\% \cite{feta}. Vì vậy, mô hình được huấn luyện lại năm lần và luôn chấm trên những người chưa từng thấy; ngưỡng được đặt trên một nửa số người và kiểm tra trên nửa còn lại, qua 300 lần chia ngẫu nhiên.
 
@@ -282,7 +282,7 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 
 \textbf{Cùng máy, khác người.} Trên KDUA-Mobile, sai số cân bằng (EER) của nhịp gõ chỉ tăng từ 31\% lên 34\% khi người lạ dùng đúng máy của chủ. Kích thước vùng chạm thì tăng từ 12\% lên 39\%: nó nhận ra chiếc máy chứ không nhận ra con người, nên không được dùng để xác nhận chủ ví.
 
-\textbf{Giới hạn.} Khách vào bằng khuôn mặt không có điểm nhịp, nên ở két chỉ còn bối cảnh; Innate cũng không thấy người lấy máy sau khi chủ đã mở ví. Người lạ trong StrokePIN dùng máy khác với chủ, nên 73\% có thể lạc quan. Việc ứng dụng hỏi PIN sau ba lần trượt khuôn mặt là quan sát của đội, cần VNPT xác nhận. Bảng~\ref{t:known} tách phần đã có khỏi phần chưa đo; Vòng 2 nhắm thẳng vào cột bên phải.
+\textbf{Giới hạn.} Khách vào bằng khuôn mặt không có điểm nhịp, nên ở két chỉ còn bối cảnh; Innate cũng không thấy người lấy máy sau khi chủ đã mở ví. Con số 73\% được đo khi mỗi mã được nhập năm lần liền trong khoảng 10 giây. Khi thử riêng bốn chữ số chung của các cặp mã, tỷ lệ này giảm từ 70\% xuống 46\% nếu chủ nhập ở một lượt khác, nên ngoài đời nó có thể thấp hơn nhiều. Việc ứng dụng hỏi PIN sau ba lần trượt khuôn mặt là quan sát của đội, cần VNPT xác nhận. Bảng~\ref{t:known} tách phần đã có khỏi phần chưa đo; Vòng 2 nhắm thẳng vào cột bên phải.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2600}L{0.3700}L{0.3700}}
@@ -303,12 +303,12 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 \begin{ktable}{L{0.3050}L{0.3800}L{0.3150}}
 \rowcolor{teal}\headcell{Câu hỏi} & \headcell{Cách đo} & \headcell{Mục tiêu} \\
 \textbf{Có giữ đúng ngân sách không?} & 10–15 người Việt, nhập mẫu và kiểm tra ở các ngày khác nhau & Tỷ lệ bị nghi nhầm gần với ngân sách, kèm khoảng tin cậy \\ \hline
-\textbf{Cửa có dừng được người lạ không?} & Đổi người trên cùng điện thoại, biết PIN, sau ba lần trượt khuôn mặt; đo riêng PIN, chép câu và hai bước kết hợp & Ít nhất 70\% bị nghi ở bước PIN; công bố tỷ lệ lọt cả hai bước \\ \hline
+\textbf{Cửa có dừng được người lạ không?} & Đổi người trên cùng điện thoại, biết PIN, sau ba lần trượt khuôn mặt; đo riêng PIN, chép câu và hai bước kết hợp & Khác ngày, nghi nhầm chủ tối đa 15\%: nghi được hơn mốc 46\%, công bố kèm khoảng tin cậy 95\%; công bố tỷ lệ lọt cả hai bước \\ \hline
 \textbf{Hội thoại có giúp không?} & Đóng vai cuộc gọi giả công an, một nửa được dặn trước; so hội thoại với cảnh báo tĩnh, thứ tự ngẫu nhiên & Thêm ít nhất 20 điểm \% số người dừng lại; báo nhầm tối đa 10\% \\ \hline
 \textbf{Trợ lý có đáng tin không?} & 50 câu hỏi về quy trình mẫu, hai người chấm độc lập & Ít nhất 90\% đúng, có dẫn nguồn \\ \hline
 \textbf{Có đủ nhanh không?} & Đo qua mạng, không tính lúc khách trả lời & 95\% lượt chấm dưới 300 mili giây \\
 \end{ktable}
-\caption{Kế hoạch đánh giá và mục tiêu Vòng 2.}\label{t:targets}
+\caption{Kế hoạch đánh giá và mục tiêu Vòng 2. Mốc 46\% mới đo trên bốn chữ số chung và không cập nhật mẫu; Vòng 2 dùng đủ sáu chữ số, hiệu chỉnh ngưỡng và cập nhật mẫu qua nhiều buổi.}\label{t:targets}
 \end{table}
 
 \section{Kiến trúc và phạm vi MVP}\label{s:arch}

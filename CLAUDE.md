@@ -12,7 +12,7 @@ Folder rules load on their own when you work there: [`backend/CLAUDE.md`](backen
 | `ios-app/` | SwiftUI simulation of VNPT Money with the door and vault, plays against `contests/vnpt-ai-hackathon/mvp` |
 | `sdk/` | Recorder for phone keyboards |
 | `attacker/` | Bot simulator (four tactics), `adb` attack |
-| `research/` | Experiments E1-E39: `EXPERIMENTS.md` is the index, `results/` the tables; `finetune/` (E32) and `deep-model/` are research only |
+| `research/` | Experiments E1-E40: `EXPERIMENTS.md` is the index, `results/` the tables; `finetune/` (E32) and `deep-model/` are research only |
 | `docs/` | `README.md` is the map: `product/`, `design/`, `research/`, `brand/`, `archive/` |
 | `contests/` | One folder per contest: `rules/`, `notes/`, `submission/` |
 | `tools/` | Builders of the proposal, figures, README pictures and slides |
@@ -40,6 +40,7 @@ Change these first, then whatever quotes them.
 | Figure | Meaning | Source |
 |---|---|---|
 | 73% [70, 77], and 85% | Strangers with the PIN **suspected** when 15%, or 25%, of owner entries are suspected too | E36 |
+| 70% to 46% | The same share on four digits when the owner types in another run: say it wherever 73% is discussed | E40 |
 | 89% and 27% | Live rule (A 0.35, gates on): owner passes silently; stranger with the PIN gets through | E29, "Two gates" |
 | 34% and 10% | Copied sentence, one try: strangers through, owners rejected (English, one sitting) | E34 |
 | 100% | Simple bots, and replays up to 10% noise, held | E29 |

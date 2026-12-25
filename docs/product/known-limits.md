@@ -7,8 +7,9 @@
 |---|---|
 | **No data from our own users.** People come from StrokePIN, Aalto, KDUA-Mobile, Touchalytics and CMU | [`../research/datasets.md`](../research/datasets.md) |
 | **No real bots.** All attacks come from our own simulator, and the training and test bots share the same four generators. Sessions recorded over `adb` must stay a separate test set | [`../../attacker/README.md`](../../attacker/README.md) |
-| **The stranger used another phone**, which flatters the owner check. On a shared phone, touch contact size loses most of its power (error rate 0.12 against another phone, 0.39 on the same one): it describes the device, not the person | [E37](../../research/results/e37_same_device.md) |
+| **Owner and stranger on one shared phone is not measured for the PIN.** StrokePIN does not say who used which phone; its touch coordinates suggest one phone model for everybody. On a shared phone, touch contact size loses most of its power (error rate 0.12 against another phone, 0.39 on the same one): it describes the device, not the person | [E37](../../research/results/e37_same_device.md) |
 | **The PIN and the copied sentence were never measured together.** The same person types both, so 73% and 34% must not be multiplied | [`flow.md`](flow.md) |
+| **73% is a same-run figure.** StrokePIN has each PIN typed five times in about 10 seconds. On four shared digits the share of strangers suspected falls from 70% to 46% when the owner types in another run; another day is not measured | E40 |
 | StrokePIN holds 96 distinct people, not 97: one person is in it twice. Results older than E39 say 97; the rates do not change after rounding | [E39](../../research/results/e39_touch_signature.md) |
 | Phone motion looks excellent (error rate 0.04) but identifies the phone. We make no claim from it | [E23](../../research/results/e23_imu_fusion.md) |
 

@@ -1,4 +1,4 @@
-# Experiment index (E1–E39)
+# Experiment index (E1–E40)
 
 > Updated 24/12/2026. **Figures to quote today:** E36 (friction budget), the "Two gates" table of E29 (the live rule) and E34 (one try); what each one means is in [`../docs/product/flow.md`](../docs/product/flow.md). Results before E39 say 97 people for StrokePIN: read 96.
 >
@@ -42,6 +42,7 @@
 | E37 | Same-phone impostors; owner model from commercially licensed data | real (KDUA-Mobile, 70 people, 14 shared phones; StrokePIN) | `e37_same_device.py`, `kdua_loader.py` | `e37_same_device.md` | Contact size: EER 0.12 against another phone, 0.39 on the SAME phone, so it is a device cue. Kept features: 0.31 and 0.34. Owner model trained only on CC BY data: EER 0.162 on PINs, no better than the untrained distance (0.159), worse than StrokePIN-trained (0.135) |
 | E38 | Harden the human/bot model against template-aware bots | real (StrokePIN) + simulated bots | `e38_adaptive_bots.py` | `e38_adaptive_bots.md` | Features against the enrolment entries: template-aware bots flagged 17% → 72%, unseen attack types 12-17% → 51-100%; owners wrongly flagged 5% → 7%. Offline only, not in the product |
 | E39 | Touch signature example (figure data) and a duplicate person in StrokePIN | real (StrokePIN) | `e39_touch_signature.py` | `e39_touch_signature.md` | Two hand-picked people, same PIN: 63/189 ms against 86/156 ms (hold/gap). `user77` is a copy of `user67`: 96 distinct people, not 97; E36 rates unchanged after rounding when the copy is not scored (no retraining) |
+| E40 | E36 on corrected StrokePIN entries, and with the owner in another typing run | real (StrokePIN) | `e40_other_run.py` | `e40_other_run.md` | Shifted entries (9%) removed: 73% -> 81%. Four shared digits: 70% with the owner in the same run, **46%** in another run. Every six-digit figure is a same-run figure |
 
 **Not run / no numbers yet:** E3 on team data (it was run on StrokePIN), E6, E8 (plans in `docs/archive/2026-11-24-research-plan.md`); combining PIN + sentence; Vietnamese typing style on real people; real bots; team data. Pipeline for team data: `team_analysis.py` (T1–T5), `team_data_dryrun.py` (tests the pipeline with fake data), `train_human_model.py --export ... --out ...`.
 
