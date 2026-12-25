@@ -284,7 +284,7 @@ function market(t) {
 // One line, four stops; what must be true before going on stands under each
 function roadmap(t) {
   const H = 190, w = 200, c = [['eye', t('Chạy ngầm', 'Silent run'), t('Chấm điểm tại một ví, không can thiệp', 'Score sign-ins at one wallet, change nothing'), t('Tỷ lệ nghi nhầm sát với ngân sách', 'False suspicion stays close to the budget')],
-    ['lock-key', t('Ở cửa', 'The door'), t('Chép câu khi lần nhập PIN bị nghi', 'Copied sentence when the PIN entry is suspected'), t('Nghi được từ 70% người lạ ở ngân sách 15%', '70% of strangers suspected at a 15% budget')],
+    ['lock-key', t('Ở cửa', 'The door'), t('Chép câu khi lần nhập PIN bị nghi', 'Copied sentence when the PIN entry is suspected'), t('Nghi được hơn 46% người lạ khi khác ngày', 'Over 46% of strangers suspected on another day')],
     ['chats-circle', t('Ở két', 'The vault'), t('eKYC và SmartBot trước khi trừ tiền', 'eKYC and SmartBot before the money leaves'), t('Thêm 20 điểm % số người bị dẫn dắt dừng lại', '20 points more coached people stop')],
     ['bank', t('Mở rộng', 'Expansion'), t('Bán kèm VNPT eKYC cho đơn vị khác', 'Sold with VNPT eKYC to other institutions'), t('Khách hàng gia hạn sau năm đầu', 'Clients renew after the first year')]];
   const s = c.map(([i, a, b, f], j) => node(j * w + 80, 0, i) + abs(j * w + 4, 52, w - 8, 62, 'text-align:center;text-wrap:balance', `<b style="font-size:17px;line-height:23px">${j + 1}. ${a}</b><div style="${body2}">${b}</div>`) + abs(j * w + 4, 128, w - 8, 62, 'text-align:center;text-wrap:balance', `<b style="color:${INK.green};font-size:14px;line-height:19px">${j < 3 ? t('Đi tiếp khi', 'Go on when') : t('Thành công khi', 'Success when')}</b><div style="${body2}">${f}</div>`)).join('');
