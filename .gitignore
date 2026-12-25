@@ -29,3 +29,11 @@ research/finetune/**/*.log
 ~$*
 Brochure v2 /
 Innate_Brochure.zip
+
+# LaTeX build files (editors compile next to the source)
+contests/**/latex/*.aux
+contests/**/latex/*.log
+contests/**/latex/*.fls
+contests/**/latex/*.fdb_latexmk
+contests/**/latex/*.out
+contests/**/latex/*.synctex.gz
