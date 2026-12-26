@@ -316,6 +316,8 @@ function scenes(t) {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: 700 } });
   for (const [l, t] of [['vi', a => a], ['en', (a, e) => e]]) for (const [n, f] of Object.entries({ cover, story, signature, cases, login, flow, ui, market, roadmap, anatomy, method, results, arch, scenes, plan })) {
     if (ONLY.length && !ONLY.includes(n)) continue;
+    // The two app screenshots of this figure are not kept in the repository; ui-{vi,en}.pdf in latex/figures already holds them
+    if (n === 'ui' && !fs.existsSync(path.join(__dirname, 'screens'))) { console.warn('ui skipped, its screenshots are in git: git checkout 2106216 -- tools/vnpt/screens'); continue; }
     const g = f(t);
     await p.setContent(`<html lang="${l}"><meta charset="utf-8"><title>${n}</title><style>${css}</style><body>${g.html}`); await p.evaluate(() => document.fonts.ready);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.b,.a')].filter(e => e.tagName === 'DIV' && (e.scrollHeight > e.clientHeight + 2 && e.style.height || e.scrollWidth > e.clientWidth + 2 && e.style.width)).map(e => e.textContent.trim().slice(0, 50)));
