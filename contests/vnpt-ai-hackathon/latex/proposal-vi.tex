@@ -15,12 +15,12 @@
 \caption{Diễn biến vụ việc tóm tắt theo bản án \cite{verdict}.}\label{f:story}
 \end{figure}
 
-Không có mã độc, không có kỹ thuật tấn công nào. Điện thoại là của anh, mật khẩu là của anh, chỉ có người nhập là người khác (Hình~\ref{f:story}). Innate được xây dựng để trả lời đúng câu hỏi còn thiếu trong đêm đó: \textbf{ai đang nhập mã PIN?}
+Không có mã độc, không có kỹ thuật tấn công nào. Điện thoại là của anh, mật khẩu là của anh, chỉ có người nhập là người khác (Hình~\ref{f:story}). Ở quầy, giao dịch viên có thể nhìn ra người trước mặt không phải là anh. Ứng dụng thì không nhìn thấy ai cả. Innate được xây dựng để trả lời câu hỏi còn thiếu trong đêm đó: \textbf{ai đang nhập mã PIN?}
 
 \section*{Tóm tắt}
-\textbf{Innate nhận ra chủ ví qua cách họ chạm màn hình khi nhập PIN.} Mỗi người nhập PIN theo một cách riêng: giữ phím bao lâu, chuyển sang phím kế tiếp nhanh hay chậm, ngón tay rơi vào đâu trên phím (Hình~\ref{f:signature}). Đó là sinh trắc học hành vi. Kẻ gian có thể biết mã PIN, nhưng khó nhập nó giống hệt người chủ.
+\textbf{Innate nhận ra chủ ví qua cách họ chạm màn hình khi nhập PIN}: giữ phím bao lâu, chuyển sang phím kế tiếp nhanh hay chậm, ngón tay rơi vào đâu trên phím (Hình~\ref{f:signature}). Kẻ gian có thể biết mã PIN, nhưng khó nhập nó giống hệt người chủ. Với phần lớn khách, \textbf{không có bước nào mới}: họ vẫn quét khuôn mặt hoặc nhập mã PIN đang dùng, trên chiếc điện thoại đang có.
 
-Với phần lớn khách, \textbf{không có bước nào mới}. Họ vẫn quét khuôn mặt hoặc nhập đúng mã PIN đang dùng, trên chính chiếc điện thoại đang có. Innate đọc lần nhập PIN đó và mang điểm theo suốt phiên, để đến lúc chuyển tiền hệ thống biết giao dịch nào đi thẳng, giao dịch nào cần kiểm tra, và kiểm tra bằng cách nào. Nhờ vậy, VNPT eKYC và SmartBot được gọi đúng lúc, đúng người, thay vì hỏi tất cả hoặc chỉ hỏi khi số tiền vượt ngưỡng.
+\textbf{Điểm mới là biết phải làm gì khi nghi ngờ.} Các sản phẩm nhận diện hành vi hiện nay chủ yếu đưa ra một điểm rủi ro, rồi để ngân hàng tự lo phần còn lại. Innate đi tiếp hai bước. Thứ nhất, tìm nguyên nhân để chọn đúng cách kiểm tra: nghi người khác cầm máy thì VNPT eKYC yêu cầu khuôn mặt sống; nghi chủ bị dẫn dắt thì VNPT SmartBot hỏi vài câu như một giao dịch viên; máy bị điều khiển thì giao dịch được tạm giữ. Thứ hai, để ngân hàng đặt trước tỷ lệ khách thật bị nghi nhầm mà mình chấp nhận.
 
 \begin{keynumbers}
 \keynumber{no}{6.000 tỷ đồng}{thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam trong 11 tháng đầu năm 2025 \cite{losses}} &
@@ -28,7 +28,7 @@ Với phần lớn khách, \textbf{không có bước nào mới}. Họ vẫn qu
 \keynumber{ok}{100\%}{bot đơn giản và phiên phát lại lệch tới 10\% bị nhận ra ở bước nhập PIN (bot do đội mô phỏng)} \\
 \end{keynumbers}
 
-Trong VNPT Money, Innate là một bộ SDK nằm trong bàn phím nhập PIN và một API chấm điểm, làm việc ở hai nơi. \textbf{Ở cửa}, khi quét khuôn mặt không khớp và ứng dụng hỏi mã PIN, Innate chấm lần nhập đó; nếu trông không giống chủ, trợ lý trên VNPT SmartBot đưa một câu để chép lại. \textbf{Ở két}, khi khách chuyển tiền, Innate không hỏi lại PIN mà cộng điểm từ cửa với bối cảnh giao dịch: rủi ro thấp thì chỉ cần OTP, nghi người khác thì VNPT eKYC yêu cầu khuôn mặt sống, nghi khách bị dẫn dắt thì SmartBot hỏi vài câu như một giao dịch viên, máy bị điều khiển thì giao dịch được tạm giữ. AI của Innate chỉ nhận ra ai đang chạm; VNPT Money luôn là bên quyết định cuối cùng.
+Trong VNPT Money, Innate là một bộ SDK nằm trong bàn phím nhập PIN và một API chấm điểm, làm việc ở hai nơi. \textbf{Ở cửa} là lúc đăng nhập: khi quét khuôn mặt không khớp và ứng dụng hỏi mã PIN, Innate chấm lần nhập đó; nếu không giống chủ, SmartBot đưa một câu để chép lại. \textbf{Ở két} là lúc chuyển tiền: Innate không hỏi lại PIN mà cộng điểm từ cửa với bối cảnh giao dịch, và rủi ro thấp thì chỉ cần OTP. VNPT Money luôn là bên quyết định cuối cùng.
 
 Lõi chấm điểm hành vi đã chạy trực tuyến, và bản mẫu nội bộ đã đi trọn luồng từ cửa tới két với các dịch vụ VNPT được mô phỏng. Vòng 2 sẽ nối API thật và kiểm chứng những phần chưa đo, ghi rõ ở Bảng~\ref{t:known}.
 
@@ -192,11 +192,11 @@ Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNP
 \end{figure}
 
 \section{Tính đổi mới và vị thế cạnh tranh}\label{s:innovation}
+\textbf{Điểm đột phá nằm sau điểm rủi ro.} Các sản phẩm hành vi hiện nay chủ yếu cung cấp điểm rủi ro, còn cách ứng phó do ngân hàng tự xây dựng. Innate đi tiếp hai bước: xác định vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho phép ngân hàng đặt trước mức làm phiền khách thật.
+
 \textbf{Đi đầu ở Việt Nam.} Ngân hàng trong nước đã dùng AI để chặn giao dịch lạ. TPBank chấm rủi ro theo thiết bị đăng nhập, tài khoản nhận và thời điểm chuyển, rồi yêu cầu căn cước và khuôn mặt khi cần \cite{tpbank}. Những dấu hiệu ấy mô tả giao dịch, chưa mô tả người đang chạm vào màn hình. Tính đến tháng 12/2026, đội chưa tìm thấy ngân hàng hay ví điện tử nào tại Việt Nam công bố việc nhận ra chủ tài khoản qua cách chạm khi nhập PIN.
 
 \textbf{Vì sao là lúc này.} Trên thế giới, hướng đi này đã được chứng minh: BioCatch phục vụ hơn 400 tổ chức tài chính và phân tích khoảng 20 tỷ phiên mỗi tháng, và ngày 1/12/2026 Visa hoàn tất việc mua lại công ty với giá 2,4 tỷ USD \cite{visa}. Ngay trong tháng 12, chuyên gia Visa cho biết đang phối hợp để đưa phân tích hành vi vào Việt Nam \cite{visavn}. VNPT Money có cơ hội đi trước, và cơ hội đó không mở mãi.
-
-\textbf{Điểm đột phá nằm sau điểm rủi ro.} Các sản phẩm hành vi hiện nay chủ yếu cung cấp điểm rủi ro, còn cách ứng phó do ngân hàng tự xây dựng. Innate đi tiếp hai bước: xác định vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho phép ngân hàng đặt trước mức làm phiền khách thật.
 
 Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng đầu là nền tảng chung của thị trường. Bốn tính năng còn lại là chỗ Innate khác biệt. Ở tính năng 7 và 8, nguyên nhân nghi ngờ quyết định loại kiểm tra, và trợ lý chủ động lên tiếng ngay trong giao dịch, trong khi trợ lý của Feedzai phân tích ảnh chụp do khách gửi đến \cite{feedzai}. Tính năng 9 và 10 đội chưa thấy ở sản phẩm nào. Cố định tỷ lệ báo nhầm vốn quen thuộc trong nghiên cứu; điểm mới là trao nó cho khối rủi ro như một con số tự chỉnh, riêng cho từng bước. Tính năng 10 còn là giả thuyết; không tính nó, Innate vẫn khác biệt ở ba trên mười tính năng, tức 30\%.
 

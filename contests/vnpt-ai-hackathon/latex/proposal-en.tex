@@ -14,12 +14,12 @@ On the night of 6 to 7 June 2025, a man in Ho Chi Minh City was asleep. Someone 
 \caption{The events, summarised from the court judgment \cite{verdict}.}\label{f:story}
 \end{figure}
 
-There was no malware and no hacking. The phone was his and the password was his; only the person typing was someone else (Figure~\ref{f:story}). Innate is built to answer the question that was missing that night: \textbf{who is entering the PIN?}
+There was no malware and no hacking. The phone was his and the password was his; only the person typing was someone else (Figure~\ref{f:story}). At a counter, a teller could have seen that the person in front of them was not him. An app sees nobody. Innate is built to answer the question that was missing that night: \textbf{who is entering the PIN?}
 
 \section*{Summary}
-\textbf{Innate recognises the owner of a wallet by the way they touch the screen when entering a PIN.} Everyone has their own way: how long each key is held, how fast the finger moves on, where it lands (Figure~\ref{f:signature}). This is behavioural biometrics. A thief may know the PIN, but can hardly type it the same way.
+\textbf{Innate recognises the owner of a wallet by the way they touch the screen when entering a PIN}: how long each key is held, how fast the finger moves on, where it lands (Figure~\ref{f:signature}). A thief may know the PIN, but can hardly type it the same way. For most customers \textbf{there is no new step}: they still scan their face or enter the PIN they already use, on the phone they already have.
 
-For most customers \textbf{there is no new step}. They still scan their face or enter the PIN they already use, on the phone they already have. Innate reads that PIN entry and carries its score through the session, so that when money is sent the system knows which transfers go straight through, which need a check, and which check. VNPT eKYC and SmartBot are then called for the right person at the right time, instead of asking everyone or asking only above an amount.
+\textbf{What is new is knowing what to do with a suspicion.} Behavioural products today mainly supply a risk score and leave the rest to the bank. Innate goes two steps further. First, it looks for the cause, to choose the right check: a suspected stranger meets a live face check by VNPT eKYC; an owner who may be coached gets a few questions from VNPT SmartBot, like a teller’s; a phone under remote control has the transfer held. Second, it lets the bank set in advance the share of genuine customers it accepts suspecting by mistake.
 
 \begin{keynumbers}
 \keynumber{no}{6 trillion VND}{estimated losses to online scams in Vietnam in the first eleven months of 2025 \cite{losses}} &
@@ -27,7 +27,7 @@ For most customers \textbf{there is no new step}. They still scan their face or 
 \keynumber{ok}{100\%}{of simple bots and replays altered by up to 10\% recognised at the PIN (bots built by the team)} \\
 \end{keynumbers}
 
-In VNPT Money, Innate is an SDK inside the PIN keypad and a scoring API, at work in two places. \textbf{At the door}, when the face scan fails and the app asks for the PIN, Innate scores that entry; if it does not look like the owner, an assistant on VNPT SmartBot shows a sentence to copy. \textbf{At the vault}, when money is sent, Innate does not ask for the PIN again. It adds the score from the door to the transfer context: low risk needs only an OTP, a suspected stranger meets a live face check by VNPT eKYC, a customer who may be coached gets a few questions from SmartBot, like a teller’s, and a phone under remote control has the transfer held. Innate’s AI only recognises who is touching the screen; VNPT Money always decides.
+In VNPT Money, Innate is an SDK inside the PIN keypad and a scoring API, at work in two places. \textbf{The door} is sign-in: when the face scan fails and the app asks for the PIN, Innate scores that entry; if it does not look like the owner, SmartBot shows a sentence to copy. \textbf{The vault} is the transfer: Innate does not ask for the PIN again but adds the score from the door to the transfer context, and low risk needs only an OTP. VNPT Money always decides.
 
 The scoring core already runs online, and an internal prototype covers the whole flow from the door to the vault with VNPT services simulated. Round 2 connects the real APIs and tests what has not been measured yet, listed in Table~\ref{t:known}.
 
@@ -191,11 +191,11 @@ Beyond the pilot, Innate can be sold alongside VNPT eKYC, which by VNPT’s acco
 \end{figure}
 
 \section{Innovation and competitive position}\label{s:innovation}
+\textbf{The advance comes after the risk score.} Behavioural products today mainly supply a risk score and leave the response to the bank. Innate goes two steps further: it works out why a transfer looks suspicious, to choose the right check, and lets the bank cap interruptions to real customers.
+
 \textbf{First in Vietnam, as far as we can find.} Local banks already use AI to stop unusual transfers. TPBank scores risk from the sign-in device, the recipient and the time, then asks for an ID card and a face when needed \cite{tpbank}. Those signs describe the transfer, not the person touching the screen. As of December 2026 we have found no bank or wallet in Vietnam that has announced recognising account owners by how they touch the screen when entering a PIN.
 
 \textbf{Why now.} Elsewhere the approach is proven: BioCatch serves more than 400 financial institutions and analyses about 20 billion sessions a month, and Visa completed its 2.4 billion USD acquisition of the company on 1 December 2026 \cite{visa}. That same month a Visa expert said work was under way to bring behaviour analysis to Vietnam \cite{visavn}. VNPT Money can move first, but not for long.
-
-\textbf{The advance comes after the risk score.} Behavioural products today mainly supply a risk score and leave the response to the bank. Innate goes two steps further: it works out why a transfer looks suspicious, to choose the right check, and lets the bank cap interruptions to real customers.
 
 Table~\ref{t:compare} compares ten core features. Six are common ground; the other four are where Innate differs. In features 7 and 8, the suspected cause selects the type of check, and the assistant speaks first, inside the transfer, whereas Feedzai’s analyses screenshots that customers send in \cite{feedzai}. We have not seen features 9 and 10 in any product. Fixing a false-alarm rate is familiar in research; what is new is handing it to the risk team as a number to set for each step. Feature 10 is still a hypothesis; without it, three in ten, or 30\%, still set Innate apart.
 
