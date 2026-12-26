@@ -157,7 +157,7 @@ function flow(t) {
   s += card(X(0) + wo + 12, y3, wo, h3, 'red', 'headset', t('Tạm giữ, nhân viên quyết định', 'On hold, a fraud officer decides'), t('Nhận hồ sơ có nguyên nhân, bằng chứng, quy trình. Kết luận thành nhãn để hiệu chỉnh mô hình', 'Receives the cause, evidence and procedure. The verdict becomes a label for recalibration'));
   // What the vault knows: the score from the door plus the context. No PIN is asked again
   const cx = (X(0) + R) / 2, hw = (R - X(0)) / 2 - 1, half = (l, i, a, b2, o) => `<div class="a" style="left:${l}px;top:0;width:${hw}px;height:86px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#fff;${o}">${ic(i, 30, '#fff')}<div style="white-space:nowrap"><b style="font-size:16.5px;line-height:23px">${a}</b><div style="font-size:14px;line-height:19px">${b2}</div></div></div>`;
-  const bar = half(X(0), 'hand-tap', t('Điểm từ cửa', 'The score from the door'), t('Lần nhập PIN khi đăng nhập, không hỏi lại', 'The PIN entry at sign-in, not asked again'), `background:${teal};border-radius:12px 0 0 12px`) + half(cx + 1, 'receipt', t('Bối cảnh do ứng dụng gửi', 'Context sent by the app'), t('Người nhận, số tiền, cuộc gọi, điều khiển từ xa', 'Recipient, amount, call, remote control'), `background:#1C6B63;border-radius:0 12px 12px 0`)
+  const bar = half(X(0), 'hand-tap', t('Điểm ở cửa', 'The score from the door'), t('Lần nhập PIN khi đăng nhập, không hỏi lại', 'The PIN entry at sign-in, not asked again'), `background:${teal};border-radius:12px 0 0 12px`) + half(cx + 1, 'receipt', t('Bối cảnh do ứng dụng gửi', 'Context sent by the app'), t('Người nhận, số tiền, cuộc gọi, điều khiển từ xa', 'Recipient, amount, call, remote control'), `background:#1C6B63;border-radius:0 12px 12px 0`)
     + `<svg class="a" style="left:${cx - 17}px;top:26px" width="34" height="34"><circle cx="17" cy="17" r="17" fill="#fff"/>${plus(17, 17, 7.5, teal, 2.8)}</svg>`;
   return page(H, svg(H, d) + bar + s + pill(mid(0) + 100, yq + 46, 62, t('Ổn', 'Yes'), 'green') + pill(mid(3) - 100, yq + 46, 86, t('Đáng ngờ', 'No'), 'red')
     + lab(y1, h1, t('Dấu hiệu', 'Signs')) + lab(y2, h2, t('Kiểm tra', 'Check')) + lab(y3, h3, t('Kết quả', 'Outcome')));
@@ -229,18 +229,20 @@ function login(t) {
   const H = 372, m = 22, yb = 88, y1 = 106, h1 = 84, y2 = 232, h2 = 66, y3 = 336, Xi = 548;
   const G = [0, 196], A = [212, 356], R = [584, 216], cG = 128, cA = A[0] + A[1] / 2, cR = R[0] + R[1] / 2, hw = (A[1] - 12) / 2, cy = A[0] + hw / 2, cn = A[0] + hw + 12 + hw / 2;
   const say = (x, w, a, b) => abs(x, 0, w, 60, '', `<b style="font-size:17px;line-height:23px;white-space:nowrap">${a}</b><div style="${body2}">${b}</div>`);
-  let g = line(`M196 ${m}H329`) + line(`M486 ${m}H${Xi - 1}`) + line(`M20 42V${y1 - 1}`);
-  g += [225, 260, 295].map(x => `<circle cx="${x}" cy="${m}" r="11" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M${x - 4} ${m - 4}l8 8M${x + 4} ${m - 4}l-8 8" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+  // Each arrow keeps the same gap to the end of the text (measured per language) and to the next circle
+  const gap = 11, f0 = t(181, 155) + gap, p0 = t(474, 477) + gap, f1 = 330 - gap, xm = (f0 + f1 - 6) / 2;
+  let g = line(`M${f0} ${m}H${f1}`) + line(`M${p0} ${m}H${Xi - gap}`) + line(`M20 42V${y1 - 1}`);
+  g += [xm - 32, xm, xm + 32].map(x => `<circle cx="${x}" cy="${m}" r="11" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M${x - 4} ${m - 4}l8 8M${x + 4} ${m - 4}l-8 8" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
   g += plain(`M${Xi + 20} 42V${yb}`) + line(route([[Xi + 20, yb], [cG, yb], [cG, y1 - 1]])) + line(`M${cA} ${yb}V${y1 - 1}`) + line(route([[Xi + 20, yb], [cR, yb], [cR, y1 - 1]]));
   const ym = (y1 + h1 + y2) / 2;
   g += plain(`M${cA} ${y1 + h1}V${ym}`) + line(route([[cA, ym], [cy, ym], [cy, y2 - 1]])) + line(route([[cA, ym], [cn, ym], [cn, y2 - 1]]));
   g += line(`M98 ${y1 + h1}V${y3 - 1}`) + line(`M${cy} ${y2 + h2}V${y3 - 1}`);
   let s = node(0, 2, 'scan-smiley') + node(330, 2, 'lock-key') + node(Xi, 2, 'hand-tap', teal, true);
   s += say(50, 140, t('Quét khuôn mặt', 'Face scan'), t('Khớp thì vào ngay', 'A match goes in')) + say(380, 112, t('Nhập PIN', 'PIN'), t('Ai đang nhập?', 'Who is typing?')) + say(Xi + 50, 202, t('Innate chấm một lần', 'Innate scores once'), t('Nhịp và vị trí chạm có giống chủ?', 'Do rhythm and touch match?'));
-  s += abs(198, 38, 124, 20, `text-align:center;font-size:14.5px;line-height:20px;white-space:nowrap;color:${RED}`, `<b>${t('3 lần không khớp', '3 failed scans')}</b>`);
+  s += abs(xm - 62, 38, 124, 20, `text-align:center;font-size:14.5px;line-height:20px;white-space:nowrap;color:${RED}`, `<b>${t('3 lần không khớp', '3 failed scans')}</b>`);
   s += card(G[0], y1, G[1], h1, 'green', 'user-check', t('Đúng chủ', 'The owner'), t('Vào ví như thường', 'The app opens as usual'), TOP);
-  s += card(A[0], y1, A[1], h1, 'amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('VNPT SmartBot đưa một câu để chép lại, Innate chấm nhịp gõ', 'VNPT SmartBot shows a sentence to copy, Innate scores the typing rhythm'), TOP);
-  s += card(R[0], y1, R[1], h1, 'red', 'robot', t('Nghi là máy', 'A machine?'), t('Dừng, xác minh qua kênh khác', 'Stopped, checked on another channel'), TOP);
+  s += card(A[0], y1, A[1], h1, 'amber', 'user-switch', t('Nghi người khác', 'Someone else?'), t('VNPT SmartBot mời chép lại một câu, Innate chấm nhịp gõ', 'VNPT SmartBot shows a sentence to copy, Innate scores the typing rhythm'), TOP);
+  s += card(R[0], y1, R[1], h1, 'red', 'robot', t('Nghi là bot', 'A machine?'), t('Dừng, xác minh qua kênh khác', 'Stopped, checked on another channel'), TOP);
   s += card(A[0], y2, hw, h2, 'green', 'check-circle', t('Khớp', 'A match'), t('Vào, ghi “từng bị nghi”', 'In, “once suspected”'), TOP);
   s += card(A[0] + hw + 12, y2, hw, h2, 'red', 'headset', t('Không khớp', 'No match'), t('Gặp nhân viên', 'Meets a person'), TOP);
   s += abs(0, y3, A[0] + hw, 36, `background:${teal};color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;white-space:nowrap`, `${ic('lock-key', 21, '#fff')}<b>${t('Vào ví, điểm đi theo phiên tới lúc chuyển tiền', 'In: the score travels with the session')}</b>`);
@@ -303,8 +305,8 @@ function scenes(t) {
   const rh = 58, y0 = 30, H = y0 + 4 * rh, X = [0, 178, 410, 636];
   const head = [t('Ai đang dùng máy', 'Who holds the phone'), t('Ở cửa: đăng nhập', 'The door: sign-in'), t('Ở két: chuyển tiền', 'The vault: transfer'), t('Kết quả', 'Outcome')];
   const no = `<span style="color:#7C9491">${t('Không tới được bước này', 'Never gets here')}</span>`;
-  const c = [['user-check', t('1. Chủ ví', '1. The owner'), t('Đeo khẩu trang, trượt mặt; nhập PIN đúng nhịp', 'Mask on, face fails; the PIN has the right rhythm'), t('Người nhận quen, nhập OTP', 'Known recipient, OTP'), t('Tiền đi ngay', 'Money moves'), 'green'],
-    ['user-switch', t('2. Người biết PIN', '2. A stranger'), t('Trượt mặt, đúng PIN, khác nhịp; chép câu cũng khác', 'Face fails, right PIN, wrong rhythm; the copy differs too'), no, t('Gặp nhân viên', 'Meets a person'), 'amber'],
+  const c = [['user-check', t('1. Chủ ví', '1. The owner'), t('Đeo khẩu trang, mặt không khớp; nhập PIN đúng nhịp', 'Mask on, face fails; the PIN has the right rhythm'), t('Người nhận quen, nhập OTP', 'Known recipient, OTP'), t('Chuyển ngay', 'Money moves'), 'green'],
+    ['user-switch', t('2. Người biết PIN', '2. A stranger'), t('Mặt không khớp, đúng PIN, khác nhịp; chép câu cũng khác', 'Face fails, right PIN, wrong rhythm; the copy differs too'), no, t('Gặp nhân viên', 'Meets a person'), 'amber'],
     ['robot', '3. Bot', t('Đúng PIN, nhịp đều như máy', 'Right PIN, machine-like rhythm'), no, t('Dừng ở cửa', 'Stopped at the door'), 'red'],
     ['phone-call', t('4. Chủ bị dẫn dắt', '4. Coached owner'), t('Quét mặt khớp, vào ngay', 'Face matches, straight in'), t('Đang nghe máy, 48 triệu, người mới; SmartBot hỏi', 'On a call, 48 million, new recipient; SmartBot asks'), t('Gặp nhân viên', 'Meets a person'), 'amber']];
   const cell = (x, w, y, z) => abs(x, y, w, rh, 'display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:19px', z);

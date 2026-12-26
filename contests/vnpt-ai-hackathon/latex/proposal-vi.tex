@@ -8,132 +8,132 @@
 \suppressfloats[t]\cover{Innate: cách bạn chạm là chữ ký của bạn. VNPT AI Hackathon 2026, Track 1, đề 01 BFSI. Powered by Odylytics: Quan M. Nguyen, Quan M. Nguyen, Nghia T. Tran, Son T. Nguyen}{cover-vi}
 
 \section*{Mười lần chuyển tiền trong một giấc ngủ}
-Đêm 6, rạng sáng 7/6/2025, một người đàn ông ở TP.HCM đang ngủ. Một người khác cầm điện thoại của anh, thử ngày sinh của anh và mở được máy. Mật khẩu ví điện tử cũng là ngày sinh đó. Trong 58 phút, mười lần chuyển tiền lấy đi \textbf{31,73 triệu đồng}; khi thức dậy anh mới biết \cite{verdict}.
+Đêm 6, rạng sáng 7/6/2025, một người đàn ông ở TP.HCM đang ngủ. Một người khác cầm điện thoại của anh, thử ngày sinh của anh và mở được máy. Mật khẩu ví điện tử cũng là ngày sinh ấy. Chỉ trong 58 phút, mười lần chuyển tiền đã lấy đi \textbf{31,73 triệu đồng}. Sáng dậy anh mới hay \cite{verdict}.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Chủ ví ngủ, người khác mở được máy rồi mở được ví, mười lần chuyển lấy đi 31,73 triệu đồng trong 58 phút}]{story-vi}
 \caption{Diễn biến vụ việc tóm tắt theo bản án \cite{verdict}.}\label{f:story}
 \end{figure}
 
-Không có mã độc, không có kỹ thuật tấn công nào. Điện thoại là của anh, mật khẩu là của anh, chỉ có người nhập là người khác (Hình~\ref{f:story}). Ở quầy, giao dịch viên có thể nhìn ra người trước mặt không phải là anh. Ứng dụng thì không nhìn thấy ai cả. Innate được xây dựng để trả lời câu hỏi còn thiếu trong đêm đó: \textbf{ai đang nhập mã PIN?}
+Không mã độc, không tấn công kỹ thuật. Điện thoại là của anh, mật khẩu là của anh, chỉ người nhập là không phải anh (Hình~\ref{f:story}). Nếu ở quầy, giao dịch viên có thể nhận ra người trước mặt không phải là anh. Còn ứng dụng thì không nhìn thấy ai cả. Innate ra đời để trả lời câu hỏi còn bỏ ngỏ trong đêm ấy: \textbf{ai đang nhập mã PIN?}
 
 \section*{Tóm tắt}
-\textbf{Innate nhận ra chủ ví qua cách họ chạm màn hình khi nhập PIN}: giữ phím bao lâu, chuyển sang phím kế tiếp nhanh hay chậm, ngón tay rơi vào đâu trên phím (Hình~\ref{f:signature}). Kẻ gian có thể biết mã PIN, nhưng khó nhập nó giống hệt người chủ. Với phần lớn khách, \textbf{không có bước nào mới}: họ vẫn quét khuôn mặt hoặc nhập mã PIN đang dùng, trên chiếc điện thoại đang có.
+\textbf{Innate nhận ra chủ ví qua cách họ chạm màn hình khi nhập PIN}: giữ phím bao lâu, sang phím kế tiếp nhanh hay chậm, ngón tay đặt vào đâu trên phím (Hình~\ref{f:signature}). Kẻ gian có thể biết mã PIN, nhưng khó nhập giống hệt chủ ví. Phần lớn khách hàng \textbf{không phải làm thêm bước nào}: họ vẫn quét khuôn mặt hoặc nhập mã PIN quen thuộc, trên chính chiếc điện thoại của mình.
 
-\textbf{Điểm mới là biết phải làm gì khi nghi ngờ.} Các sản phẩm nhận diện hành vi hiện nay chủ yếu đưa ra một điểm rủi ro, rồi để ngân hàng tự lo phần còn lại. Innate đi tiếp hai bước. Thứ nhất, tìm nguyên nhân để chọn đúng cách kiểm tra: nghi người khác cầm máy thì VNPT eKYC yêu cầu khuôn mặt sống; nghi chủ bị dẫn dắt thì VNPT SmartBot hỏi vài câu như một giao dịch viên; máy bị điều khiển thì giao dịch được tạm giữ. Thứ hai, để ngân hàng đặt trước tỷ lệ khách thật bị nghi nhầm mà mình chấp nhận.
+\textbf{Điểm mới là biết phải làm gì khi có nghi ngờ.} Các sản phẩm nhận diện hành vi hiện nay chủ yếu đưa ra điểm rủi ro, phần còn lại ngân hàng tự lo. Innate đi tiếp hai bước. Một là tìm nguyên nhân để chọn đúng cách kiểm tra: nếu nghi người khác cầm máy, VNPT eKYC xác minh khuôn mặt; nếu nghi chủ ví bị dẫn dắt, VNPT SmartBot hỏi vài câu như một giao dịch viên; nếu máy bị điều khiển, giao dịch được tạm giữ. Hai là để ngân hàng đặt trước mức nghi nhầm khách thật mà mình chấp nhận.
 
 \begin{keynumbers}
-\keynumber{no}{6.000 tỷ đồng}{thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam trong 11 tháng đầu năm 2025 \cite{losses}} &
-\keynumber{ok}{73\% bị nghi}{lần nhập của người lạ \textbf{biết đúng PIN}, khi 15\% lần nhập của chủ thật bị nghi nhầm (96 người, cùng lượt gõ)} &
-\keynumber{ok}{100\%}{bot đơn giản và phiên phát lại lệch tới 10\% bị nhận ra ở bước nhập PIN (bot do đội mô phỏng)} \\
+\keynumber{no}{6.000 tỷ đồng}{thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam, 11 tháng đầu năm 2025 \cite{losses}} &
+\keynumber{ok}{73\% bị nghi}{lần nhập của người lạ \textbf{biết đúng PIN}, khi nghi nhầm 15\% lần nhập của chủ ví (96 người, cùng lượt gõ)} &
+\keynumber{ok}{100\%}{bot đơn giản và phiên phát lại lệch tới 10\% bị nhận ra khi nhập PIN (bot do đội mô phỏng)} \\
 \end{keynumbers}
 
-Trong VNPT Money, Innate là một bộ SDK nằm trong bàn phím nhập PIN và một API chấm điểm, làm việc ở hai nơi. \textbf{Ở cửa} là lúc đăng nhập: khi quét khuôn mặt không khớp và ứng dụng hỏi mã PIN, Innate chấm lần nhập đó; nếu không giống chủ, SmartBot đưa một câu để chép lại. \textbf{Ở két} là lúc chuyển tiền: Innate không hỏi lại PIN mà cộng điểm từ cửa với bối cảnh giao dịch, và rủi ro thấp thì chỉ cần OTP. VNPT Money luôn là bên quyết định cuối cùng.
+Trong VNPT Money, Innate là một bộ SDK nằm trong bàn phím nhập PIN và một API chấm điểm, làm việc ở hai nơi. \textbf{“Cửa”} là lúc đăng nhập: khi khuôn mặt không khớp và ứng dụng chuyển sang hỏi mã PIN, Innate chấm điểm lần nhập đó; nếu không giống chủ ví, SmartBot mời khách chép lại một câu ngắn. \textbf{“Két”} là lúc chuyển tiền: Innate không hỏi lại PIN mà kết hợp điểm ở cửa với bối cảnh giao dịch; rủi ro thấp thì chỉ cần OTP. VNPT Money luôn là bên quyết định cuối cùng.
 
-Lõi chấm điểm hành vi đã chạy trực tuyến, và bản mẫu nội bộ đã đi trọn luồng từ cửa tới két với các dịch vụ VNPT được mô phỏng. Vòng 2 sẽ nối API thật và kiểm chứng những phần chưa đo, ghi rõ ở Bảng~\ref{t:known}.
+Lõi chấm điểm hành vi đã chạy trực tuyến, và bản mẫu nội bộ đã đi trọn luồng từ cửa tới két với các dịch vụ VNPT được mô phỏng. Vòng 2 sẽ kết nối API thật và kiểm chứng những phần chưa đo (Bảng~\ref{t:known}).
 
 \begin{figure}[!hb]
 \includegraphics[width=\linewidth,alt={Hai người nhập cùng một mã PIN: vị trí chạm trên từng phím và nhịp nhập đều khác nhau}]{signature-vi}
-\caption{Hai người thật trong StrokePIN \cite{strokepin}. Trái: vị trí chạm so với tâm phím (tâm phím được ước lượng). Phải: năm lần nhập mã 112233, mỗi khối là một lần giữ phím. Cặp này được chọn để dễ thấy khác biệt.}\label{f:signature}
+\caption{Hai người thật trong StrokePIN \cite{strokepin}. Trái: vị trí chạm so với tâm phím (tâm phím được ước lượng). Phải: năm lần nhập mã 112233, mỗi khối là một lần giữ phím. Đội chọn cặp này để dễ thấy sự khác biệt.}\label{f:signature}
 \end{figure}
 
 \section{Vấn đề: đúng PIN, đúng máy, nhưng tiền vẫn mất}\label{s:problem}
 \subsection{Giao dịch viên nhận ra, ứng dụng thì không}
-Mười lần chuyển tiền trong đêm ấy là do người khác cầm máy. Có những vụ khó nhận ra hơn nhiều, khi chính chủ tự tay chuyển tiền cho kẻ lừa đảo.
+Đêm ấy, người chuyển tiền là kẻ đang cầm máy. Có những vụ còn khó nhận ra hơn nhiều, khi chính chủ tài khoản tự tay chuyển tiền cho kẻ lừa đảo.
 
-Ngày 2/11/2026, một phụ nữ 64 tuổi ở Hà Tĩnh đến ngân hàng rút 921 triệu đồng theo lời kẻ giả danh cán bộ. Bà đã được dặn trước: nếu có ai hỏi, hãy nói tiền dùng cho con làm nhà. Giao dịch viên thấy bất thường và báo công an, nhờ đó toàn bộ số tiền được giữ lại \cite{case}. Trên ứng dụng, không có ai để nhận ra điều đó. Ứng dụng chỉ kiểm tra mã PIN và chiếc điện thoại, và cả hai đều đúng.
+Ngày 2/11/2026, một phụ nữ 64 tuổi ở Hà Tĩnh đến ngân hàng rút 921 triệu đồng theo lời kẻ giả danh cán bộ. Bà đã được dặn trước: ai hỏi thì nói tiền để cho con làm nhà. Giao dịch viên thấy bất thường, báo công an, và toàn bộ số tiền được giữ lại \cite{case}. Trên ứng dụng, không có ai ngồi đó để nhận ra. Ứng dụng chỉ kiểm tra mã PIN và chiếc điện thoại, mà cả hai đều đúng.
 
-Quy mô của vấn đề rất lớn: \textbf{6.000 tỷ đồng} thiệt hại ước tính trong 11 tháng đầu năm 2025 \cite{losses}. Trong một khảo sát 60.300 người dùng, \textbf{chỉ 32\% nạn nhân trình báo}, và giả danh công an là kịch bản phổ biến nhất \cite{survey}. Tháng 11/2026, chính VNPT Money cảnh báo khách về hai thủ đoạn cùng loại: giả danh cán bộ để khách cài ứng dụng chiếm quyền điện thoại, và giả người thân hoặc cơ quan chức năng để hối thúc chuyển tiền \cite{vnptscam}.
+Đây không phải chuyện hiếm. Riêng 11 tháng đầu năm 2025, thiệt hại ước tính là \textbf{6.000 tỷ đồng} \cite{losses}. Trong một khảo sát 60.300 người dùng, \textbf{chỉ 32\% nạn nhân trình báo}, và giả danh công an là kịch bản phổ biến nhất \cite{survey}. Tháng 11/2026, chính VNPT Money đã cảnh báo khách hàng về hai thủ đoạn như vậy: giả danh cán bộ để dụ cài ứng dụng chiếm quyền điện thoại, và giả người thân hoặc cơ quan chức năng để hối thúc chuyển tiền \cite{vnptscam}.
 
-Cảnh báo có tác dụng, nhưng chưa đủ. Đến ngày 20/12/2026, hệ thống SIMO của Ngân hàng Nhà nước đã phát \textbf{8,9 triệu} lượt cảnh báo về tài khoản nhận đáng ngờ; \textbf{3,6 triệu} lượt trong số đó khiến khách dừng hoặc hủy giao dịch, với tổng giá trị trên 11,9 nghìn tỷ đồng \cite{simo}. Khoảng 60\% còn lại vẫn đi tiếp, trong đó có cả giao dịch hợp lệ. SIMO nhìn vào tài khoản nhận tiền; phần còn thiếu là nhìn vào người đang chuyển.
+Cảnh báo có tác dụng, nhưng chưa đủ. Đến ngày 20/12/2026, hệ thống SIMO của Ngân hàng Nhà nước đã phát \textbf{8,9 triệu} lượt cảnh báo về tài khoản nhận đáng ngờ; trong đó \textbf{3,6 triệu} lượt khiến khách hàng dừng hoặc hủy giao dịch, tổng giá trị trên 11,9 nghìn tỷ đồng \cite{simo}. Khoảng 60\% còn lại vẫn được chuyển đi, trong đó có cả giao dịch hợp lệ. SIMO nhìn vào tài khoản nhận tiền; điều còn thiếu là nhìn vào người chuyển.
 
 \subsection{Ba nguyên nhân, một cách xử lý}
-Đằng sau một giao dịch vượt qua mọi bước kiểm tra có thể là ba tình huống khác nhau (Hình~\ref{f:cases}).
+Một giao dịch gian lận vượt qua mọi bước kiểm tra có thể bắt nguồn từ ba tình huống khác nhau (Hình~\ref{f:cases}).
 
-\textbf{Máy bị điều khiển.} Mã độc có thể tự thao tác trên điện thoại và vượt được cả OTP \cite{cloak}. Năm 2025, công an khởi tố 39 người trong một đường dây giả danh công an, dụ nạn nhân cài ứng dụng VNeID giả để chiếm quyền điều khiển máy; gần 400 người mất hơn \textbf{160 tỷ đồng} \cite{malware}.
+\textbf{Máy bị điều khiển.} Mã độc có thể tự thao tác trên điện thoại và vượt qua cả OTP \cite{cloak}. Năm 2025, công an khởi tố 39 người trong một đường dây giả danh công an, dụ nạn nhân cài ứng dụng VNeID giả để chiếm quyền điều khiển máy; gần 400 người mất hơn \textbf{160 tỷ đồng} \cite{malware}.
 
-\textbf{Người khác cầm máy.} Họ biết PIN hoặc đoán được, như trong đêm 6/6/2025.
+\textbf{Người khác cầm máy.} Họ biết hoặc đoán được mã PIN, như trong đêm 6/6/2025.
 
-\textbf{Chủ bị dẫn dắt.} Chính chủ tài khoản tự nguyện chuyển tiền theo lời kẻ lừa đảo, như ở Hà Tĩnh.
+\textbf{Chủ bị dẫn dắt.} Chính chủ tài khoản tự tay chuyển tiền theo lời kẻ lừa đảo, như ở Hà Tĩnh.
 
-Ngân hàng thường xử lý cả ba bằng cùng một bước bổ sung, phổ biến nhất là kiểm tra khuôn mặt, vốn đã bắt buộc với giao dịch trên 10 triệu đồng mỗi lần hoặc 20 triệu đồng mỗi ngày \cite{tt50}. Bước này vô hiệu với tình huống thứ ba, khi khuôn mặt đúng là của chủ. Với tình huống thứ hai thì có tác dụng, nhưng chỉ khi hệ thống nhận ra được khuôn mặt giả: tháng 10/2026, lãnh đạo Cục A05 cho biết xác thực sinh trắc học ở nhiều ngân hàng \textbf{vẫn bị vượt qua}, có nơi chỉ bằng một tấm ảnh tĩnh hoặc một đoạn video ngắn \cite{bypass}. Còn giao dịch dưới ngưỡng thì nằm ngoài quy định này.
+Cả ba thường được xử lý bằng cùng một bước bổ sung, phổ biến nhất là xác thực khuôn mặt, vốn đã bắt buộc với giao dịch trên 10 triệu đồng mỗi lần hoặc 20 triệu đồng mỗi ngày \cite{tt50}. Với tình huống thứ ba, bước này không giúp được gì, vì khuôn mặt đúng là của chủ. Với tình huống thứ hai, nó chỉ có tác dụng khi hệ thống phát hiện được khuôn mặt giả: tháng 10/2026, lãnh đạo Cục A05 cho biết xác thực sinh trắc học ở nhiều ngân hàng \textbf{vẫn bị vượt qua}, có nơi chỉ bằng một tấm ảnh tĩnh hoặc một đoạn video ngắn \cite{bypass}. Còn các giao dịch dưới ngưỡng thì không thuộc diện bắt buộc.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Ba tình huống đều đúng PIN và đúng điện thoại; khuôn mặt chỉ chặn được người khác}]{cases-vi}
-\caption{Ba tình huống đều qua được PIN và thiết bị. Khuôn mặt chỉ chặn được một, nếu lọc được mặt giả.}\label{f:cases}
+\caption{Cả ba tình huống đều đúng PIN, đúng máy. Khuôn mặt chỉ chặn được một, với điều kiện phát hiện được mặt giả.}\label{f:cases}
 \end{figure}
 
 \subsection{Người dùng và nhu cầu}
-Innate phục vụ ba nhóm người, ứng với ba yêu cầu của đề 01: quản trị rủi ro, năng suất nhân viên và trải nghiệm khách hàng (Bảng~\ref{t:users}). Bên mua là khối quản trị rủi ro của ngân hàng hoặc ví; với VNPT Money, đó là VNPT-Media. Người dùng hằng ngày là nhân viên chống gian lận. Người được bảo vệ là khách hàng cá nhân, nhất là người lớn tuổi, người dùng ví và Mobile Money dễ bị thúc ép qua điện thoại.
+Innate phục vụ ba nhóm người dùng, ứng với ba yêu cầu của đề 01: quản trị rủi ro, năng suất nhân viên và trải nghiệm khách hàng (Bảng~\ref{t:users}). Bên mua là khối quản trị rủi ro của ngân hàng hoặc ví; với VNPT Money, đó là VNPT-Media. Người dùng hằng ngày là nhân viên chống gian lận. Người được bảo vệ là khách hàng cá nhân, nhất là người lớn tuổi và người dùng ví, Mobile Money, những người dễ bị thúc ép qua điện thoại.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2100}L{0.4000}L{0.3900}}
 \rowcolor{teal}\headcell{Nhóm người dùng} & \headcell{Khó khăn hiện nay} & \headcell{Innate mang lại} \\
-\textbf{Khối quản trị rủi ro} & Phải đáp ứng quy định về cảnh báo gian lận và rủi ro AI, nhưng siết kiểm tra thì khách thật bị làm phiền & Mức làm phiền đặt trước, số lượt kiểm tra dự toán được, nhật ký đầy đủ để kiểm toán \\ \hline
-\textbf{Nhân viên chống gian lận} & Phải quyết định nhanh từ dữ liệu nằm rời rạc ở nhiều nơi & Một hồ sơ gọn: nguyên nhân, bằng chứng, câu trả lời của khách và quy trình cần làm \\ \hline
-\textbf{Khách hàng cá nhân} & Không biết máy bị người khác dùng; bị thúc ép thì không có ai để hỏi & Bình thường không thêm bước nào; khi có dấu hiệu lạ thì được hỏi và luôn gặp được người thật \\
+\textbf{Khối quản trị rủi ro} & Phải đáp ứng quy định về cảnh báo gian lận và rủi ro AI, nhưng càng siết thì khách hàng thật càng bị làm phiền & Mức làm phiền đặt trước, số lượt kiểm tra dự toán được, nhật ký đầy đủ để kiểm toán \\ \hline
+\textbf{Nhân viên chống gian lận} & Phải quyết định nhanh khi dữ liệu nằm rải rác ở nhiều nơi & Một hồ sơ gọn: nguyên nhân, bằng chứng, câu trả lời của khách và quy trình cần làm \\ \hline
+\textbf{Khách hàng cá nhân} & Không biết máy đang bị người khác dùng; khi bị thúc ép thì không có ai để hỏi & Ngày thường không thêm bước nào; khi có dấu hiệu lạ thì được hỏi han, và luôn gặp được người thật \\
 \end{ktable}
 \caption{Ba nhóm người dùng, khó khăn và điều Innate mang lại.}\label{t:users}
 \end{table}
 
 
-Các nhận định trên dựa vào số liệu đã công bố. Trước Vòng 2, đội sẽ phỏng vấn tối thiểu 5 nhân viên rủi ro hoặc giao dịch viên và 15 khách hàng, trong đó có người trên 55 tuổi, để kiểm tra ba giả định: tình huống nào tốn công nhất, mức làm phiền nào chấp nhận được, và khách có chịu trả lời một trợ lý AI hay không.
+Các nhận định trên dựa vào số liệu đã công bố. Trước Vòng 2, đội sẽ phỏng vấn tối thiểu 5 nhân viên rủi ro hoặc giao dịch viên và 15 khách hàng, trong đó có người trên 55 tuổi, để kiểm tra ba giả định: tình huống nào tốn công nhất, mức làm phiền nào chấp nhận được, và khách có sẵn lòng trả lời trợ lý AI hay không.
 
 \section{Giải pháp}\label{s:solution}
 \subsection{Innate trong VNPT Money}
-VNPT Money gộp ví VNPT Pay và tài khoản Mobile Money trong một ứng dụng, dùng chung một mật khẩu, dưới đây gọi là mã PIN. Khách xác thực bằng mật khẩu, sinh trắc học trên máy, OTP qua SMS hoặc Smart OTP có mã PIN riêng \cite{vnptterms}. Innate chấm \textbf{một lần ở cửa}, lúc đăng nhập, và điểm đó đi theo phiên \textbf{tới két}, lúc chuyển tiền (Bảng~\ref{t:vnptmoney}).
+VNPT Money gộp ví VNPT Pay và tài khoản Mobile Money trong một ứng dụng, dùng chung một mật khẩu, dưới đây gọi là mã PIN. Khách xác thực bằng mật khẩu, sinh trắc học trên máy, OTP qua SMS hoặc Smart OTP có mã PIN riêng \cite{vnptterms}. Innate chấm điểm \textbf{một lần ở cửa}, lúc đăng nhập, rồi mang điểm đó theo phiên \textbf{tới két}, lúc chuyển tiền (Bảng~\ref{t:vnptmoney}).
 
-\textbf{Ở cửa: đăng nhập.} Khuôn mặt khớp thì khách vào ngay. Sau ba lần không khớp, ứng dụng chuyển sang hỏi mã PIN. Chủ thật cần lối này khi thiếu sáng hay đeo khẩu trang, nhưng người lạ cầm máy cũng đi đúng lối đó: trượt khuôn mặt ba lần, rồi nhập mã PIN đã biết. Ba lần trượt không cho biết đó là ai, còn lần nhập PIN ngay sau thì có thể, nên Innate chấm chính lần nhập này (Hình~\ref{f:login}).
+\textbf{Ở cửa: đăng nhập.} Khuôn mặt khớp thì khách vào ví ngay. Sau ba lần không khớp, ứng dụng chuyển sang hỏi mã PIN. Chủ ví cần lối này khi thiếu sáng hay đeo khẩu trang, nhưng người lạ cầm máy cũng đi đúng lối ấy: để khuôn mặt sai ba lần, rồi nhập mã PIN đã biết. Ba lần quét hỏng không nói lên đó là ai, nhưng lần nhập PIN ngay sau thì có thể. Vì vậy, Innate chấm điểm đúng lần nhập này (Hình~\ref{f:login}).
 
-Đúng nhịp của chủ thì vào như thường, và điểm được giữ lại cho cả phiên. Nếu nghi là người khác, trợ lý trên SmartBot đưa một câu cho sẵn để chép lại, và Innate chấm nhịp gõ câu đó. Đúng câu và giống nhịp thì khách vào ví, nhưng phiên mang dấu “từng bị nghi”; không thì khách gặp nhân viên. Dấu này chỉ được gỡ bằng khuôn mặt sống qua eKYC hoặc bởi nhân viên, nên nhập lại PIN nhiều lần không giúp được người lạ.
+Đúng nhịp của chủ ví thì khách vào như thường, và điểm được giữ lại cho cả phiên. Nếu nghi là người khác, trợ lý trên SmartBot mời khách chép lại một câu cho sẵn, và Innate chấm nhịp gõ câu đó. Đúng câu và giống nhịp thì khách vào được ví, nhưng phiên mang dấu “từng bị nghi”; nếu không, khách sẽ gặp nhân viên. Chỉ xác minh khuôn mặt qua eKYC hoặc nhân viên mới gỡ được dấu này, nên người lạ có nhập lại PIN bao nhiêu lần cũng vô ích.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Quét khuôn mặt trượt ba lần, ứng dụng hỏi mã PIN và Innate chấm lần nhập đó: đúng chủ thì vào, nghi người khác thì chép một câu do SmartBot đưa rồi mới vào hoặc gặp nhân viên, nghi là máy thì dừng}]{login-vi}
+\includegraphics[width=\linewidth,alt={Quét khuôn mặt ba lần không khớp, ứng dụng hỏi mã PIN và Innate chấm lần nhập đó: đúng chủ thì vào, nghi người khác thì chép một câu do SmartBot đưa rồi mới vào hoặc gặp nhân viên, nghi là bot thì dừng}]{login-vi}
 \caption{Ở cửa: đăng nhập VNPT Money khi quét khuôn mặt không khớp. Nút màu đậm là nơi Innate chấm điểm.}\label{f:login}
 \end{figure}
 
-\textbf{Ở két: chuyển tiền.} Khuôn mặt được yêu cầu khi chuyển trên 10 triệu đồng một lần hoặc 20 triệu đồng một ngày, khi đổi máy và ở giao dịch đầu tiên \cite{vnptface}. Innate không thay các bước đó và cũng không hỏi lại PIN. Nó cộng điểm từ cửa với bối cảnh do ứng dụng gửi, như người nhận, số tiền, cuộc gọi đang diễn ra hay tín hiệu điều khiển từ xa, rồi chọn bước kiểm tra phù hợp ở mọi mức tiền.
+\textbf{Ở két: chuyển tiền.} Khuôn mặt được yêu cầu khi chuyển trên 10 triệu đồng một lần hoặc 20 triệu đồng một ngày, khi đổi máy và ở giao dịch đầu tiên \cite{vnptface}. Innate không thay thế các bước đó, cũng không hỏi lại PIN. Innate kết hợp điểm ở cửa với bối cảnh do ứng dụng gửi, như người nhận, số tiền, cuộc gọi đang diễn ra hay tín hiệu điều khiển từ xa, rồi chọn bước kiểm tra phù hợp, dù số tiền lớn hay nhỏ.
 
-\textbf{Điều kiện tích hợp.} VNPT-Media nhúng SDK vào bàn phím số của ứng dụng và gọi API ở bước đăng nhập; trước khi trừ tiền, ứng dụng chỉ gửi bối cảnh giao dịch. Ô để chép câu cũng là của Innate, vì SmartBot không trả về nhịp gõ. Khuyến nghị tạm giữ cũng có sẵn chỗ đứng: điều khoản ví cho phép VNPT-Media tạm dừng giao dịch đáng ngờ \cite{vnptterms}. Phần thu dữ liệu chạm đã chạy trên web; SDK cho Android và iOS là việc đầu tiên khi thí điểm.
+\textbf{Điều kiện tích hợp.} VNPT-Media nhúng SDK vào bàn phím số của ứng dụng và gọi API ở bước đăng nhập; trước khi trừ tiền, ứng dụng chỉ gửi bối cảnh giao dịch. Ô chép câu cũng do Innate cung cấp, vì SmartBot không trả về nhịp gõ. Việc tạm giữ cũng đã có cơ sở: điều khoản ví cho phép VNPT-Media tạm dừng giao dịch đáng ngờ \cite{vnptterms}. Phần thu dữ liệu chạm đã chạy trên web; SDK cho Android và iOS là việc đầu tiên khi thí điểm.
 
-\textbf{Mật khẩu không phải rời khỏi ứng dụng.} Mô hình chỉ cần khoảng thời gian và độ lệch so với tâm phím, không cần biết phím nào được nhấn. Khách thường dùng khuôn mặt hoặc vân tay ít khi nhập mật khẩu, nên mẫu nhịp và ba câu chép được thu ngay lúc tạo mật khẩu; khách cũ làm một lần, khi đồng ý bật tính năng.
+\textbf{Mật khẩu không cần rời khỏi ứng dụng.} Mô hình chỉ cần khoảng thời gian và độ lệch so với tâm phím, không cần biết phím nào được nhấn. Người quen dùng khuôn mặt hoặc vân tay hiếm khi nhập mật khẩu, nên mẫu nhịp và ba câu chép được thu ngay lúc tạo mật khẩu; khách cũ làm một lần, khi đồng ý bật tính năng.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Bước của khách} & \headcell{Khi chưa có Innate} & \headcell{Khi có Innate} \\
-\textbf{Lần đầu bật} & PIN chỉ cho kết quả đúng hoặc sai & Khi khách đồng ý, 3–5 lần nhập PIN và ba câu chép tạo thành mẫu hành vi \\ \hline
-\textbf{Đăng nhập} & Trượt khuôn mặt ba lần, đúng PIN vẫn vào được & Đúng nhịp thì vào, mang theo điểm; nghi người khác thì chép một câu, không khớp thì gặp nhân viên \\ \hline
-\textbf{Chuyển tiền} & Ví kiểm tra theo số tiền & Không hỏi lại PIN; điểm từ cửa cộng với bối cảnh, rủi ro thấp thì chỉ cần OTP \\ \hline
-\textbf{Có dấu hiệu lạ} & Khuôn mặt nếu vượt ngưỡng tiền & eKYC khi nghi người khác, SmartBot khi nghi bị dẫn dắt, tạm giữ khi máy bị điều khiển; ở mọi mức tiền \\ \hline
-\textbf{Sau giao dịch} & Khách tự phát hiện và trình báo & Hồ sơ có nguyên nhân và bằng chứng cho nhân viên; kết luận giúp hiệu chỉnh mô hình \\
+\textbf{Lần đầu bật} & PIN chỉ cho biết đúng hay sai & Khi khách đồng ý, 3–5 lần nhập PIN và ba câu chép tạo thành mẫu hành vi \\ \hline
+\textbf{Đăng nhập} & Khuôn mặt sai ba lần, đúng PIN là vào được & Đúng nhịp thì vào, mang theo điểm; nghi người khác thì chép một câu, không khớp thì gặp nhân viên \\ \hline
+\textbf{Chuyển tiền} & Ví kiểm tra theo số tiền & Không hỏi lại PIN; điểm ở cửa kết hợp với bối cảnh, rủi ro thấp thì chỉ cần OTP \\ \hline
+\textbf{Có dấu hiệu lạ} & Quét khuôn mặt nếu vượt hạn mức & eKYC khi nghi người khác, SmartBot khi nghi bị dẫn dắt, tạm giữ khi máy bị điều khiển; áp dụng ở mọi mức tiền \\ \hline
+\textbf{Sau giao dịch} & Khách tự phát hiện rồi trình báo & Nhân viên có hồ sơ nêu rõ nguyên nhân và bằng chứng; kết luận giúp hiệu chỉnh mô hình \\
 \end{ktable}
 \caption{Hành trình của khách VNPT Money, trước và sau khi có Innate.}\label{t:vnptmoney}
 \end{table}
 
 \subsection{Mỗi nguyên nhân, một cách kiểm tra}
-Ở két, Innate làm việc giữa lúc khách xác nhận và lúc trừ tiền. Khi có dấu hiệu bất thường, các luật tường minh xác định nguyên nhân có khả năng nhất, và từ đó chọn một bước kiểm tra (Hình~\ref{f:flow}).
+Ở két, Innate can thiệp giữa lúc khách xác nhận và lúc tiền bị trừ. Khi có dấu hiệu bất thường, một bộ luật rõ ràng xác định nguyên nhân khả dĩ nhất, rồi chọn đúng một bước kiểm tra (Hình~\ref{f:flow}).
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Điểm từ cửa cộng với bối cảnh giao dịch dẫn tới bốn nhánh: rủi ro thấp dùng OTP, nghi người khác dùng eKYC, nghi bị dẫn dắt dùng SmartBot, máy bị điều khiển thì tạm giữ}]{flow-vi}
-\caption{Ở két: điểm từ cửa cộng với bối cảnh. Nguyên nhân nghi ngờ quyết định bước kiểm tra.}\label{f:flow}
+\caption{Ở két: điểm ở cửa kết hợp với bối cảnh. Nghi vì điều gì thì kiểm tra theo cách đó.}\label{f:flow}
 \end{figure}
 
-\textbf{Người khác cầm máy.} Khi đó mật khẩu đúng, nhưng nhịp nhập nhiều khả năng khác chủ. Người lạ có thể vẫn qua được bước chép câu, nhưng dấu “từng bị nghi” theo họ tới két: gửi cho người nhận mới hoặc gửi khoản lớn thì phải qua VNPT eKYC, với khuôn mặt mà họ không có. Riêng khoản lớn tới người nhận mới, Innate xét điểm chặt hơn so với ở cửa. Đây là cách hệ thống được thiết kế, không phải lời cam đoan rằng vụ nào cũng chặn được (Mục~\ref{s:results}).
+\textbf{Người khác cầm máy.} Mật khẩu đúng, nhưng nhịp nhập nhiều khả năng khác với chủ ví. Người lạ vẫn có thể lọt qua bước chép câu, nhưng dấu “từng bị nghi” sẽ theo họ tới két: muốn chuyển cho người nhận mới hoặc chuyển khoản lớn, họ phải qua VNPT eKYC, bằng một khuôn mặt mà họ không có. Riêng khoản lớn tới người nhận mới, Innate xét điểm chặt hơn ở cửa. Đó là thiết kế, không phải lời cam đoan vụ nào cũng chặn được (Mục~\ref{s:results}).
 
-\textbf{Máy bị điều khiển.} Ở cửa, Innate chỉ dừng đăng nhập khi dấu hiệu máy rất rõ: phiên nhập bị phát lại, hoặc nhịp gõ mà con người không tạo ra được. Nghi ngờ yếu hơn dẫn tới bước chép câu. Ở két, mã độc hành động sau khi khách đã vào ví nên nhịp PIN không thấy được; khi đó Innate dựa vào tín hiệu điều khiển từ xa do ứng dụng gửi để khuyến nghị tạm giữ.
+\textbf{Máy bị điều khiển.} Ở cửa, Innate chỉ dừng đăng nhập khi dấu hiệu bot đã rất rõ: một lần nhập cũ bị phát lại, hoặc nhịp gõ mà con người không thể tạo ra. Nếu chỉ mới nghi, khách được mời chép câu. Ở két, mã độc ra tay sau khi khách đã vào ví nên nhịp PIN không giúp được; lúc này Innate dựa vào tín hiệu điều khiển từ xa do ứng dụng gửi để khuyến nghị tạm giữ.
 
-\textbf{Chủ bị dẫn dắt.} Trường hợp này khó nhận ra hơn, vì đúng là chủ đang chạm. AI của Innate không nhận ra được điều đó; luật và SmartBot đảm nhận. Dấu hiệu đến từ bối cảnh do ứng dụng cung cấp: tài khoản nhận đang bị cảnh báo, hoặc một khoản tiền lớn được chuyển cho người nhận mới trong lúc đang có cuộc gọi hay sau một khoảng dừng dài bất thường. Các luật này đã chạy trong bản mẫu và sẽ được đo bằng đóng vai ở Vòng 2.
+\textbf{Chủ bị dẫn dắt.} Đây là trường hợp khó nhất, vì người đang chạm đúng là chủ ví. Nhịp chạm không cho biết điều đó, nên phần này do bộ luật và SmartBot đảm nhận. Dấu hiệu đến từ bối cảnh do ứng dụng cung cấp: tài khoản nhận đang bị cảnh báo, hoặc một khoản tiền lớn được chuyển cho người nhận mới trong lúc đang có cuộc gọi hay sau một khoảng dừng dài bất thường. Các luật này đã chạy trong bản mẫu và sẽ được kiểm chứng qua các buổi đóng vai ở Vòng 2.
 
-\textbf{Khôi phục tài khoản.} Bước kiểm tra khuôn mặt cũng bảo vệ việc khôi phục tài khoản, nơi một mã gửi qua email là chưa đủ. Trong MVP, khuôn mặt sống phải khớp với ảnh đăng ký, nếu không khách sẽ gặp nhân viên. Khi vào VNPT Money, ảnh đối chiếu có thể là dữ liệu từ căn cước gắn chip mà ví đã thu \cite{vnptface}, nên khách không phải đăng ký lại khuôn mặt.
+\textbf{Khôi phục tài khoản.} Bước kiểm tra khuôn mặt cũng bảo vệ việc khôi phục tài khoản, nơi một mã gửi qua email là chưa đủ. Trong MVP, khuôn mặt quét trực tiếp phải khớp với ảnh đăng ký; nếu không, khách sẽ gặp nhân viên. Với VNPT Money, ảnh đối chiếu có thể là dữ liệu từ căn cước gắn chip mà ví đã thu \cite{vnptface}, nên khách không phải đăng ký lại khuôn mặt.
 
 \subsection{Trò chuyện với người đã được dặn cách trả lời}
-Câu hỏi “anh chị chuyển tiền để làm gì?” không đủ khi kẻ lừa đảo đã soạn sẵn câu trả lời. Vì vậy, đoạn hội thoại ở Hình~\ref{f:ui} dựa trên ba nguyên tắc.
+Hỏi “anh chị chuyển tiền để làm gì?” là chưa đủ khi kẻ lừa đảo đã soạn sẵn câu trả lời. Vì vậy, đoạn hội thoại ở Hình~\ref{f:ui} dựa trên ba nguyên tắc.
 
-\textbf{Hỏi một câu ngoài dự tính}, dễ trả lời nếu nói thật, chẳng hạn ai gửi số tài khoản này và gửi qua đâu. Một phân tích tổng hợp về phỏng vấn cho thấy các kỹ thuật như vậy phân loại đúng 71\% lời khai, so với 56\% ở cách hỏi thông thường \cite{vrij}; một phân tích lại cho rằng lợi ích thật nhỏ hơn \cite{levine}, nên đội sẽ tự đo hiệu quả qua chat.
+\textbf{Hỏi một câu ngoài dự tính}, rất dễ trả lời nếu nói thật, chẳng hạn ai gửi số tài khoản này và gửi qua đâu. Một phân tích tổng hợp về kỹ thuật phỏng vấn cho thấy cách hỏi như vậy phân loại đúng 71\% lời khai, so với 56\% ở cách hỏi thông thường \cite{vrij}. Một phân tích lại cho rằng lợi ích thực tế nhỏ hơn \cite{levine}, nên đội sẽ tự đo hiệu quả qua chat.
 
-\textbf{Đổi cả hành trình, không chỉ đổi lời cảnh báo.} Một thí nghiệm về gian lận thanh toán cho thấy thiết kế lại bước hành động hiệu quả hơn nhiều so với chữ cảnh báo \cite{akesson}. Vì thế, khi câu trả lời đáng ngờ, khách được đề nghị gác máy, chờ và nhận cuộc gọi từ số chính thức.
+\textbf{Đổi cả hành trình, không chỉ đổi lời cảnh báo.} Một thí nghiệm về gian lận thanh toán cho thấy thiết kế lại các bước thao tác hiệu quả hơn nhiều so với hiện thêm dòng cảnh báo \cite{akesson}. Vì thế, khi câu trả lời đáng ngờ, khách được mời gác máy, chờ và nhận cuộc gọi từ số chính thức.
 
-\textbf{Không bao giờ kết tội khách.} Trợ lý nói rõ mình là AI, giữ giọng trung tính và luôn có lựa chọn gặp nhân viên. VNPT SmartVoice có thể đọc câu hỏi thành tiếng khi khách bấm nút loa; mặc định là im lặng, vì kẻ lừa đảo có thể vẫn đang nghe máy.
+\textbf{Không bao giờ buộc tội khách hàng.} Trợ lý nói rõ mình là AI, giữ giọng nhẹ nhàng, và khách luôn có thể chọn gặp nhân viên. VNPT SmartVoice có thể đọc câu hỏi thành tiếng khi khách bấm nút loa; mặc định thì im lặng, vì kẻ lừa đảo có thể vẫn đang ở đầu dây bên kia.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Ba màn hình thiết kế: chép câu khi đăng nhập, hội thoại với trợ lý, hồ sơ cho nhân viên}]{ui-vi}
@@ -142,27 +142,27 @@ Câu hỏi “anh chị chuyển tiền để làm gì?” không đủ khi kẻ
 
 \section{Giá trị và tiềm năng thị trường}\label{s:value}
 \subsection{Mức làm phiền là một ngân sách}
-Hiện nay, khối rủi ro chọn một ngưỡng điểm rồi mới biết bao nhiêu khách bị làm phiền. Innate đảo lại thứ tự: ngân hàng nêu trước tỷ lệ khách thật mà mình chấp nhận nghi nhầm, và ngưỡng được tính theo tỷ lệ đó. Số lượt gọi SmartBot và eKYC nhờ vậy cũng dự toán được.
+Hiện nay, khối rủi ro chọn một ngưỡng điểm, rồi sau đó mới biết bao nhiêu khách hàng bị làm phiền. Innate đảo lại thứ tự: ngân hàng cho biết mình chấp nhận nghi nhầm bao nhiêu khách hàng thật, và ngưỡng được tính theo con số đó. Nhờ vậy, số lượt gọi SmartBot và eKYC cũng dự toán được.
 
-Bảng~\ref{t:budget} cho thấy mỗi mức ngân sách đổi lại được gì. Đội đề xuất hai mức. Ở cửa là 15\%: phần lớn khách vào bằng khuôn mặt nên không gặp bước này, và nghi nhầm chỉ khiến chủ thật chép thêm một câu. Ở két, khoản lớn gửi tới người nhận mới được xét chặt hơn, ở mức 25\%.
+Bảng~\ref{t:budget} cho thấy mỗi mức ngân sách đổi lại mức an toàn nào. Đội đề xuất hai mức. Ở cửa là 15\%: phần lớn khách hàng vào ví bằng khuôn mặt nên không gặp bước này, còn người bị nghi nhầm chỉ phải chép thêm một câu. Ở két, khoản lớn gửi tới người nhận mới được xét chặt hơn, ở mức 25\%.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.4500}L{0.1100}L{0.1100}L{0.1100}L{0.1100}L{0.1100}}
-\rowcolor{teal}\headcell{Ngân sách: tối đa bao nhiêu lần nhập của chủ bị nghi nhầm} & \headcell{5\%} & \headcell{10\%} & \headcell{15\%} & \headcell{20\%} & \headcell{25\%} \\
+\rowcolor{teal}\headcell{Ngân sách: tỷ lệ tối đa lần nhập của chủ ví bị nghi nhầm} & \headcell{5\%} & \headcell{10\%} & \headcell{15\%} & \headcell{20\%} & \headcell{25\%} \\
 Lần nhập của người lạ biết PIN bị nghi & 48\% & 66\% & \textbf{73\%} & 80\% & \textbf{85\%} \\
 \end{ktable}
 \caption{Đổi mức làm phiền lấy mức an toàn, đo trên lần nhập PIN (Mục~\ref{s:results}).}\label{t:budget}
 \end{table}
 
 \subsection{Quy mô thị trường}
-Đơn vị tính là tài khoản được bảo vệ, với mức giá giả định 2.000 đồng mỗi năm, chưa tới 170 đồng mỗi tháng; mức giá này sẽ được kiểm tra qua phỏng vấn. Việt Nam có 267,4 triệu tài khoản thanh toán cá nhân \cite{accounts}, 30,35 triệu ví điện tử đang hoạt động \cite{wallets} và 10,89 triệu tài khoản Mobile Money \cite{mmoney}. Tổng của ba nhóm là mức trần (\textbf{TAM}), vì một người có thể có nhiều tài khoản. Phần Innate nhắm tới trước (\textbf{SAM}) là ví và Mobile Money; mục tiêu ba năm (\textbf{SOM}) là ba đơn vị (Hình~\ref{f:market}).
+Đơn vị tính là tài khoản được bảo vệ, với mức giá giả định 2.000 đồng mỗi năm, chưa tới 170 đồng mỗi tháng; mức giá này sẽ được kiểm tra qua phỏng vấn. Việt Nam có 267,4 triệu tài khoản thanh toán cá nhân \cite{accounts}, 30,35 triệu ví điện tử đang hoạt động \cite{wallets} và 10,89 triệu tài khoản Mobile Money \cite{mmoney}. Cộng ba nhóm lại là mức trần (\textbf{TAM}), vì một người có thể có nhiều tài khoản. Phần Innate nhắm tới trước (\textbf{SAM}) là ví và Mobile Money; mục tiêu ba năm (\textbf{SOM}) là ba đơn vị (Hình~\ref{f:market}).
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={TAM 308,6 triệu tài khoản, 617 tỷ đồng; SAM 41,2 triệu, 82 tỷ; SOM 3 triệu, 6 tỷ}]{market-vi}
 \caption{Quy mô thị trường, với mức giá giả định 2.000 đồng cho mỗi tài khoản mỗi năm. Vòng tròn không theo tỷ lệ.}\label{f:market}
 \end{figure}
 
-Với VNPT, giá trị không chỉ nằm ở phí bản quyền. Innate biến eKYC từ dịch vụ dùng một lần khi mở tài khoản thành dịch vụ dùng hằng ngày, và đưa SmartBot vào hai khâu mà trước đây chỉ có cảnh báo bằng chữ: lúc đăng nhập và ngay trước khi tiền rời ví. Vì ngân sách được đặt trước, số lượt gọi hai dịch vụ này đều đặn và dự toán được.
+Với VNPT, giá trị không chỉ nằm ở phí bản quyền. Innate đưa eKYC từ dịch vụ dùng một lần khi mở tài khoản thành dịch vụ dùng hằng ngày, và đưa SmartBot vào hai thời điểm mà trước đây chỉ có dòng chữ cảnh báo: lúc đăng nhập và ngay trước khi tiền rời ví. Vì ngân sách được đặt trước, số lượt gọi hai dịch vụ này đều đặn và dự toán được.
 
 \subsection{Tác động kỳ vọng}
 Bảng~\ref{t:impact} tính cho một ví có một triệu tài khoản. Cột giữa ghi rõ giả định, để VNPT có thể thay bằng số liệu của mình.
@@ -170,21 +170,21 @@ Bảng~\ref{t:impact} tính cho một ví có một triệu tài khoản. Cột 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2400}L{0.4000}L{0.3600}}
 \rowcolor{teal}\headcell{Chỉ tiêu} & \headcell{Mốc hiện nay và giả định} & \headcell{Kỳ vọng với Innate} \\
-\textbf{Người lạ biết PIN} & Đúng mã PIN là đủ; Innate nghi được 46\% khi chủ gõ ở lượt khác (96 người, mục 5.2) & Nghi được hơn 46\% khi khác ngày \\ \hline
+\textbf{Người lạ biết PIN} & Đúng PIN là qua; Innate nghi được 46\% khi chủ ví gõ ở lượt khác (96 người, Mục 5.2) & Nghi được hơn 46\% khi khác ngày \\ \hline
 \textbf{Khách bị dẫn dắt} & Khoảng 40\% lượt cảnh báo của SIMO khiến khách dừng hoặc hủy \cite{simo} & Thêm ít nhất 20 điểm \% so với cảnh báo tĩnh, đo bằng đóng vai \\ \hline
-\textbf{Phiền hà với chủ thật} & 10 lần đăng nhập mỗi tháng, 5\% rơi về mã PIN, ngân sách 15\% & Chưa tới \textbf{một câu phải chép mỗi năm} cho mỗi khách \\ \hline
+\textbf{Phiền hà với chủ ví} & 10 lần đăng nhập mỗi tháng, 5\% phải nhập mã PIN, ngân sách 15\% & Chưa tới \textbf{một câu phải chép mỗi năm} cho mỗi khách \\ \hline
 \textbf{Lượt gọi SmartBot ở cửa} & Cùng giả định, một triệu tài khoản & Khoảng 900.000 lượt mỗi năm, biết trước \\ \hline
 \textbf{Điểm hòa vốn} & Phí 2 tỷ đồng mỗi năm; mỗi vụ mất 31,73 triệu đồng như vụ mở đầu & Ngăn được \textbf{64 vụ mỗi năm} trên một triệu khách \\
 \end{ktable}
 \caption{Tác động kỳ vọng với một triệu tài khoản. Ba dòng cuối là phép tính từ giả định, chưa phải kết quả đo.}\label{t:impact}
 \end{table}
 
-Để so sánh, trong khảo sát cuối năm 2025, cứ 555 người dùng thì có một người là nạn nhân lừa đảo \cite{survey}, tức khoảng 1.800 người trên một triệu. Innate chỉ cần ngăn được chưa tới 4\% con số đó thì số tiền giữ lại cho khách đã bằng phí bản quyền. Phép tính này chưa gồm phí tích hợp và phí gọi dịch vụ VNPT; khảo sát cũng tính mọi kiểu lừa đảo, không riêng ví điện tử.
+Để so sánh, trong khảo sát cuối năm 2025, cứ 555 người dùng thì có một người là nạn nhân lừa đảo \cite{survey}, tức khoảng 1.800 người trên một triệu. Chỉ cần ngăn được chưa tới 4\% số vụ đó, số tiền giữ lại cho khách hàng đã bằng phí bản quyền. Phép tính này chưa gồm phí tích hợp và phí gọi dịch vụ VNPT; khảo sát cũng tính mọi kiểu lừa đảo, không riêng ví điện tử.
 
 \subsection{Lộ trình đưa vào thực tế}
-Đội dự kiến bắt đầu bằng một thí điểm chạy ngầm tại một ví, ưu tiên VNPT Money, trong đó Innate chấm điểm nhưng không can thiệp; việc này cần sự đồng ý của VNPT, và hiện chưa có thỏa thuận nào. Tiếp theo là bước chép câu ở cửa, rồi eKYC và hội thoại ở két; mỗi bước chỉ được bật khi bước trước đạt mục tiêu (Hình~\ref{f:roadmap}).
+Đội dự kiến bắt đầu bằng một thí điểm chạy ngầm tại một ví, ưu tiên VNPT Money: Innate chấm điểm nhưng chưa can thiệp. Việc này cần VNPT đồng ý, và hiện hai bên chưa có thỏa thuận nào. Tiếp theo là bước chép câu ở cửa, rồi eKYC và hội thoại ở két; mỗi bước chỉ được bật khi bước trước đạt mục tiêu (Hình~\ref{f:roadmap}).
 
-Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNPT đã phục vụ hơn 100 tổ chức tài chính \cite{vnpt}: họ có thêm lý do để dùng eKYC và SmartBot mỗi ngày, thay vì chỉ khi mở tài khoản. Doanh thu gồm phí hằng năm theo số tài khoản được bảo vệ và một khoản phí tích hợp ban đầu.
+Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNPT đã phục vụ hơn 100 tổ chức tài chính \cite{vnpt}: các đơn vị này sẽ có thêm lý do để dùng eKYC và SmartBot mỗi ngày, thay vì chỉ khi mở tài khoản. Doanh thu gồm phí hằng năm theo số tài khoản được bảo vệ và một khoản phí tích hợp ban đầu.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Bốn bước: chạy ngầm, ở cửa, ở két, mở rộng; mỗi bước có điều kiện để đi tiếp}]{roadmap-vi}
@@ -192,15 +192,15 @@ Sau thí điểm, Innate có thể bán kèm VNPT eKYC, dịch vụ mà theo VNP
 \end{figure}
 
 \section{Tính đổi mới và vị thế cạnh tranh}\label{s:innovation}
-\textbf{Điểm đột phá nằm sau điểm rủi ro.} Các sản phẩm hành vi hiện nay chủ yếu cung cấp điểm rủi ro, còn cách ứng phó do ngân hàng tự xây dựng. Innate đi tiếp hai bước: xác định vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho phép ngân hàng đặt trước mức làm phiền khách thật.
+\textbf{Điểm đột phá nằm sau điểm rủi ro.} Các sản phẩm hành vi hiện nay chủ yếu cung cấp điểm rủi ro, còn ứng phó ra sao thì ngân hàng tự xây dựng. Innate đi tiếp hai bước: tìm ra vì sao giao dịch đáng ngờ để chọn đúng cách kiểm tra, và cho ngân hàng đặt trước mức làm phiền khách hàng thật.
 
-\textbf{Đi đầu ở Việt Nam.} Ngân hàng trong nước đã dùng AI để chặn giao dịch lạ. TPBank chấm rủi ro theo thiết bị đăng nhập, tài khoản nhận và thời điểm chuyển, rồi yêu cầu căn cước và khuôn mặt khi cần \cite{tpbank}. Những dấu hiệu ấy mô tả giao dịch, chưa mô tả người đang chạm vào màn hình. Tính đến tháng 12/2026, đội chưa tìm thấy ngân hàng hay ví điện tử nào tại Việt Nam công bố việc nhận ra chủ tài khoản qua cách chạm khi nhập PIN.
+\textbf{Đi đầu ở Việt Nam.} Ngân hàng trong nước đã dùng AI để chặn giao dịch lạ. TPBank chấm rủi ro theo thiết bị đăng nhập, tài khoản nhận và thời điểm chuyển, rồi yêu cầu căn cước và khuôn mặt khi cần \cite{tpbank}. Những dấu hiệu ấy nói về giao dịch, chưa nói về người đang chạm vào màn hình. Tính đến tháng 12/2026, đội chưa tìm thấy ngân hàng hay ví điện tử nào tại Việt Nam công bố việc nhận ra chủ tài khoản qua cách chạm khi nhập PIN.
 
-\textbf{Vì sao là lúc này.} Trên thế giới, hướng đi này đã được chứng minh: BioCatch phục vụ hơn 400 tổ chức tài chính và phân tích khoảng 20 tỷ phiên mỗi tháng, và ngày 1/12/2026 Visa hoàn tất việc mua lại công ty với giá 2,4 tỷ USD \cite{visa}. Ngay trong tháng 12, chuyên gia Visa cho biết đang phối hợp để đưa phân tích hành vi vào Việt Nam \cite{visavn}. VNPT Money có cơ hội đi trước, và cơ hội đó không mở mãi.
+\textbf{Vì sao là lúc này.} Trên thế giới, hướng đi này đã được chứng minh: BioCatch phục vụ hơn 400 tổ chức tài chính và phân tích khoảng 20 tỷ phiên mỗi tháng, và ngày 1/12/2026 Visa hoàn tất việc mua lại công ty với giá 2,4 tỷ USD \cite{visa}. Ngay trong tháng 12, chuyên gia Visa cho biết đang phối hợp để đưa phân tích hành vi vào Việt Nam \cite{visavn}. VNPT Money đang có cơ hội đi trước, nhưng cơ hội ấy không chờ lâu.
 
-Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng đầu là nền tảng chung của thị trường. Bốn tính năng còn lại là chỗ Innate khác biệt. Ở tính năng 7 và 8, nguyên nhân nghi ngờ quyết định loại kiểm tra, và trợ lý chủ động lên tiếng ngay trong giao dịch, trong khi trợ lý của Feedzai phân tích ảnh chụp do khách gửi đến \cite{feedzai}. Tính năng 9 và 10 đội chưa thấy ở sản phẩm nào. Cố định tỷ lệ báo nhầm vốn quen thuộc trong nghiên cứu; điểm mới là trao nó cho khối rủi ro như một con số tự chỉnh, riêng cho từng bước. Tính năng 10 còn là giả thuyết; không tính nó, Innate vẫn khác biệt ở ba trên mười tính năng, tức 30\%.
+Bảng~\ref{t:compare} so sánh mười tính năng cốt lõi. Sáu tính năng đầu là mặt bằng chung của thị trường, bốn tính năng sau là chỗ Innate khác biệt. Ở tính năng 7 và 8, nguyên nhân nghi ngờ quyết định cách kiểm tra, và trợ lý chủ động lên tiếng ngay trong giao dịch, trong khi trợ lý của Feedzai phân tích ảnh chụp do khách hàng gửi đến \cite{feedzai}. Đội chưa thấy tính năng 9 và 10 ở sản phẩm nào. Cố định tỷ lệ báo nhầm vốn quen thuộc trong nghiên cứu; điểm mới là trao con số đó cho khối rủi ro tự điều chỉnh, riêng cho từng bước. Tính năng 10 còn là giả thuyết; nếu không tính, Innate vẫn khác biệt ở ba trên mười tính năng, tức 30\%.
 
-Dự án mã nguồn công khai gần nhất là FIDES \cite{fides}, cũng kết hợp VNPT eKYC và SmartBot. Theo tài liệu của dự án, mọi trường hợp đáng ngờ đều đi qua cùng một bước camera và giọng nói; dự án không nhận diện chủ qua nhịp gõ và không giới hạn số lần làm phiền.
+Dự án mã nguồn công khai gần với Innate nhất là FIDES \cite{fides}, cũng kết hợp VNPT eKYC và SmartBot. Theo tài liệu của dự án, mọi trường hợp đáng ngờ đều đi qua cùng một bước camera và giọng nói; dự án không nhận ra chủ tài khoản qua nhịp gõ và không giới hạn số lần làm phiền.
 
 \begin{table}[!htb]
 \begin{compare}
@@ -219,40 +219,40 @@ Dự án mã nguồn công khai gần nhất là FIDES \cite{fides}, cũng kết
 \caption{Tính năng cốt lõi theo tài liệu công khai, tháng 12/2026 \cite{visa}–\cite{fides}. Cột Innate là phạm vi thiết kế của MVP; phần đã chạy ở Bảng~\ref{t:mvp}.}\label{t:compare}
 \end{table}
 
-Innate phối hợp với các hệ thống này thay vì thay thế chúng. Innate có thể nhận điểm của BioCatch như một tín hiệu bổ sung, rồi đảm nhận phần xác minh, hội thoại tiếng Việt và hồ sơ. Đội cũng học từ BioCatch cách xem sự do dự hay cuộc gọi đang diễn ra là dấu hiệu bị dẫn dắt \cite{biocatch}.
+Innate bổ sung cho các hệ thống này chứ không thay thế. Innate có thể nhận điểm của BioCatch như một tín hiệu bổ sung, rồi đảm nhận phần xác minh, hội thoại tiếng Việt và hồ sơ. Đội cũng học từ BioCatch cách coi sự do dự hay một cuộc gọi đang diễn ra là dấu hiệu bị dẫn dắt \cite{biocatch}.
 
 \needspace{9\baselineskip}
 \section{Phương pháp AI}\label{s:ai}
 \subsection{Từ lần chạm đến quyết định}
-Một luật cố định như “trên 10 triệu thì hỏi khuôn mặt” không cho biết ai đang chạm vào màn hình. Nhịp gõ thì có thể, nhưng nhịp gõ khác nhau giữa mỗi người và thay đổi dần theo thời gian, nên phải học từ dữ liệu. Các nghiên cứu trước ủng hộ hướng này với việc nhập PIN trên điện thoại \cite{strokepin} và cho thấy vị trí chạm giúp giảm sai số đáng kể \cite{buschek}.
+Một luật cố định như “trên 10 triệu thì hỏi khuôn mặt” không cho biết ai đang chạm vào màn hình. Nhịp gõ thì có thể, nhưng mỗi người một nhịp, và nhịp ấy đổi dần theo thời gian, nên phải học từ dữ liệu. Nghiên cứu trước đây đã ủng hộ hướng này cho việc nhập PIN trên điện thoại \cite{strokepin}, và cho thấy vị trí chạm giúp giảm sai số đáng kể \cite{buschek}.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Một lần nhập mã 112233: thời gian giữ và chuyển phím tính bằng mili giây, độ lệch của điểm chạm so với tâm phím, tổng cộng 24 con số}]{anatomy-vi}
 \caption{Một lần nhập thật mã 112233 trong StrokePIN \cite{strokepin}. Số phía trên là thời gian giữ phím, số phía dưới là thời gian chuyển phím.}\label{f:anatomy}
 \end{figure}
 
-Hình~\ref{f:anatomy} cho thấy dữ liệu thô của một lần nhập. Mã PIN sáu số cho 24 con số: sáu lần giữ phím, năm khoảng chuyển phím, mười hai độ lệch ngang và dọc so với tâm phím, và tổng thời gian. Không con số nào cho biết phím nào đã được nhấn. Mỗi con số tự nó nói lên rất ít; ghép lại, chúng tạo thành một thói quen khó bắt chước.
+Hình~\ref{f:anatomy} cho thấy dữ liệu thô của một lần nhập. Mã PIN sáu số cho 24 con số: sáu lần giữ phím, năm khoảng chuyển phím, mười hai độ lệch ngang và dọc so với tâm phím, và tổng thời gian. Không con số nào để lộ phím nào đã được nhấn. Đứng riêng, mỗi con số nói lên rất ít; ghép lại, chúng thành một thói quen của bàn tay, rất khó bắt chước.
 
-Mẫu hành vi cần đủ số lần nhập. Khi tăng từ hai lên bốn lần nhập mẫu, tỷ lệ người lạ lọt qua giảm từ 86\% xuống 43\%, ở mức chỉ hỏi nhầm 5\% chủ thật và chỉ dùng phép đo khoảng cách. Vì vậy Innate thu ba đến năm lần nhập đầu tiên, và ưu tiên bốn lần trở lên.
+Muốn có mẫu tốt thì phải nhập đủ số lần. Khi tăng từ hai lên bốn lần nhập mẫu, tỷ lệ người lạ lọt qua giảm từ 86\% xuống 43\%, với điều kiện chỉ hỏi nhầm 5\% chủ ví và chỉ dùng phép đo khoảng cách. Vì vậy, Innate lấy mẫu từ ba đến năm lần nhập, tốt nhất là từ bốn lần trở lên.
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Từ nhịp chạm đến điểm rủi ro và ngưỡng}]{method-vi}
 \caption{Từ lần chạm đến quyết định. Khung 3 là phân bố điểm lần nhập PIN của 96 người, với ngưỡng của ngân sách 15\% (dữ liệu StrokePIN \cite{strokepin}).}\label{f:method}
 \end{figure}
 
-Innate xử lý theo ba bước (Hình~\ref{f:method}). Trước hết, hai mô hình cây tăng cường gradient trả lời hai câu hỏi: đây là người hay máy, và người đó có phải chủ tài khoản không; mô hình thứ hai so phiên hiện tại với ba đến năm lần nhập mẫu. Điểm của hai mô hình được kết hợp với kết quả phát hiện phát lại thành một giá trị rủi ro, và giá trị này đi theo phiên. Sau đó, phương pháp hiệu chỉnh split conformal \cite{crc} đặt ngưỡng tại một phân vị rủi ro của khách thật; đây là cách một ngân sách làm phiền trở thành con số cụ thể.
+Innate xử lý theo ba bước (Hình~\ref{f:method}). Trước hết, hai mô hình cây tăng cường gradient trả lời hai câu hỏi: đây là người hay máy, và có phải chủ tài khoản không; mô hình thứ hai so phiên hiện tại với ba đến năm lần nhập mẫu. Điểm của hai mô hình được kết hợp với kết quả phát hiện phát lại thành một giá trị rủi ro, và giá trị này đi theo phiên. Sau đó, phương pháp hiệu chỉnh split conformal \cite{crc} đặt ngưỡng tại một phân vị rủi ro của khách thật; nhờ đó, ngân sách làm phiền trở thành một con số cụ thể.
 
-Bước cuối diễn ra ở két: luật tường minh ghép điểm của phiên với bối cảnh để xác định nguyên nhân, vì quyết định có thể giữ tiền phải giải thích được. AI tạo sinh chỉ trò chuyện, tóm tắt và tra cứu quy trình. Bảng~\ref{t:tech} nêu lý do chọn và giới hạn của từng công nghệ.
+Bước cuối diễn ra ở két: một bộ luật rõ ràng ghép điểm của phiên với bối cảnh để xác định nguyên nhân, vì một quyết định có thể giữ tiền của khách thì phải giải thích được. AI tạo sinh chỉ trò chuyện, tóm tắt và tra cứu quy trình. Bảng~\ref{t:tech} nêu lý do chọn và giới hạn của từng công nghệ.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.1900}L{0.4500}L{0.3600}}
 \rowcolor{teal}\headcell{Công nghệ} & \headcell{Vai trò và lý do chọn} & \headcell{Giới hạn và cách xử lý} \\
-\textbf{Người hay máy} (LightGBM) & Học độ đều của nhịp và vị trí chạm; nhẹ, nhanh, nêu được lý do & Bỏ sót nhiều bot biết mẫu của nạn nhân; bù bằng bối cảnh ở két \\ \hline
-\textbf{Chủ hay người khác} (LightGBM) & Đo khoảng cách tới các lần nhập mẫu, dùng phương sai của số đông khi thiếu dữ liệu & PIN ngắn nên tín hiệu yếu; chỉ dùng để hỏi thêm \\ \hline
+\textbf{Người hay máy} (LightGBM) & Học độ đều của nhịp và vị trí chạm; nhẹ, nhanh, nêu được lý do & Bỏ sót nhiều bot đã biết mẫu của nạn nhân; bù lại bằng bối cảnh ở két \\ \hline
+\textbf{Chủ hay người khác} (LightGBM) & Đo khoảng cách tới các lần nhập mẫu, dùng phương sai của số đông khi thiếu dữ liệu & PIN ngắn nên tín hiệu yếu; chỉ dùng để quyết định có hỏi thêm hay không \\ \hline
 \textbf{Chép câu} (nhịp gõ) & Một câu dài hơn cho thêm bằng chứng khi PIN sáu số chưa đủ; so với ba câu mẫu của chủ & Ngưỡng đo trên câu tiếng Anh; phải hiệu chỉnh với tiếng Việt \\ \hline
 \textbf{Dấu hiệu bị dẫn dắt} (luật) & Cuộc gọi đang diễn ra, người nhận mới hoặc bị cảnh báo, số tiền lớn, dừng lâu; chưa có dữ liệu để học & Chưa kiểm chứng; đo bằng đóng vai rồi chỉnh cùng ngân hàng \\ \hline
 \textbf{Ngân sách làm phiền} (conformal) & Ngưỡng ở cửa và ở két, tính từ rủi ro của khách thật & Cần dữ liệu đại diện và hiệu chỉnh định kỳ \\ \hline
-\textbf{VNPT eKYC} & Liveness face, Mask face và Compare general; đã đạt kiểm thử chống giả mạo cấp độ 2 \cite{ibeta}, đúng mức Ngân hàng Nhà nước yêu cầu \cite{tt50} & Không nhận ra chủ đang bị lừa; hội thoại đảm nhận trường hợp này \\ \hline
+\textbf{VNPT eKYC} & Liveness face, Mask face và Compare general; đã đạt kiểm thử chống giả mạo cấp độ 2 \cite{ibeta}, đúng mức Ngân hàng Nhà nước yêu cầu \cite{tt50} & Không nhận ra chủ ví đang bị lừa; hội thoại lo trường hợp này \\ \hline
 \textbf{VNPT SmartBot} & Đưa câu để chép, hỏi khách theo kịch bản, tra quy trình cho nhân viên & Có thể trả lời sai; phải dẫn nguồn và không có quyền quyết định \\ \hline
 \textbf{VNPT SmartVoice} & Đọc câu hỏi thành tiếng cho người khó đọc chữ nhỏ & Kẻ lừa đảo có thể nghe thấy; chỉ đọc khi khách yêu cầu \\ \hline
 \textbf{VNPT vnSocial} (mở rộng) & Theo dõi chủ đề nổi để cập nhật kịch bản lừa đảo & Nhân viên duyệt từng kịch bản trước khi dùng \\
@@ -274,21 +274,21 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 
 \textbf{Người lạ.} Ở ngân sách 15\%, Innate nghi được 73\% lần nhập PIN của người lạ; ở 25\% là 85\% (Hình~\ref{f:results}). “Bị nghi” chưa phải là “bị chặn”: người lạ vẫn có thể qua được bước chép câu.
 
-\textbf{Chép câu.} Trên 1.000 người gõ câu tiếng Anh trên điện thoại \cite{palin}, một lần chép để lọt khoảng 34\% người lạ và trượt khoảng 10\% chủ thật. Đó là một phép đo riêng, trên những người khác, trong cùng một buổi. Đội \textbf{chưa đo hai bước kết hợp} và không nhân hai tỷ lệ với nhau, vì cùng một người thực hiện cả hai bước.
+\textbf{Chép câu.} Trên 1.000 người gõ câu tiếng Anh trên điện thoại \cite{palin}, một lần chép để lọt khoảng 34\% người lạ và từ chối nhầm khoảng 10\% chủ tài khoản. Đó là một phép đo riêng, trên những người khác, trong cùng một buổi. Đội \textbf{chưa đo hai bước kết hợp} và không nhân hai tỷ lệ với nhau, vì cùng một người thực hiện cả hai bước.
 
-\textbf{Bot.} Bot đơn giản và phiên phát lại với độ lệch tới 10\% luôn bị nhận ra. Bot biết mẫu của nạn nhân khó hơn nhiều: luật hiện tại chỉ nghi được 18\%. Đây là chỗ còn cải thiện được rõ rệt: trong thử nghiệm ngoại tuyến, đối chiếu với các lần nhập mẫu nâng tỷ lệ nhận ra loại bot này từ 17\% lên 72\%, còn báo nhầm trên chủ thật tăng từ 5\% lên 7\%.
+\textbf{Bot.} Bot đơn giản và phiên phát lại với độ lệch tới 10\% luôn bị nhận ra. Bot đã biết mẫu của nạn nhân thì khó hơn nhiều: luật hiện tại chỉ nghi được 18\%. Phần này còn cải thiện được rõ rệt: trong thử nghiệm ngoại tuyến, khi đối chiếu thêm với các lần nhập mẫu, tỷ lệ nhận ra loại bot này tăng từ 17\% lên 72\%, đổi lại tỷ lệ báo nhầm chủ ví tăng từ 5\% lên 7\%.
 
-\textbf{Nguyên nhân.} Trong các lần nhập của người lạ bị nghi, 92\% được xác định đúng là do người khác. Chủ thật bị nghi thì dễ bị nhầm là máy (56\%), nên Innate chỉ dừng khi dấu hiệu máy rất rõ. Nhờ vậy, tỷ lệ chủ thật bị dừng giảm từ 6\% xuống 1\%, còn bot đơn giản vẫn luôn bị dừng.
+\textbf{Nguyên nhân.} Trong các lần nhập của người lạ bị nghi, 92\% được xác định đúng là do người khác. Ngược lại, chủ ví khi bị nghi lại dễ bị nhầm là bot (56\%), nên Innate chỉ dừng khi dấu hiệu bot đã rất rõ. Nhờ vậy, tỷ lệ chủ ví bị dừng giảm từ 6\% xuống 1\%, còn bot đơn giản vẫn luôn bị dừng.
 
-\textbf{Cùng máy, khác người.} Trên KDUA-Mobile, sai số cân bằng (EER) của nhịp gõ chỉ tăng từ 31\% lên 34\% khi người lạ dùng đúng máy của chủ. Kích thước vùng chạm thì tăng từ 12\% lên 39\%: nó nhận ra chiếc máy chứ không nhận ra con người, nên không được dùng để xác nhận chủ ví.
+\textbf{Cùng máy, khác người.} Trên KDUA-Mobile, sai số cân bằng (EER) của nhịp gõ chỉ tăng từ 31\% lên 34\% khi người lạ dùng đúng máy của chủ. Kích thước vùng chạm thì tăng từ 12\% lên 39\%: đặc trưng này nhận ra chiếc máy chứ không nhận ra con người, nên đội không dùng để xác nhận chủ ví.
 
-\textbf{Giới hạn.} Khách vào bằng khuôn mặt không có điểm nhịp, nên ở két chỉ còn bối cảnh; Innate cũng không thấy người lấy máy sau khi chủ đã mở ví. Con số 73\% được đo khi mỗi mã được nhập năm lần liền trong khoảng 10 giây. Khi thử riêng bốn chữ số chung của các cặp mã, tỷ lệ này giảm từ 70\% xuống 46\% nếu chủ nhập ở một lượt khác, nên ngoài đời nó có thể thấp hơn nhiều. Việc ứng dụng hỏi PIN sau ba lần trượt khuôn mặt là quan sát của đội, cần VNPT xác nhận. Bảng~\ref{t:known} tách phần đã có khỏi phần chưa đo; Vòng 2 nhắm thẳng vào cột bên phải.
+\textbf{Giới hạn.} Khách vào bằng khuôn mặt thì không có điểm nhịp, nên ở két chỉ còn bối cảnh; Innate cũng không nhận ra người lấy máy sau khi chủ đã mở ví. Con số 73\% được đo khi mỗi mã được nhập năm lần liền trong khoảng 10 giây. Khi thử riêng bốn chữ số chung của các cặp mã, tỷ lệ này giảm từ 70\% xuống 46\% nếu chủ ví nhập ở một lượt khác, nên ngoài đời con số có thể thấp hơn nhiều. Việc ứng dụng hỏi PIN sau ba lần khuôn mặt không khớp là quan sát của đội, cần VNPT xác nhận. Bảng~\ref{t:known} tách phần đã có khỏi phần chưa đo; Vòng 2 nhắm thẳng vào cột bên phải.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2600}L{0.3700}L{0.3700}}
 \rowcolor{teal}\headcell{Bước} & \headcell{Đã có} & \headcell{Mới là thiết kế hoặc chưa đo} \\
-\textbf{Cửa: chấm lần nhập PIN} & Đo trên 96 người, chạy trong bản mẫu & Người vừa trượt khuôn mặt, khách Việt Nam \\ \hline
-\textbf{Cửa: chép câu} & Đo trên 1.000 người, câu tiếng Anh; chạy trong bản mẫu & Câu tiếng Việt; tỷ lệ lọt qua cả hai bước \\ \hline
+\textbf{Cửa: chấm lần nhập PIN} & Đo trên 96 người, chạy trong bản mẫu & Người vừa quét khuôn mặt không khớp, người dùng Việt Nam \\ \hline
+\textbf{Cửa: chép câu} & Đo trên 1.000 người, câu tiếng Anh; chạy trong bản mẫu & Câu tiếng Việt; tỷ lệ lọt cả hai bước \\ \hline
 \textbf{Két: điểm cộng bối cảnh} & Chạy trong bản mẫu, bối cảnh giả lập & Hiệu quả trên giao dịch thật \\ \hline
 \textbf{Két: nghi bị dẫn dắt} & Luật và câu hỏi chạy trong bản mẫu & Chưa đo; đóng vai ở Vòng 2 \\ \hline
 \textbf{eKYC, SmartBot, OTP} & Mô phỏng & Gọi dịch vụ thật khi có khóa \\
@@ -297,14 +297,14 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 \end{table}
 
 \subsection{Khoảng trống nghiên cứu và đánh giá ở Vòng 2}
-Đội chưa tìm thấy nghiên cứu bình duyệt nào nhận diện nạn nhân bị dẫn dắt qua thao tác chạm khi chuyển tiền, cũng như nghiên cứu nào xem nhịp gõ Telex hoặc VNI là một đặc trưng sinh trắc. Đó là khoảng trống mà Vòng 2 có thể bắt đầu lấp. Với hội thoại, một nghiên cứu cho thấy mô hình ngôn ngữ dùng đơn lẻ bỏ sót 5,5\% và báo nhầm 6,7\% \cite{adnan}, nên Innate xem câu trả lời cùng với bằng chứng từ giao dịch. Ở Vòng 2, đội sẽ thu một bộ dữ liệu đóng vai nhỏ, có sự đồng thuận, và trả lời năm câu hỏi ở Bảng~\ref{t:targets}.
+Đội chưa tìm thấy nghiên cứu bình duyệt nào nhận ra nạn nhân bị dẫn dắt qua thao tác chạm khi chuyển tiền, cũng chưa thấy nghiên cứu nào coi nhịp gõ Telex hoặc VNI là một đặc trưng sinh trắc. Vòng 2 có thể bắt đầu lấp khoảng trống ấy. Với hội thoại, một nghiên cứu cho thấy mô hình ngôn ngữ dùng đơn lẻ bỏ sót 5,5\% và báo nhầm 6,7\% \cite{adnan}, nên Innate xem câu trả lời cùng với bằng chứng từ giao dịch. Ở Vòng 2, đội sẽ thu một bộ dữ liệu đóng vai nhỏ, có sự đồng ý của người tham gia, để trả lời năm câu hỏi ở Bảng~\ref{t:targets}.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.3050}L{0.3800}L{0.3150}}
 \rowcolor{teal}\headcell{Câu hỏi} & \headcell{Cách đo} & \headcell{Mục tiêu} \\
 \textbf{Có giữ đúng ngân sách không?} & 10–15 người Việt, nhập mẫu và kiểm tra ở các ngày khác nhau & Tỷ lệ bị nghi nhầm gần với ngân sách, kèm khoảng tin cậy \\ \hline
-\textbf{Cửa có dừng được người lạ không?} & Đổi người trên cùng điện thoại, biết PIN, sau ba lần trượt khuôn mặt; đo riêng PIN, chép câu và hai bước kết hợp & Khác ngày, nghi nhầm chủ tối đa 15\%: nghi được hơn mốc 46\%, công bố kèm khoảng tin cậy 95\%; công bố tỷ lệ lọt cả hai bước \\ \hline
-\textbf{Hội thoại có giúp không?} & Đóng vai cuộc gọi giả công an, một nửa được dặn trước; so hội thoại với cảnh báo tĩnh, thứ tự ngẫu nhiên & Thêm ít nhất 20 điểm \% số người dừng lại; báo nhầm tối đa 10\% \\ \hline
+\textbf{Cửa có dừng được người lạ không?} & Đổi người trên cùng điện thoại, biết PIN, sau ba lần khuôn mặt không khớp; đo riêng PIN, chép câu và hai bước kết hợp & Đo khác ngày, nghi nhầm chủ ví tối đa 15\%: nghi được hơn mốc 46\%, kèm khoảng tin cậy 95\%; công bố tỷ lệ lọt cả hai bước \\ \hline
+\textbf{Hội thoại có giúp ích không?} & Đóng vai cuộc gọi giả công an, một nửa được dặn trước; so hội thoại với cảnh báo tĩnh, thứ tự ngẫu nhiên & Thêm ít nhất 20 điểm \% số người dừng lại; báo nhầm tối đa 10\% \\ \hline
 \textbf{Trợ lý có đáng tin không?} & 50 câu hỏi về quy trình mẫu, hai người chấm độc lập & Ít nhất 90\% đúng, có dẫn nguồn \\ \hline
 \textbf{Có đủ nhanh không?} & Đo qua mạng, không tính lúc khách trả lời & 95\% lượt chấm dưới 300 mili giây \\
 \end{ktable}
@@ -313,7 +313,7 @@ Sai số công bố trong lĩnh vực này có thể lạc quan gần ba lần d
 
 \section{Kiến trúc và phạm vi MVP}\label{s:arch}
 \subsection{Luồng dữ liệu}
-Hình~\ref{f:arch} đi theo một phiên. Khi đăng nhập, ứng dụng gửi thời điểm chạm và độ lệch so với tâm phím; khi chuyển tiền, nó chỉ gửi bối cảnh giao dịch (1). Mật khẩu và nội dung ghi chú không nằm trong dữ liệu này. Lõi Innate chấm lần nhập PIN một lần, giữ điểm theo phiên, rồi ghép với bối cảnh để xác định nguyên nhân nghi ngờ (2). Nếu cần kiểm tra, máy chủ gọi eKYC hoặc SmartBot, và khóa API chỉ nằm ở máy chủ (3). Innate trả khuyến nghị kèm lý do trước bước trừ tiền, còn ngân hàng quyết định (4).
+Hình~\ref{f:arch} mô tả đường đi của một phiên. Khi đăng nhập, ứng dụng gửi thời điểm chạm và độ lệch so với tâm phím; khi chuyển tiền, ứng dụng chỉ gửi bối cảnh giao dịch (1). Dữ liệu này không có mật khẩu và nội dung chuyển khoản. Lõi Innate chấm lần nhập PIN một lần, giữ điểm theo phiên, rồi ghép với bối cảnh để xác định nguyên nhân nghi ngờ (2). Nếu cần kiểm tra, máy chủ gọi eKYC hoặc SmartBot, và khóa API chỉ nằm ở máy chủ (3). Innate trả khuyến nghị kèm lý do trước khi trừ tiền, còn quyết định là của ngân hàng (4).
 
 API chấm điểm viết bằng Python (FastAPI) với cơ sở dữ liệu PostgreSQL. Hai mô hình chạy trên CPU, mỗi lượt chấm mất 3,7 mili giây (trung vị, chạy nội bộ), nên có thể đặt trong hạ tầng của VNPT mà không cần GPU.
 
@@ -322,12 +322,12 @@ API chấm điểm viết bằng Python (FastAPI) với cơ sở dữ liệu Pos
 \caption{Kiến trúc và luồng dữ liệu. Innate khuyến nghị, hệ thống của ngân hàng quyết định.}\label{f:arch}
 \end{figure}
 
-Giao dịch bị giữ được chuyển tới nhân viên để xem hồ sơ, liên hệ khách và kết luận (5). Mọi bước đều được ghi nhật ký, và kết luận của nhân viên trở thành nhãn để hiệu chỉnh ngưỡng và mô hình (6). Điểm của phiên hết hạn sau 30 phút. Khi VNPT eKYC gián đoạn, giao dịch đang bị nghi chờ nhân viên chứ không tự động đi qua.
+Giao dịch bị giữ được chuyển tới nhân viên để xem hồ sơ, liên hệ khách và kết luận (5). Mọi bước đều được ghi nhật ký, và kết luận của nhân viên trở thành nhãn để hiệu chỉnh ngưỡng và mô hình (6). Điểm của phiên hết hạn sau 30 phút. Khi VNPT eKYC gián đoạn, giao dịch đang bị nghi sẽ chờ nhân viên xem xét chứ không tự động được duyệt.
 
 \subsection{Hiện trạng và phần bổ sung ở Vòng 2}
 API chấm điểm đã hoạt động trực tuyến, và bản mẫu nội bộ đã chạy trọn luồng từ cửa tới két với các dịch vụ VNPT được mô phỏng, do đội chưa có khóa truy cập. Bảng~\ref{t:mvp} liệt kê phần sẽ hoàn thành ở Vòng 2.
 
-\textbf{Có thể thử ngay.} Tại \weblink{https://innate.odylytics.com}{innate.odylytics.com}, giám khảo tạo tài khoản, đặt một mã PIN thử trên điện thoại, nhập vài lần, rồi nhờ người bên cạnh nhập đúng mã đó. Trang này còn dùng luồng cũ, hỏi PIN lúc chuyển tiền, nhưng lõi chấm điểm là một; tiền trên trang là tiền giả.
+\textbf{Có thể thử ngay.} Tại \weblink{https://innate.odylytics.com}{innate.odylytics.com}, giám khảo tạo tài khoản, đặt một mã PIN thử trên điện thoại, nhập vài lần, rồi nhờ người bên cạnh nhập đúng mã đó. Trang này còn dùng luồng cũ, hỏi PIN lúc chuyển tiền, nhưng lõi chấm điểm vẫn là một; tiền trên trang chỉ để thử.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2550}L{0.1400}L{0.2500}L{0.3550}}
@@ -335,7 +335,7 @@ API chấm điểm đã hoạt động trực tuyến, và bản mẫu nội b�
 \textbf{API chấm điểm, trang thử} & \pill{okbg}{Đã chạy} & innate.odylytics.com & Hiệu chỉnh bằng dữ liệu của đội \\ \hline
 \textbf{Ngân sách làm phiền} & \pill{midbg}{Bản mẫu} & Đã thử ngoại tuyến & Có trong API, khối rủi ro tự chỉnh \\ \hline
 \textbf{Bộ chọn nguyên nhân} & \pill{midbg}{Bản mẫu} & Đo ở bước PIN, chưa ở két & Đo đủ ba nguyên nhân \\ \hline
-\textbf{VNPT eKYC} & \pill{midbg}{Bản mẫu} & Dịch vụ mô phỏng & Khuôn mặt cho chuyển tiền và khôi phục \\ \hline
+\textbf{VNPT eKYC} & \pill{midbg}{Bản mẫu} & Dịch vụ mô phỏng & Xác minh khi chuyển tiền và khôi phục \\ \hline
 \textbf{Hội thoại SmartBot} & \pill{midbg}{Bản mẫu} & Dịch vụ mô phỏng & Kịch bản giả công an; thêm hai nếu kịp \\ \hline
 \textbf{Cửa: chấm PIN, chép câu} & \pill{midbg}{Bản mẫu} & Quét khuôn mặt mô phỏng & Đo với người thật, câu tiếng Việt \\ \hline
 \textbf{Két: điểm theo phiên, OTP} & \pill{midbg}{Bản mẫu} & OTP mô phỏng & Bối cảnh thật từ ví thử nghiệm \\ \hline
@@ -347,41 +347,41 @@ API chấm điểm đã hoạt động trực tuyến, và bản mẫu nội b�
 \end{table}
 \FloatBarrier
 
-Buổi trình diễn gồm bốn cảnh trên một ví mô phỏng (Hình~\ref{f:scenes}). Cảnh thứ hai dựng lại tình huống mở đầu, từ ba lần quét khuôn mặt trượt đến câu phải chép; nếu người đóng vai qua được, hai bước sau là dấu “từng bị nghi” và eKYC ở két. Ở cảnh thứ tư, một tình nguyện viên đóng vai nạn nhân.
+Buổi trình diễn gồm bốn cảnh trên một ví mô phỏng (Hình~\ref{f:scenes}). Cảnh thứ hai dựng lại tình huống mở đầu, từ ba lần khuôn mặt không khớp đến bước chép câu; nếu người đóng vai qua được, dấu “từng bị nghi” và eKYC vẫn chờ ở két. Ở cảnh thứ tư, một tình nguyện viên đóng vai nạn nhân.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Bốn cảnh: chủ ví trượt khuôn mặt nhưng đúng nhịp, chuyển ngay; người biết PIN chép câu không khớp, gặp nhân viên; bot bị dừng ở cửa; người bị dẫn dắt được SmartBot hỏi rồi gặp nhân viên}]{scenes-vi}
+\includegraphics[width=\linewidth,alt={Bốn cảnh: chủ ví quét khuôn mặt không khớp nhưng đúng nhịp, chuyển ngay; người biết PIN chép câu không khớp, gặp nhân viên; bot bị dừng ở cửa; người bị dẫn dắt được SmartBot hỏi rồi gặp nhân viên}]{scenes-vi}
 \caption{Bốn cảnh trình diễn ở Vòng 2 và kết quả mong đợi.}\label{f:scenes}
 \end{figure}
 \FloatBarrier
 
 \subsection{Kế hoạch đến hạn nộp Vòng 2}
-Nếu vào Top 20 ngày 29/12, đội có năm ngày để hoàn thiện sản phẩm. Thứ tự công việc đặt phần rủi ro nhất lên trước: nối API thật, rồi thử với người thật ở hai ngày khác nhau (Hình~\ref{f:plan}).
+Nếu vào Top 20 ngày 29/12, đội có năm ngày để hoàn thiện sản phẩm. Phần rủi ro nhất được làm trước: kết nối API thật, rồi thử với người thật trong hai ngày khác nhau (Hình~\ref{f:plan}).
 
 \begin{figure}[!htb]
 \includegraphics[width=\linewidth,alt={Năm ngày từ 29/12 đến 02/01: nối eKYC, nối SmartBot, thử buổi 1, thử buổi 2, nộp bài}]{plan-vi}
-\caption{Năm ngày từ khi công bố Top 20 đến hạn nộp Vòng 2. Hai ngày tô màu là thử với người thật.}\label{f:plan}
+\caption{Năm ngày từ khi công bố Top 20 đến hạn nộp Vòng 2. Hai ngày tô màu là lúc thử với người thật.}\label{f:plan}
 \end{figure}
 
-Nếu trễ, đội bỏ SmartVoice trước, sau đó là các kịch bản phụ, và giữ bằng được phần thử với người dùng, vì đó là bằng chứng còn thiếu.
+Nếu trễ, đội sẽ bỏ SmartVoice trước, rồi đến các kịch bản phụ, nhưng giữ bằng được phần thử với người dùng, vì đó là bằng chứng còn thiếu nhất.
 
 \section{Tính khả thi và quản trị rủi ro}\label{s:risk}
 \subsection{Dữ liệu và quyền sử dụng}
 \textbf{Mô hình hiện tại} được huấn luyện từ StrokePIN, bộ dữ liệu có giấy phép phi thương mại (CC BY-NC-SA 4.0), nên chỉ dùng cho nghiên cứu và cuộc thi. Trước khi thương mại hóa, đội sẽ huấn luyện lại bằng dữ liệu của mình hoặc xin phép tác giả.
 
-\textbf{Dữ liệu Vòng 2} đến từ tình nguyện viên đã đồng thuận. Họ nhập PIN thử, đóng vai hội thoại và có quyền rút lại dữ liệu. Kịch bản lừa đảo lấy từ cảnh báo công khai của công an và ngân hàng, có ghi nguồn.
+\textbf{Dữ liệu Vòng 2} đến từ những tình nguyện viên đã đồng ý tham gia. Họ nhập PIN thử, đóng vai trong hội thoại và có quyền rút lại dữ liệu của mình. Kịch bản lừa đảo lấy từ cảnh báo công khai của công an và ngân hàng, có ghi nguồn.
 
-\textbf{Ảnh khuôn mặt} được xử lý qua VNPT eKYC. Ảnh đăng ký nằm ở phía ngân hàng; Innate chỉ giữ kết quả khớp hay không khớp.
+\textbf{Ảnh khuôn mặt} được xử lý qua VNPT eKYC. Ảnh đăng ký nằm ở phía ngân hàng; Innate chỉ giữ kết quả: khớp hay không.
 
 \subsection{Rủi ro và cách sửa khi nhầm}
-Không mô hình nào đúng mọi lúc, nên mỗi rủi ro ở Bảng~\ref{t:risk} đều có sẵn cách sửa. Ở mọi dòng, AI chỉ khuyến nghị, không tự chuyển hay giữ tiền, và khách luôn gặp được người thật.
+Không mô hình nào đúng mọi lúc, nên mỗi rủi ro ở Bảng~\ref{t:risk} đều có sẵn cách xử lý. Trong mọi trường hợp, AI chỉ khuyến nghị chứ không tự chuyển hay giữ tiền, và khách hàng luôn gặp được người thật.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2950}L{0.7050}}
 \rowcolor{teal}\headcell{Rủi ro} & \headcell{Biện pháp} \\
-\textbf{Chủ thật bị nghi nhầm} & Chép một câu là vào được ví; ngân sách đặt trần; theo dõi riêng người lớn tuổi \\ \hline
-\textbf{Chủ thật không qua kiểm tra} & Nhân viên gọi số đã đăng ký, xác minh rồi mở lại; nhịp đổi vì đau tay hay đổi máy thì thu lại mẫu \\ \hline
-\textbf{Bỏ sót người lạ, kẻ lừa đảo} & Các lớp kiểm tra của ngân hàng vẫn còn; nhân viên gán nhãn, đội hiệu chỉnh ngưỡng \\ \hline
+\textbf{Chủ ví bị nghi nhầm} & Chép một câu là vào được ví; ngân sách khống chế tỷ lệ này; theo dõi riêng nhóm người lớn tuổi \\ \hline
+\textbf{Chủ ví không qua kiểm tra} & Nhân viên gọi số đã đăng ký, xác minh rồi mở lại; nhịp đổi vì đau tay hay đổi máy thì thu lại mẫu \\ \hline
+\textbf{Bỏ sót người lạ, kẻ lừa đảo} & Vẫn còn các lớp kiểm tra của ngân hàng; nhân viên gán nhãn, đội hiệu chỉnh ngưỡng \\ \hline
 \textbf{Nạn nhân nói dối trợ lý} & Xem câu trả lời cùng bằng chứng giao dịch; giao dịch lớn đáng ngờ phải chờ gọi lại \\ \hline
 \textbf{SmartBot trả lời sai} & Chỉ trả về lựa chọn định sẵn, có dẫn nguồn, không có quyền chuyển hay giữ tiền \\ \hline
 \textbf{Kẻ tấn công bắt chước hành vi} & Phát hiện phát lại, giới hạn cập nhật mẫu, câu chép đổi mỗi lần \\ \hline
@@ -398,12 +398,12 @@ Không mô hình nào đúng mọi lúc, nên mỗi rủi ro ở Bảng~\ref{t:r
 \textbf{Làm mới cho cuộc thi:} bộ chọn nguyên nhân, ngân sách làm phiền, tích hợp VNPT eKYC, SmartBot và SmartVoice, khôi phục tài khoản bằng khuôn mặt, chấm điểm khi đăng nhập và mang điểm theo phiên, hội thoại và hồ sơ cho nhân viên. Đội có dùng công cụ AI để hỗ trợ nghiên cứu, lập trình và soạn tài liệu.
 
 \subsection{Điều đội cần từ VNPT}
-\textbf{Ở Vòng 2,} đội cần khóa truy cập eKYC, SmartBot và SmartVoice, cùng hạn mức gọi đủ cho 10–15 người thử trong hai ngày. \textbf{Sau cuộc thi,} đội mong được chạy ngầm trên một nhóm nhỏ khách VNPT Money đã đồng thuận, và được đối chiếu với các vụ gian lận đã xác minh. Chỉ khi đó mới biết con số 73\%, vốn đo trên dữ liệu công khai, còn lại bao nhiêu ngoài đời thật.
+\textbf{Ở Vòng 2,} đội cần khóa truy cập eKYC, SmartBot và SmartVoice, cùng hạn mức gọi đủ cho 10–15 người thử trong hai ngày. \textbf{Sau cuộc thi,} đội mong được chạy ngầm trên một nhóm nhỏ khách hàng VNPT Money đã đồng ý, rồi đối chiếu với các vụ gian lận đã xác minh. Chỉ khi đó mới biết con số 73\%, vốn đo trên dữ liệu công khai, còn lại bao nhiêu ngoài đời thật.
 
 \subsection{Hướng phát triển}
 \textbf{Chính xác hơn nhờ dữ liệu thật.} Mỗi kết luận của nhân viên là một nhãn về giao dịch của khách Việt Nam, thứ mà các bộ dữ liệu công khai không có. \textbf{Nhiều điểm chạm hơn.} Cùng phương pháp này có thể dùng cho Smart OTP và nhịp gõ dấu Telex, VNI. \textbf{Nhiều đơn vị hơn.} SIMO biết tài khoản nhận nào đáng ngờ; Innate bổ sung tín hiệu về người gửi.
 
-Đích đến là một ứng dụng biết để ý như giao dịch viên ở Hà Tĩnh, và vẫn thức khi chủ của nó đang ngủ: im lặng khi mọi thứ bình thường, và lên tiếng đúng lúc khi có chuyện.
+Đích đến là một ứng dụng biết để ý như giao dịch viên ở Hà Tĩnh, và vẫn thức khi chủ ví đang ngủ: lặng lẽ khi mọi thứ bình thường, và lên tiếng đúng lúc khi có chuyện.
 
 \clearpage\lastfoot
 \section*{Tài liệu tham khảo}
