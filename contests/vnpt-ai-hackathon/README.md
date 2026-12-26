@@ -37,7 +37,7 @@ Still open, useful before round 2:
 - [ ] Scan the QR code on the cover with a phone, and run [innate.odylytics.com](https://innate.odylytics.com) once.
 - [ ] Open references 9, 14 and 18 once: they were read only through search results.
 - [ ] Try the VNPT Money app: three failed face scans, then a small transfer, a screenshot of each screen. The flow rests on both steps.
-- [ ] Video (optional).
+- [x] Video: [on YouTube](https://www.youtube.com/watch?v=0uddcIW037I).
 
 ## Not stated by the organisers
 - Which track the published timeline, rules and criteria belong to.

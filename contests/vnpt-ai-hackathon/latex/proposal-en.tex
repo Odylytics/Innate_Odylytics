@@ -27,7 +27,7 @@ There was no malware and no hacking. The phone was his and the password was his;
 \keynumber{ok}{100\%}{of simple bots and replays altered by up to 10\% recognised at the PIN (bots built by the team)} \\
 \end{keynumbers}
 
-In VNPT Money, Innate is an SDK inside the PIN keypad and a scoring API, at work in two places. \textbf{The door} is sign-in: when the face scan fails and the app asks for the PIN, Innate scores that entry; if it does not look like the owner, SmartBot shows a sentence to copy. \textbf{The vault} is the transfer: Innate does not ask for the PIN again but adds the score from the door to the transfer context, and low risk needs only an OTP. VNPT Money always decides.
+In VNPT Money, Innate is an SDK inside the PIN keypad and a scoring API, at work in two places. \textbf{The door} is sign-in: when the face scan fails and the app asks for the PIN, Innate scores that entry; if it does not look like the owner, SmartBot asks a question the customer chose; both the answer and the rhythm must match. \textbf{The vault} is the transfer: Innate does not ask for the PIN again but adds the score from the door to the transfer context, and low risk needs only an OTP. VNPT Money always decides.
 
 The scoring core already runs online, and an internal prototype covers the whole flow from the door to the vault with VNPT services simulated. Round 2 connects the real APIs and tests what has not been measured yet, listed in Table~\ref{t:known}.
 
@@ -84,24 +84,24 @@ VNPT Money combines the VNPT Pay wallet and the Mobile Money account in one app 
 
 \textbf{The door: signing in.} A face that matches goes straight in. After three failed scans the app falls back to the PIN. Genuine owners need this route in poor light or behind a mask, but a stranger holding the phone takes the same one: fail the face scan three times, then enter a PIN they already know. The failed scans do not say who it is. The PIN entry that follows can, so that is the entry Innate scores (Figure~\ref{f:login}).
 
-If the rhythm is the owner’s, sign-in continues as usual and the score is kept for the session. If it looks like someone else, the assistant on SmartBot shows a sentence to copy, and Innate scores the typing rhythm. The right text with the right rhythm opens the wallet, but the session is marked “once suspected”; otherwise the customer meets a member of staff. Only a live face through eKYC or a member of staff removes the mark, so entering the PIN again and again does not help a stranger.
+If the rhythm is the owner’s, sign-in continues as usual and the score is kept for the session. If it looks like someone else, the assistant on SmartBot asks a question the customer chose at set-up. Someone close may know the answer, so Innate also scores the typing rhythm. If both match, the wallet opens, but the session is marked “once suspected”. If still unsure, the customer copies a given sentence; with no match, they meet a member of staff. Only a live face through eKYC or a member of staff removes the mark, so entering the PIN again and again does not help a stranger.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Three failed face scans, then the app asks for the PIN and Innate scores that entry: the owner goes in, a suspected stranger copies a sentence shown by SmartBot and then goes in or meets staff, a machine is stopped}]{login-en}
+\includegraphics[width=\linewidth,alt={Three failed face scans, then the app asks for the PIN and Innate scores that entry: the owner goes in, a suspected stranger answers a self-chosen question asked by SmartBot, copies a sentence if still unsure, and then goes in or meets staff, a machine is stopped}]{login-en}
 \caption{The door: signing in to VNPT Money when the face scan fails. The dark node is where Innate scores.}\label{f:login}
 \end{figure}
 
 \textbf{The vault: sending money.} A face is required above 10 million VND per transfer or 20 million per day, on a new device, and for the first transaction \cite{vnptface}. Innate does not replace those steps and does not ask for the PIN again. It adds the score from the door to the context sent by the app, such as the recipient, the amount, a call in progress or a remote-control signal, and picks the matching check at any amount.
 
-\textbf{What integration takes.} VNPT-Media places the SDK in the app’s number pad and calls the API at sign-in; before the debit the app sends only the transfer context. The box for copying the sentence is Innate’s too, because SmartBot does not return typing rhythm. A recommended hold also has a place to land: the wallet’s terms allow VNPT-Media to pause suspicious transactions \cite{vnptterms}. Touch capture already runs on the web; SDKs for Android and iOS are the first task of a pilot.
+\textbf{What integration takes.} VNPT-Media places the SDK in the app’s number pad and calls the API at sign-in; before the debit the app sends only the transfer context. The answer box is Innate’s too, because SmartBot returns no typing rhythm; answers are kept as hashes and never sent to SmartBot. A hold has a place to land: the wallet’s terms allow VNPT-Media to pause suspicious transactions \cite{vnptterms}. Touch capture runs on the web; Android and iOS SDKs come first in a pilot.
 
-\textbf{The password never has to leave the app.} The models need only time intervals and the offset from the key centre, not which key was pressed. Customers who normally use their face or fingerprint rarely type the password, so the template and three copied sentences are collected when the password is created; existing customers do it once, when they opt in.
+\textbf{The password never has to leave the app.} The models need only time intervals and the offset from the key centre, not which key was pressed. Customers who normally use their face or fingerprint rarely type the password, so the template and the answers to three self-chosen questions are collected when the password is created; existing customers do it once, when they opt in.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.1800}L{0.3000}L{0.5200}}
 \rowcolor{teal}\headcell{Customer step} & \headcell{Without Innate} & \headcell{With Innate} \\
-\textbf{First use} & The PIN is only right or wrong & With consent, 3–5 PIN entries and three copied sentences become a behavioural template \\ \hline
-\textbf{Signing in} & After three failed face scans, the right PIN is enough & The owner’s rhythm signs in and carries its score; a suspected stranger copies a sentence, and meets staff if it does not match \\ \hline
+\textbf{First use} & The PIN is only right or wrong & With consent, 3–5 PIN entries and three chosen answers become a template \\ \hline
+\textbf{Signing in} & After three failed face scans, the right PIN is enough & The owner’s rhythm signs in and carries its score; a suspected stranger must answer the chosen question or meet staff \\ \hline
 \textbf{Sending money} & Checks depend on the amount & The PIN is not asked again; the score from the door meets the context, and low risk needs only an OTP \\ \hline
 \textbf{Something looks wrong} & A face check above the limit & eKYC for a suspected stranger, SmartBot for suspected coaching, a hold for remote control; at any amount \\ \hline
 \textbf{Afterwards} & The customer has to notice and report & Staff receive a case with its cause and evidence; their verdicts recalibrate the models \\
@@ -117,9 +117,9 @@ At the vault, Innate works between the customer’s confirmation and the debit. 
 \caption{The vault: the score from the door plus the context. The suspected cause decides the check.}\label{f:flow}
 \end{figure}
 
-\textbf{Someone else holding the phone.} The password is then right, but the rhythm probably differs from the owner’s. The stranger may still get past the copied sentence, but the mark “once suspected” follows them to the vault: a new recipient or a large amount then requires VNPT eKYC, with a face they do not have. For a large sum to a new recipient, Innate also reads the score more strictly than at the door. This is how the system is designed, not a promise that every case is stopped (Section~\ref{s:results}).
+\textbf{Someone else holding the phone.} The password is then right, but the rhythm probably differs from the owner’s. The stranger may still get past this extra question, but the mark “once suspected” follows them to the vault: a new recipient or a large amount then requires VNPT eKYC, with a face they do not have. For a large sum to a new recipient, Innate also reads the score more strictly than at the door. This is how the system is designed, not a promise that every case is stopped (Section~\ref{s:results}).
 
-\textbf{Remote control.} At the door, Innate stops the sign-in only on strong evidence of a machine: a replayed entry, or timing that no person produces. Weaker suspicion leads to the copied sentence. At the vault, malware that acts after the customer has signed in cannot be seen in the PIN rhythm; Innate then relies on the remote-control signal sent by the app to recommend a hold.
+\textbf{Remote control.} At the door, Innate stops the sign-in only on strong evidence of a machine: a replayed entry, or timing that no person produces. Weaker suspicion leads to the extra question. At the vault, malware that acts after the customer has signed in cannot be seen in the PIN rhythm; Innate then relies on the remote-control signal sent by the app to recommend a hold.
 
 \textbf{A coached owner.} This case is harder to recognise, because it really is the owner who is touching the screen. Innate’s AI cannot see it; rules and SmartBot take over. The signs come from context supplied by the app: the receiving account carries a warning, or a large amount goes to a new recipient during a phone call or after an unusually long pause. These rules run in our prototype and will be measured by role play in Round 2.
 
@@ -135,15 +135,15 @@ Asking “what is this transfer for?” is not enough when the scammer has alrea
 \textbf{Never accuse the customer.} The assistant says that it is an AI, stays neutral and always offers a person. VNPT SmartVoice can read its questions aloud when the customer taps the speaker; the default is silence, because the scammer may still be listening.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Three designed screens: copying a sentence at sign-in, dialogue with the assistant, case file for staff}]{ui-en}
-\caption{Screens: the copied sentence at the door, the dialogue at the vault, the case file. Illustrative data.}\label{f:ui}
+\includegraphics[width=\linewidth,alt={Three designed screens: the self-chosen question at sign-in, dialogue with the assistant, case file for staff}]{ui-en}
+\caption{Screens: the self-chosen question at the door, the dialogue at the vault, the case file. Illustrative data.}\label{f:ui}
 \end{figure}
 
 \section{Value and market potential}\label{s:value}
 \subsection{Friction as a budget}
 Today a risk team chooses a score threshold and finds out later how many customers it annoys. Innate reverses the order: the bank states what share of genuine customers it accepts to suspect by mistake, and the threshold follows. SmartBot and eKYC volumes become predictable.
 
-Table~\ref{t:budget} shows what each budget buys. We propose two levels. At the door it is 15\%: most customers get in with their face and never meet this step, and a wrong suspicion only costs the owner one copied sentence. At the vault, a large sum to a new recipient is read more strictly, at 25\%.
+Table~\ref{t:budget} shows what each budget buys. We propose two levels. At the door it is 15\%: most customers get in with their face and never meet this step, and a wrong suspicion only costs the owner one extra question. At the vault, a large sum to a new recipient is read more strictly, at 25\%.
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.4500}L{0.1100}L{0.1100}L{0.1100}L{0.1100}L{0.1100}}
@@ -171,8 +171,8 @@ Table~\ref{t:impact} works through a wallet with one million accounts. The middl
 \rowcolor{teal}\headcell{Measure} & \headcell{Today’s baseline and assumptions} & \headcell{Expected with Innate} \\
 \textbf{Strangers with the PIN} & The right PIN is enough; Innate suspects 46\% when the owner types in another run (96 people, Section 5.2) & More than 46\% suspected on another day \\ \hline
 \textbf{Coached customers} & About 40\% of SIMO warnings lead customers to stop or cancel \cite{simo} & At least 20 points above a static warning, measured by role play \\ \hline
-\textbf{Friction for owners} & 10 sign-ins a month, 5\% fall back to the PIN, 15\% budget & Less than \textbf{one sentence a year} per customer \\ \hline
-\textbf{SmartBot calls at the door} & Same assumptions, one million accounts & About 900,000 a year, known in advance \\ \hline
+\textbf{Friction for owners} & 10 sign-ins a month, 5\% fall back to the PIN, 15\% budget & Less than \textbf{one extra question a year} per customer \\ \hline
+\textbf{SmartBot calls at the door} & Same assumptions, one million accounts & About 900,000 a year, before any copied sentence \\ \hline
 \textbf{Break-even} & A fee of 2 billion VND a year; 31.73 million VND lost per case, as in the opening & \textbf{64 cases a year} prevented among one million customers \\
 \end{ktable}
 \caption{Impact for one million accounts. The last three rows are arithmetic on assumptions, not measurements.}\label{t:impact}
@@ -181,7 +181,7 @@ Table~\ref{t:impact} works through a wallet with one million accounts. The middl
 For comparison, in the survey of late 2025 one user in 555 was a scam victim \cite{survey}, or about 1,800 people in a million. Preventing fewer than 4\% of those cases saves customers as much as Innate costs. The sum leaves out integration and VNPT service fees, and the survey counts every kind of scam.
 
 \subsection{Route to production}
-We would begin with a silent pilot at one wallet, preferably VNPT Money, where Innate scores sign-ins without intervening; this needs VNPT’s consent, and no agreement exists yet. The copied sentence at the door is switched on next, then eKYC and the dialogue at the vault, and each step starts only when the one before has met its target (Figure~\ref{f:roadmap}).
+We would begin with a silent pilot at one wallet, preferably VNPT Money, where Innate scores sign-ins without intervening; this needs VNPT’s consent, and no agreement exists yet. The extra question at the door is switched on next, then eKYC and the dialogue at the vault, and each step starts only when the one before has met its target (Figure~\ref{f:roadmap}).
 
 Beyond the pilot, Innate can be sold alongside VNPT eKYC, which by VNPT’s account has served more than 100 financial institutions \cite{vnpt}: it gives them a reason to use eKYC and SmartBot every day, not only at onboarding. Revenue is a yearly fee per account plus an integration fee.
 
@@ -247,11 +247,11 @@ The final step happens at the vault: explicit rules join the session score to th
 \rowcolor{teal}\headcell{Technology} & \headcell{Role and reason} & \headcell{Limit and mitigation} \\
 \textbf{Human or machine} (LightGBM) & Learns timing regularity and touch position; light, fast, gives reasons & Misses many bots that know the victim’s template; the context at the vault backs it up \\ \hline
 \textbf{Owner or other} (LightGBM) & Distance to the enrolment entries, with population variance when data is scarce & A PIN is short, so the signal is weak; used only to ask for more \\ \hline
-\textbf{Copied sentence} (typing rhythm) & A longer text gives more evidence when six digits are not enough; compared with the owner’s three sentences & Threshold measured on English sentences; must be recalibrated for Vietnamese \\ \hline
+\textbf{Chosen question, copied sentence} (rhythm) & More evidence when six digits are not enough: knowing the answer and typing it like the owner; compared with three samples & Someone close may know the answer; threshold measured only on copied English sentences \\ \hline
 \textbf{Signs of coaching} (rules) & Active call, flagged or new recipient, large amount, long pause; no data to learn from yet & Not validated; measured by role play, then tuned with a bank \\ \hline
 \textbf{Friction budget} (conformal) & Thresholds at the door and the vault, from genuine customers’ risk & Needs representative data and regular recalibration \\ \hline
 \textbf{VNPT eKYC} & Liveness face, Mask face and Compare general; passed Level 2 spoofing tests \cite{ibeta}, the level the State Bank requires \cite{tt50} & Cannot detect a deceived owner; the dialogue covers that case \\ \hline
-\textbf{VNPT SmartBot} & Shows the sentence to copy, asks scripted questions, finds procedures for staff & Can be wrong; must cite its source and has no authority to decide \\ \hline
+\textbf{VNPT SmartBot} & Asks the chosen question at the door and scripted ones at the vault, finds procedures for staff & Can be wrong; must cite its source and has no authority to decide \\ \hline
 \textbf{VNPT SmartVoice} & Reads questions aloud for people who find small text hard to read & The scammer may overhear; plays only on request \\ \hline
 \textbf{VNPT vnSocial} (extension) & Follows trending topics to update scam scripts & Staff approve each script before use \\
 \end{ktable}
@@ -270,9 +270,9 @@ Reported errors in this field can be almost three times too optimistic because o
 \caption{Left: mean of 300 splits; at a 15\% budget the 95\% range of strangers suspected is 70–77\%. Right: bots simulated by the team, under the rule that runs online today.}\label{f:results}
 \end{figure}
 
-\textbf{Strangers.} At a 15\% budget Innate suspects 73\% of PIN entries by strangers; at 25\% it is 85\% (Figure~\ref{f:results}). “Suspected” does not mean “stopped”: a stranger may still get past the copied sentence.
+\textbf{Strangers.} At a 15\% budget Innate suspects 73\% of PIN entries by strangers; at 25\% it is 85\% (Figure~\ref{f:results}). “Suspected” does not mean “stopped”: a stranger may still get past the extra question.
 
-\textbf{Copied sentence.} On 1,000 people typing English sentences on phones \cite{palin}, a single copy lets about 34\% of strangers through and rejects about 10\% of owners. That is a separate measurement, on other people, within one sitting. We have \textbf{not measured the two steps together}, and we do not multiply the two rates, because the same person takes both steps.
+\textbf{Copied sentence.} On 1,000 people typing English sentences on phones \cite{palin}, a single copy lets about 34\% of strangers through and rejects about 10\% of owners. That is a separate measurement, on other people, within one sitting. We have \textbf{not measured the two steps together}, and we do not multiply the two rates, because the same person takes both steps. The self-chosen question is a new design with \textbf{no measurement yet}; Round 2 also tests strangers who already know the answer.
 
 \textbf{Bots.} Simple bots and replays with up to 10\% added noise are always recognised. A bot that knows the victim’s template is much harder: the current rule suspects 18\%. There is clear room to improve here. In an offline experiment, comparison with the enrolment entries raised recognition of that kind from 17\% to 72\%, while false alarms on owners rose from 5\% to 7\%.
 
@@ -286,7 +286,7 @@ Reported errors in this field can be almost three times too optimistic because o
 \begin{ktable}{L{0.2600}L{0.3700}L{0.3700}}
 \rowcolor{teal}\headcell{Step} & \headcell{What exists} & \headcell{Design only, or not measured} \\
 \textbf{Door: PIN entry scored} & Measured on 96 people, runs in the prototype & People who have just failed a face scan, Vietnamese customers \\ \hline
-\textbf{Door: copied sentence} & Measured on 1,000 people, English; runs in the prototype & Vietnamese sentences; the share passing both steps \\ \hline
+\textbf{Door: extra question} & Copied sentence: 1,000 people, English; runs in the prototype & Self-chosen question; Vietnamese text; the share passing both steps \\ \hline
 \textbf{Vault: score plus context} & Runs in the prototype, simulated context & Effect on real transfers \\ \hline
 \textbf{Vault: possible coaching} & Rules and questions run in the prototype & Not measured; role play in Round 2 \\ \hline
 \textbf{eKYC, SmartBot, OTP} & Simulated & Real services once we have keys \\
@@ -301,7 +301,7 @@ We found no peer-reviewed study that detects coached victims from touch behaviou
 \begin{ktable}{L{0.3000}L{0.3850}L{0.3150}}
 \rowcolor{teal}\headcell{Question} & \headcell{How we measure} & \headcell{Target} \\
 \textbf{Is the budget respected?} & 10–15 Vietnamese participants, enrolment and test on different days & False suspicion close to the budget, with confidence intervals \\ \hline
-\textbf{Does the door stop strangers?} & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the sentence, and both together & On another day, at most 15\% of owner entries suspected: beat the 46\% baseline, published with a 95\% confidence interval; the share passing both steps is published \\ \hline
+\textbf{Does the door stop strangers?} & Swap people on the same phone, PIN known, after three failed face scans; measure the PIN, the extra question (answer known too), and both together & On another day, at most 15\% of owner entries suspected: beat the 46\% baseline, published with a 95\% confidence interval; the share passing both steps is published \\ \hline
 \textbf{Does the dialogue help?} & Role play of a fake-police call, half coached; dialogue against a static warning, random order & At least 20 points more people stop; at most 10\% false alarms \\ \hline
 \textbf{Is the assistant reliable?} & 50 questions on sample procedures, two independent graders & At least 90\% correct with a source \\ \hline
 \textbf{Is it fast enough?} & Over the network, without customer time & 95\% of scores under 300 ms \\
@@ -316,16 +316,22 @@ Figure~\ref{f:arch} follows one session. At sign-in the app sends touch timing a
 The scoring API is written in Python (FastAPI) with a PostgreSQL database. Both models run on a CPU, at 3.7 milliseconds per score (median, run locally), so it can run inside VNPT without a GPU.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={The app sends touch data to the Innate core, which scores it, calls VNPT AI, sends a recommendation to the bank and a case to staff; labels return to recalibrate the models}]{arch-en}
+\centering\includegraphics[width=\linewidth,alt={The app sends touch data to the Innate core, which scores it, calls VNPT AI, sends a recommendation to the bank and a case to staff; labels return to recalibrate the models}]{arch-en}
 \caption{Architecture and data flow. Innate recommends; the bank’s systems decide.}\label{f:arch}
 \end{figure}
 
 Held transfers go to a fraud officer, who reviews the file, contacts the customer and concludes (5). Every step is logged, and verdicts become labels that recalibrate thresholds and models (6). The session score expires after 30 minutes. If VNPT eKYC is down, a suspected transfer waits for staff and never passes by default.
 
 \subsection{What runs today and what Round 2 adds}
-The scoring API is live, and an internal prototype covers the whole flow, from the door to the vault, with VNPT services simulated, because we have no access keys yet. Table~\ref{t:mvp} lists what Round 2 will deliver.
+\par\vspace{3pt}\noindent\begin{minipage}[c]{.70\linewidth}\setlength{\parskip}{4.5pt}
+The scoring API is live, and an internal prototype covers the whole flow, from the door to the vault, with VNPT services simulated, because we have no access keys yet. The iOS app in Figure~\ref{f:app} runs on this prototype. Table~\ref{t:mvp} lists what Round 2 will deliver.
 
 \textbf{Try it now.} At \weblink{https://innate.odylytics.com}{innate.odylytics.com}, create an account, set a test PIN on a phone, enter it a few times, then let someone else enter the same PIN. That page still uses the earlier flow, with the PIN at the transfer, but the scoring core is the same; the money is not real.
+
+\captionof{figure}{Our own simulated iOS app, not the VNPT Money app. Left: PIN entry. Right: Innate compares the rhythm with the owner’s. Illustrative data.}\label{f:app}
+\end{minipage}\hfill\begin{minipage}[c]{.27\linewidth}
+\includegraphics[width=.485\linewidth,alt={PIN entry screen of the simulated app}]{app-pin}\hfill\includegraphics[width=.485\linewidth,alt={Innate checking the touch rhythm after a correct PIN}]{app-check}
+\end{minipage}\par
 
 \begin{table}[!htb]
 \begin{ktable}{L{0.2550}L{0.1400}L{0.2250}L{0.3800}}
@@ -335,7 +341,7 @@ The scoring API is live, and an internal prototype covers the whole flow, from t
 \textbf{Cause router} & \pill{midbg}{Prototype} & At the PIN, not the vault & All three causes measured \\ \hline
 \textbf{VNPT eKYC} & \pill{midbg}{Prototype} & Service simulated & Face check for transfers and recovery \\ \hline
 \textbf{SmartBot dialogue} & \pill{midbg}{Prototype} & Service simulated & Fake-police script; two more if time allows \\ \hline
-\textbf{Door: PIN score, sentence} & \pill{midbg}{Prototype} & Face scan simulated & Real people, Vietnamese sentences \\ \hline
+\textbf{Door: PIN score, sentence} & \pill{midbg}{Prototype} & Face scan simulated & Add the chosen question, test with people \\ \hline
 \textbf{Vault: session score, OTP} & \pill{midbg}{Prototype} & OTP simulated & Real context from the test wallet \\ \hline
 \textbf{Cases, staff assistant} & \pill{midbg}{Prototype} & Service simulated & View, ask, decide, label \\ \hline
 \textbf{SmartVoice} & \pill{midbg}{Prototype} & Browser voice & Reads questions aloud on request \\ \hline
@@ -345,23 +351,21 @@ The scoring API is live, and an internal prototype covers the whole flow, from t
 \end{table}
 
 \FloatBarrier
-The demonstration has four scenes on a simulated wallet (Figure~\ref{f:scenes}). The second recreates the opening case, from three failed face scans to the sentence; a stranger who gets past it still meets the mark “once suspected” and eKYC at the vault. In the fourth, a volunteer plays the victim.
+The demonstration has four scenes (Figure~\ref{f:scenes}). The second recreates the opening case; a stranger who gets past the question still meets eKYC at the vault. In the fourth, a volunteer plays the victim.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Four scenes: the owner fails the face scan but has the right rhythm and pays at once; a stranger with the PIN fails the sentence and meets staff; a bot is stopped at the door; a coached owner is questioned by SmartBot and meets a person}]{scenes-en}
+\centering\includegraphics[width=.87\linewidth,alt={Four scenes: the owner fails the face scan but has the right rhythm and pays at once; a stranger with the PIN types the answer in another rhythm and meets staff; a bot is stopped at the door; a coached owner is questioned by SmartBot and meets a person}]{scenes-en}
 \caption{The four scenes of the Round 2 demonstration and the expected outcome.}\label{f:scenes}
 \end{figure}
 
 \FloatBarrier
 \subsection{Plan to the Round 2 deadline}
-If we reach the Top 20 on 29 December, we have five days to finish the product. The riskiest work comes first: connecting the real APIs, then testing with real people on two different days (Figure~\ref{f:plan}).
+If we reach the Top 20 on 29 December, we have five days. The riskiest work comes first: the real APIs, then tests with real people on two days (Figure~\ref{f:plan}). If late, we drop SmartVoice, then the extra scripts, never the test with people.
 
 \begin{figure}[!htb]
-\includegraphics[width=\linewidth,alt={Five days from 29 December to 2 January: connect eKYC, add SmartBot, test day 1, test day 2, hand in}]{plan-en}
+\centering\includegraphics[width=.87\linewidth,alt={Five days from 29 December to 2 January: connect eKYC, add SmartBot, test day 1, test day 2, hand in}]{plan-en}
 \caption{Five days from the Top 20 announcement to the Round 2 deadline. Shaded: tests with real people.}\label{f:plan}
 \end{figure}
-
-If we run late, SmartVoice is dropped first and the extra scripts second. The test with people stays, because it is the evidence we still lack.
 
 \section{Feasibility and risk management}\label{s:risk}
 \subsection{Data and rights}
@@ -377,12 +381,12 @@ No model is right every time, so each risk in Table~\ref{t:risk} has its own rem
 \begin{table}[!htb]
 \begin{ktable}{L{0.2700}L{0.7300}}
 \rowcolor{teal}\headcell{Risk} & \headcell{Mitigation} \\
-\textbf{Owner wrongly suspected} & One copied sentence and they are in; the budget caps how often; older and motor-impaired customers are monitored separately \\ \hline
+\textbf{Owner wrongly suspected} & One extra question and they are in; the budget caps how often; older and motor-impaired customers are monitored separately \\ \hline
 \textbf{Owner fails the check} & Staff call the registered number, verify and reopen; if a sore hand or a new phone changed the rhythm, the template is collected again \\ \hline
 \textbf{Stranger or scam missed} & The bank’s own checks remain; staff label it, thresholds are recalibrated \\ \hline
 \textbf{Victim lies to the assistant} & Answers read with the transfer evidence; large suspicious transfers wait for a call \\ \hline
 \textbf{SmartBot is wrong} & It returns fixed options, cites sources, and cannot release or hold money \\ \hline
-\textbf{Attackers imitate behaviour} & Replay detection, limited template updates, a different sentence every time \\ \hline
+\textbf{Attackers imitate behaviour} & Replay detection, limited template updates, questions and sentences rotate \\ \hline
 \textbf{Takeover through recovery} & A live face that matches the enrolment photo, otherwise staff \\ \hline
 \textbf{Privacy} & Consent, minimal data, encryption, deletion deadlines (2025 data protection law) \\ \hline
 \textbf{Circular 53/2026 on AI} \cite{tt53} & Customers know it is an AI; people supervise; the pilot’s legal staff review it \\
