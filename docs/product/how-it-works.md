@@ -1,6 +1,6 @@
 # How Innate works (explanation for the judges and for the team)
 
-> Written 24/11/2026, flow updated 24/12/2026. Used as the basis for the slides, the video, and answers to the judges. Figures come from public data of real people, not the team's data yet; see [`../research/ai-research.md`](../research/ai-research.md).
+> Written 24/11/2026, flow updated 26/12/2026. Used as the basis for the slides, the video, and answers to the judges. Figures come from public data of real people, not the team's data yet; see [`../research/ai-research.md`](../research/ai-research.md).
 
 > Where Innate sits in the security stack and what it does not do: [`positioning.md`](positioning.md).
 
@@ -14,9 +14,9 @@
 The rules behind each step are in [`flow.md`](flow.md).
 
 ```
-Set-up, once     enter the PIN 3-5 times, copy 3 short sentences  ->  store your "habit template"
+Set-up, once     enter the PIN 3-5 times, answer 3 questions you chose  ->  store your "habit template"
 The door         three failed face scans -> enter the PIN -> compare with the template + "human or machine" check
-                 -> in / copy a sentence / stopped; the score stays with the session
+                 -> in / answer your own question (if unsure, copy a sentence) / stopped; the score stays with the session
 The vault        that score + the transfer context -> OTP / live face / 2-3 questions / hold
 ```
 

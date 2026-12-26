@@ -24,10 +24,11 @@ shows the same alert itself.
 | Part | What happens |
 | --- | --- |
 | Innate off | the wallet works as it always did: face or PIN, and an OTP for a transfer. Nothing is sent to the API |
-| Turning it on, with consent | a live face compared with the photo the wallet has, the PIN 3 times, 3 sentences to copy. One sitting: left half-way, it starts again |
+| Turning it on, with consent | a live face compared with the photo the wallet has, the PIN 3 times, 3 questions to choose and answer. One sitting: left half-way, it starts again |
 | Door, face matches | in, nothing is scored |
-| Door, 3 failed scans, PIN | the entry is scored once. Owner: in. Someone else: copy a sentence. A machine, or remote control: closed |
-| Door, copied sentence | owner's rhythm: in, but remembered as suspected. Other rhythm: closed |
+| Door, 3 failed scans, PIN | the entry is scored once. Owner: in. Someone else: one of the questions the owner chose. A machine, or remote control: closed |
+| Door, self-chosen question | right answer in the owner's rhythm: in, but remembered as suspected. One of the two: a sentence to copy. Neither, or "Gặp nhân viên": closed |
+| Door, copied sentence | owner's rhythm: in, but remembered as suspected. Other rhythm, or "Gặp nhân viên": closed |
 | Closed door | the app does not say why. A live face opens it again, but not after a machine: then only the counter, or the hotline from another phone |
 | Vault, low risk | OTP |
 | Vault, suspected before | VNPT eKYC. A match sends the money, two mismatches go to staff |
@@ -49,19 +50,19 @@ Type the way you always do while turning Innate on: later entries are compared w
 
 | Scene | Do | Expect |
 | --- | --- | --- |
-| Turn it on | Đăng nhập, Matching Face, "Bật" on the home page, agree, Quét khuôn mặt, `159357` three times, copy three sentences | "Innate đã nhớ nhịp của bạn", then the home page, signed out |
+| Turn it on | Đăng nhập, Matching Face, "Bật" on the home page, agree, Quét khuôn mặt, `159357` three times, choose and answer three questions | "Innate đã nhớ nhịp của bạn", then the home page, signed out |
 | 1. Chủ ví | Đăng nhập, 3 × Non-matching Face, Nhập mã PIN, `159357` in your own rhythm. Chuyển tiền, type the test code on screen | "Đúng nhịp của bạn", then "Đã chuyển 500.000 ₫" |
-| 2. Người biết mã PIN | Hand the phone to someone else: same way in, same PIN, then the sentence. Xác minh khuôn mặt | "Chép lại câu này", then "Chưa mở được ví", also after the scan |
+| 2. Người biết mã PIN | Hand the phone to someone else: same way in, same PIN, then the question, with a wrong answer. Xác minh khuôn mặt | "Trả lời câu bạn đã chọn", for some people also "Chép lại câu này", then "Chưa mở được ví", also after the scan |
 | 2, then the owner | Choose scene 1. Đăng nhập, 3 × Non-matching Face, the PIN, Xác minh khuôn mặt | "Chưa mở được ví", then "Đã xác minh khuôn mặt" and the home page |
-| 2, at the vault | Someone else types the PIN, the owner copies the sentence. Chuyển tiền, scan twice | "Chưa khớp. Còn 1 lần.", then "Khoản này đang được kiểm tra" |
+| 2, at the vault | Someone else types the PIN, the owner answers the question. Chuyển tiền, scan twice | "Chưa khớp. Còn 1 lần.", then "Khoản này đang được kiểm tra" |
 | 3. Mã độc | Matching Face. Chuyển tiền | "Khoản này đang được kiểm tra" |
 | 3, with the PIN | 3 × Non-matching Face, the PIN | "Chưa mở được ví", and no face check is offered |
 | 4. Bị gọi lừa | Matching Face. Chuyển tiền, answer "Gửi cho người quen", "Có người đọc qua điện thoại", "Chưa" | "Tạm giữ để bạn có thêm thời gian" |
 | Staff | After scene 3 or 4 stay on the page and decide at http://localhost:8100 (right side, with the staff key) | "Đã chuyển 9.000.000 ₫" or "Đã huỷ lệnh chuyển" |
 | Outage | Stop the API, then sign in with the PIN | "Innate chưa kiểm tra được", not signed in |
 
-A scene can come out differently with real people: the scores are real, and the cut for the copied sentence comes from English typing and
-is not calibrated for Vietnamese. If the owner is asked to copy a sentence, that is the flow working, not a fault of the app.
+A scene can come out differently with real people: the scores are real, and the cut for typed answers and sentences comes from English typing
+and is not calibrated for Vietnamese. If the owner is asked a question or a sentence, that is the flow working, not a fault of the app.
 
 ## On an iPhone
 
@@ -79,17 +80,17 @@ then connect the Mac to the phone's hotspot.
 
     xcodebuild test -project Innate.xcodeproj -scheme Innate -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 
-31 tests. They run without the API.
+33 tests. They run without the API.
 
 ## Where things are
 
 - `Core/SignIn.swift`: the fictional customer, Face ID, the session, the balance
 - `Core/InnateGuard.swift`: how far the set-up is, and the questions at the door
-- `Core/Recorder.swift`, `Core/Typed.swift`: key times and touch offsets of the PIN; key times of a copied sentence
+- `Core/Recorder.swift`, `Core/Typed.swift`: key times and touch offsets of the PIN; key times of an answer or a copied sentence
 - `Core/API.swift`: the calls to `contests/vnpt-ai-hackathon/mvp`
 - `Core/Demo.swift`, `Screens/DemoPanel.swift`: the four scenes and their switches
 - `Screens/HomeView.swift`, `PinView.swift`, `Keypad.swift`: the wallet up to the door
-- `Screens/InnateSheet.swift`, `CopyBox.swift`: the Innate layer between the PIN and the home page
+- `Screens/InnateSheet.swift`, `TypeBox.swift`: the Innate layer between the PIN and the home page
 - `Screens/TransferView.swift`: the vault
 - `Screens/FaceFrame.swift`: a drawn face. The app never opens the camera
 - `Fonts/`: Manrope, SIL Open Font License 1.1 (listed in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md))
@@ -97,6 +98,7 @@ then connect the Mac to the phone's hotspot.
 ## What leaves the phone
 
 - PIN: when each key was pressed and how far off its centre the finger was. Never which key: the label is sent as `*`, and where the key is on the screen is not sent.
+- Answers to the chosen questions: the text, of which the server keeps only a salted hash, and when each key was pressed, not which.
 - Copied sentence: the text, which the server compares with the sentence it chose and then drops, and when each key was pressed, not which.
 - Photo: the drawn face. With a real camera this would be the customer's photo, and the MVP keeps it unencrypted: delete its database afterwards.
 

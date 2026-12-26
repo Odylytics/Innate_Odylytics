@@ -23,8 +23,9 @@ The VNPT services on the right are simulated for now, and vnSocial is not built.
 |---|---|
 | Rhythm scoring (human/machine, owner/other, replay) | Real: imports `backend/app/scoring`, unchanged |
 | Friction budget | Real method. `budget_table.json` is calibrated on StrokePIN owners and derives from CC BY-NC-SA 4.0 data, temporary. Phone-browser rhythm differs from that data, so expect the interrupted share to be off until recalibrated |
-| The door: sign-in after three failed face scans | Real scoring of the PIN entry: in, copy a sentence, or stopped. The face scans are simulated on the page, and the server takes the app's word for them, a match included |
-| The copied sentence | Real scoring (`typing_rhythm`, the E34 method) against three sentences copied at set-up. The cut comes from English sentences (Aalto) and is NOT calibrated for Vietnamese. The server picks the sentence; SmartBot only presents it |
+| The door: sign-in after three failed face scans | Real scoring of the PIN entry: in, a self-chosen question, or stopped. The face scans are simulated on the page, and the server takes the app's word for them, a match included |
+| The self-chosen question | Real check of the answer (salted hash) and real scoring of the rhythm (`typing_rhythm`, the E34 method) against the three answers given at set-up. NOT measured: the cut is borrowed from English copied sentences (Aalto). SmartBot would only present the question, the page does it today |
+| The copied sentence | The fall-back when the answer leaves doubt: same scoring, same three answers as the profile, same uncalibrated cut. The server picks the sentence |
 | The vault: transfer | No PIN. The score of the session (30 minutes) plus the context picks OTP, eKYC, questions or a hold. The OTP is simulated and shown on the page |
 | Cause routing, case file, verdicts, audit log | Real code. The coaching rule (flagged recipient, or new + high value + call or long pause) is a guess, never measured |
 | Signals: call, remote control, flagged recipient | Switches on the demo page. A bank app or SIMO would send them |
@@ -34,17 +35,20 @@ The VNPT services on the right are simulated for now, and vnSocial is not built.
 | Procedures `kb/`, dialogue `script.json` | Written by the team as samples. Not from any bank |
 
 ## Files
-- `teller/vnpt.py` VNPT clients · `router.py` score + cause · `budget.py` threshold per group · `dialogue.py` + `script.json` questions · `assistant.py` officer assistant · `store.py` SQLite + audit chain · `app.py` API · `static/index.html` screens
+- `teller/vnpt.py` VNPT clients · `router.py` score + cause · `budget.py` threshold per group · `dialogue.py` + `script.json` questions, also the list for the door · `assistant.py` officer assistant · `store.py` SQLite + audit chain · `app.py` API · `static/index.html` screens
 - `eval/` assistant questions and scorer, role-play plan and scorer · `make_budget_table.py` recalibrates from a score dump
 
 ## Rules kept in code (each has a test)
 - An outage or a missing field is never a pass: a suspected transfer waits for staff.
-- "Once suspected" stays until a live face or staff clears it; a new PIN sign-in does not. A wrong rhythm on the copied sentence goes to staff at once; an unreadable copy earns one new sentence.
+- "Once suspected" stays until a live face or staff clears it; a new PIN sign-in does not. At the question, answer and rhythm both right: in; one of the two: a sentence to copy; neither: staff. A wrong rhythm on the copied sentence goes to staff at once; an unreadable copy earns one new sentence.
+- At the question and at the sentence the customer can ask for a person. It counts like a failed check: staff take over.
+- A new PIN after a live face starts the whole template again: PIN entries and answers.
+- One answer per sign-in, and a new sign-in repeats the same question until it is answered. The reply never says which part was off.
 - Failed face scans at sign-in are not evidence against the customer; only the PIN entry is scored.
 - The right face does not end the check when there are signs of coaching.
 - SmartBot can only pick from the listed answers. Two unreadable answers go to staff. An answer that cites an unknown source is dropped.
 - The customer's phone never receives scores or the suspected cause. Free text is not stored, only the matched option.
-- Raw touches and the PIN are not stored: only features and a PIN hash.
+- Raw touches, the PIN and the answers are not stored: only features and salted hashes.
 
 ## Assistant result (24/12, mock mode)
 Test set: 40 questions with an answer, 10 without. Right source **34/40 (85%)**, correctly refused **10/10**. The target is 90%, so it is **not met yet**; the misses are mostly synonyms ("quên PIN" against "đặt lại mã PIN"). The team wrote both the questions and the documents, and the cutoff was set on the separate dev file after one earlier look at the test result. Do not tune on the test file; have someone else write new questions.
@@ -59,5 +63,6 @@ Test set: 40 questions with an answer, 10 without. Right source **34/40 (85%)**,
 - One process, one lock: requests run one at a time, eKYC calls included. Fine for a demo, not for a load test.
 - Rhythm cannot see someone who takes the phone after the owner has signed in, nor malware that acts after sign-in.
 - No login for customers: a random id is the only key. No rate limits. Do not put it on the open internet as is.
+- Answers are short, so whoever has the database file could guess them from the hashes. The question list is fixed.
 - Enrolment photos sit unencrypted in the SQLite file. Delete the file after each session with volunteers.
 - The audit chain shows edited rows, but not rows cut off the end.

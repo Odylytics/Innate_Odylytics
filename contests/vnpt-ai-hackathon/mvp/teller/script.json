@@ -1,6 +1,16 @@
 {
   "version": "2026-12-24 draft, written by the team, not yet reviewed by a bank",
-  "opening": "Mình là trợ lý AI của ngân hàng. Khoản này gửi tới người nhận mới nên mình hỏi nhanh vài câu để bảo vệ tiền của bạn. Bạn có thể gặp nhân viên bất cứ lúc nào.",
+  "door": {
+    "questions": {
+      "dish": "Món bạn hay nấu cuối tuần?",
+      "place": "Hồi nhỏ bạn hay chơi ở đâu?",
+      "song": "Bài hát bạn hay ngân nga?",
+      "trip": "Nơi bạn muốn quay lại nhất?",
+      "gift": "Món quà bạn thích nhất?",
+      "game": "Trò chơi hồi nhỏ bạn thích nhất?"
+    }
+  },
+  "opening": "Tôi là trợ lý AI của ngân hàng. Trước khi chuyển, tôi xin hỏi nhanh vài câu để bảo vệ tiền của bạn. Bạn có thể gặp nhân viên bất cứ lúc nào.",
   "paths": {
     "goods": ["source", "seen"],
     "person": ["source", "called_back"],
@@ -61,8 +71,8 @@
     }
   },
   "outcomes": {
-    "clear": "Cảm ơn bạn. Khoản tiền được chuyển ngay bây giờ.",
+    "clear": "Cảm ơn bạn. Bạn nhập mã OTP để hoàn tất.",
     "wait": "Khoản này được giữ lại để bạn có thêm thời gian. Nếu đang nghe điện thoại, bạn hãy cúp máy. Ngân hàng sẽ gọi cho bạn từ số tổng đài chính thức. Tiền vẫn ở trong tài khoản của bạn.",
-    "staff": "Mình chuyển bạn cho nhân viên. Tiền vẫn ở trong tài khoản của bạn cho đến khi bạn trao đổi xong."
+    "staff": "Tôi chuyển bạn cho nhân viên. Tiền vẫn ở trong tài khoản của bạn cho đến khi bạn trao đổi xong."
   }
 }

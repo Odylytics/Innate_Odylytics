@@ -1,5 +1,5 @@
 """Score the PIN entry at the door with the Innate core, carry it to the vault, route by suspected cause. Rules only: no generative model on this path.
-Flow: ../flow.md."""
+Flow: docs/product/flow.md."""
 from dataclasses import asdict, dataclass, field
 
 from app.scoring import features, fusion, human, human_model, owner, owner_model, replay
@@ -75,7 +75,7 @@ def door(s: dict, remote_control: bool = False) -> Decision:
     stopped = s["risk"] > t
     machine, why = _entry(s, stopped, remote_control)
     cause = "machine" if machine else "other_person" if stopped else "normal"
-    return Decision(cause, {"machine": "other_channel", "other_person": "copy"}.get(cause, "none"), _round(s["risk"]), t, _round(s["human"]), _round(s["owner"]),
+    return Decision(cause, {"machine": "other_channel", "other_person": "question"}.get(cause, "none"), _round(s["risk"]), t, _round(s["human"]), _round(s["owner"]),
                     "door", False, False, why)
 
 

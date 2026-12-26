@@ -1,7 +1,7 @@
 import Foundation
 
-/// A sentence being copied: the text, and when each key changed it. Suggestions, swipes and pastes put several letters in at once:
-/// they have no rhythm, so they leave no event, and the server asks for a new sentence when too few are left.
+/// An answer or a sentence being typed: the text, and when each key changed it. Suggestions, swipes and pastes put several letters in at once:
+/// they have no rhythm, so they leave no event, and the server cannot read it when too few are left.
 struct Typed: Equatable {
     private(set) var text = ""
     private(set) var events: [KeyEvent] = []

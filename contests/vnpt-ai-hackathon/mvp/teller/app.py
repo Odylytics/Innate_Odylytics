@@ -29,6 +29,8 @@ if not os.environ.get("TELLER_STAFF_KEY"):
 ENROLL_N, PIN_FAILS, FACE_TRIES, OTP_TRIES, MAX_PHOTO = 3, 5, 2, 3, 3_000_000
 FACE_SCANS = 3  # the wallet app falls back to the PIN after this many failed scans at sign-in
 COPY_TRIES = 2  # sentences shown at the door. Only an unreadable copy earns the second one: a wrong rhythm goes to staff at once
+MIN_ANSWER = 15  # letters and spaces of an answer, about four words. As many as typing_rhythm needs keys; shorter ones are also easier to guess
+QUESTIONS = dialogue.SCRIPT["door"]["questions"]
 SESSION_S = 1800  # the door's score is not carried for longer than this
 app = FastAPI(title="Innate AI teller (MVP)")
 store = Store()
@@ -64,10 +66,14 @@ class KeyEvent(BaseModel):
     kind: Literal["key", "delete"]
 
 
-class CopyIn(BaseModel):
-    """A copied sentence. The text is compared and dropped; only the rhythm features stay."""
+class TypedIn(BaseModel):
+    """An answer or a copied sentence. The text is compared and dropped; of a set-up answer a salted hash stays, and the rhythm features."""
     text: str = Field(max_length=200)
     events: list[KeyEvent] = Field(max_length=400)
+
+
+class ChosenIn(TypedIn):
+    question: str = Field(max_length=30)
 
 
 class TransferIn(BaseModel):
@@ -161,10 +167,6 @@ def create_customer(name: str = Form(min_length=2, max_length=60), consent: bool
     return {"id": cid, "needed": ENROLL_N}
 
 
-def _sentence(old: str | None = None) -> str:
-    return secrets.choice([x for x in challenge.PHRASES if x != old])
-
-
 @app.post("/api/customers/{cid}/enroll")
 def enroll(cid: str, body: Taps):
     """Three entries of the same PIN build the rhythm template. Only features are stored."""
@@ -181,36 +183,33 @@ def enroll(cid: str, body: Taps):
         return {"enrolled": len(feats), "needed": ENROLL_N, "ready": tpl is not None}
 
 
-@app.get("/api/customers/{cid}/sentence")
-def sentence(cid: str):
-    """The next sentence to copy while setting up. Three of them build the typing profile used at the door."""
+def _rhythm(body: TypedIn) -> list[float] | None:
+    """None when there is no rhythm to read: too few keys, as with a paste or suggestions."""
+    return typing_rhythm.features([e.model_dump() for e in body.events])
+
+
+@app.get("/api/customers/{cid}/answers")
+def questions(cid: str):
+    """The questions the customer can still choose from while setting up."""
+    used = {a["q"] for a in json.loads(_customer(cid)["answers"])}
+    return {"questions": [{"id": k, "text": v} for k, v in QUESTIONS.items() if k not in used], "enrolled": len(used), "needed": typing_rhythm.ENROLL_N}
+
+
+@app.post("/api/customers/{cid}/answers")
+def enroll_answer(cid: str, body: ChosenIn):
+    """Three answers, each to a question the customer chose: what they know (kept as a hash) and how they type (the profile used at the door)."""
+    if body.question not in QUESTIONS:
+        raise HTTPException(400, "unknown question")
     with store.lock:
-        c = _customer(cid)
-        n = len(json.loads(c["sentences"]))
-        if n >= typing_rhythm.ENROLL_N:
-            raise HTTPException(409, "already enrolled")
-        phrase = _sentence(c["phrase"])
-        store.run("update customers set phrase=? where id=?", phrase, cid)
-        return {"phrase": phrase, "enrolled": n, "needed": typing_rhythm.ENROLL_N}
-
-
-def _copied(body: CopyIn, phrase: str) -> list[float] | None:
-    """Rhythm features, or None when the copy cannot be read: another text, or too few keys (paste, suggestions)."""
-    return typing_rhythm.features([e.model_dump() for e in body.events]) if typing_rhythm.text_matches(body.text, phrase) else None
-
-
-@app.post("/api/customers/{cid}/sentence")
-def enroll_sentence(cid: str, body: CopyIn):
-    with store.lock:
-        c = _customer(cid)
-        done = json.loads(c["sentences"])
-        if not c["phrase"] or len(done) >= typing_rhythm.ENROLL_N:
-            raise HTTPException(409, "no open sentence")
-        f = _copied(body, c["phrase"])
-        if f is None:
-            raise HTTPException(422, "unreadable copy")
-        done.append(f)
-        store.run("update customers set sentences=? where id=?", json.dumps(done), cid)
+        done = json.loads(_customer(cid)["answers"])
+        if len(done) >= typing_rhythm.ENROLL_N or body.question in [a["q"] for a in done]:
+            raise HTTPException(409, "already answered")
+        f, text = _rhythm(body), dialogue.fold(body.text)
+        # letters and keys both have to be there: a short answer typed, deleted and typed again would have the keys only
+        if f is None or len(text) < MIN_ANSWER:
+            raise HTTPException(422, "answer too short or not typed")
+        done.append({"q": body.question, "hash": _hash(text), "f": f})
+        store.run("update customers set answers=? where id=?", json.dumps(done), cid)
         return {"enrolled": len(done), "needed": typing_rhythm.ENROLL_N, "ready": len(done) >= typing_rhythm.ENROLL_N}
 
 
@@ -236,11 +235,21 @@ def _suspect(cid: str, level: int) -> None:
     store.run("update customers set suspect=max(suspect, ?) where id=?", level, cid)
 
 
-def _open_session(cid: str, how: str, access: str, d: dict | None, phrase: str | None = None) -> dict:
+def _sentence(old: str | None = None) -> str:
+    return secrets.choice([x for x in challenge.PHRASES if x != old])
+
+
+def _asked(c: dict) -> dict:
+    """The question for this sign-in. It changes only once it is answered, so signing in again does not bring one the caller may know."""
+    a = json.loads(c["answers"])
+    return a[c["asked"] % len(a)]
+
+
+def _open_session(cid: str, how: str, access: str, d: dict | None, question: str | None = None) -> dict:
     sid = secrets.token_urlsafe(24)
-    store.run("insert into sessions(id,customer_id,how,access,decision,phrase,created,started) values(?,?,?,?,?,?,?,?)", sid, cid, how, access,
-              json.dumps(d) if d else None, phrase, now(), time.time())
-    return {"session": sid, "access": access, **({"phrase": phrase} if phrase else {})}
+    store.run("insert into sessions(id,customer_id,how,access,decision,created,started) values(?,?,?,?,?,?,?)", sid, cid, how, access,
+              json.dumps(d) if d else None, now(), time.time())
+    return {"session": sid, "access": access, **({"question": question} if question else {})}
 
 
 @app.post("/api/customers/{cid}/signin/face")
@@ -265,45 +274,85 @@ def signin(cid: str, body: SigninIn):
         d = router.door(s, body.remote_control)
         # Every entry joins the replay history (last 50), also the stopped ones: a bot may replay those too
         store.run("update customers set features=? where id=?", json.dumps((json.loads(c["features"]) + [s["features"]])[-50:]), cid)
-        access = {"machine": "stopped", "other_person": "copy"}.get(d.cause, "open")
-        if access != "stopped" and (c["suspect"] > 1 or access == "copy" and len(json.loads(c["sentences"])) < typing_rhythm.ENROLL_N):
-            access = "staff"  # an earlier failure at the door, or no typing profile to compare with
+        access = {"machine": "stopped", "other_person": "question"}.get(d.cause, "open")
+        if access != "stopped" and (c["suspect"] > 1 or access == "question" and len(json.loads(c["answers"])) < typing_rhythm.ENROLL_N):
+            access = "staff"  # an earlier failure at the door, or no answers to compare with
         store.audit("system", "signin", cid, how="pin", access=access, face_failed=body.face_failed, **d.dict())
         if access != "open":
-            _suspect(cid, 1 if access == "copy" else 2)
+            _suspect(cid, 1 if access == "question" else 2)
         if access in ("stopped", "staff"):
             store.open_case(None, cid, "machine" if access == "stopped" else "other_person")
-        return _open_session(cid, "pin", access, d.dict(), _sentence() if access == "copy" else None)
+        return _open_session(cid, "pin", access, d.dict(), QUESTIONS[_asked(c)["q"]] if access == "question" else None)
+
+
+def _distance(c: dict, f: list[float] | None) -> float | None:
+    """How far this typing is from the customer's own, or None when it cannot be read."""
+    return None if f is None else typing_rhythm.distance(f, *typing_rhythm.profile([a["f"] for a in json.loads(c["answers"])]))
+
+
+def _same_rhythm(dist: float | None) -> bool:
+    return dist is not None and dist <= typing_rhythm.MAX_DIST
+
+
+def _door_result(sid: str, cid: str, ok: bool) -> dict:
+    store.run("update sessions set access=? where id=?", "open" if ok else "staff", sid)
+    if not ok:
+        _suspect(cid, 2)
+        store.open_case(None, cid, "other_person")
+    return {"access": "open" if ok else "staff"}
+
+
+@app.post("/api/sessions/{sid}/answer")
+def door_answer(sid: str, body: TypedIn):
+    """The self-chosen question. Right answer in the right rhythm: in. Only one of the two: unsure, so a sentence to copy. Neither: staff.
+    The reply does not say which part was off."""
+    with store.lock:
+        x = _session(sid, "question")
+        c = _customer(x["customer_id"])
+        a = _asked(c)
+        right, dist = _pin_ok(dialogue.fold(body.text), a["hash"]), _distance(c, _rhythm(body))
+        same = _same_rhythm(dist)
+        store.run("update customers set asked=asked+1 where id=?", c["id"])  # the next sign-in brings another question
+        store.audit("system", "answered", c["id"], question=a["q"], right=right, rhythm="unreadable" if dist is None else "match" if same else "different",
+                    distance=dist and round(dist, 3))
+        if right == same:
+            return _door_result(sid, c["id"], right)
+        phrase = _sentence()
+        store.run("update sessions set access='copy', phrase=? where id=?", phrase, sid)
+        return {"access": "copy", "phrase": phrase}
 
 
 @app.post("/api/sessions/{sid}/copy")
-def copy(sid: str, body: CopyIn):
-    """The copied sentence: right text and right rhythm open the wallet, still marked "once suspected"."""
+def copy(sid: str, body: TypedIn):
+    """The fall-back when the answer left doubt: right text and right rhythm open the wallet, still marked "once suspected"."""
     with store.lock:
         x = _session(sid, "copy")
         c = _customer(x["customer_id"])
-        f, dist = _copied(body, x["phrase"]), None
-        if f is not None:
-            dist = typing_rhythm.distance(f, *typing_rhythm.profile(json.loads(c["sentences"])))
-        elif x["copy_tries"] + 1 < COPY_TRIES:
+        dist = _distance(c, _rhythm(body)) if typing_rhythm.text_matches(body.text, x["phrase"]) else None
+        if dist is None and x["copy_tries"] + 1 < COPY_TRIES:
             phrase = _sentence(x["phrase"])
             store.run("update sessions set phrase=?, copy_tries=copy_tries+1 where id=?", phrase, sid)
             store.audit("system", "copied", c["id"], result="unreadable")
             return {"access": "copy", "phrase": phrase, "retry": True}
-        ok = dist is not None and dist <= typing_rhythm.MAX_DIST
-        store.run("update sessions set access=? where id=?", "open" if ok else "staff", sid)
+        ok = _same_rhythm(dist)
         store.audit("system", "copied", c["id"], result="match" if ok else "unreadable" if dist is None else "different", distance=dist and round(dist, 3))
-        if not ok:
-            _suspect(c["id"], 2)
-            store.open_case(None, c["id"], "other_person")
-        return {"access": "open" if ok else "staff"}
+        return _door_result(sid, c["id"], ok)
 
 
-def _session(sid: str, access: str) -> dict:
+@app.post("/api/sessions/{sid}/staff")
+def door_staff(sid: str):
+    """The customer asks for a person instead of answering. Counts like a failed check, or asking would be a way round the question."""
+    with store.lock:
+        x = _session(sid, "question", "copy")
+        store.audit("customer", "asked_staff", x["customer_id"])
+        return _door_result(sid, x["customer_id"], False)
+
+
+def _session(sid: str, *access: str) -> dict:
     x = store.one("select * from sessions where id=?", sid)
     if not x or time.time() - x["started"] > SESSION_S:
         raise HTTPException(401, "sign in again")
-    if x["access"] != access:
+    if x["access"] not in access:
         raise HTTPException(403, "not allowed in this session")
     return x
 
@@ -422,7 +471,8 @@ def recover(cid: str, photo: UploadFile = File(), reset_pin: bool = Form(default
         store.run("update customers set failed=0, locked=0 where id=?", cid)
         _clear(cid)
         if reset_pin:
-            store.run("update customers set pin_hash=null, template=null, features='[]' where id=?", cid)
+            # the whole template again, answers included: a new phone or a sore hand changes both rhythms, and an answer can be forgotten
+            store.run("update customers set pin_hash=null, template=null, features='[]', answers='[]', asked=0 where id=?", cid)
         return {"ok": True, "next": "enroll" if reset_pin else "signin"}
 
 

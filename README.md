@@ -36,7 +36,7 @@ Innate scores the PIN **once, at the door**, and the score stays with the sessio
 
 A face scan that matches opens the wallet as it does today. After three failed scans the wallet falls back to the PIN, and that single entry is what Innate scores.
 
-<img src="docs/images/door.png" alt="The door: after three failed face scans the PIN is scored once. The owner goes in, a suspected stranger copies a sentence, a suspected machine is stopped" width="100%">
+<img src="docs/images/door.png" alt="The door: after three failed face scans the PIN is scored once. The owner goes in, a suspected stranger is asked a question the owner chose, a suspected machine is stopped" width="100%">
 
 ### The vault: sending money
 
@@ -53,7 +53,7 @@ The PIN is not asked again. Innate combines the score from the door with what th
 | Demo wallet with the door and the vault | **Live**, static walkthrough | [`web/`](web/README.md) |
 | Door and vault with eKYC, SmartBot and a staff desk | **Prototype**. The rhythm is really scored; the VNPT services are simulated until we receive keys | [`mvp/`](contests/vnpt-ai-hackathon/mvp/README.md) |
 | Native SDK for Android and iOS | Not built | |
-| Copied-sentence threshold for Vietnamese, rules for a coached customer | Designed, not measured | [`flow.md`](docs/product/flow.md) |
+| Self-chosen question at the door, copied-sentence threshold for Vietnamese, rules for a coached customer | Designed, not measured | [`flow.md`](docs/product/flow.md) |
 
 ## Measured results
 
@@ -68,7 +68,7 @@ Everything below was measured on public data from real people, **not on our own 
 | Copying one sentence | **34%** of strangers still pass, 10% of owners are rejected (English sentences) | [E34](research/results/e34_typing_threshold.md) |
 | Time to score, on our machine | **3.7 ms** median | [E26](research/results/e26_latency.md) |
 
-**What it does not do yet.** A replay with 15% noise gets through 57% of the time, and a bot that knows the owner's profile 82%. The owner check weakens when the owner types at another moment (E40), and owner and stranger on one shared phone are not measured for the PIN. The PIN and the copied sentence have not been measured together, so their rates must not be multiplied. Innate cannot see someone who takes the phone after the owner has signed in. The full list is in [`docs/product/known-limits.md`](docs/product/known-limits.md).
+**What it does not do yet.** A replay with 15% noise gets through 57% of the time, and a bot that knows the owner's profile 82%. The owner check weakens when the owner types at another moment (E40), and owner and stranger on one shared phone are not measured for the PIN. The self-chosen question at the door has no measurement yet. The PIN and the copied sentence have not been measured together, so their rates must not be multiplied. Innate cannot see someone who takes the phone after the owner has signed in. The full list is in [`docs/product/known-limits.md`](docs/product/known-limits.md).
 
 ## Roadmap
 

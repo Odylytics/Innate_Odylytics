@@ -4,10 +4,10 @@ import type { Score, UserStatus } from './api'
 
 export type SimWho = 'ownerLogin' | 'owner' | 'friendLogin' | 'friend' | 'bot' | 'coached'
 /**
- * What happens next (as in contests/vnpt-ai-hackathon/mvp). The door, at sign-in: `enter` (in, the score goes with the session), `copy` (type a given
- * sentence). The vault, at a transfer, where no PIN is asked: `otp`, `face` (eKYC), `dialogue` (the assistant asks), `staff` (held at once).
+ * What happens next (as in contests/vnpt-ai-hackathon/mvp). The door, at sign-in: `enter` (in, the score goes with the session), `question` (answer
+ * one the owner chose; a sentence to copy is the fall-back, not shown here). The vault, at a transfer, where no PIN is asked: `otp`, `face` (eKYC), `dialogue` (the assistant asks), `staff` (held at once).
  */
-export type CheckKind = 'enter' | 'copy' | 'otp' | 'face' | 'dialogue' | 'staff'
+export type CheckKind = 'enter' | 'question' | 'otp' | 'face' | 'dialogue' | 'staff'
 /** pin: this session has a PIN score from the door. Someone who signed in with their face has none, so only the context speaks at the vault. */
 export type DemoScore = Omit<Score, 'explanation_vi'> & { check: CheckKind; pin: boolean; why: { en: string; vi: string } }
 /** PIN entries to set the rhythm, as in the phone app */
@@ -23,9 +23,9 @@ const CASES: Record<SimWho, Omit<DemoScore, 'session_id'>> = {
   // the door
   ownerLogin: { human_score: 0.93, owner_match: 0.86, risk: 'low', risk_score: 0.12, action: 'allow', check: 'enter', pin: true, reasons: [],
     why: { en: 'The PIN is right and the touch rhythm matches the owner. She is in, and the score goes with the session.', vi: 'PIN đúng và nhịp chạm giống chủ ví. Vào ví, điểm đi theo phiên.' } },
-  friendLogin: { human_score: 0.88, owner_match: 0.18, risk: 'medium', risk_score: 0.41, action: 'step_up', check: 'copy', pin: true, reasons: ['pin_rhythm_slower_35pct', 'tap_offset_down'],
-    why: { en: 'The PIN is right, but the rhythm is not the owner’s. Suspected: someone else. Copy a given sentence, and Innate compares the typing rhythm.',
-      vi: 'PIN đúng nhưng nhịp không giống chủ ví. Nghi là người khác: chép một câu cho sẵn để Innate so nhịp gõ.' } },
+  friendLogin: { human_score: 0.88, owner_match: 0.18, risk: 'medium', risk_score: 0.41, action: 'step_up', check: 'question', pin: true, reasons: ['pin_rhythm_slower_35pct', 'tap_offset_down'],
+    why: { en: 'The PIN is right, but the rhythm is not the owner’s. Suspected: someone else. Ask a question the owner chose, and check both the answer and the typing rhythm.',
+      vi: 'PIN đúng nhưng nhịp không giống chủ ví. Nghi là người khác: hỏi một câu chủ ví đã tự chọn, xét cả đáp án lẫn nhịp gõ.' } },
   // the vault
   owner: { human_score: 0.93, owner_match: 0.86, risk: 'low', risk_score: 0.12, action: 'allow', check: 'otp', pin: true, reasons: [],
     why: { en: 'A clean sign-in, a known recipient, a usual amount. The wallet’s own OTP is enough.', vi: 'Đăng nhập ổn, người nhận quen, số tiền thường ngày. Chỉ cần mã OTP như ví đang làm.' } },

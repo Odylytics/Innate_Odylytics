@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 TABLE = json.loads((Path(__file__).parent / "budget_table.json").read_text(encoding="utf-8"))
-# The door: the PIN after three failed face scans. A wrong suspicion costs the owner one copied sentence.
+# The door: the PIN after three failed face scans. A wrong suspicion costs the owner one extra question.
 # Threshold from the "known recipient" table, i.e. the entry alone. Not measured on people who have just failed a face scan.
 DOOR_BUDGET = 0.15
 # The vault asks no PIN, it reuses the door's score. Only a large transfer to a new recipient gets a stricter cut; elsewhere the door has decided.

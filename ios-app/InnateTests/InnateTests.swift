@@ -15,8 +15,8 @@ private func entry(gap: TimeInterval = 0.2) -> Recorder {
     for (i, c) in Customer.pin.enumerated() { r.add(press(String(c), down: Double(i) * gap, up: Double(i) * gap + 0.1)) }
     return r
 }
-/// A sentence copied key by key
-private func copied(_ text: String) -> Typed {
+/// A text typed key by key
+private func typed(_ text: String) -> Typed {
     var t = Typed()
     for i in 1...text.count { t.change(to: String(text.prefix(i)), at: Double(i) * 0.15) }
     return t
@@ -73,7 +73,7 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
         #expect(r.taps.map(\.tDown) == [1000])
     }
 
-    @Test func aCopiedSentenceKeepsOnlyTimesAndKinds() {
+    @Test func typingKeepsOnlyTimesAndKinds() {
         var t = Typed()
         t.change(to: "t", at: 10)
         t.change(to: "tr", at: 10.2)
@@ -106,10 +106,11 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
 }
 
 @Suite("Chuẩn bị") @MainActor struct SetUp {
-    @Test func aLiveFaceThenPinsThenSentences() async throws {
+    @Test func aLiveFaceThenPinsThenChosenQuestions() async throws {
         let server = FakeServer((200, #"{"id":"KH-7","needed":3}"#), (200, #"{"ok":true,"next":"signin"}"#),
                                 (200, #"{"enrolled":1,"needed":3,"ready":false}"#), (200, #"{"enrolled":2,"needed":3,"ready":false}"#), (200, #"{"enrolled":3,"needed":3,"ready":true}"#),
-                                (200, #"{"phrase":"tuần này trời nắng đẹp quá","enrolled":0,"needed":3}"#), (200, #"{"enrolled":3,"needed":3,"ready":true}"#))
+                                (200, #"{"questions":[{"id":"dish","text":"Món bạn hay nấu cuối tuần?"}],"enrolled":2,"needed":3}"#),
+                                (200, #"{"enrolled":3,"needed":3,"ready":true}"#), (200, #"{"questions":[],"enrolled":3,"needed":3}"#))
         let store = try emptyStore(), innate = try guardian(server, store: store)
         #expect(try await innate.start(photo: Data([1]), live: "match"))
         #expect(innate.setUp == .pin(done: 0, of: 3))
@@ -118,12 +119,14 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
         #expect(innate.setUp == .pin(done: 2, of: 3))
         #expect(try guardian(server, store: store).setUp == .none) // the app was closed half-way: from the start, with the face
         try await innate.learn(entry())
-        #expect(innate.setUp == .sentences(done: 0, of: 3) && !innate.ready)
-        let phrase = try #require(try await innate.nextSentence())
-        try await innate.learn(copied(phrase))
-        #expect(innate.ready)
+        #expect(innate.setUp == .answers(done: 0, of: 3) && !innate.ready)
+        let question = try #require(try await innate.nextQuestions()?.first)
+        #expect(innate.setUp == .answers(done: 2, of: 3))
+        try await innate.learn(typed("canh chua cá lóc"), for: question)
+        #expect(try await innate.nextQuestions() == nil && innate.ready)
+        #expect(try server.json(6)["question"] as? String == "dish")
         #expect(try guardian(server, store: store).ready)
-        #expect(server.sent.map(\.path) == ["/api/customers", "/api/customers/KH-7/recover"] + Array(repeating: "/api/customers/KH-7/enroll", count: 3) + Array(repeating: "/api/customers/KH-7/sentence", count: 2))
+        #expect(server.sent.map(\.path) == ["/api/customers", "/api/customers/KH-7/recover"] + Array(repeating: "/api/customers/KH-7/enroll", count: 3) + Array(repeating: "/api/customers/KH-7/answers", count: 3))
     }
 
     /// Someone who knows the PIN but is not the owner must not teach Innate a rhythm.
@@ -143,14 +146,13 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
     }
 
     @Test func aLostAnswerDoesNotBlockSetUp() async throws {
-        let server = FakeServer((200, #"{"id":"KH-7","needed":3}"#), (200, #"{"ok":true,"next":"signin"}"#), (409, "{}"), (409, "{}"), (409, "{}"))
+        let server = FakeServer((200, #"{"id":"KH-7","needed":3}"#), (200, #"{"ok":true,"next":"signin"}"#), (409, "{}"), (409, "{}"), (200, #"{"questions":[],"enrolled":3,"needed":3}"#))
         let innate = try guardian(server)
         _ = try await innate.start(photo: Data([1]), live: "match")
         try await innate.learn(entry())
-        #expect(innate.setUp == .sentences(done: 0, of: 3))
-        try await innate.learn(copied("trời trong"))
-        #expect(innate.ready)
-        #expect(try await innate.nextSentence() == nil)
+        #expect(innate.setUp == .answers(done: 0, of: 3))
+        try await innate.learn(typed("canh chua cá lóc"), for: Question(id: "dish", text: ""))
+        #expect(try await innate.nextQuestions() == nil && innate.ready)
     }
 
     @Test func startingOverForgetsTheOwner() throws {
@@ -187,7 +189,9 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
 
     @Test(arguments: [
         (#"{"session":"s1","access":"open"}"#, InnateStep.Phase.owner(byFace: false)),
-        (#"{"session":"s1","access":"copy","phrase":"trời trong gió mát"}"#, .sentence("trời trong gió mát")),
+        (#"{"session":"s1","access":"question","question":"Món bạn hay nấu cuối tuần?"}"#, .question("Món bạn hay nấu cuối tuần?")),
+        (#"{"session":"s1","access":"question"}"#, .closed(face: true)), // no question to answer: closed, never a pass
+        (#"{"access":"copy","phrase":"trời trong gió mát"}"#, .sentence("trời trong gió mát")),
         (#"{"access":"copy","phrase":"câu khác","retry":true}"#, .sentence("câu khác")),
         (#"{"access":"copy"}"#, .closed(face: true)), // no sentence to copy: closed, never a pass
         (#"{"session":"s1","access":"staff"}"#, .closed(face: true)),
@@ -196,14 +200,29 @@ private func emptyStore() throws -> UserDefaults { try #require(UserDefaults(sui
         #expect(InnateSheet.phase(after: try API.decoder.decode(Door.self, from: Data(json.utf8))) == phase)
     }
 
+    @Test func theAnswerGoesToItsSessionWithoutTheQuestion() async throws {
+        let server = FakeServer((200, #"{"access":"copy","phrase":"trời trong"}"#))
+        let door = try await guardian(server, owner: "KH-1").answer(typed("canh chua"), session: "s1")
+        #expect(door.access == .copy && door.phrase == "trời trong")
+        #expect(server.sent[0].path == "/api/sessions/s1/answer")
+        #expect(Set(try server.json(0).keys) == ["text", "events"])
+    }
+
     @Test func theCopiedSentenceGoesToItsSession() async throws {
         let server = FakeServer((200, #"{"access":"staff"}"#))
-        let door = try await guardian(server, owner: "KH-1").check(copied("trời trong"), session: "s1")
+        let door = try await guardian(server, owner: "KH-1").copy(typed("trời trong"), session: "s1")
         #expect(door.access == .staff)
         #expect(server.sent[0].path == "/api/sessions/s1/copy")
         let body = try server.json(0)
         #expect(body["text"] as? String == "trời trong")
         #expect((body["events"] as? [[String: Any]])?.count == 10)
+    }
+
+    @Test func askingForAPersonClosesTheDoor() async throws {
+        let server = FakeServer((200, #"{"access":"staff"}"#))
+        let door = try await guardian(server, owner: "KH-1").askStaff(session: "s1")
+        #expect(InnateSheet.phase(after: door) == .closed(face: true))
+        #expect(server.sent[0].path == "/api/sessions/s1/staff")
     }
 
     @Test func aLiveFaceOpensAClosedDoor() async throws {

@@ -207,7 +207,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
         if (!alive) return
         await replay(g)
         const sc = alive ? await score(who, ctx, ok) : null
-        if (sc) await sleep(checkMs(sc.check)) // the sentence, the face scan or the questions play before the step may end
+        if (sc) await sleep(checkMs(sc.check)) // the question, the face scan or the dialogue play before the step may end
       }
     })
     const bao = stranger(2_000_000, { bank: 'agr', acct: '2151000088776', typing: TYPING })
@@ -289,7 +289,7 @@ export default function Demo({ storyCase }: { storyCase: StoryCase | null }) {
                 <button className="btn small" onClick={botAttack} disabled={busy || !!ghost}>{tx({ en: 'Malware sends money', vi: 'Mã độc chuyển tiền' })}</button>
               </div>
               <p style={{ marginTop: 16 }}><b>{tx({ en: 'Case 2 · Phone stolen', vi: 'Trường hợp 2 · Bị trộm điện thoại' })}</b></p>
-              <p className="muted mini">{tx({ en: 'The thief’s face fails, so he signs in with the PIN he saw. Expected: not the owner’s rhythm, a sentence to copy, no match, staff. The guided case also shows what happens if he had got in.', vi: 'Kẻ trộm quét mặt không được nên nhập PIN đã nhìn lén. Kỳ vọng: không đúng nhịp chủ ví, phải chép một câu, không khớp, gặp nhân viên. Câu chuyện có hướng dẫn cho xem thêm: giả sử hắn vào được thì sao.' })}</p>
+              <p className="muted mini">{tx({ en: 'The thief’s face fails, so he signs in with the PIN he saw. Expected: not the owner’s rhythm, a question the owner chose, no match, staff. The guided case also shows what happens if he had got in.', vi: 'Kẻ trộm quét mặt không được nên nhập PIN đã nhìn lén. Kỳ vọng: không đúng nhịp chủ ví, bị hỏi câu chủ ví đã tự chọn, không khớp, gặp nhân viên. Câu chuyện có hướng dẫn cho xem thêm: giả sử hắn vào được thì sao.' })}</p>
               <div className="row" style={{ marginTop: 8 }}>
                 <button className="btn ghost small" onClick={friendTry} disabled={busy || !!ghost || !status.template_ready}>{tx({ en: 'Thief who knows the PIN', vi: 'Kẻ trộm biết PIN thử' })}</button>
               </div>
@@ -379,7 +379,7 @@ function Meter({ label, v, text, danger }: { label: string; v: number; text: str
 
 const NEXT: Record<CheckKind, L> = {
   enter: { en: 'She is in. The score travels with the session to the transfer.', vi: 'Vào ví. Điểm đi theo phiên tới lúc chuyển tiền.' },
-  copy: { en: 'Copy a given sentence (VNPT SmartBot, simulated); Innate reads the rhythm. No match: staff. A match lets him in, marked “once suspected”.', vi: 'Chép một câu cho sẵn (VNPT SmartBot, mô phỏng), Innate chấm nhịp gõ. Không khớp thì gặp nhân viên. Khớp thì vào, nhưng mang dấu “từng bị nghi”.' },
+  question: { en: 'A question the owner chose (VNPT SmartBot, simulated); Innate checks the answer and the rhythm. Both right: in, marked “once suspected”. One right: copy a sentence. Neither: staff.', vi: 'Hỏi câu chủ ví đã tự chọn (VNPT SmartBot, mô phỏng), Innate xét đáp án và nhịp gõ. Đúng cả hai thì vào, mang dấu “từng bị nghi”. Đúng một thì chép thêm một câu. Sai cả hai thì gặp nhân viên.' },
   otp: { en: 'The wallet’s own OTP, then the money goes. No PIN is asked again.', vi: 'Mã OTP sẵn có của ví, rồi tiền đi. Không hỏi lại PIN.' },
   face: { en: 'Face check (VNPT eKYC, simulated): a live person, face not covered, compared with the owner’s registered photo. No match: held for staff.', vi: 'Quét khuôn mặt (VNPT eKYC, mô phỏng): người thật, không che mặt, rồi so với ảnh chủ ví đã đăng ký. Không khớp thì giữ lại cho nhân viên.' },
   dialogue: { en: 'The assistant asks (VNPT SmartBot, read aloud by SmartVoice, simulated). Fixed rules read the answers: two warning signs hold the money. The AI never decides.', vi: 'Trợ lý hỏi (VNPT SmartBot, SmartVoice đọc câu hỏi, mô phỏng). Luật cố định xét câu trả lời: hai dấu hiệu đáng ngờ thì giữ tiền. AI không tự quyết định.' },
@@ -483,7 +483,7 @@ function StoryDetail({ act, outcome, enrolled, sample, busy, paying, onNext }: {
       {head({ en: 'One check per cause', vi: 'Mỗi nguyên nhân một cách kiểm tra' }, <span className="chip">{persona('lananh').name}</span>)}
       <ul className="sp-rows">
         <li><span className="status matched">{t('act_allow')}</span>{tx({ en: 'clean sign-in, usual transfer: the wallet’s OTP', vi: 'vào đúng nhịp, giao dịch quen: chỉ mã OTP của ví' })}</li>
-        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe someone else: a sentence to copy at sign-in, a face check at the transfer', vi: 'nghi người khác: chép câu lúc đăng nhập, quét mặt lúc chuyển' })}</li>
+        <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe someone else: a self-chosen question at sign-in, a face check at the transfer', vi: 'nghi người khác: hỏi câu tự chọn lúc đăng nhập, quét mặt lúc chuyển' })}</li>
         <li><span className="status sent">{t('act_step_up')}</span>{tx({ en: 'maybe under pressure: the assistant asks', vi: 'nghi bị dẫn dắt: trợ lý hỏi vài câu' })}</li>
         <li><span className="status discrepancy">{t('act_hold')}</span>{tx({ en: 'maybe a machine: stopped, staff contact the owner', vi: 'nghi là máy: dừng lại, nhân viên liên hệ chủ ví' })}</li>
       </ul>

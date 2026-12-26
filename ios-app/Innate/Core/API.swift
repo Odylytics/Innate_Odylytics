@@ -9,7 +9,7 @@ struct Tap: Codable, Equatable {
     var tDown, tUp, x, y, w, h, keyCx, keyCy, keyW, keyH: Double
 }
 
-/// One change in a copied sentence: when, and whether a key added or deleted. Never which key.
+/// One change in an answer or a copied sentence: when, and whether a key added or deleted. Never which key.
 struct KeyEvent: Codable, Equatable {
     enum Kind: String, Codable { case key, delete }
     var t: Double
@@ -17,13 +17,18 @@ struct KeyEvent: Codable, Equatable {
 }
 
 struct Progress: Decodable, Equatable { var enrolled, needed: Int }
-struct Phrase: Decodable, Equatable { var phrase: String }
+/// A question the customer can choose during set-up
+struct Question: Codable, Equatable, Identifiable { var id, text: String }
+/// The questions still to choose from, and how many are answered
+struct Questions: Decodable, Equatable { var questions: [Question]; var enrolled, needed: Int }
 
-/// The answer at the door. `copy` comes with a sentence to copy; `retry` = the last copy could not be read, this is a new sentence.
+/// The answer at the door. `question` comes with a question the customer chose at set-up, `copy` with a sentence to copy when that answer
+/// left doubt; `retry` = the last copy could not be read, this is a new sentence.
 struct Door: Decodable, Equatable {
-    enum Access: String, Decodable { case open, copy, staff, stopped }
+    enum Access: String, Decodable { case open, question, copy, staff, stopped }
     var access: Access
     var session: String?
+    var question: String?
     var phrase: String?
     var retry: Bool?
 }
@@ -114,8 +119,8 @@ struct API {
         return (c.id, c.needed)
     }
     func enroll(_ customer: String, taps: [Tap]) async throws -> Progress { try await post("customers/\(customer)/enroll", ["taps": taps]) }
-    func sentence(_ customer: String) async throws -> Phrase { try await send("GET", "customers/\(customer)/sentence") }
-    func enroll(_ customer: String, typed: Typed) async throws -> Progress { try await post("customers/\(customer)/sentence", Copy(typed)) }
+    func questions(_ customer: String) async throws -> Questions { try await send("GET", "customers/\(customer)/answers") }
+    func enroll(_ customer: String, question: String, typed: Typed) async throws -> Progress { try await post("customers/\(customer)/answers", Written(typed, question: question)) }
 
     /// VNPT eKYC: a live face against the photo on file. A match also clears an earlier suspicion. false = no match, or eKYC is down.
     func liveFace(_ customer: String, photo: Data, simulate: String) async throws -> Bool {
@@ -131,7 +136,9 @@ struct API {
         struct Body: Encodable { var taps: [Tap]; var faceFailed = 3; var remoteControl: Bool }
         return try await post("customers/\(customer)/signin", Body(taps: taps, remoteControl: remoteControl))
     }
-    func copy(_ session: String, typed: Typed) async throws -> Door { try await post("sessions/\(session)/copy", Copy(typed)) }
+    func answer(_ session: String, typed: Typed) async throws -> Door { try await post("sessions/\(session)/answer", Written(typed)) }
+    func askStaff(_ session: String) async throws -> Door { try await send("POST", "sessions/\(session)/staff") }
+    func copy(_ session: String, typed: Typed) async throws -> Door { try await post("sessions/\(session)/copy", Written(typed)) }
 
     // the vault
     func transfer(_ order: Order) async throws -> Transfer { try await post("transfers", order) }
@@ -141,8 +148,8 @@ struct API {
     func answer(_ id: String, option: String) async throws -> Transfer { try await post("transfers/\(id)/answer", ["option": option]) }
     func cancel(_ id: String) async throws -> Transfer { try await send("POST", "transfers/\(id)/cancel") }
 
-    private struct Copy: Encodable {
-        var text: String, events: [KeyEvent]
-        init(_ t: Typed) { text = t.text; events = t.events }
+    private struct Written: Encodable {
+        var question: String?, text: String, events: [KeyEvent] // no question at the door: the server knows which one it asked
+        init(_ t: Typed, question: String? = nil) { (self.question, text, events) = (question, t.text, t.events) }
     }
 }

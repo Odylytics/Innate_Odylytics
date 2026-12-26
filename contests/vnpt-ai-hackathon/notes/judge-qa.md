@@ -1,6 +1,6 @@
 # Hỏi đáp với giám khảo (bản nháp cho người thuyết trình)
 
-> Soạn 24/12/2026. Mọi con số lấy từ `research/results/` hoặc bản đề xuất. Chưa có số liệu nào từ API VNPT.
+> Soạn 24/12/2026, sửa 26/12/2026 theo hồ sơ đã nộp. Mọi con số lấy từ `research/results/` hoặc bản đề xuất. Chưa có số liệu nào từ API VNPT.
 
 **1. BioCatch đã làm rồi, khác gì?** BioCatch chấm điểm rủi ro rất mạnh. Innate thêm phần sau điểm số: đoán nguyên nhân để chọn đúng cách kiểm tra, hỏi đáp tiếng Việt trước khi trừ tiền, và giới hạn số khách bị làm phiền. Hai bên có thể dùng chung.
 
@@ -8,11 +8,11 @@
 
 **3. Kẻ gian cầm đúng điện thoại của nạn nhân thì sao?** Khó hơn. Chúng tôi đã thử trên dữ liệu có 14 máy dùng chung: sai số tăng từ 0,31 lên 0,34 (E37). Kích thước vùng chạm nhìn rất tốt khi khác máy (0,12) nhưng vô dụng khi cùng máy (0,39), nên mô hình học không dùng nó. Dữ liệu đó là gõ chữ, chưa phải PIN.
 
-**4. Tín hiệu yếu vậy sao dùng được?** Vì nó không quyết định một mình. Nó chỉ chọn ai cần kiểm tra thêm, trong ngân sách ngân hàng đặt. Khi chấp nhận 15% lần nhập của chủ thật bị nghi nhầm, Innate NGHI được 73% lần nhập của người lạ biết PIN; ở mức 5% thì 48% (E36). Con số này đo khi chủ gõ trong cùng một lượt với lúc lấy mẫu; thử trên bốn chữ số, khi chủ gõ ở lượt khác, tỷ lệ giảm từ 70% xuống 46% (E40). "Bị nghi" chưa phải "bị chặn": người bị nghi còn bước chép câu, và vẫn có thể qua được.
+**4. Tín hiệu yếu vậy sao dùng được?** Vì nó không quyết định một mình. Nó chỉ chọn ai cần kiểm tra thêm, trong ngân sách ngân hàng đặt. Khi chấp nhận 15% lần nhập của chủ thật bị nghi nhầm, Innate NGHI được 73% lần nhập của người lạ biết PIN; ở mức 5% thì 48% (E36). Con số này đo khi chủ gõ trong cùng một lượt với lúc lấy mẫu; thử trên bốn chữ số, khi chủ gõ ở lượt khác, tỷ lệ giảm từ 70% xuống 46% (E40). "Bị nghi" chưa phải "bị chặn": người bị nghi còn phải trả lời câu hỏi tự chọn, và vẫn có thể qua được.
 
 **4b. Vậy ngoài đời còn bao nhiêu phần trăm?** Chưa biết, và chúng tôi nói thẳng điều đó trong hồ sơ. Mốc hiện có là 46% (E40), chưa cập nhật mẫu, chỉ bốn chữ số. Nếu giữ nguyên ngưỡng cũ, 36% lần nhập của chủ ở lượt khác bị nghi nhầm, nên ngưỡng phải hiệu chỉnh trên dữ liệu nhiều buổi. Vòng 2 đo khác ngày, đủ sáu chữ số, và công bố cả khoảng tin cậy.
 
-**5. Bot biết mẫu nhịp gõ thì sao?** Đây là điểm yếu: mô hình hiện tại bắt khoảng 17%. Thử nghiệm so với chính các lần đăng ký nâng lên 72%, đổi lại chủ tài khoản bị nghi nhầm 7% thay vì 5% (E38). Bot do nhóm tự tạo, chưa phải mã độc thật, và phần này chưa đưa vào sản phẩm.
+**5. Bot biết mẫu nhịp gõ thì sao?** Đây là điểm yếu: luật đang chạy chỉ nghi được 18% (E29). Trong thử nghiệm ngoại tuyến, so thêm với chính các lần đăng ký nâng tỷ lệ này từ 17% lên 72%, đổi lại chủ tài khoản bị nghi nhầm 7% thay vì 5% (E38). Bot do nhóm tự tạo, chưa phải mã độc thật, và phần này chưa đưa vào sản phẩm.
 
 **6. Khách bị dẫn dắt nói dối thì sao?** Kẻ lừa đảo dặn trước câu "chuyển để làm gì", nên có câu hỏi ngoài dự tính như "nhận số tài khoản bằng cách nào". Bằng chứng khoa học cho kỹ thuật này còn tranh cãi, nên câu trả lời chỉ là tín hiệu và chúng tôi phải tự đo. Phần chắc hơn là đổi hành trình: chờ, cúp máy, ngân hàng gọi lại.
 
@@ -38,23 +38,23 @@
 
 **17. Nếu VNPT Money dùng bàn phím của hệ điều hành?** Khi đó chỉ còn nhịp thời gian, mất vị trí chạm. Cần bàn phím số riêng trong ứng dụng. Nhóm chưa kiểm tra ứng dụng thật.
 
-**18. Innate giúp gì khi đăng nhập?** Quét mặt khớp thì vào. Trượt ba lần thì ứng dụng hỏi mã PIN, nên ai cầm máy và biết PIN cũng vào được. Innate chấm đúng lần nhập đó. Đúng nhịp của chủ: vào ví, điểm đi theo phiên. Nghi người khác: SmartBot đưa một câu để chép; đúng câu và giống nhịp thì vào nhưng mang dấu "từng bị nghi", không thì gặp nhân viên. Nghi là máy: dừng, xác minh kênh khác. Bản mẫu đã chạy luồng này, phần quét mặt là mô phỏng. Chưa đo trên người vừa trượt khuôn mặt.
+**18. Innate giúp gì khi đăng nhập?** Quét mặt khớp thì vào. Trượt ba lần thì ứng dụng hỏi mã PIN, nên ai cầm máy và biết PIN cũng vào được. Innate chấm đúng lần nhập đó. Đúng nhịp của chủ: vào ví, điểm đi theo phiên. Nghi người khác: SmartBot hỏi một câu khách đã tự chọn lúc thiết lập. Đúng đáp án và giống nhịp thì vào nhưng mang dấu "từng bị nghi"; chỉ đúng một trong hai thì chép thêm một câu cho sẵn; sai cả hai thì gặp nhân viên. Nghi là máy: dừng, xác minh kênh khác. Bản mẫu đã chạy luồng này, phần quét mặt là mô phỏng. Chưa đo trên người vừa trượt khuôn mặt.
 
-**19. Chủ thật bị nghi nhầm thì sao?** Chép một câu là vào ví. Dấu "từng bị nghi" còn đó, nên khi gửi cho người nhận mới hoặc khoản lớn khách quét mặt thêm một lần; khớp thì dấu được gỡ. Không qua thì gặp nhân viên. Ba lần trượt mặt không bị tính là dấu hiệu xấu, vì chủ thật cũng trượt khi thiếu sáng hay đeo khẩu trang.
+**19. Chủ thật bị nghi nhầm thì sao?** Trả lời câu hỏi mình đã chọn là vào ví; lỡ quên đáp án thì chép một câu. Dấu "từng bị nghi" còn đó, nên khi gửi cho người nhận mới hoặc khoản lớn khách quét mặt thêm một lần; khớp thì dấu được gỡ. Không qua thì gặp nhân viên, và khách cũng có thể tự bấm "Gặp nhân viên" ngay ở câu hỏi. Ba lần trượt mặt không bị tính là dấu hiệu xấu, vì chủ thật cũng trượt khi thiếu sáng hay đeo khẩu trang.
 
-**20. Người hay dùng khuôn mặt ít nhập mật khẩu thì lấy đâu ra mẫu?** Lấy ngay lúc tạo mật khẩu, khi khách đồng ý (3–5 lần nhập và ba câu chép). Khách đã có mật khẩu từ trước thì cần xin nhập lại vài lần. Mẫu cũng cũ dần nếu lâu không nhập, và nhóm chưa đo ảnh hưởng này.
+**20. Người hay dùng khuôn mặt ít nhập mật khẩu thì lấy đâu ra mẫu?** Lấy ngay lúc tạo mật khẩu, khi khách đồng ý (3–5 lần nhập và ba câu hỏi tự chọn). Khách đã có mật khẩu từ trước thì cần xin nhập lại vài lần. Mẫu cũng cũ dần nếu lâu không nhập, và nhóm chưa đo ảnh hưởng này.
 
-**21. Vụ ở đầu bài, Innate có chặn được không?** Không ai khẳng định được, vì không có dữ liệu chạm của vụ đó. Đây là loại tình huống Innate được thiết kế để bắt: đúng mật khẩu, khác người nhập. Ở mức 15%, khoảng một phần tư lần nhập của người lạ không bị nghi, và một phần những người bị nghi có thể qua bước chép câu.
+**21. Vụ ở đầu bài, Innate có chặn được không?** Không ai khẳng định được, vì không có dữ liệu chạm của vụ đó. Đây là loại tình huống Innate được thiết kế để bắt: đúng mật khẩu, khác người nhập. Ở mức 15%, khoảng một phần tư lần nhập của người lạ không bị nghi, và một phần những người bị nghi có thể qua bước hỏi thêm.
 
 **22. Chủ đang ngủ thì kẻ gian đưa máy vào mặt chủ được không?** Đó là rủi ro thật của mọi bước kiểm tra khuôn mặt, và vào bằng mặt thì không có điểm nhịp. Cần bước kiểm tra sống bắt khách mở mắt hoặc làm theo yêu cầu. Nhóm chưa thử điều này với VNPT eKYC vì chưa có khóa; sẽ thử ở Vòng 2.
 
-**23. Hai bước PIN và chép câu cộng lại chặn được bao nhiêu?** Chưa đo. Bước chép câu có số riêng: trên 1.000 người gõ tiếng Anh, thử một lần, khoảng 34% người lạ lọt và 10% chủ thật bị trượt (E34). Không nhân hai con số với nhau, vì cùng một người làm cả hai bước. Vòng 2 đo cả hai trên cùng một nhóm người.
+**23. Bước PIN và bước hỏi thêm cộng lại chặn được bao nhiêu?** Chưa đo. Câu hỏi tự chọn là thiết kế mới, chưa có số nào. Bước chép câu có số riêng: trên 1.000 người gõ tiếng Anh, thử một lần, khoảng 34% người lạ lọt và 10% chủ thật bị trượt (E34). Không nhân hai con số với nhau, vì cùng một người làm cả hai bước. Vòng 2 đo tất cả trên cùng một nhóm người, kể cả khi người lạ đã biết đáp án.
 
 **24. Sao lúc chuyển tiền không hỏi lại PIN?** Để khách không thêm bước. Đổi lại, Innate không thấy được người cầm máy SAU khi chủ đã mở ví; khi đó chỉ còn bối cảnh giao dịch và các bước của ví.
 
 **25. Mã độc chuyển tiền sau khi chủ đã vào ví thì sao?** Nhịp PIN không thấy được. Innate dựa vào tín hiệu điều khiển từ xa do ứng dụng báo để khuyến nghị tạm giữ. Nếu ứng dụng không phát hiện thì Innate cũng không.
 
-**26. SmartBot có chấm nhịp gõ không?** Không. API không trả về thời gian gõ phím, nên SmartBot chỉ đưa câu, còn ô chép câu là của Innate.
+**26. SmartBot có chấm nhịp gõ không?** Không. API không trả về thời gian gõ phím, nên SmartBot chỉ đưa câu hỏi, còn ô trả lời là của Innate. Đáp án không gửi sang SmartBot, và chỉ lưu dạng băm.
 
 **27. TPBank đã có AI chặn giao dịch lạ, khác gì?** TPBank (công bố 8/2026) chấm thiết bị đăng nhập, tài khoản nhận và thời điểm chuyển, rồi đòi căn cước và khuôn mặt khi nghi. Đó là dấu hiệu của GIAO DỊCH. Innate thêm dấu hiệu của NGƯỜI đang chạm, và chọn bước kiểm tra theo nguyên nhân. Nhóm mới đọc tin báo chí, chưa thấy tài liệu kỹ thuật của TPBank, nên chỉ nói "chưa thấy công bố", không nói "không có".
 

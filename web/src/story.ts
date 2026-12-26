@@ -64,8 +64,8 @@ const ENROLL: StoryStep = {
   short: { en: 'Set the rhythm', vi: 'Đặt nhịp' },
   title: { en: 'Hà types her PIN 5 times', vi: 'Hà gõ PIN 5 lần để Innate học nhịp' },
   body: {
-    en: 'Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked. She also copies three short sentences and agrees to register a face photo, for when Innate is unsure.',
-    vi: 'Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá. Hà cũng chép ba câu ngắn và đồng ý đăng ký một ảnh khuôn mặt, dùng khi Innate chưa chắc.',
+    en: 'Hà types her PIN 5 times. Innate learns how long she holds each key, the gaps between keys and where she taps. Then the rhythm is locked. She also picks three questions of her own, answers them and agrees to register a face photo, for when Innate is unsure.',
+    vi: 'Hà gõ PIN 5 lần. Innate học thời gian giữ phím, khoảng nghỉ giữa các phím và chỗ Hà hay chạm. Xong thì mẫu nhịp được khoá. Hà cũng chọn ba câu hỏi riêng, trả lời, và đồng ý đăng ký một ảnh khuôn mặt, dùng khi Innate chưa chắc.',
   },
 }
 const OWNER: StoryStep = {
@@ -129,14 +129,14 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Bảo signs in', vi: 'Bảo đăng nhập' },
         title: { en: 'The face scan fails, so Bảo uses the PIN', vi: 'Quét mặt không được, Bảo nhập PIN' },
         body: {
-          en: 'Bảo’s face does not match. After three tries the app asks for the PIN, and Bảo knows it. Innate scores the entry: a real person, but not Hà’s rhythm. So the assistant shows a sentence to copy. Bảo gets the words right, not the rhythm, and meets a member of staff.',
-          vi: 'Mặt Bảo không khớp. Sau ba lần, app hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Trợ lý đưa một câu để chép lại. Bảo chép đúng câu nhưng không giống nhịp, nên phải gặp nhân viên.',
+          en: 'Bảo’s face does not match. After three tries the app asks for the PIN, and Bảo knows it. Innate scores the entry: a real person, but not Hà’s rhythm. So the assistant asks a question Hà chose. Bảo guesses wrong and types differently, so he meets a member of staff.',
+          vi: 'Mặt Bảo không khớp. Sau ba lần, app hỏi PIN, mà Bảo biết PIN. Innate chấm lần nhập này: người thật, nhưng không phải nhịp của Hà. Trợ lý hỏi một câu Hà đã tự chọn. Bảo đoán sai, nhịp gõ cũng khác, nên phải gặp nhân viên.',
         },
       },
       {
         id: 'friend', who: 'bao', also: ['ha'], cue: 'focus', act: 'friend', seconds: 9,
         short: { en: 'If he got in', vi: 'Nếu vào được' },
-        title: { en: 'Suppose Bảo had copied the sentence well enough', vi: 'Giả sử Bảo chép câu đủ giống và vào được ví' },
+        title: { en: 'Suppose Bảo knew the answer and typed much like Hà', vi: 'Giả sử Bảo biết đáp án, gõ đủ giống và vào được ví' },
         body: {
           en: 'No check is perfect, so this can happen. The session then carries a mark: once suspected. Sending 2,000,000 ₫ to his own new account asks for a face, compared with the photo Hà registered on the server, not with a face saved on the phone. Bảo does not match, so the money stays.',
           vi: 'Không bước kiểm tra nào hoàn hảo, nên chuyện này có thể xảy ra. Khi đó phiên mang dấu “từng bị nghi”. Bảo chuyển 2.000.000 ₫ vào tài khoản mới của mình thì phải quét mặt, so với ảnh Hà đã đăng ký trên máy chủ, không phải khuôn mặt lưu trong máy. Bảo không khớp nên tiền được giữ lại.',
@@ -147,8 +147,8 @@ export const STORIES: Record<StoryCase, { title: L; steps: StoryStep[] }> = {
         short: { en: 'Policy', vi: 'Chính sách' },
         title: { en: 'Ask before blocking', vi: 'Hỏi thêm trước khi chặn' },
         body: {
-          en: 'The rhythm is a risk signal, not a gate. If it really is Hà with a sore hand, copying one sentence lets her in, and one look at the camera lets the money go. A person is always there for the rest. The risk team sets the thresholds.',
-          vi: 'Nhịp là tín hiệu rủi ro, không phải cổng. Nếu đúng là Hà nhưng đang đau tay, chép một câu là vào được, nhìn camera một lần là tiền đi. Còn lại luôn có nhân viên. Ngưỡng do bộ phận rủi ro đặt.',
+          en: 'The rhythm is a risk signal, not a gate. If it really is Hà with a sore hand, answering her own question lets her in, and one look at the camera lets the money go. A person is always there for the rest. The risk team sets the thresholds.',
+          vi: 'Nhịp là tín hiệu rủi ro, không phải cổng. Nếu đúng là Hà nhưng đang đau tay, trả lời câu mình đã chọn là vào được, nhìn camera một lần là tiền đi. Còn lại luôn có nhân viên. Ngưỡng do bộ phận rủi ro đặt.',
         },
       },
     ],

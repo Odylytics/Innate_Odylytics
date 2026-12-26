@@ -1,6 +1,6 @@
 # Known limits
 
-> Checked against the code and the result tables on 24/12/2026. This page is the one place for what Innate cannot do. Update it when a gap closes; other documents link here instead of repeating the list.
+> Checked against the code and the result tables on 24/12/2026; the self-chosen question added on 26/12. This page is the one place for what Innate cannot do. Update it when a gap closes; other documents link here instead of repeating the list.
 
 ## What the measurements do not show
 | Limit | Evidence |
@@ -8,6 +8,7 @@
 | **No data from our own users.** People come from StrokePIN, Aalto, KDUA-Mobile, Touchalytics and CMU | [`../research/datasets.md`](../research/datasets.md) |
 | **No real bots.** All attacks come from our own simulator, and the training and test bots share the same four generators. Sessions recorded over `adb` must stay a separate test set | [`../../attacker/README.md`](../../attacker/README.md) |
 | **Owner and stranger on one shared phone is not measured for the PIN.** StrokePIN does not say who used which phone; its touch coordinates suggest one phone model for everybody. On a shared phone, touch contact size loses most of its power (error rate 0.12 against another phone, 0.39 on the same one): it describes the device, not the person | [E37](../../research/results/e37_same_device.md) |
+| **The self-chosen question at the door has no measurement at all.** The answers are short and in Vietnamese, the rhythm cut is the one of the copied sentence, someone close may know the answer, and an owner may forget the exact words | [`flow.md`](flow.md) |
 | **The PIN and the copied sentence were never measured together.** The same person types both, so 73% and 34% must not be multiplied | [`flow.md`](flow.md) |
 | **73% is a same-run figure.** StrokePIN has each PIN typed five times in about 10 seconds. On four shared digits the share of strangers suspected falls from 70% to 46% when the owner types in another run; another day is not measured | E40 |
 | StrokePIN holds 96 distinct people, not 97: one person is in it twice. Results older than E39 say 97; the rates do not change after rounding | [E39](../../research/results/e39_touch_signature.md) |
@@ -36,7 +37,7 @@ Rates for the live rule (threshold A 0.35, gates on, known recipient), from [E29
 - The *Try it* page has no session token after sign-in.
 
 ## The VNPT prototype
-Mock services, one process, no customer login, no rate limits, photos stored unencrypted: see [`mvp/`](../../contests/vnpt-ai-hackathon/mvp/README.md). The fall-back from three failed face scans to the PIN rests on the team's own use of the app; no public VNPT page confirms it and a screenshot is still missing.
+Mock services, one process, no customer login, no rate limits, photos stored unencrypted, and short answers whose hashes could be guessed by whoever holds the database file: see [`mvp/`](../../contests/vnpt-ai-hackathon/mvp/README.md). The fall-back from three failed face scans to the PIN rests on the team's own use of the app; no public VNPT page confirms it and a screenshot is still missing.
 
 ## Rights
 The models and `population_prior.json` derive from StrokePIN (CC BY-NC-SA 4.0): research and contests only. Commercial use needs the authors' permission or models trained on our own data. An owner model trained on commercially usable data exists as an experiment ([E37](../../research/results/e37_same_device.md)), not in the product.

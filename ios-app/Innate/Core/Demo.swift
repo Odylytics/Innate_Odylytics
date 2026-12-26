@@ -16,8 +16,8 @@ import Foundation
         var hint: String {
             switch self {
             case .owner: "Quét mặt trượt, nhập mã PIN như mọi ngày, chuyển 500.000 ₫ cho mẹ."
-            case .knowsPin: "Đưa máy cho người khác: quét mặt trượt, nhập đúng mã PIN, chép câu."
-            case .malware: "Vào ví bằng khuôn mặt, rồi mở Chuyển tiền."
+            case .knowsPin: "Đưa máy cho người khác: quét mặt trượt, nhập đúng mã PIN, trả lời câu hỏi chủ ví đã chọn."
+            case .malware: "Quét mặt trượt rồi nhập mã PIN: bị dừng ngay ở cửa. Hoặc vào ví bằng khuôn mặt rồi mở Chuyển tiền: lệnh được giữ ở két."
             case .scamCall: "Chủ ví tự chuyển tiền trong lúc đang nghe điện thoại. Trợ lý hỏi thì chọn “Gửi cho người quen”, như lời kẻ lừa dặn, để thấy đủ các câu hỏi."
             }
         }

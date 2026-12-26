@@ -105,10 +105,10 @@ struct PinView: View {
         guard typed == Customer.pin else { error = "Mã PIN chưa đúng. Xem nút Mô phỏng."; return }
         error = nil
         switch innate.setUp {
-        case .none, .sentences: innateStep = InnateStep(entry: entry, phase: .consent) // Innate is off: the wallet opens, with an offer to turn it on
+        case .none, .answers: innateStep = InnateStep(entry: entry, phase: .consent) // Innate is off: the wallet opens, with an offer to turn it on
         case .pin: ask {
             try await innate.learn(entry)
-            if case .sentences = innate.setUp { innateStep = InnateStep(entry: entry, phase: .preparing) }
+            if case .answers = innate.setUp { innateStep = InnateStep(entry: entry, phase: .preparing) }
         }
         case .ready where demo.showsCheck: innateStep = InnateStep(entry: entry, phase: .checking)
         case .ready: ask {

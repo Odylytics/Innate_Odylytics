@@ -4,9 +4,14 @@ import SwiftUI
 struct InnateStep: Identifiable {
     enum Phase: Equatable {
         case consent, refused, preparing, learned // set-up
-        case face, sentence(String), unreachable // set-up and the door
+        case choose([Question]), answer(Question) // set-up: pick a question, answer it
+        case face, unreachable // set-up and the door
+        case question(String), sentence(String) // the door: a question chosen at set-up; a sentence to copy when the answer left doubt
         case checking, owner(byFace: Bool)
         case closed(face: Bool) // face: a live face can open it again on this phone
+
+        /// the keyboard is up
+        var typing: Bool { switch self { case .answer, .question, .sentence: true; default: false } }
     }
     let id = UUID()
     var entry: Recorder? = nil
@@ -26,7 +31,7 @@ struct InnateSheet: View {
 
     @State private var phase: InnateStep.Phase
     @State private var session: String? // nil during set-up
-    @State private var count: String? // "Câu 2/3 …" during set-up. Set with its sentence, so it stays put while the answer is on its way
+    @State private var count: String? // "Câu 2/3 …" during set-up. Set with its questions, so it stays put while the answer is on its way
     @State private var note: String?
     @State private var busy = false
     @State private var retry: () async throws -> Void = {}
@@ -45,6 +50,12 @@ struct InnateSheet: View {
             HStack {
                 Image(.logo).resizable().scaledToFit().frame(height: 24).accessibilityLabel("Innate")
                 Spacer()
+                // up here and not with the buttons below: the keyboard is open on these screens
+                switch phase {
+                case .question, .sentence: corner("Gặp nhân viên") { await attempt(askStaff) }
+                case .answer: corner("Chọn câu khác") { note = nil; await attempt(nextQuestions) }
+                default: EmptyView()
+                }
                 if let icon { Image(systemName: icon.name).font(.system(size: 34)).foregroundStyle(icon.color).transition(.scale.combined(with: .opacity)).accessibilityHidden(true) }
             }
             .frame(height: 40)
@@ -69,12 +80,12 @@ struct InnateSheet: View {
         .onChange(of: phase) { detent = Self.detent(phase) }
         .task {
             if let entry = step.entry, phase == .checking { await attempt { try await check(entry) } }
-            if phase == .preparing { await attempt(nextSentence) }
+            if phase == .preparing { await attempt(nextQuestions) }
         }
     }
 
     private static func detent(_ p: InnateStep.Phase) -> PresentationDetent {
-        switch p { case .consent, .face, .refused, .closed(face: true): .height(560); case .sentence: .large; default: .height(430) }
+        switch p { case .consent, .face, .refused, .closed(face: true): .height(560); case .choose, .answer, .question, .sentence: .large; default: .height(430) }
     }
     /// Leaving without a session from Innate. While it is off the wallet opens as it always did; once it is on, the door stays closed.
     private var leave: Exit { innate.ready ? .home : .enter(.wallet) }
@@ -94,17 +105,17 @@ struct InnateSheet: View {
 
     /// Every change of screen. The keyboard goes before the sheet shrinks: moving together they leave a white gap between them.
     private func show(_ next: InnateStep.Phase) async {
-        if case .sentence = phase, Self.detent(next) != .large {
+        if phase.typing, !next.typing {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             try? await Task.sleep(for: .seconds(0.35))
         }
-        if case .sentence = next, case .sentences(let done, let of) = innate.setUp { count = "Câu \(done + 1)/\(of) để Innate học nhịp gõ của bạn." }
+        if case .choose = next, case .answers(let done, let of) = innate.setUp { count = "Câu \(done + 1)/\(of). Chọn câu mà ít người biết đáp án." }
         phase = next
     }
 
-    private func nextSentence() async throws {
-        let next = try await innate.nextSentence()
-        await show(next.map { .sentence($0) } ?? .learned)
+    private func nextQuestions() async throws {
+        let next = try await innate.nextQuestions()
+        await show(next.map { .choose($0) } ?? .learned)
     }
 
     private func check(_ entry: Recorder) async throws {
@@ -117,12 +128,20 @@ struct InnateSheet: View {
         try await follow(door)
     }
 
-    private func send(_ typed: Typed) async throws {
-        if let session { try await follow(innate.check(typed, session: session)); return }
+    /// `asked`: the screen it was typed on. A retry after an outage runs from another one.
+    private func send(_ typed: Typed, asked: InnateStep.Phase) async throws {
         note = nil
-        do { try await innate.learn(typed) } catch APIError(status: 422) { note = Self.unreadable }
-        try await nextSentence()
+        switch asked {
+        case .answer(let question):
+            do { try await innate.learn(typed, for: question) } catch APIError(status: 422) { note = Self.tooShort; phase = asked; return }
+            try await nextQuestions()
+        case .question: if let session { try await follow(innate.answer(typed, session: session)) }
+        case .sentence: if let session { try await follow(innate.copy(typed, session: session)) }
+        default: break
+        }
     }
+
+    private func askStaff() async throws { if let session { try await follow(innate.askStaff(session: session)) } }
 
     /// VNPT eKYC. During set-up it decides who may teach Innate; at a closed door it lets an owner in who was stopped.
     private func scan() async throws {
@@ -145,12 +164,14 @@ struct InnateSheet: View {
     static func phase(after door: Door) -> InnateStep.Phase {
         switch door.access {
         case .open: .owner(byFace: false)
+        case .question: door.question.map { .question($0) } ?? .closed(face: true)
         case .copy: door.phrase.map { .sentence($0) } ?? .closed(face: true)
         case .staff: .closed(face: true)
         case .stopped: .closed(face: false) // the phone itself may be in other hands: no check on it counts
         }
     }
     private static let unreadable = "Lần vừa rồi chưa đọc được nhịp gõ. Bạn chép câu mới này nhé."
+    private static let tooShort = "Cần ít nhất 15 ký tự, gõ từng phím, không dùng gợi ý hay dán."
     private static let again = "Bạn nhập lại mã PIN nhé."
 
     // MARK: what is shown
@@ -162,19 +183,29 @@ struct InnateSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Label("Xác minh khuôn mặt", systemImage: "faceid")
                 Label("Nhập mã PIN 3 lần", systemImage: "circle.grid.3x3")
-                Label("Chép 3 câu ngắn", systemImage: "keyboard")
+                Label("Chọn và trả lời 3 câu hỏi riêng", systemImage: "keyboard")
             }
             .labelStyle(ListRow()).font(.app(16)).padding(.top, 22)
-            Text("Mã PIN không rời khỏi điện thoại, Innate chỉ gửi đi thời gian bấm và chỗ chạm lệch trên phím. Ảnh khuôn mặt và câu đã chép được gửi lên máy chủ để so.")
+            Text("Mã PIN không rời khỏi điện thoại, Innate chỉ gửi đi thời gian bấm và chỗ chạm lệch trên phím. Ảnh khuôn mặt được gửi lên máy chủ để so, câu trả lời chỉ được lưu dạng băm.")
                 .font(.app(14, .subheadline)).foregroundStyle(.white.opacity(0.78)).lineSpacing(3).padding(.top, 20)
         case .face, .refused:
             FaceFrame(scanning: busy, color: icon?.color ?? .innateMint).frame(width: 132, height: 165).frame(maxWidth: .infinity).padding(.top, 14)
             heading.padding(.top, 20)
-        case .sentence(let phrase):
+        case .choose(let questions):
             heading.padding(.top, 18)
-            CopyBox(phrase: phrase, note: note, busy: busy) { typed in Task { await attempt { try await send(typed) } } }
-                .id(phrase)
-                .padding(.top, 18)
+            VStack(spacing: 10) {
+                ForEach(questions) { q in
+                    Button { phase = .answer(q) } label: {
+                        Text(q.text).font(.app(16)).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).padding(.horizontal, 16)
+                            .background(.white.opacity(0.1), in: .rect(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 18)
+        case .answer(let q): box(q.text, "Câu trả lời của bạn")
+        case .question(let text): box(text, "Câu trả lời của bạn")
+        case .sentence(let phrase): box(phrase, "Chép câu ở trên vào đây")
         default:
             RhythmLine(taps: step.entry?.taps ?? [], color: icon?.color ?? .innateMint, playing: phase == .checking)
                 .frame(height: 36)
@@ -184,6 +215,15 @@ struct InnateSheet: View {
         Spacer(minLength: 16)
         buttons
         if phase == .face { MockNote().padding(.top, 4) }
+    }
+
+    private func box(_ ask: String, _ label: String) -> some View {
+        let asked = phase
+        return VStack(alignment: .leading, spacing: 18) {
+            heading
+            TypeBox(ask: ask, label: label, note: note, busy: busy) { typed in Task { await attempt { try await send(typed, asked: asked) } } }.id(ask)
+        }
+        .padding(.top, 18)
     }
 
     private var heading: some View {
@@ -196,7 +236,7 @@ struct InnateSheet: View {
 
     private var icon: (name: String, color: Color)? {
         switch phase {
-        case .consent, .face, .preparing, .sentence, .checking: nil
+        case .consent, .face, .preparing, .choose, .answer, .question, .sentence, .checking: nil
         case .learned, .owner: ("checkmark.circle.fill", .innateMint)
         case .closed: ("lock.circle.fill", .innateAmber)
         case .refused: ("person.crop.circle.badge.exclamationmark", .innateAmber)
@@ -206,15 +246,18 @@ struct InnateSheet: View {
 
     private var copy: (title: String, text: String) {
         let (title, text) = Self.copy(phase, ready: innate.ready)
-        return if case .sentence = phase, let count { (title, count) } else { (title, text) }
+        return if case .choose = phase, let count { (title, count) } else { (title, text) }
     }
     static func copy(_ phase: InnateStep.Phase, ready: Bool) -> (title: String, text: String) {
         switch phase {
         case .consent: ("Bật Innate cho ví này", "Innate nhận ra bạn qua nhịp chạm khi nhập mã PIN. Thiết lập một lần, gồm:")
         case .face: ("Xác minh khuôn mặt", "VNPT eKYC so khuôn mặt với ảnh ví đã có\(ready ? ". Khớp thì ví mở lại." : ", để chỉ chủ ví bật được Innate.") Bản mô phỏng dùng hình vẽ, không mở camera.")
         case .refused: ("Chưa bật được Innate", "Chưa xác minh được khuôn mặt. Ví vẫn dùng như trước. Muốn bật Innate, bạn mang căn cước tới quầy giao dịch.")
-        case .preparing: ("Đang lấy câu để chép", "Innate học thêm nhịp gõ chữ của bạn.")
-        case .sentence: ("Chép lại câu này", "Thêm một bước để xác nhận đúng là bạn.")
+        case .preparing: ("Đang lấy câu hỏi", "Innate học thêm nhịp gõ chữ của bạn.")
+        case .choose: ("Chọn một câu hỏi riêng", "Chọn câu mà ít người biết đáp án.")
+        case .answer: ("Câu trả lời của bạn", "Gõ ít nhất 15 ký tự (khoảng bốn từ), đúng cách bạn sẽ nhớ. Đừng ghi thông tin nhạy cảm.")
+        case .question: ("Trả lời câu bạn đã chọn", "Tôi là trợ lý AI. Để vào ví, bạn trả lời giúp tôi câu hỏi này.")
+        case .sentence: ("Chép lại câu này", "Thêm một câu nữa để chắc đúng là bạn.")
         case .learned: ("Innate đã nhớ nhịp của bạn", "Khi quét mặt không được và ví hỏi mã PIN, Innate so nhịp chạm với nhịp này. Bạn đăng nhập lại để bắt đầu.")
         case .checking: ("Đang kiểm tra nhịp chạm", "Mã PIN đúng. Innate so cách bạn vừa gõ với nhịp của chủ ví.")
         case .owner(let byFace): (byFace ? "Đã xác minh khuôn mặt" : "Đúng nhịp của bạn", "Đang vào ví.")
@@ -242,7 +285,7 @@ struct InnateSheet: View {
             case .unreachable:
                 main("Thử lại") { await attempt(retry) }
                 second(innate.ready ? "Về trang chủ" : "Để sau") { onDone(leave) }
-            case .preparing, .sentence, .checking, .owner: EmptyView()
+            case .preparing, .choose, .answer, .question, .sentence, .checking, .owner: EmptyView()
             }
         }
     }
@@ -250,6 +293,9 @@ struct InnateSheet: View {
         Button { Task { await act() } } label: { if busy { Busy().tint(Color.innateInk) } else { Text(title) } }
             .buttonStyle(PillButton(fill: .innateMint, text: .innateInk))
             .allowsHitTesting(!busy)
+    }
+    private func corner(_ title: String, _ act: @escaping () async -> Void) -> some View {
+        Button(title) { Task { await act() } }.font(.appBold(16)).foregroundStyle(Color.innateMint).frame(minHeight: 44).disabled(busy)
     }
     private func second(_ title: String, _ act: @escaping () -> Void) -> some View {
         Button(title, action: act).font(.appBold(16)).foregroundStyle(Color.innateMint).frame(maxWidth: .infinity, minHeight: 44).disabled(busy)

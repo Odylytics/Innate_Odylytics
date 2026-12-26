@@ -8,9 +8,10 @@ Read [`README.md`](README.md) for dates and files. Everything here was decided b
 - The last page is full with 35 references: a new one needs an old one to go.
 
 ## Content that must stay true
-- **Flow:** [`docs/product/flow.md`](../../docs/product/flow.md) is the source for the proposal (Figures 4 and 5), `mvp/` and the web demo. Change it first, then the others.
-- **Figures:** 73% = strangers *suspected* at the PIN step, never "blocked". Never multiply it with the 34% of the copied sentence: the two steps were not measured together. It is a same-run figure: on four digits 70% falls to 46% when the owner types in another run (E40). The old 84% and old Table 4 are dropped. StrokePIN has 96 people.
-- **Table 4** (one million accounts: 0.9 sentences per customer a year, 900,000 SmartBot calls, 64 cases) is arithmetic on stated assumptions; the 64 cases are the fee saved for *customers*, not "the bank breaks even".
+- **Yardstick (26/12):** the PDF handed in, `submission/round-1/Odylytics_Innate_De01-BFSI_Vong1_Proposal_EN-VI.pdf`. Everything made for round 2 must agree with it.
+- **Flow:** [`docs/product/flow.md`](../../docs/product/flow.md) spells out the flow of the PDF (Figures 4 and 5) for `mvp/`, `ios-app/` and the web demo. Change it first, then the others.
+- **Figures:** 73% = strangers *suspected* at the PIN step, never "blocked". Never multiply it with the 34% of the copied sentence: the two steps were not measured together. It is a same-run figure: on four digits 70% falls to 46% when the owner types in another run (E40). The self-chosen question has no figure at all: never give it one. The old 84% and old Table 4 are dropped. StrokePIN has 96 people.
+- **Table 4** (one million accounts: 0.9 extra questions per customer a year, 900,000 SmartBot calls at the door before any copied sentence, 64 cases) is arithmetic on stated assumptions; the 64 cases are the fee saved for *customers*, not "the bank breaks even".
 - **Market figure:** nested TAM, SAM and SOM circles, not to scale; the price of 2,000 VND per account is an assumption.
 - **Opening case** (HCMC, June 2025, 31.73 million VND): no names, no password, no claim that Innate would have stopped it, no word on how the two people knew each other. The judgment number is left out because two sources disagree.
 - **VNPT:** claims about VNPT Money come only from the verified table in [`notes/api-research.md`](notes/api-research.md). There is no agreement with VNPT, no native SDK, and nothing was ever called. The pilot SDK sends offsets, never the PIN (the web version still sends key labels, for test PINs). The merchant payment gateway is out of scope. Write "PIN" / "mã PIN" for the password.
@@ -30,4 +31,4 @@ Read [`README.md`](README.md) for dates and files. Everything here was decided b
 - Draw operators with `plus()`, never a text "+". Align cards in a row with `TOP`. Heed the warning "is wider than the page".
 
 ## Prototype
-`mvp/` is separate from the live API and imports `backend/app/scoring` unchanged. VNPT services stay in mock mode until keys arrive. Run its 31 tests after any change in `backend/app/scoring`.
+`mvp/` is separate from the live API and imports `backend/app/scoring` unchanged. VNPT services stay in mock mode until keys arrive. Run its 40 tests after any change in `backend/app/scoring`.

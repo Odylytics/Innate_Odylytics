@@ -17,7 +17,7 @@
 |---|---|---|
 | 29/12 | Keys in `.env`; eKYC works with 3 real photos | SmartVoice |
 | 30/12 | SmartBot maps answers and runs the assistant; first interviews | Investment and "friend" scripts |
-| 31/12 | Volunteers: rhythm day 1 (PIN AND copied sentence, swapped people on the same phone, so the two steps are measured together), role-play | Second role-play group |
+| 31/12 | Volunteers: rhythm day 1 (PIN, self-chosen question AND copied sentence, also with the answer known, swapped people on the same phone, so the steps are measured together), role-play | Second role-play group |
 | 01/01 | Rhythm day 2 on the same phone, recalibrate the budget, run the scorers | Extra charts |
 | 02/01 | Description (Vietnamese + English), demo check, submit before noon | Video |
 
@@ -28,7 +28,7 @@ The proposal promises 10-15 participants and the fake-police script (it was 30 a
 | Criterion | Points | Ready | Missing |
 |---|---|---|---|
 | AI capability | 25 | Own models, budget, clients for three VNPT services | Real VNPT calls, measured quality |
-| MVP completeness | 30 | The door (PIN score, copied sentence) and the vault (OTP, eKYC, questions, hold), staff desk, unlock by face, tests | A public address with login and rate limits, real phone check |
+| MVP completeness | 30 | The door (PIN score, self-chosen question, copied sentence) and the vault (OTP, eKYC, questions, hold), staff desk, unlock by face, tests | A public address with login and rate limits, real phone check |
 | Deployment and scale | 20 | Fast scoring core, outage rules | Load test, Postgres instead of SQLite, job queue for eKYC |
 | Go-to-market | 25 | Market estimate in the proposal | Every interview |
 
