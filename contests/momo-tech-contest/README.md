@@ -6,8 +6,8 @@
 |---|---|
 | [`submission/final/`](submission/final/) | Final round: two versions of the deck, the product guide, talk notes (Vietnamese) |
 | [`submission/round-1/`](submission/round-1/) | First round: one-page product guide and the README handed in with the source code |
-| [`notes/`](notes/) | Original plan of 23/11, proposal text, pitch script, video script, notes for the slides |
-| [`rules/`](rules/) | Rules (summary and the original PDF), checklist, registration and questions |
+| [`notes/`](notes/) | Original plan of 23/11, proposal text, pitch script, video script |
+| [`rules/`](rules/) | Rules (summary and the original PDF) |
 
 ## Which deck
 | File | Committed | Note |
