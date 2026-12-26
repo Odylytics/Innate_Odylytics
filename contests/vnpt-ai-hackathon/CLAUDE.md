@@ -1,10 +1,10 @@
 # Working rules for the VNPT entry
 
-Read [`README.md`](README.md) for dates and files. Everything here was decided by the user on 24/12/2026 unless a date says otherwise. **The team is reviewing the proposal: do not edit its text unasked.**
+Read [`README.md`](README.md) for dates and files. Everything here was decided by the user on 24/12/2026 unless a date says otherwise. **The proposal was handed in on 26/12/2026: the files in `submission/round-1/` are frozen, do not change or rebuild them.**
 
 ## Building the proposal
 - LaTeX only, no Word. Edit `latex/proposal-vi.tex` and `latex/proposal-en.tex` together; same content, same number of pages, **at most 15 each** (now 15: 14 of text, references alone on the last).
-- `bash tools/vnpt/build.sh` writes `submission/Innate-VNPT-Proposal-{VI,EN}.pdf`. Figures: `node tools/vnpt/figures.js contests/vnpt-ai-hackathon/latex/figures name ...` (name only what changed). After redrawing the door, vault, architecture or roadmap figure, run `node tools/readme/images.js` too.
+- `bash tools/vnpt/build.sh` writes `submission/draft/Innate-VNPT-Proposal-{VI,EN}.pdf` (git-ignored). Figures: `node tools/vnpt/figures.js contests/vnpt-ai-hackathon/latex/figures name ...` (name only what changed). After redrawing the door, vault, architecture or roadmap figure, run `node tools/readme/images.js` too.
 - The last page is full with 35 references: a new one needs an old one to go.
 
 ## Content that must stay true

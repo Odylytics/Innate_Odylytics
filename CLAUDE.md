@@ -30,8 +30,8 @@ Change these first, then whatever quotes them.
 | Every measured figure | `research/EXPERIMENTS.md` and the table it names |
 | Licences, assets, AI tools | `THIRD_PARTY_NOTICES.md` |
 
-## State on 24/12/2026
-- **VNPT AI Hackathon** (current): the proposal is finished and under team review; round 1 closes 26/12, round 2 on 02/01/2027. The round-2 prototype runs in mock mode.
+## State on 26/12/2026
+- **VNPT AI Hackathon** (current): round 1 handed in on 26/12 (`submission/round-1/`, frozen); Top 20 on 29/12, round 2 closes 02/01/2027. The round-2 prototype runs in mock mode.
 - **MoMo Tech Contest**: closed (top 5, final on 11/12).
 - **Live:** website https://innate.odylytics.com, API https://nhip-api-taupe.vercel.app. *Try it* still runs the first version of the flow (PIN scored at the transfer, sentence at a `step_up`, lock with an emailed code). The door and vault flow exists in the proposal, in `mvp/` and as the static demo.
 - **Open:** real consented data, real `adb` bots, the video, a native SDK, the StrokePIN authors' permission, screenshots of the VNPT Money fall-back to the PIN.

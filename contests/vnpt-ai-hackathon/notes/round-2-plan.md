@@ -3,7 +3,7 @@
 > Draft 24/12/2026 for the team to change. Only 5 days separate the Top 20 announcement and the round-2 deadline.
 
 ## Before 26/12: round 1
-- [ ] Team reviews the proposal, then registers and submits. The organizers give the date 26/12 but no hour: submit on the 25th.
+- [x] Team registered and the proposal handed in on 26/12.
 - [ ] Email vnptai@vnpt.vn the questions listed in `api-research.md`.
 
 ## 27-28/12: work that needs no result

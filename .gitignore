@@ -37,3 +37,6 @@ contests/**/latex/*.fls
 contests/**/latex/*.fdb_latexmk
 contests/**/latex/*.out
 contests/**/latex/*.synctex.gz
+
+# Rebuilt VNPT proposal; the files handed in are in submission/round-1/
+contests/vnpt-ai-hackathon/submission/draft/

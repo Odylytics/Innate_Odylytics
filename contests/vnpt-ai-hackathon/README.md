@@ -7,7 +7,7 @@ Innate enters **Track 1, The Dreamer, brief 01 BFSI**: silent owner verification
 ## Where things are
 | Path | Content |
 |---|---|
-| [`submission/`](submission/) | **The proposal to hand in**, Vietnamese and English, 15 pages each |
+| [`submission/`](submission/README.md) | **What we handed in**, by round. Round 1: the proposal, English and Vietnamese, 15 pages each |
 | [`latex/`](latex/) | Its source: edit `proposal-vi.tex` and `proposal-en.tex` together, layout in `innate.sty`, then `bash tools/vnpt/build.sh` |
 | [`mvp/`](mvp/README.md) | Round-2 prototype: door, vault, staff desk. VNPT services run in mock mode until keys arrive |
 | [`../../docs/product/flow.md`](../../docs/product/flow.md) | The product flow, what each number means, what is only design |
@@ -23,16 +23,17 @@ Innate enters **Track 1, The Dreamer, brief 01 BFSI**: silent owner verification
 | Date | Milestone | Us |
 |---|---|---|
 | 22/12/2026 | Submissions open | Proposal merged on 24/12 |
-| **26/12/2026** | **Round 1 closes** (no hour given) | Submit on 25/12 |
+| **26/12/2026** | **Round 1 closes** (no hour given) | **Handed in on 26/12** |
 | 29/12/2026 | Top 20 announced (70 points or more) | Start of the [five-day plan](notes/round-2-plan.md) |
 | **02/01/2027** | **Round 2 closes** (no hour given) | Submit before noon |
 | 04/01/2027 | Top 5 announced | |
 | 07/01/2027 | Final: 10-minute talk, 5 minutes of questions | |
 
-## Before handing in round 1
-- [ ] Register the team: at most 5 members, one leader. Members cannot change once confirmed.
-- [ ] Choose Track 1 and brief 01.
+## Round 1: handed in on 26/12/2026
+- [x] Team registered, brief 01 chosen, proposal sent. Members cannot change once confirmed.
 - [x] Proposal in Vietnamese **and** English, covering the 6 groups of [`criteria.md`](rules/criteria.md). PDF is accepted (confirmed by the team on 24/12).
+
+Still open, useful before round 2:
 - [ ] Scan the QR code on the cover with a phone, and run [innate.odylytics.com](https://innate.odylytics.com) once.
 - [ ] Open references 9, 14 and 18 once: they were read only through search results.
 - [ ] Try the VNPT Money app: three failed face scans, then a small transfer, a screenshot of each screen. The flow rests on both steps.
