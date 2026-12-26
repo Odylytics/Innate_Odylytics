@@ -93,7 +93,8 @@ Cảnh 3 là máy bị điều khiển **ở két**. Hồ sơ có cảnh bot nh�
 
 | Số | Nói thế này | Không nói |
 |---|---|---|
-| **73%** | "Nghi được 73% lần nhập của người lạ biết đúng PIN, khi 15% lần nhập của chủ thật bị nghi nhầm. Thử trên dữ liệu công khai của 96 người" | "Chặn 73% kẻ gian", "chính xác 73%" |
+| **73%** | "Nghi được 73% lần nhập của người lạ biết đúng PIN, khi 15% lần nhập của chủ thật bị nghi nhầm. Thử trên dữ liệu công khai của 96 người, trong cùng một lượt gõ" | "Chặn 73% kẻ gian", "chính xác 73%" |
+| **46%** | Dùng khi có người hỏi sâu về 73%: "Thử trên bốn chữ số, khi chủ gõ ở lượt khác, tỷ lệ nghi được người lạ giảm từ 70% xuống 46%. Vòng 2 sẽ đo khác ngày" | "Ngoài đời là 46%": khác ngày chưa ai đo |
 | **100%** | "Bot đơn giản và phiên phát lại lệch tới 10% đều bị nhận ra (bot do đội mô phỏng)" | "Bắt 100% bot" |
 | **6.000 tỷ đồng** | "Thiệt hại ước tính do lừa đảo trực tuyến tại Việt Nam trong 11 tháng đầu năm 2025" (nguồn [5] trong hồ sơ) | |
 | **58 phút, 10 lần, 31,73 triệu** | Vụ ở TP.HCM, tháng 6/2025 (nguồn [2]) | |

@@ -8,7 +8,9 @@
 
 **3. Kẻ gian cầm đúng điện thoại của nạn nhân thì sao?** Khó hơn. Chúng tôi đã thử trên dữ liệu có 14 máy dùng chung: sai số tăng từ 0,31 lên 0,34 (E37). Kích thước vùng chạm nhìn rất tốt khi khác máy (0,12) nhưng vô dụng khi cùng máy (0,39), nên mô hình học không dùng nó. Dữ liệu đó là gõ chữ, chưa phải PIN.
 
-**4. Tín hiệu yếu vậy sao dùng được?** Vì nó không quyết định một mình. Nó chỉ chọn ai cần kiểm tra thêm, trong ngân sách ngân hàng đặt. Khi chấp nhận 15% lần nhập của chủ thật bị nghi nhầm, Innate NGHI được 73% lần nhập của người lạ biết PIN; ở mức 5% thì 48% (E36). "Bị nghi" chưa phải "bị chặn": người bị nghi còn bước chép câu, và vẫn có thể qua được.
+**4. Tín hiệu yếu vậy sao dùng được?** Vì nó không quyết định một mình. Nó chỉ chọn ai cần kiểm tra thêm, trong ngân sách ngân hàng đặt. Khi chấp nhận 15% lần nhập của chủ thật bị nghi nhầm, Innate NGHI được 73% lần nhập của người lạ biết PIN; ở mức 5% thì 48% (E36). Con số này đo khi chủ gõ trong cùng một lượt với lúc lấy mẫu; thử trên bốn chữ số, khi chủ gõ ở lượt khác, tỷ lệ giảm từ 70% xuống 46% (E40). "Bị nghi" chưa phải "bị chặn": người bị nghi còn bước chép câu, và vẫn có thể qua được.
+
+**4b. Vậy ngoài đời còn bao nhiêu phần trăm?** Chưa biết, và chúng tôi nói thẳng điều đó trong hồ sơ. Mốc hiện có là 46% (E40), chưa cập nhật mẫu, chỉ bốn chữ số. Nếu giữ nguyên ngưỡng cũ, 36% lần nhập của chủ ở lượt khác bị nghi nhầm, nên ngưỡng phải hiệu chỉnh trên dữ liệu nhiều buổi. Vòng 2 đo khác ngày, đủ sáu chữ số, và công bố cả khoảng tin cậy.
 
 **5. Bot biết mẫu nhịp gõ thì sao?** Đây là điểm yếu: mô hình hiện tại bắt khoảng 17%. Thử nghiệm so với chính các lần đăng ký nâng lên 72%, đổi lại chủ tài khoản bị nghi nhầm 7% thay vì 5% (E38). Bot do nhóm tự tạo, chưa phải mã độc thật, và phần này chưa đưa vào sản phẩm.
 

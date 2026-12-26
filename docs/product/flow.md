@@ -40,6 +40,7 @@ No PIN is asked again. Innate adds the score from the door to the transfer conte
 | Number | Meaning | Not |
 |---|---|---|
 | 73% (95% range 70-77%) | Strangers who know the PIN and are SUSPECTED at the PIN step, when 15% of owner entries are suspected too (E36, StrokePIN, 96 people) | "blocked": they may still pass the copied sentence |
+| 70% to 46% (range 41-54%) | The same share on four shared digits, 15% budget, when the owner types in another run instead of the run of the template (E40). Say it wherever 73% is discussed | a figure for another day or for six digits: neither is measured |
 | 85% at 25% | Same curve, the stricter cut for a large transfer to a new recipient | a second independent test: it is the SAME score, never multiply |
 | 34% / 10% | Copied sentence, one try: strangers through / owners missed (E34, Aalto, English, same sitting) | Vietnamese sentences, or people already suspected at the PIN |
 | 84% fewer interruptions, old Table 4 | Dropped: it assumed the PIN is scored at every transfer | |

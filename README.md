@@ -61,13 +61,14 @@ Everything below was measured on public data from real people, **not on our own 
 
 | Question | Result | Source |
 |---|---|---|
-| A stranger knows the PIN. Are they suspected? | **73%** are (95% range 70 to 77), when the bank accepts suspecting 15% of owner entries by mistake. At 25%, for a large transfer to a new recipient: **85%** | [E36](research/results/e36_friction_budget.md) |
+| A stranger knows the PIN. Are they suspected? | **73%** are (95% range 70 to 77), when the bank accepts suspecting 15% of owner entries by mistake. At 25%, for a large transfer to a new recipient: **85%**. Owner and template come from the same typing run | [E36](research/results/e36_friction_budget.md) |
+| The same question when the owner types in another run | On four shared digits the share falls from 70% to **46%** (range 41 to 54). Another day is not measured yet | [E40](research/results/e40_other_run.md) |
 | The rule the live API runs, known recipient | The owner passes silently **89%** of the time. A stranger with the PIN gets through **27%**, against 100% with a PIN alone | [E29](research/results/e29_cv_end_to_end.md) |
 | Simple bots, and replays with up to 10% noise | **100%** held | [E29](research/results/e29_cv_end_to_end.md) |
 | Copying one sentence | **34%** of strangers still pass, 10% of owners are rejected (English sentences) | [E34](research/results/e34_typing_threshold.md) |
 | Time to score, on our machine | **3.7 ms** median | [E26](research/results/e26_latency.md) |
 
-**What it does not do yet.** A replay with 15% noise gets through 57% of the time, and a bot that knows the owner's profile 82%. In the test data the stranger used another phone, which flatters the owner check. The PIN and the copied sentence have not been measured together, so their rates must not be multiplied. Innate cannot see someone who takes the phone after the owner has signed in. The full list is in [`docs/product/known-limits.md`](docs/product/known-limits.md).
+**What it does not do yet.** A replay with 15% noise gets through 57% of the time, and a bot that knows the owner's profile 82%. The owner check weakens when the owner types at another moment (E40), and owner and stranger on one shared phone are not measured for the PIN. The PIN and the copied sentence have not been measured together, so their rates must not be multiplied. Innate cannot see someone who takes the phone after the owner has signed in. The full list is in [`docs/product/known-limits.md`](docs/product/known-limits.md).
 
 ## Roadmap
 

@@ -9,7 +9,7 @@ Read [`README.md`](README.md) for dates and files. Everything here was decided b
 
 ## Content that must stay true
 - **Flow:** [`docs/product/flow.md`](../../docs/product/flow.md) is the source for the proposal (Figures 4 and 5), `mvp/` and the web demo. Change it first, then the others.
-- **Figures:** 73% = strangers *suspected* at the PIN step, never "blocked". Never multiply it with the 34% of the copied sentence: the two steps were not measured together. The old 84% and old Table 4 are dropped. StrokePIN has 96 people.
+- **Figures:** 73% = strangers *suspected* at the PIN step, never "blocked". Never multiply it with the 34% of the copied sentence: the two steps were not measured together. It is a same-run figure: on four digits 70% falls to 46% when the owner types in another run (E40). The old 84% and old Table 4 are dropped. StrokePIN has 96 people.
 - **Table 4** (one million accounts: 0.9 sentences per customer a year, 900,000 SmartBot calls, 64 cases) is arithmetic on stated assumptions; the 64 cases are the fee saved for *customers*, not "the bank breaks even".
 - **Market figure:** nested TAM, SAM and SOM circles, not to scale; the price of 2,000 VND per account is an assumption.
 - **Opening case** (HCMC, June 2025, 31.73 million VND): no names, no password, no claim that Innate would have stopped it, no word on how the two people knew each other. The judgment number is left out because two sources disagree.

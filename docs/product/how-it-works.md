@@ -35,7 +35,7 @@ Because the end user has only 3–5 samples, this is a **few-shot** problem. Pop
 | Question | Enrollment needed? | Who it catches | Confidence (current measurements) |
 |---|---|---|---|
 | **Human or machine?** | **No**: works from the first use | Malware, scripts, `adb` (scenario A) | Naive bot: caught 100% (E4b). Human-like bot: 5–73% |
-| **Is it the owner?** | **Yes**: needs a template | Acquaintances, a thief who knows the PIN (scenario B) | EER 14–16% (E12b); 73% of strangers suspected when 15% of owner entries are too (E36) |
+| **Is it the owner?** | **Yes**: needs a template | Acquaintances, a thief who knows the PIN (scenario B) | EER 14–16% (E12b); 73% of strangers suspected when 15% of owner entries are too (E36, same typing run; on four digits 70% falls to 46% in another run, E40) |
 
 ## Not like a fingerprint or a face
 
